@@ -1387,8 +1387,10 @@ Terminal restoration precedes product-owned SDK disposal.
 - An independent CLI workflow command updated both running Explorers.
 - No frontend-local persistence or execution fallback was introduced.
 
-**Verification:** CLI verification passed. Final workspace verification
-and production build confirmation remain outstanding.
+**Verification:** CLI verification passed. Subsequent developer-confirmed
+verification of the accepted 7E.1B baseline includes this implementation.
+Separate historical production build confirmation for 7D.3B was not
+recorded.
 
 Automatic filesystem change observation is deferred.
 Native installation, managed service lifecycle and real multi-user
@@ -1456,6 +1458,48 @@ into the installation contributions that consume them.
 
 No changes to RudraHost execution, communication, workflow
 processing or persistence ownership are required.
+
+**Implemented and developer-verified:**
+`3aa080b3041784ad06cfcbf9cbce087e45ddca0b`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2A.1 — Native installation coordination
+
+The existing Darwin file locking implementation is shared through
+rudra_platform_macos.
+
+DarwinFlock supports shared and exclusive acquisition, explicit
+creation policies and nonblocking contention reporting through the
+existing native open binding.
+
+MacOsInstallationOwnership establishes a persistent administrator-owned
+coordination file outside the managed Rudra data directory.
+
+Host execution requires shared ownership. Installation requires
+exclusive ownership. Independent hosts may retain shared ownership
+concurrently.
+
+The coordination file is retained across lease release and resource
+uninstallation. Kernel ownership is released by descriptor disposal
+or process termination.
+
+First-use creation requires the configured administrator identity.
+Existing unsafe resources are rejected without repair. Shared
+acquisition never creates resources.
+
+Existing per-user host ownership semantics remain unchanged.
+
+Native installation ownership is not yet activated by production
+composition. Activation follows implementation of the native
+provisioning path.
+
+Initial migration requires all hosts predating installation
+coordination to be stopped.
+
+Native tests use isolated temporary resources and independent
+processes without requiring administrator privileges.
 
 **Verification:** Pending local execution.
 

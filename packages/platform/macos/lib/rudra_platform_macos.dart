@@ -1,6 +1,8 @@
 /// Shared Darwin metadata, identity and runtime locations used by Rudra.
 library;
 
+export 'src/filesystem/darwin_flock.dart'
+    show DarwinFlock, DarwinLockMode, DarwinLockFilePolicy;
 export 'src/filesystem/darwin_lstat.dart'
     show DarwinLStat, DarwinStatSnapshot, DarwinTimestamp;
 export 'src/filesystem/darwin_mode.dart' show DarwinFileType, DarwinMode;

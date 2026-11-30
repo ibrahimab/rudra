@@ -1,0 +1,273 @@
+import 'dart:io';
+
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+
+import 'macos_installation_lease.dart';
+
+/// Indicates that another operation holds an incompatible native lock.
+///
+/// Contention is reported immediately rather than blocking indefinitely.
+final class MacOsInstallationBusyException implements Exception {
+  /// Describes contention at [path] for the requested [mode].
+  const MacOsInstallationBusyException({
+    required this.path,
+    required this.mode,
+  });
+
+  /// Machine-wide coordination resource.
+  final String path;
+
+  /// Requested lock mode that could not be acquired.
+  final DarwinLockMode mode;
+
+  @override
+  String toString() =>
+      'Rudra installation coordination is busy: '
+      '${mode.name} ownership unavailable at $path.';
+}
+
+/// Coordinates administrator installation with native host execution.
+///
+/// Independent hosts may retain shared leases concurrently.
+/// Installation requires exclusive ownership.
+///
+/// Construction does not inspect, create or acquire resources.
+///
+/// Production uses an administrator-controlled lock location.
+/// Alternative locations are intended for trusted isolated composition.
+///
+/// Example:
+/// ```dart
+/// const ownership = MacOsInstallationOwnership();
+/// final lease = await ownership.acquire_host();
+///
+/// try {
+///   await run_owned_application();
+/// } finally {
+///   await lease.release();
+/// }
+/// ```
+final class MacOsInstallationOwnership {
+  /// Configures machine-wide installation coordination.
+  ///
+  /// [lock_path] identifies the persistent coordination file.
+  /// [administrator_uid] identifies the trusted resource owner and
+  /// the identity permitted to establish or exclusively acquire it.
+  ///
+  /// Production composition uses the defaults. Overrides support
+  /// isolated native tests without administrator privileges.
+  const MacOsInstallationOwnership({
+    this.lock_path = MacOsResourceLayout.installation_lock,
+    this.administrator_uid = 0,
+  });
+
+  /// Persistent native coordination resource location.
+  final String lock_path;
+
+  /// Trusted administrator identity for this resource.
+  final int administrator_uid;
+
+  static const _lock_permissions =
+      DarwinMode.owner_read_write |
+      DarwinMode.group_read |
+      DarwinMode.other_read;
+
+  static const _untrusted_directory_write =
+      DarwinMode.group_write | DarwinMode.other_write;
+
+  /// Acquires shared ownership for native host execution.
+  ///
+  /// Requires an existing, validated coordination file.
+  /// Does not create or modify native resources.
+  ///
+  /// Throws [MacOsInstallationBusyException] during installation
+  /// contention and [FileSystemException] for unsafe resources.
+  Future<MacOsInstallationLease> acquire_host() =>
+      _acquire(DarwinLockMode.shared);
+
+  /// Acquires exclusive ownership for administrator installation.
+  ///
+  /// Requires the configured administrator's effective identity.
+  /// May establish the persistent coordination file on first use.
+  ///
+  /// Throws [MacOsInstallationBusyException] when another host or
+  /// installer holds incompatible ownership.
+  ///
+  /// Unsafe resources and native operation failures propagate.
+  Future<MacOsInstallationLease> acquire_installer() async {
+    if (macos_effective_uid() != administrator_uid) {
+      throw FileSystemException(
+        'Rudra installation requires administrator authorization.',
+        lock_path,
+      );
+    }
+
+    return _acquire(DarwinLockMode.exclusive);
+  }
+
+  /// Acquires and verifies the requested native coordination resource.
+  ///
+  /// The trusted parent directory prevents unprivileged processes from
+  /// replacing the persistent lock file during validation and acquisition.
+  Future<MacOsInstallationLease> _acquire(DarwinLockMode mode) async {
+    final metadata = DarwinLStat();
+
+    await _validate_parent(metadata);
+
+    final entry_type = await FileSystemEntity.type(
+      lock_path,
+      followLinks: false,
+    );
+
+    final missing = entry_type == FileSystemEntityType.notFound;
+
+    if (missing && mode == DarwinLockMode.shared) {
+      throw FileSystemException(
+        'Rudra installation coordination has not been provisioned.',
+        lock_path,
+      );
+    }
+
+    final previous = missing ? null : _validate_lock(metadata);
+
+    final native = DarwinFlock();
+
+    // First-use creation must never adopt an entry created between
+    // inspection and native acquisition.
+    final descriptor = native.try_acquire(
+      lock_path,
+      mode: mode,
+      file_policy: missing
+          ? DarwinLockFilePolicy.create_new
+          : DarwinLockFilePolicy.existing,
+    );
+
+    if (descriptor == null) {
+      throw MacOsInstallationBusyException(path: lock_path, mode: mode);
+    }
+
+    final lease = MacOsInstallationLease(
+      native: native,
+      descriptor: descriptor,
+      path: lock_path,
+      mode: mode,
+    );
+
+    try {
+      if (missing) {
+        final created = _validate_lock(metadata, newly_created: true);
+
+        // The file was created with owner-only permissions and
+        // is exclusively locked. Establish its final readable mode
+        // independently of the process umask.
+        await _establish_permissions();
+
+        final established = _validate_lock(metadata);
+
+        _require_same_entry(created, established);
+      } else {
+        final acquired = _validate_lock(metadata);
+
+        _require_same_entry(previous!, acquired);
+      }
+
+      return lease;
+    } catch (_) {
+      await lease.release();
+      rethrow;
+    }
+  }
+
+  /// Verifies the trusted parent of the coordination file.
+  ///
+  /// Rejects symbolic paths, extended ACLs and directories that
+  /// permit non-administrative resource replacement.
+  Future<void> _validate_parent(DarwinLStat native) async {
+    if (!lock_path.startsWith('/') || lock_path.contains('\u0000')) {
+      throw ArgumentError.value(
+        lock_path,
+        'lock_path',
+        'Expected an absolute native lock path.',
+      );
+    }
+
+    final parent = File(lock_path).parent;
+    final security = native.inspect_security(parent.path);
+    final metadata = security.metadata;
+
+    if (security.has_extended_acl ||
+        metadata.type != DarwinFileType.directory ||
+        metadata.uid != administrator_uid ||
+        (metadata.permissions & _untrusted_directory_write) != 0 ||
+        await parent.resolveSymbolicLinks() != parent.path) {
+      throw FileSystemException(
+        'Rudra requires a protected administrator-owned lock parent.',
+        parent.path,
+      );
+    }
+  }
+
+  /// Validates the lock entry without following its final symbolic link.
+  ///
+  /// [newly_created] permits the restrictive initial creation mode,
+  /// including restrictions introduced by the current process umask.
+  ///
+  /// Returns the observed identity for subsequent verification.
+  DarwinStatSnapshot _validate_lock(
+    DarwinLStat native, {
+    bool newly_created = false,
+  }) {
+    final security = native.inspect_security(lock_path);
+    final metadata = security.metadata;
+
+    final valid_permissions = newly_created
+        ? (metadata.permissions & ~DarwinMode.owner_read_write) == 0
+        : metadata.permissions == _lock_permissions;
+
+    if (security.has_extended_acl ||
+        metadata.type != DarwinFileType.regular_file ||
+        metadata.uid != administrator_uid ||
+        metadata.links != 1 ||
+        !valid_permissions) {
+      throw FileSystemException(
+        'Invalid Rudra installation coordination resource.',
+        lock_path,
+      );
+    }
+
+    return metadata;
+  }
+
+  /// Rejects replacement of an observed coordination resource.
+  void _require_same_entry(
+    DarwinStatSnapshot previous,
+    DarwinStatSnapshot current,
+  ) {
+    if (previous.device_id != current.device_id ||
+        previous.inode != current.inode) {
+      throw FileSystemException(
+        'Rudra installation coordination resource changed.',
+        lock_path,
+      );
+    }
+  }
+
+  /// Establishes the final permissions of a newly created lock file.
+  ///
+  /// Existing resources are never repaired through this operation.
+  /// The caller must retain exclusive ownership of the new resource.
+  Future<void> _establish_permissions() async {
+    final result = await Process.run('/bin/chmod', [
+      _lock_permissions.toRadixString(8).padLeft(4, '0'),
+      lock_path,
+    ]);
+
+    if (result.exitCode != 0) {
+      throw FileSystemException(
+        'Unable to establish Rudra installation lock permissions.',
+        lock_path,
+        OSError(result.stderr.toString().trim(), result.exitCode),
+      );
+    }
+  }
+}

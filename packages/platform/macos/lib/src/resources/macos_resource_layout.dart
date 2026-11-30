@@ -9,6 +9,13 @@ abstract final class MacOsResourceLayout {
   /// Machine-wide data directory, provisioned by an administrator.
   static const data_directory = '/Library/Application Support/Rudra';
 
+  /// Persistent machine-wide coordination file shared by host execution
+  /// and administrator-controlled installation.
+  ///
+  /// The file resides outside the managed Rudra data directory and
+  /// remains present across installation and uninstallation.
+  static const installation_lock = '/private/var/db/rudra-install.lock';
+
   /// Name of the shared runtime parent in the data directory.
   static const runtime_name = 'runtime';
 

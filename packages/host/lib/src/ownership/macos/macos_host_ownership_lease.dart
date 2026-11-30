@@ -1,6 +1,5 @@
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
-
-import 'darwin_flock.dart';
 
 /// Retains an acquired macOS host ownership resource.
 ///

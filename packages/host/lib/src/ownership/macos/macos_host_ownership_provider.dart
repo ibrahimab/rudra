@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
-import 'darwin_flock.dart';
 import 'macos_host_ownership_lease.dart';
 
 /// Establishes one live host per effective macOS user using a Darwin lock.
@@ -72,7 +71,12 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
     // Darwin acquires an exclusive, nonblocking lock at open and also
     // rejects a symbolic link in the final path component.
     final native = DarwinFlock();
-    final descriptor = native.try_acquire(path);
+    final descriptor = native.try_acquire(
+      path,
+      mode: DarwinLockMode.exclusive,
+      file_policy: DarwinLockFilePolicy.create_if_missing,
+    );
+
     if (descriptor == null) {
       throw HostAlreadyOwnedException(os_user_id: macos_user_id(uid));
     }

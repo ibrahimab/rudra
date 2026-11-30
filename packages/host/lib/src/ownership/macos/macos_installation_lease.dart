@@ -1,0 +1,59 @@
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+
+/// Retains an acquired machine-wide installation coordination lock.
+///
+/// The lease owns its native descriptor until explicitly released
+/// or until the owning process terminates.
+///
+/// Example:
+/// ```dart
+/// final lease = await ownership.acquire_installer();
+/// try {
+///   await installer.install();
+/// } finally {
+///   await lease.release();
+/// }
+/// ```
+final class MacOsInstallationLease {
+  /// Takes ownership of an acquired native descriptor.
+  ///
+  /// [native] supplies descriptor disposal.
+  /// [descriptor] identifies the acquired native resource.
+  /// [path] identifies its associated filesystem entry.
+  /// [mode] describes the retained coordination lock.
+  MacOsInstallationLease({
+    required DarwinFlock native,
+    required int descriptor,
+    required String path,
+    required this.mode,
+  }) : _native = native,
+       _descriptor = descriptor,
+       _path = path;
+
+  final DarwinFlock _native;
+  final int _descriptor;
+  final String _path;
+
+  bool _release_attempted = false;
+
+  /// Concurrency permitted while this lease remains acquired.
+  final DarwinLockMode mode;
+
+  /// Releases the native coordination resource.
+  ///
+  /// Repeated calls do not attempt descriptor disposal again.
+  /// Native disposal failures propagate.
+  ///
+  /// The associated lock file is never removed.
+  Future<void> release() async {
+    if (_release_attempted) {
+      return;
+    }
+
+    // A closed native descriptor number may subsequently be reused.
+    // Never attempt to close it more than once.
+    _release_attempted = true;
+
+    _native.release(descriptor: _descriptor, path: _path);
+  }
+}
