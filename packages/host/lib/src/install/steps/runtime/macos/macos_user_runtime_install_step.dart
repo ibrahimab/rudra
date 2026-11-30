@@ -316,7 +316,8 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
   /// native resources.
   ///
   /// Acquires the existing lock without creating a new file.
-  /// Retains ownership throughout lock and directory removal.
+  /// Checks the descriptor against the last validated pathname observation
+  /// and retains ownership throughout lock and directory removal.
   ///
   /// Throws [FileSystemException] for contention or incompatible
   /// resource changes.
@@ -366,6 +367,9 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
       }
 
       _require_same_entry(lock, current_lock);
+
+      // Repeated pathname observations can agree even if open acquired a
+      // different entry. Check the descriptor before removing the pathname.
       MacOsRuntimeValidation.require_acquired_lock(
         path: _lock_path,
         uid: _context.user.uid,

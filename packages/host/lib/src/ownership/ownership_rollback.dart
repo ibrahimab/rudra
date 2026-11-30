@@ -6,6 +6,17 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Nested failures retain earlier operation and disposal evidence when
 /// several acquired ownership scopes fail to release.
+///
+/// Example:
+/// ```dart
+/// try {
+///   await run_with_ownership_rollback(lease, validate_acquired_ownership);
+/// } on OwnershipDisposalException catch (error) {
+///   report_failure(error.operation_error, error.operation_stack);
+///   report_failure(error.disposal_error, error.disposal_stack);
+///   rethrow;
+/// }
+/// ```
 base class OwnershipDisposalException implements Exception {
   /// Preserves the original error objects and stack traces.
   const OwnershipDisposalException({
@@ -27,6 +38,8 @@ base class OwnershipDisposalException implements Exception {
   /// Stack trace from the failed release.
   final StackTrace disposal_stack;
 
+  /// Describes both failures. The original stack traces are available
+  /// through [operation_stack] and [disposal_stack].
   @override
   String toString() =>
       'Ownership operation failed: $operation_error\n'
@@ -72,6 +85,7 @@ Future<T> run_with_ownership_rollback<T>(
         disposal_stack: disposal_stack,
       );
     }
+    // A successful release leaves the original failure and stack intact.
     rethrow;
   }
 }

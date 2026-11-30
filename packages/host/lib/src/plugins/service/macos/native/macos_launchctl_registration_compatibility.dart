@@ -4,6 +4,26 @@ import '../macos_launch_agent_configuration_store.dart';
 import 'macos_launchctl_service_diagnostic.dart';
 
 /// Compares supported launchctl observations with the managed LaunchAgent.
+///
+/// The caller checks the service target and parses the diagnostic body before
+/// comparing it with the canonical configuration observed on disk.
+///
+/// Example:
+/// ```dart
+/// final diagnostic = MacOsLaunchctlServiceDiagnostic.read(service_body);
+/// if (diagnostic != null) {
+///   final matches = MacOsLaunchctlRegistrationCompatibility.matches(
+///     diagnostic: diagnostic,
+///     uid: managed_uid,
+///     configuration: installed_configuration,
+///   );
+///   print(switch (matches) {
+///     true => 'Compatible visible registration',
+///     false => 'Incompatible registration',
+///     null => 'Insufficient registration evidence',
+///   });
+/// }
+/// ```
 abstract final class MacOsLaunchctlRegistrationCompatibility {
   /// Native process observations that do not describe the loaded definition.
   static const _runtime_fields = {
@@ -62,6 +82,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
 
   /// Recognized coalition records report runtime state, not configuration.
   static const _coalition_blocks = {'resource coalition', 'jetsam coalition'};
+
+  /// Entry names observed inside the runtime coalition records.
   static const _coalition_fields = {
     'ID',
     'type',
@@ -70,7 +92,7 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'name',
   };
 
-  /// Top-level observations interpreted as part of the comparisons below.
+  /// Scalar fields read for registration identity, session and launch policy.
   static const _configuration_scalars = {
     'path',
     'type',
@@ -80,6 +102,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'asid',
     'umask',
   };
+
+  /// Structured records for arguments and the three environment scopes.
   static const _configuration_blocks = {
     'arguments',
     'environment',
@@ -87,30 +111,47 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'inherited environment',
   };
 
-  /// Known canonical properties and observed incompatible alternatives.
+  /// Properties recognized on compatible registrations.
   static const _canonical_properties = {
     'inferred program',
     'runatload',
     'managed LWCR',
     'has LWCR',
   };
+
+  /// Recognized properties that change activation, restart or execution policy.
   static const _incompatible_properties = {
     'keepalive',
     'start on fs mount',
     'low priority i/o',
   };
 
+  /// Captures the user ID and audit session ID in `gui/<uid> [<asid>]`.
   static final _graphical_domain = RegExp(r'^gui/([0-9]+) \[([1-9][0-9]*)\]$');
+
+  /// Accepts the octal digits of a printed process creation mask.
   static final _octal_mask = RegExp(r'^[0-7]{1,4}$');
+
+  /// Accepts nonnegative decimal process counts and PIDs, including zero.
   static final _decimal = RegExp(r'^(0|[1-9][0-9]*)$');
+
+  /// Accepts positive decimal audit session identifiers.
   static final _positive_decimal = RegExp(r'^[1-9][0-9]*$');
+
+  /// Recognizes the supported environment variable key format.
   static final _environment_key = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
+
+  /// Recognizes the observed launchd-provided SSH agent listener path.
   static final _native_ssh_socket = RegExp(
     r'^/var/run/com\.apple\.launchd\.[A-Za-z0-9]+/Listeners$',
   );
 
   /// Returns true for compatible visible evidence, false for a recognized
   /// difference, or null when the supported observations are insufficient.
+  ///
+  /// [diagnostic] describes the loaded definition. [uid] identifies its
+  /// intended GUI domain. [configuration] supplies the canonical on-disk
+  /// definition and its pathname, when available.
   ///
   /// launchctl does not escape argument newlines, so even exact printed
   /// arguments do not attest the underlying argument vector or definition.
@@ -137,6 +178,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
       _matches_visible_defaults(diagnostic),
     ];
 
+    // Report incompatibility only after all required comparisons have
+    // interpretable evidence. An unknown comparison takes precedence.
     if (checks.contains(null)) {
       return null;
     }
@@ -158,6 +201,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
           return false;
         }
       } else if (_coalition_blocks.contains(name)) {
+        // Coalition entries are scoped to their nested runtime record. Only
+        // the observed coalition fields may be ignored as runtime detail.
         final block = diagnostic.block(name);
         final observed = block == null ? null : _read_entries(block, ' = ');
         if (observed == null ||
@@ -173,6 +218,9 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Accepts only known scalar fields with intact printed values.
+  ///
+  /// Leading or trailing whitespace would change the observed value.
+  /// An empty `properties` value is part of the supported native format.
   static bool _is_supported_scalar(String name, String? value) {
     if (value == null || value.trim() != value) {
       return false;
@@ -194,6 +242,9 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     final state = diagnostic.scalar('state');
     final count = diagnostic.scalar('active count');
     final pid = diagnostic.scalar('pid');
+
+    // Check decimal spelling and integer range before comparing process
+    // state. A PID may be absent, and zero can describe an inactive service.
     if (state == null ||
         count == null ||
         !_decimal.hasMatch(count) ||
@@ -211,6 +262,9 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Requires the loaded pathname, type, program and printed argument order.
+  ///
+  /// The program and its first argument are both reported by launchctl.
+  /// Each must independently match the canonical executable.
   static bool? _matches_identity(
     MacOsLaunchctlServiceDiagnostic diagnostic,
     String expected_path,
@@ -244,6 +298,9 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Confirms agreement between the target UID and reported session fields.
+  ///
+  /// A disagreement within the printed session fields is ambiguous.
+  /// A consistent GUI domain for another UID is incompatible.
   static bool? _matches_domain(
     MacOsLaunchctlServiceDiagnostic diagnostic,
     int uid,
@@ -262,6 +319,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Compares the explicit native umask, which launchctl renders in octal.
+  ///
+  /// launchctl can omit an unset mask, leaving its value unknown.
   static bool? _matches_mask(String? mask) {
     if (mask == null || !_octal_mask.hasMatch(mask)) {
       return null;
@@ -270,7 +329,9 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
         MacOsLaunchAgentConfiguration.creation_mask;
   }
 
-  /// Checks inferred program and login policy, rejecting known restart sources.
+  /// Checks inferred program, login startup and other supported properties.
+  ///
+  /// Duplicate or unrecognized properties leave the comparison unknown.
   static bool? _matches_properties(
     String? properties,
     MacOsLaunchAgentConfiguration expected,
@@ -296,6 +357,13 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Compares observed job, default and inherited environment configuration.
+  ///
+  /// Keep the scopes separate because an explicit job override can affect
+  /// execution even when the native defaults still match.
+  ///
+  /// The assumed default `PATH` and optional inherited `SSH_AUTH_SOCK` come
+  /// from the development fixtures. Native acceptance in 7E.3F must verify
+  /// these assumptions across supported macOS versions and user environments.
   static bool? _matches_environment(
     MacOsLaunchctlServiceDiagnostic diagnostic,
   ) {
@@ -342,13 +410,18 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     return entries;
   }
 
-  /// Checks whether observed variables differ from the expected environment.
+  /// Checks for unexpected keys or values among the observed variables.
+  ///
+  /// The caller checks missing expected entries separately.
   static bool _differs_from_environment(
     Map<String, String> observed,
     Map<String, String> expected,
   ) => observed.entries.any((entry) => expected[entry.key] != entry.value);
 
-  /// Keeps direct block entries separate and rejects duplicate or nested keys.
+  /// Reads direct entries using the caller's native [separator].
+  ///
+  /// Coalition records use ` = ` and environment records use ` => `.
+  /// Returns null on malformed, nested or duplicate entries.
   static Map<String, String>? _read_entries(
     List<String> lines,
     String separator,
@@ -370,6 +443,10 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
   }
 
   /// Rejects visible overrides of known settings and extra activation sources.
+  ///
+  /// A populated activation block identifies an extra source. An empty block
+  /// has insufficient evidence to interpret. Native defaults are compared
+  /// when they appear in the diagnostic.
   static bool? _matches_visible_defaults(
     MacOsLaunchctlServiceDiagnostic diagnostic,
   ) {

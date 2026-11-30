@@ -327,9 +327,9 @@ final class DarwinLStat {
   ///
   /// Throws [UnsupportedError] outside macOS.
   ///
-  /// Fails during initialization when a required native symbol
-  /// cannot be resolved. Such failure must not silently produce
-  /// incomplete filesystem observations.
+  /// Resolves the regular metadata and errno bindings at construction.
+  /// The extended metadata bindings resolve on first use. A failed
+  /// symbol lookup propagates to the caller.
   DarwinLStat() {
     if (!Platform.isMacOS) {
       throw UnsupportedError('DarwinLStat requires macOS.');
@@ -388,11 +388,12 @@ final class DarwinLStat {
     ),
   );
 
-  /// Inspects the entry referenced by an open [descriptor] using fstatx_np.
+  /// Inspects the entry referenced by an open [descriptor] using `fstatx_np`.
   ///
   /// [path] is used for diagnostics only. The caller retains responsibility
   /// for the descriptor and must keep it open throughout the read.
   /// Throws [FileSystemException] when metadata or ACL presence is unavailable.
+  /// The returned snapshot belongs to Dart and can outlive the descriptor.
   ///
   /// Example:
   /// ```dart
@@ -414,7 +415,10 @@ final class DarwinLStat {
     ),
   );
 
-  /// Reads native metadata and queries the ACL property of its file security.
+  /// Uses [read_stat] to populate an owned native file security result.
+  ///
+  /// Queries ACL presence from that result and frees it before returning.
+  /// [path] labels native failures for both pathname and descriptor reads.
   DarwinSecuritySnapshot _inspect_security(
     String path,
     DarwinStatSnapshot Function(Pointer<Void>) read_stat,
@@ -427,6 +431,8 @@ final class DarwinLStat {
       final metadata = read_stat(security);
       final has_acl = calloc<Int>();
       try {
+        // Query property presence on the existing filesec_t. This keeps
+        // ACL evidence tied to the entry inspected by the stat call.
         if (_filesec_query(security, _filesec_acl, has_acl) != 0) {
           throw _native_error('filesec_query_property', path);
         }
@@ -469,6 +475,8 @@ final class DarwinLStat {
   }
 
   /// Copies the native metadata returned by [read_stat] into Dart values.
+  ///
+  /// [operation] names the failed native call in error diagnostics.
   DarwinStatSnapshot _inspect_stat(
     String path,
     String operation,
@@ -559,7 +567,9 @@ _LstatExtendedDart _lookup_lstat_extended() {
   }
 }
 
-/// C ABI for fstatx_np(int, struct stat *, filesec_t) from sys/stat.h.
+/// C ABI for `fstatx_np(int, struct stat *, filesec_t)` from `sys/stat.h`.
+///
+/// The opaque `filesec_t` is allocated by `filesec_init` before the call.
 typedef _FstatExtendedNative = Int Function(
   Int,
   Pointer<_DarwinStat>,
@@ -575,8 +585,8 @@ typedef _FstatExtendedDart = int Function(
 
 /// Resolves the extended stat symbol for the 64-bit inode layout.
 ///
-/// The arm64 SDK export is unsuffixed. The suffixed export supports the
-/// 64-bit inode ABI on x86_64.
+/// The arm64 SDK exports `fstatx_np`. The suffixed `fstatx_np$INODE64`
+/// symbol provides the 64-bit inode ABI on x86_64.
 _FstatExtendedDart _lookup_fstat_extended() {
   final library = DynamicLibrary.process();
   try {

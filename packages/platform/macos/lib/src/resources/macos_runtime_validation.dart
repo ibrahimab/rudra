@@ -88,7 +88,8 @@ abstract final class MacOsRuntimeValidation {
   ///
   /// The directory identity must still match [previous_directory]. The
   /// descriptor must match the validated [path] and any [previous_lock].
-  /// The caller retains the descriptor and must release it on failure.
+  /// [uid] is the required owner of both resources. The caller retains the
+  /// descriptor and must release it on failure.
   static Future<void> require_acquired_runtime_lock({
     required String directory,
     required String path,
@@ -118,10 +119,13 @@ abstract final class MacOsRuntimeValidation {
 
   /// Validates a held private ownership [descriptor] against [path].
   ///
-  /// Both observations must meet the lock security policy and identify
-  /// the same filesystem entry. When [previous] was observed before native
-  /// acquisition, it must identify that entry too. The caller retains
-  /// responsibility for descriptor disposal.
+  /// Both observations must identify the same device and inode, and describe
+  /// a regular, singly linked, ACL-free 0600 file owned by [uid].
+  /// If [previous] is supplied, it must identify that entry too.
+  ///
+  /// Throws [FileSystemException] if a read fails, a resource fails the policy
+  /// or identities differ. The checks are point-in-time observations.
+  /// The caller retains responsibility for descriptor disposal.
   static void require_acquired_lock({
     required String path,
     required int uid,
@@ -142,6 +146,8 @@ abstract final class MacOsRuntimeValidation {
       );
     }
 
+    // Agreement between pathname reads only establishes what the pathname
+    // referred to at those times. Read the descriptor to verify what opened.
     final security = DarwinLStat().inspect_descriptor_security(
       descriptor,
       path: path,
@@ -156,6 +162,8 @@ abstract final class MacOsRuntimeValidation {
   }
 
   /// Applies the same private lock policy to pathname and descriptor reads.
+  ///
+  /// [source] distinguishes failures on opened entries from pathname failures.
   static DarwinStatSnapshot _validate_lock(
     DarwinSecuritySnapshot security,
     String path,

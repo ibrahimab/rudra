@@ -43,12 +43,16 @@ final class MacOsHostExecutionProbe {
   /// Returns true when the native lock cannot be exclusively acquired
   /// because another owner retains it.
   ///
-  /// Returns false when the validated lock is absent or temporary
-  /// exclusive acquisition succeeds and disposal completes.
+  /// Returns false when the validated lock is absent or a temporary
+  /// acquisition passes validation and its release completes. Validation
+  /// rechecks the runtime directory and compares the opened descriptor
+  /// with the lock entry observed before and after acquisition.
   ///
   /// Does not create, unlink or repair host ownership resources.
   ///
   /// Unsafe runtime resources and native failures propagate.
+  /// [OwnershipDisposalException] preserves simultaneous validation and
+  /// release failures.
   ///
   /// The returned observation cannot exclude a subsequent competing
   /// foreground host acquisition.

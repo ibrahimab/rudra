@@ -27,6 +27,9 @@ typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
 final class ServiceOperationDisposalException
     extends OwnershipDisposalException {
   /// Creates a combined failure from operation and disposal evidence.
+  ///
+  /// [operation_error] and [operation_stack] describe the earlier failure.
+  /// [disposal_error] and [disposal_stack] describe this scope's release.
   const ServiceOperationDisposalException({
     required super.operation_error,
     required super.operation_stack,
@@ -108,6 +111,8 @@ final class ServiceOperationLifetime {
 
     final lease = await _acquisitions[index]();
 
+    // Preserve the service exception type when shared rollback reports
+    // both the inner failure and this scope's failed release.
     final result = await run_with_ownership_rollback(
       lease,
       () => _run_at(index + 1, operation),

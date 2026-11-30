@@ -50,8 +50,9 @@ final class MacOsCoordinatedHostOwnershipProvider
   /// Returns a lease retaining both machine-wide shared ownership
   /// and exclusive per-user ownership.
   ///
-  /// If per-user acquisition fails, the previously acquired machine-wide
-  /// lease is released before the failure propagates.
+  /// If per-user acquisition fails, attempts to release the machine-wide
+  /// lease before propagating the failure. If release also fails,
+  /// [OwnershipDisposalException] retains both errors and their stacks.
   ///
   /// Native contention and acquisition failures propagate.
   @override

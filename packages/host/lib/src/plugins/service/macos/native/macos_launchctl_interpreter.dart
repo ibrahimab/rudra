@@ -93,6 +93,8 @@ abstract final class MacOsLaunchctlInterpreter {
       return unknown_registration;
     }
 
+    // Keep block parsing separate from interpretation so nested runtime
+    // entries cannot supply top-level service evidence.
     final diagnostic = MacOsLaunchctlServiceDiagnostic.read(
       lines.sublist(1, lines.length - 1),
     );
@@ -302,6 +304,8 @@ abstract final class MacOsLaunchctlInterpreter {
       return null;
     }
 
+    // Drop the final line terminator while preserving indentation and
+    // whitespace within the diagnostic, including printed argument text.
     final lines = output.split('\n');
     if (lines.last.isEmpty) {
       lines.removeLast();

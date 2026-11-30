@@ -27,8 +27,14 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
 
   /// Acquires the retained lock in the effective user's private directory.
   ///
+  /// Validates the runtime directory before and after open. The descriptor
+  /// must identify the validated lock pathname and any previously observed
+  /// lock entry before the lease can be returned.
+  ///
   /// Throws [HostAlreadyOwnedException] when another instance holds it.
   /// Unsafe runtime resources and native acquisition failures propagate.
+  /// If validation and rollback both fail, [OwnershipDisposalException]
+  /// carries both errors.
   ///
   /// The returned lease owns the acquired native descriptor until release.
   @override
@@ -50,8 +56,8 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
       uid: uid,
     );
 
-    // Darwin acquires exclusive ownership atomically during open
-    // and rejects symbolic links at the final path component.
+    // Darwin locks atomically during open. Require an existing entry when the
+    // first inspection found a lock, so opening cannot recreate it.
     final native = DarwinFlock();
 
     final descriptor = native.try_acquire(

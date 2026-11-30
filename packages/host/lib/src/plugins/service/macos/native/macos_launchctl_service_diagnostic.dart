@@ -18,18 +18,26 @@ typedef _DiagnosticField = ({String? scalar, List<String>? block});
 /// print(diagnostic?.scalar('state'));
 /// ```
 final class MacOsLaunchctlServiceDiagnostic {
+  /// Holds the parsed fields, including any repeated observations.
   MacOsLaunchctlServiceDiagnostic._(this._fields);
 
+  /// Groups observations by top-level field name without discarding duplicates.
   final Map<String, List<_DiagnosticField>> _fields;
 
+  /// Captures the field name and printed value after one leading tab.
   static final _top_level_field = RegExp(r'^\t([a-z][a-z0-9 ()/-]*) = (.*)$');
+
+  /// Captures a nested key and value separated by an observed assignment form.
   static final _nested_entry = RegExp(r'^(.+?) (?:=|=>) (.*)$');
+
+  /// Recognizes the observed bare descriptor record inside a socket block.
   static final _socket_descriptor = RegExp(r'^[0-9]+ \(no bytes to read\)$');
 
-  /// Reads the interior of a service diagnostic after its outer bounds match.
+  /// Reads [body] after the caller validates the service's outer boundaries.
   ///
-  /// Returns null for misplaced lines, unclosed blocks, or unsupported
-  /// indentation. Keeps duplicates so consumers can detect ambiguity.
+  /// Returns null for misplaced lines, unclosed blocks, unsupported
+  /// indentation or duplicate nested keys. Repeated top-level fields are
+  /// preserved so consumers can assess their own evidence independently.
   static MacOsLaunchctlServiceDiagnostic? read(List<String> body) {
     final fields = <String, List<_DiagnosticField>>{};
     for (var index = 0; index < body.length; index++) {
@@ -77,7 +85,7 @@ final class MacOsLaunchctlServiceDiagnostic {
   /// Returns a unique block body, or null if absent, ambiguous or a scalar.
   List<String>? block(String name) => _unique(name)?.block;
 
-  /// Reads arguments in order, preserving their printed text.
+  /// Reads arguments in order, removing only the two structural tabs.
   List<String>? get arguments =>
       block('arguments')?.map((line) => line.substring(2)).toList();
 
@@ -87,12 +95,16 @@ final class MacOsLaunchctlServiceDiagnostic {
     return values != null && values.length == 1 ? values.single : null;
   }
 
-  /// Finds the matching close while checking indentation at every depth.
+  /// Finds the closing line for the block [name] starting at index [open].
   ///
   /// Arguments are printed as raw lines and may contain brace characters.
-  /// Only the list's own indentation can close an argument block.
+  /// Only the list's own indentation can close an argument block. Structured
+  /// blocks require unique keys within each block.
   static int? _block_end(List<String> body, int open, {required String name}) {
     final arguments = name == 'arguments';
+
+    // Each set tracks keys in one open block. The number of open blocks
+    // determines the indentation required to close the innermost block.
     final entry_names = [<String>{}];
     for (var index = open + 1; index < body.length; index++) {
       final line = body[index];
@@ -142,6 +154,8 @@ final class MacOsLaunchctlServiceDiagnostic {
   }
 
   /// Checks the exact indentation of a nonempty diagnostic record.
+  ///
+  /// An extra tab or space before content would make its nesting ambiguous.
   static bool _is_content_at(String line, String indentation) =>
       line.startsWith(indentation) &&
       line.length > indentation.length &&

@@ -48,12 +48,13 @@ final class MacOsServiceOperationBusyException implements Exception {
 ///
 /// Ownership coordinates cooperating service management processes.
 ///
-/// Pathname observations before and after acquisition detect observed
-/// filesystem replacement, but do not establish the filesystem identity
-/// of the acquired native descriptor itself.
+/// After native open, acquisition revalidates the Library directory and
+/// checks the descriptor's security metadata. The descriptor and the current
+/// lock pathname must identify the same device and inode. A lock observed
+/// before acquisition must identify that entry too.
 ///
-/// Deliberate concurrent modification by the managed operating-system
-/// user remains outside this coordination guarantee.
+/// These checks describe the entries at the time of inspection. The managed
+/// operating-system user can still change pathnames concurrently.
 ///
 /// The managed host does not acquire this resource during execution.
 ///
@@ -98,8 +99,9 @@ final class MacOsServiceOperationOwnership {
   /// Throws [MacOsServiceOperationBusyException] on contention.
   /// Unsafe native resources and acquisition failures propagate.
   ///
-  /// If subsequent validation fails, the acquired descriptor is
-  /// released before the acquisition failure propagates.
+  /// If subsequent validation fails, attempts to release the descriptor
+  /// before propagating the failure. A failed release preserves both errors
+  /// in an [OwnershipDisposalException].
   Future<HostOwnershipLease> acquire() async {
     final home = await _validation.resolve_home();
 
@@ -127,9 +129,9 @@ final class MacOsServiceOperationOwnership {
 
     final native = DarwinFlock();
 
-    // Darwin acquires exclusive ownership atomically during open.
-    // Competing cooperating processes cannot acquire the same lock
-    // resource concurrently.
+    // Darwin acquires the lock atomically during open. Allow creation only
+    // when the initial inspection found no entry, so a disappeared lock
+    // cannot be silently recreated.
     final descriptor = native.try_acquire(
       path,
       mode: DarwinLockMode.exclusive,

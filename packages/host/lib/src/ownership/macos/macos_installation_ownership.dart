@@ -138,8 +138,11 @@ final class MacOsInstallationOwnership {
 
   /// Acquires and verifies the requested native coordination resource.
   ///
-  /// The trusted parent directory prevents unprivileged processes from
-  /// replacing the persistent lock file during validation and acquisition.
+  /// The trusted parent must retain its observed identity through open.
+  /// The lock descriptor and pathname must pass the same security checks
+  /// and identify the same entry before ownership can be returned.
+  ///
+  /// Post-acquisition validation failures trigger rollback.
   Future<MacOsInstallationLease> _acquire(DarwinLockMode mode) async {
     final metadata = DarwinLStat();
 
@@ -200,6 +203,7 @@ final class MacOsInstallationOwnership {
           path: lock_path,
           permissions: _lock_permissions,
         );
+        // Confirm the final mode and recheck identity after the change.
         _require_acquired_lock(
           metadata,
           descriptor: descriptor,
@@ -214,7 +218,8 @@ final class MacOsInstallationOwnership {
   /// Verifies the trusted parent of the coordination file.
   ///
   /// Rejects symbolic paths, extended ACLs and directories that
-  /// permit non-administrative resource replacement.
+  /// permit non-administrative resource replacement. Returns the native
+  /// directory identity for comparison after open.
   Future<DarwinStatSnapshot> _validate_parent(DarwinLStat native) async {
     if (!lock_path.startsWith('/') || lock_path.contains('\u0000')) {
       throw ArgumentError.value(
@@ -253,7 +258,8 @@ final class MacOsInstallationOwnership {
     }
   }
 
-  /// Checks the validated pathname against the held descriptor and [previous].
+  /// Checks the validated pathname against the held [descriptor] and
+  /// [previous] observation. Returns security-checked descriptor metadata.
   ///
   /// The exclusive creation path uses the restricted creation mode for both
   /// observations until the descriptor has been set to its final permissions.
@@ -292,6 +298,7 @@ final class MacOsInstallationOwnership {
   ///
   /// [newly_created] permits initial owner-only permissions restricted by
   /// the process umask. Existing resources must already have the final mode.
+  /// [source] distinguishes pathname and descriptor failures in diagnostics.
   DarwinStatSnapshot _validate_lock(
     DarwinSecuritySnapshot security, {
     bool newly_created = false,

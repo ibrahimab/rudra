@@ -2656,6 +2656,11 @@ a different source of evidence. Parser tests exercise normalized captures
 and malformed or incompatible variants. Intel, other macOS releases and
 end-to-end production service behavior remain unverified in this slice.
 
+The default `PATH` and inherited environment assumptions, including the
+optional launchd-provided `SSH_AUTH_SOCK`, reflect the development fixtures.
+Native acceptance in 7E.3F must verify these assumptions across supported
+macOS versions and user environments.
+
 **Implementation verification.** The focused host and Darwin suites passed,
 including the 41 registration compatibility cases. Dart formatting, static
 analysis, `./rudra verify all` and `git diff --check` passed. Workspace

@@ -107,6 +107,8 @@ enum DarwinLockFilePolicy {
 ///
 /// Callers remain responsible for validating the resource location,
 /// ownership, permissions and filesystem type before acquisition.
+/// A caller that needs to establish the acquired entry's identity must
+/// compare metadata from the open descriptor and the validated pathname.
 ///
 /// Example:
 /// ```dart
@@ -148,7 +150,7 @@ final class DarwinFlock {
   /// Native descriptor disposal.
   late final _CloseDart _close;
 
-  /// Sets the POSIX mode of an opened file using Darwin's mode_t (uint16_t).
+  /// Binds Darwin's `fchmod`, whose `mode_t` argument is a `uint16_t`.
   late final _fchmod = DynamicLibrary.process()
       .lookupFunction<Int Function(Int, Uint16), int Function(int, int)>(
         'fchmod',
@@ -249,6 +251,9 @@ final class DarwinFlock {
   ///
   /// [path] is used for diagnostics only. The caller must own the descriptor
   /// and authorize the permission change before calling this method.
+  ///
+  /// Throws [FileSystemException] with the native errno on failure.
+  /// Descriptor ownership remains with the caller.
   void set_permissions({
     required int descriptor,
     required String path,
