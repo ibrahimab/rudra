@@ -9,6 +9,12 @@ abstract final class MacOsResourceLayout {
   /// Machine-wide data directory, provisioned by an administrator.
   static const data_directory = '/Library/Application Support/Rudra';
 
+  /// Filename of the machine-wide workflow persistence database.
+  static const database_name = 'rudra.sqlite';
+
+  /// Absolute production location of the shared SQLite database.
+  static const database_path = '$data_directory/$database_name';
+
   /// Persistent machine-wide coordination file shared by host execution
   /// and administrator-controlled installation.
   ///

@@ -28,13 +28,21 @@ void main() {
     group = ownership.gid;
   });
 
-  Future<File> validate({int? administrator, Set<int>? groups}) =>
-      validate_macos_storage(
-        data_directory: data,
-        administrator_uid: administrator ?? uid,
-        resolve_groups: () async => groups ?? {group},
-      );
-
+  /// Validates isolated shared storage using explicit native authorization.
+  ///
+  /// [administrator] optionally substitutes the expected resource owner.
+  /// [groups] optionally substitutes the current user's memberships.
+  /// [authorized_gid] optionally substitutes the independently expected group.
+  Future<File> validate({
+    int? administrator,
+    Set<int>? groups,
+    int? authorized_gid,
+  }) => validate_macos_storage(
+    data_directory: data,
+    administrator_uid: administrator ?? uid,
+    authorized_gid: authorized_gid ?? group,
+    resolve_groups: () async => groups ?? {group},
+  );
   test(
     'accepts provisioned storage and leaves missing auxiliary files absent',
     () async {

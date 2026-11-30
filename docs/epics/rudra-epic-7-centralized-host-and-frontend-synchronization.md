@@ -1562,6 +1562,72 @@ Privileged group creation and real multi-user acceptance remain
 outstanding. Directory membership changes may require a renewed
 login session before runtime filesystem access is established.
 
+**Implemented and developer-verified:**
+`35fa55e318ff2534dbf5a5d1d3f27ebd824dc3e9`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2A.3 — Shared storage and SQLite provisioning
+
+MacOsStorageValidation defines the shared native data directory,
+runtime parent and SQLite filesystem resource requirements.
+
+Production host storage validation resolves the recognized Rudra
+authorization group independently of existing filesystem ownership.
+
+Native installation and runtime storage validation consume the
+same resource ownership, permission, type and ACL requirements.
+
+Missing resources are distinguished from native inspection failures.
+Existing incompatible resources are rejected without automatic repair.
+
+SqliteDatabaseProvisioner belongs to the SQLite persistence package.
+It establishes fresh schema-free WAL-mode databases without creating
+Rudra application tables, applying migrations or creating workflow
+history.
+
+Existing SQLite databases are inspected through their persisted
+file headers without opening SQLite connections.
+
+MacOsSharedStorageProvisioner establishes individual shared resources
+through explicit native filesystem operations.
+
+New SQLite databases are prepared inside private administrator-owned
+staging directories on the destination filesystem and published
+without replacing existing resources.
+
+Temporary staging links are removed after publication. A completed
+database resource must have exactly one hard link.
+
+MacOsSharedDirectoryInstallStep depends on establishment of the
+authorized group.
+
+MacOsSharedDatabaseInstallStep and MacOsRuntimeParentInstallStep
+depend on establishment of the shared storage directory.
+
+All contributions use the existing portable HostInstaller.
+
+Initial preflight permits absence of resources that registered
+prerequisites will establish. Native execution requires those
+prerequisites to exist.
+
+Ordinary uninstallation retains shared directories, SQLite database
+contents and auxiliary recovery resources.
+
+Native filesystem tests use isolated canonical temporary directories
+and the current process identity. SQLite provisioning tests verify
+schema-free initialization and preservation of existing database,
+WAL and SHM contents.
+
+Native mutation requires trusted administrator-controlled ancestors.
+Existing unsafe ancestors are not automatically modified.
+
+Production installer composition and machine-wide lease activation
+remain pending until the native integration slice.
+
+Real administrator and multi-user acceptance remain outstanding.
+
 **Verification:** Pending local execution.
 
 ## 7. Test architecture and acceptance checklist

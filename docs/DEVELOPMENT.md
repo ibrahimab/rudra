@@ -228,10 +228,22 @@ The supported foreground invocation uses the platform-defined resources.
 ./rudra host start --foreground
 ```
 
-Start the host after explicit administrator provisioning. Use a dedicated
-macOS group for authorized Rudra users and a local filesystem that supports
-SQLite WAL locking and shared memory. Provision the following entries without
-extended ACLs. Administrators control the ancestor directories of the layout.
+Start the host after explicit administrator provisioning. Production
+storage validation requires the dedicated local macOS group `rudra`
+with the Directory Services display name `Rudra Authorized Users`.
+
+The group must resolve consistently through the local Directory Services
+node and native system group lookup. The storage directory's existing
+group ownership does not independently establish authorization.
+
+Use a local filesystem supporting SQLite WAL locking and shared memory.
+Provision the following managed entries without extended ACLs.
+Administrators control the ancestor directories of the layout.
+
+Native shared storage provisioning requires canonical administrator-owned
+ancestors without extended ACLs or non-owner write permissions.
+Unsuitable ancestors block provisioning. Rudra does not change the
+ownership, permissions or ACLs of system ancestor directories.
 
 | Entry under `/Library/Application Support/Rudra` | Owner and group | Mode |
 | --- | --- | --- |
@@ -253,8 +265,31 @@ Provision a fresh SQLite file with `PRAGMA journal_mode = WAL` before assigning
 its final ownership and mode. Production startup checks the journal mode.
 The persistence adapter creates the application schema and its version together
 on the first open. Historical frontend and standalone development databases
-remain outside this layout. Ordinary startup reports missing or unsuitable
-provisioning and performs no service installation.
+remain outside this layout.
+
+
+The native shared storage installer creates fresh SQLite databases inside
+private staging directories on the destination filesystem. SQLite
+initialization establishes WAL mode without initializing Rudra's
+application schema.
+
+New databases are published without replacing existing destinations.
+Existing databases are inspected through their SQLite file headers,
+without opening SQLite connections or modifying workflow persistence.
+
+A valid WAL-format header does not establish database integrity or
+application schema compatibility. Runtime persistence retains
+responsibility for recovery and schema validation.
+
+Existing incompatible storage resources block provisioning rather than
+being automatically repaired.
+
+Shared storage, the database and existing SQLite auxiliary files are
+retained during ordinary uninstallation.
+
+Native provisioning contributions are implemented incrementally.
+Production installer command composition remains pending until the
+corresponding Epic 7 integration slice.
 
 Any preprovisioned WAL or SHM files must have the shared group and mode.
 SQLite creates absent auxiliary files on access using the database's permissions.

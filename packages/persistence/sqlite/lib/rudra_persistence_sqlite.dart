@@ -24,4 +24,7 @@
 /// ```
 library;
 
+export 'src/provisioning/sqlite_database_provisioner.dart'
+    show SqliteDatabaseProvisioner;
+
 export 'src/sqlite_persistence.dart';
