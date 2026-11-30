@@ -1764,7 +1764,87 @@ Production installer composition, real executable relocation,
 native library loading and administrator-level acceptance
 remain outstanding.
 
-**Verification:** Pending local execution.
+**Implemented and developer-verified:**
+`42b1ab51cda2e911dccd2c2b4785955f6b96bc43`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2D — Native installer composition and integration
+
+MacOsCoordinatedHostOwnershipProvider composes shared machine-wide
+installation coordination with exclusive per-user host ownership.
+
+Machine-wide shared ownership is acquired before per-user ownership.
+
+The combined lease implements the existing HostOwnershipLease contract.
+
+HostComposition retains its existing ownership and resource disposal
+semantics without modification.
+
+Unconfirmed application resource disposal retains both ownership
+scopes until process termination.
+
+Production host startup requires existing native coordination and
+rejects root execution.
+
+HostInstallation composes native exclusive mutation ownership with
+the existing portable HostInstaller.
+
+The application boundary retains exclusive ownership throughout
+portable preflight, resource mutation and final verification.
+
+Explicit first-use mutation may establish persistent coordination
+before managed-resource preflight.
+
+Read-only planning and verification do not create coordination
+resources or mutate managed installation resources.
+
+Native macOS composition registers all seven installation
+contributions through one portable HostInstaller.
+
+Local host installation composition selects native implementations
+without exposing platform-specific provisioning responsibilities
+to CLI consumers.
+
+The production CLI exposes explicit host plan, install, verify
+and uninstall operations.
+
+The intended operating-system user is supplied explicitly.
+
+Executable source bundles are supplied as absolute filesystem paths.
+Installation does not invoke development tooling.
+
+Native installation contention is classified through a host-level
+exception contract and mapped to the temporary conflict exit status 75.
+
+Ordinary per-user uninstallation retains machine-wide executable
+resources, authorization, workflow persistence, SQLite recovery
+resources and installation coordination.
+
+Integration tests exercise complete native installation composition
+using isolated filesystem resources, real SQLite provisioning,
+native ownership and substituted Directory Services.
+
+Coordinated lifecycle tests verify that host execution excludes
+installation and that unconfirmed communication disposal retains
+machine-wide and per-user ownership.
+
+CLI tests verify explicit argument validation, read-only planning,
+execution outcomes, final verification and contention classification.
+
+No changes to the portable SDK installation engine are introduced.
+
+Initial migration requires all hosts predating native coordination
+to be stopped.
+
+Managed service configuration remains deferred to Epic 7E.3.
+
+**Local implementation verification:** Pending local execution.
+
+**Privileged native acceptance:** Pending real administrator
+provisioning, executable relocation, native library loading and
+multi-user verification.
 
 ## 7. Test architecture and acceptance checklist
 

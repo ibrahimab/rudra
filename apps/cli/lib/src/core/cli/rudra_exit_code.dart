@@ -52,13 +52,14 @@ enum RudraExitCode {
   /// Exit 73 follows BSD EX_CANTCREAT.
   workflow_conflict(73),
 
-  /// Another host instance is running for this operating-system user.
+  /// Native ownership prevents host or installation execution.
   ///
-  /// The requested operation cannot proceed until the existing
-  /// host releases its ownership resource.
+  /// Another host may retain exclusive per-user ownership, or
+  /// incompatible machine-wide host and installation ownership
+  /// may prevent the requested operation.
   ///
-  /// Exit 75 follows BSD EX_TEMPFAIL conventions, indicating
-  /// that the operation may succeed on a subsequent attempt.
+  /// Exit 75 follows BSD EX_TEMPFAIL conventions, indicating that
+  /// the operation may succeed after existing ownership is released.
   host_conflict(75),
 
   /// A required input file, manifest, or repository resource is missing.

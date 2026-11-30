@@ -246,8 +246,14 @@ Ordinary per-user uninstallation retains the shared executable bundle.
 Removing the machine-wide executable bundle requires a separate
 explicitly authorized operation.
 
-Production installer command composition remains pending until
-the corresponding Epic 7 integration slice.
+Production installer composition exposes explicit host plan, install,
+verify and uninstall commands.
+
+The installer consumes a compiled bundle through an explicitly
+supplied absolute source path. It does not invoke development tooling.
+
+Native installation commands distinguish the administrator executing
+installation from the explicitly selected intended operating-system user.
 
 ### 3.8 Drift code generation and migrations
 
@@ -285,11 +291,63 @@ Neither command runs Git diff validation.
 
 ### Running the macOS host
 
-The supported foreground invocation uses the platform-defined resources.
+The supported foreground invocation uses explicitly provisioned
+platform-defined resources.
+
+Build the production bundle as an ordinary development user:
 
 ```bash
-./rudra host start --foreground
+./rudra build
 ```
+
+Resolve the intended user and absolute compiled bundle location:
+
+```bash
+intended_user="$(id -un)"
+bundle="$(pwd -P)/build/rudra-cli/bundle"
+```
+
+Inspect the intended installation before mutation:
+
+```bash
+sudo "$bundle/bin/rudra" host plan \
+  --user "$intended_user" \
+  --bundle "$bundle"
+```
+
+Explicitly establish the installation:
+
+```bash
+sudo "$bundle/bin/rudra" host install \
+  --user "$intended_user" \
+  --bundle "$bundle"
+```
+
+The administrator must trust the executable bundle and the identities
+controlling its source location.
+
+Verify the installed resource structure:
+
+```bash
+sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
+  host verify --user "$intended_user"
+```
+
+A supplied source bundle additionally enables byte-for-byte verification
+against the installed executable resources.
+
+Start the installed host under the intended non-root user identity:
+
+```bash
+umask 0007
+"/Library/Application Support/Rudra-bundle/bin/rudra" \
+  host start --foreground
+```
+
+Production host execution rejects the root effective identity.
+
+Normal host startup does not install resources, grant group membership,
+configure services or establish missing installation coordination.
 
 Start the host after explicit administrator provisioning. Production
 storage validation requires the dedicated local macOS group `rudra`
@@ -324,12 +382,13 @@ The protected runtime parent prevents users from removing each other's private
 directories. Runtime directories and the database must be real entries at the
 configured paths. The database and lock must have a single hard link.
 
-Provision a fresh SQLite file with `PRAGMA journal_mode = WAL` before assigning
-its final ownership and mode. Production startup checks the journal mode.
+The native installer provisions a fresh SQLite file in WAL mode before
+assigning its final ownership and permissions.
+
+Production startup checks the existing journal mode.
 The persistence adapter creates the application schema and its version together
 on the first open. Historical frontend and standalone development databases
 remain outside this layout.
-
 
 The native shared storage installer creates fresh SQLite databases inside
 private staging directories on the destination filesystem. SQLite
@@ -376,12 +435,62 @@ resources and active ownership block removal.
 Runtime removal never recursively deletes directories and does not
 modify other users' runtime directories or shared persistence.
 
-Production installer composition remains responsible for ensuring
-all affected hosts are stopped before native resource mutation.
+#### Machine-wide installation coordination
 
-Native provisioning contributions are implemented incrementally.
-Production installer command composition remains pending until the
-corresponding Epic 7 integration slice.
+Production host execution acquires shared machine-wide coordination
+before acquiring exclusive per-user host ownership.
+
+Native installation and uninstallation acquire exclusive machine-wide
+coordination before portable preflight, resource mutation and final
+verification.
+
+The persistent native coordination file is located at:
+
+    /private/var/db/rudra-install.lock
+
+The file is administrator-owned, uses POSIX 0644 permissions and remains
+present across installation, uninstallation and host termination.
+
+Explicit first-use mutation may establish the coordination file before
+managed-resource preflight. Read-only planning and verification do not
+establish missing coordination resources.
+
+The host retains both ownership scopes until application, communication
+and persistence disposal have been confirmed.
+
+Unconfirmed disposal retains ownership until process termination.
+
+Machine-wide coordination is advisory and protects participating Rudra
+processes. Before migrating an existing installation, stop every host
+running a version that predates machine-wide coordination.
+
+Installation contention returns the temporary host conflict exit
+status 75.
+
+#### Per-user uninstallation
+
+Stop all running Rudra hosts before requesting native uninstallation.
+
+Inspect the intended removal:
+
+```bash
+sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
+  host plan --user "$intended_user" --uninstall
+```
+
+Explicitly remove the intended user's managed runtime resources:
+
+```bash
+sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
+  host uninstall --user "$intended_user"
+```
+
+Ordinary uninstallation retains shared executable resources,
+authorization, application persistence, SQLite recovery resources
+and machine-wide coordination infrastructure.
+
+Managed background startup and launchd service configuration remain
+separate responsibilities of Epic 7E.3.
 
 Any preprovisioned WAL or SHM files must have the shared group and mode.
 SQLite creates absent auxiliary files on access using the database's permissions.

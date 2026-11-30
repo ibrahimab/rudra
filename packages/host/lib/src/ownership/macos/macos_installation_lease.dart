@@ -1,3 +1,4 @@
+import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 /// Retains an acquired machine-wide installation coordination lock.
@@ -14,7 +15,7 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///   await lease.release();
 /// }
 /// ```
-final class MacOsInstallationLease {
+final class MacOsInstallationLease implements HostOwnershipLease {
   /// Takes ownership of an acquired native descriptor.
   ///
   /// [native] supplies descriptor disposal.
@@ -54,6 +55,7 @@ final class MacOsInstallationLease {
   /// Native disposal failures propagate.
   ///
   /// The associated lock file is never removed.
+  @override
   Future<void> release() async {
     if (_release_attempted) {
       return;

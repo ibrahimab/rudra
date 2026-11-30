@@ -67,6 +67,7 @@ RudraCli compose_product_cli({
     ..register_module(
       HostCliModule(
         run_host: run_local_host,
+        compose_installation: compose_local_host_installation,
         output: presentation,
         error_output: diagnostics,
       ),

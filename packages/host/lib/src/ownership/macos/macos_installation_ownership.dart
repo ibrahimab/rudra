@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
+import '../../install/host_installation_busy_exception.dart';
+
 import 'macos_installation_lease.dart';
 
 /// Indicates that another operation holds an incompatible native lock.
 ///
 /// Contention is reported immediately rather than blocking indefinitely.
-final class MacOsInstallationBusyException implements Exception {
+final class MacOsInstallationBusyException
+    implements HostInstallationBusyException {
   /// Describes contention at [path] for the requested [mode].
   const MacOsInstallationBusyException({
     required this.path,
@@ -82,6 +85,38 @@ final class MacOsInstallationOwnership {
   /// other users to replace the retained lock resource.
   static const _untrusted_directory_write =
       DarwinMode.group_write | DarwinMode.other_write;
+
+  /// Darwin ENOENT, identifying an absent filesystem entry.
+  static const _entry_missing = 2;
+
+  /// Inspects the persistent machine-wide coordination resource.
+  ///
+  /// Returns false when the coordination file is absent.
+  ///
+  /// Throws [FileSystemException] for unsafe native resources or
+  /// unavailable metadata.
+  ///
+  /// Does not create, acquire or modify the coordination file.
+  Future<bool> is_provisioned() async {
+    final native = DarwinLStat();
+
+    await _validate_parent(native);
+
+    try {
+      native.inspect(lock_path);
+    } on FileSystemException catch (error) {
+      // Only ENOENT establishes that a coordination entry is absent.
+      if (error.osError?.errorCode == _entry_missing) {
+        return false;
+      }
+
+      rethrow;
+    }
+
+    _validate_lock(native);
+
+    return true;
+  }
 
   /// Acquires shared ownership for native host execution.
   ///

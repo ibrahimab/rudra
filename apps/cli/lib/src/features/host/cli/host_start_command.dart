@@ -129,6 +129,12 @@ final class HostStartCommand extends Command<int> {
       );
 
       return RudraExitCode.host_conflict.value;
+    } on HostInstallationBusyException catch (error) {
+      _error_output.writeln(
+        'Rudra Host cannot start during installation: $error',
+      );
+
+      return RudraExitCode.host_conflict.value;
     } on UnsupportedError catch (error) {
       _error_output.writeln('Host unavailable: $error');
 

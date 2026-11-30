@@ -23,6 +23,15 @@ export 'src/composition/host_composition.dart';
 /// Local host execution and readiness contracts.
 export 'src/composition/local_host.dart';
 
+/// Local host installation composition.
+export 'src/composition/local_host_installation.dart';
+
+/// Coordinated host installation application.
+export 'src/install/host_installation.dart';
+
+/// Platform-independent installation contention classification.
+export 'src/install/host_installation_busy_exception.dart';
+
 /// Listener policy values accepted by host composition.
 export 'package:rudra_communication/rudra_communication.dart'
     show TransportConfiguration, TransportEndpoint, TransportRegistry;

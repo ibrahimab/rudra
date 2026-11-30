@@ -3,14 +3,12 @@ import 'package:rudra_host/rudra_host.dart';
 
 import '../../../core/cli/rudra_cli_module.dart';
 
+import 'host_installation_command.dart';
 import 'host_start_command.dart';
 
-/// Registers explicit Rudra host lifecycle commands.
+/// Registers explicit Rudra host lifecycle and installation commands.
 ///
-/// Provides the command-line integration boundary for the
-/// independently composed host application.
-///
-/// Host operations and output destinations are supplied through
+/// Host operations and presentation destinations are supplied through
 /// dependency injection at the CLI composition boundary.
 ///
 /// Example:
@@ -18,6 +16,7 @@ import 'host_start_command.dart';
 /// cli.register_module(
 ///   HostCliModule(
 ///     run_host: run_local_host,
+///     compose_installation: compose_local_host_installation,
 ///     output: output,
 ///     error_output: error_output,
 ///   ),
@@ -27,20 +26,29 @@ final class HostCliModule implements RudraCliModule {
   /// Creates a host command contribution.
   ///
   /// [run_host] supplies the configured host execution operation.
-  /// [output] receives lifecycle information.
+  /// [compose_installation] optionally contributes installation operations.
+  /// Production composition supplies the native installation factory.
+  /// Isolated lifecycle-only composition does not expose installation.
+  ///
+  /// [output] receives lifecycle and installation information.
   /// [error_output] receives execution diagnostics.
   ///
-  /// Construction retains dependencies for command registration.
+  /// Construction retains dependencies without executing operations.
   const HostCliModule({
     required HostRunOperation run_host,
+    HostInstallationFactory? compose_installation,
     required StringSink output,
     required StringSink error_output,
   }) : _run_host = run_host,
+       _compose_installation = compose_installation,
        _output = output,
        _error_output = error_output;
 
   /// Injected application-level host execution operation.
   final HostRunOperation _run_host;
+
+  /// Optional explicitly contributed installation application factory.
+  final HostInstallationFactory? _compose_installation;
 
   /// Shared destination for host command output.
   final StringSink _output;
@@ -52,43 +60,47 @@ final class HostCliModule implements RudraCliModule {
   @override
   String get module_id => 'rudra.product.host';
 
-  /// Creates the host command group and its lifecycle commands.
+  /// Creates the host command group and its configured commands.
   ///
-  /// Returns the commands contributed to the shared CLI registry.
   /// Registration constructs command objects without executing
   /// host operations or acquiring application resources.
   @override
   Iterable<Command<int>> create_commands() {
+    final compose_installation = _compose_installation;
+
     return [
       _HostCommand(
-        start_command: HostStartCommand(
-          run_host: _run_host,
-          output: _output,
-          error_output: _error_output,
-        ),
+        commands: [
+          HostStartCommand(
+            run_host: _run_host,
+            output: _output,
+            error_output: _error_output,
+          ),
+          if (compose_installation != null)
+            for (final kind in HostInstallationCommandKind.values)
+              HostInstallationCommand(
+                kind: kind,
+                compose_installation: compose_installation,
+                output: _output,
+                error_output: _error_output,
+              ),
+        ],
       ),
     ];
   }
 }
 
-/// Groups host lifecycle operations under `rudra host`.
+/// Groups host operations under the `rudra host` namespace.
 ///
-/// Provides the command namespace through which independently
-/// implemented host lifecycle actions are exposed.
-///
-/// Example:
-/// ```dart
-/// final group = _HostCommand(
-///   start_command: start_command,
-/// );
-/// ```
+/// Each contributed command owns its argument validation and presentation.
 final class _HostCommand extends Command<int> {
-  /// Creates a host command group.
+  /// Creates a host command group from the supplied [commands].
   ///
-  /// [start_command] supplies the explicit host startup action.
-  /// Command registration performs no host execution.
-  _HostCommand({required HostStartCommand start_command}) {
-    addSubcommand(start_command);
+  /// Registration performs no application execution.
+  _HostCommand({required Iterable<Command<int>> commands}) {
+    for (final command in commands) {
+      addSubcommand(command);
+    }
   }
 
   /// Top-level identifier of the host command group.
@@ -97,5 +109,5 @@ final class _HostCommand extends Command<int> {
 
   /// Description displayed by the shared CLI help system.
   @override
-  String get description => 'Manage the Rudra host lifecycle.';
+  String get description => 'Manage the Rudra host lifecycle and installation.';
 }

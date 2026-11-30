@@ -1,9 +1,10 @@
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 import '../../identity/macos/macos_identity.dart';
 import '../../lifecycle/macos/macos_host_shutdown.dart';
-import '../../ownership/macos/macos_host_ownership_provider.dart';
+import '../../ownership/macos/macos_coordinated_host_ownership_provider.dart';
 import '../../storage/macos/macos_host_storage.dart';
 import '../host_composition.dart';
 
@@ -16,6 +17,12 @@ const _target_id = 'local-macos';
 /// [transport_configuration] optionally selects the listening endpoints.
 /// Startup and disposal failures propagate to the caller.
 ///
+/// Production execution requires a non-root effective identity and
+/// an already provisioned machine-wide coordination resource.
+///
+/// Machine-wide shared ownership and exclusive per-user ownership
+/// remain acquired until application resource disposal is confirmed.
+///
 /// Example:
 /// ```dart
 /// await run_macos_host(on_ready: (owner, workflow) => print(owner));
@@ -24,9 +31,16 @@ Future<void> run_macos_host({
   required HostReadyCallback on_ready,
   TransportConfiguration? transport_configuration,
 }) async {
+  // Production host execution must retain the intended user's native
+  // filesystem identity rather than the installation administrator's.
+  if (macos_effective_uid() == 0) {
+    throw UnsupportedError(
+      'Rudra Host must run as a non-root operating-system user.',
+    );
+  }
   final composition = HostComposition(
     identity_provider: const MacOsHostIdentity(),
-    ownership_provider: const MacOsHostOwnershipProvider(),
+    ownership_provider: const MacOsCoordinatedHostOwnershipProvider(),
     resolve_database: const MacOsHostStorage().resolve,
     require_existing_wal: true,
     target_id: _target_id,
