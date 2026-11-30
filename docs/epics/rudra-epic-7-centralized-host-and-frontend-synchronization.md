@@ -2132,6 +2132,67 @@ or activates a native service.
 
 **Concrete service management:** Deferred to 7E.3B.3.
 
+#### 7E.3B.2C — LaunchAgent configuration responsibility separation
+
+The LaunchAgent configuration store retains its existing public
+constructor and configuration operations.
+
+Native directory validation, configuration inspection and
+configuration mutation are separated into independently
+constructible collaborators.
+
+MacOsLaunchAgentDirectoryValidation owns the managed native
+identity, home directory resolution, filesystem boundary
+validation and protective ACL policy.
+
+MacOsLaunchAgentConfigurationInspector owns read-only
+configuration observations, native file metadata validation,
+canonical content recognition and resource consistency comparisons.
+
+MacOsLaunchAgentConfigurationWriter owns explicit directory
+creation, private configuration preparation, guarded publication,
+configuration replacement and removal.
+
+The writer consumes the inspector for validation and subsequent
+verification rather than duplicating filesystem security checks.
+
+The store constructs its collaborators using one shared native
+identity and directory validation capability.
+
+Configuration operations remain independent of native service
+registration, activation policy and process execution.
+
+The public configuration observation and conflict exception
+remain available through the existing configuration store import.
+
+The internal configuration snapshot retains the native identities
+required for resource consistency validation.
+
+Directory absence is revalidated immediately before directory
+creation. Configuration observations are revalidated before
+preparing private staging resources and again before publication.
+
+Existing ownership, permission, ACL and canonical content
+requirements remain in force.
+
+The existing configuration store tests remain unchanged.
+Independent directory validation, inspector and writer tests
+exercise the extracted responsibilities.
+
+Failure-path tests verify that stale observations prevent mutation
+and that unsuccessful publication preserves independently
+established configuration while removing private staging resources.
+
+No additional dependencies, native bindings, SDK contracts or
+service lifecycle operations are introduced.
+
+Cross-process service operation serialization remains the
+responsibility of the consuming service manager.
+
+**Implementation verification:** Pending local verification.
+
+**Concrete service management:** Deferred to 7E.3B.3.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.
