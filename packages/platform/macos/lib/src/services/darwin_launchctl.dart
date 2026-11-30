@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import '../identity/darwin_directory_services.dart';
@@ -245,22 +246,67 @@ final class DarwinLaunchctl {
   }
 }
 
-/// Executes [executable] with explicit native [arguments].
+/// Maximum execution time permitted for one native launchctl command.
+const _native_command_timeout = Duration(seconds: 15);
+
+/// Executes native [executable] with explicit [arguments].
 ///
 /// Returns the completed process result without interpreting its
 /// exit status or diagnostic output.
 ///
 /// Throws [UnsupportedError] outside macOS.
-/// Native process execution failures propagate to the caller.
-Future<ProcessResult> _run_native(String executable, List<String> arguments) {
+///
+/// If the command exceeds its execution deadline, terminates only
+/// the launchctl subprocess and waits for its disposal.
+///
+/// A timed-out mutating command may already have modified native
+/// service resources. No rollback or repeated command is attempted.
+///
+/// Native process creation, execution and disposal failures propagate.
+Future<ProcessResult> _run_native(
+  String executable,
+  List<String> arguments,
+) async {
   if (!Platform.isMacOS) {
     throw UnsupportedError('Darwin launchctl requires macOS.');
   }
 
-  return Process.run(
+  final process = await Process.start(
     executable,
     arguments,
     runInShell: false,
     environment: const {'LC_ALL': 'C'},
   );
+
+  // Drain both streams concurrently so native command execution
+  // cannot block on an unread diagnostic pipe.
+  final completion = Future.wait<Object>([
+    process.exitCode,
+    process.stdout.transform(systemEncoding.decoder).join(),
+    process.stderr.transform(systemEncoding.decoder).join(),
+  ]);
+
+  try {
+    final result = await completion.timeout(_native_command_timeout);
+
+    return ProcessResult(
+      process.pid,
+      result[0] as int,
+      result[1] as String,
+      result[2] as String,
+    );
+  } on TimeoutException {
+    // This Process instance identifies launchctl, not the service
+    // process whose lifecycle launchctl may have requested.
+    process.kill(ProcessSignal.sigkill);
+
+    await completion;
+
+    throw ProcessException(
+      executable,
+      arguments,
+      'Native command exceeded its execution deadline. '
+      'Native service changes may have partially completed.',
+    );
+  }
 }

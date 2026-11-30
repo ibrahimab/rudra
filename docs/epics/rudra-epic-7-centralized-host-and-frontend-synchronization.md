@@ -2245,9 +2245,280 @@ contracts or production composition changes are introduced.
 
 **Implementation verification:** Pending local verification.
 
-**Native service observations:** Deferred to 7E.3B.3B.
+#### 7E.3B.3B — Native service observation and interpretation
 
-**Service operation ownership:** Deferred to 7E.3B.3C.
+Native service observation separates configuration installation,
+native registration, activation policy and managed process execution.
+
+MacOsLaunchctlInterpreter recognizes explicitly supported native
+diagnostic representations. Native diagnostic output is not a stable
+programmatic API.
+
+Successful command execution alone does not establish managed
+registration identity or managed process execution.
+
+Service absence requires a recognized service-not-found diagnostic
+for the intended native identity and service label within a previously
+confirmed graphical login domain.
+
+Arbitrary native failures and unavailable graphical domains remain
+unknown rather than establishing absence or inactivity.
+
+Managed execution requires consistent running state, active count
+and positive native process identifier evidence.
+
+Managed inactivity requires recognized inactive state and compatible
+process identifier evidence, or confirmed registration absence.
+
+Native registration matching considers the expected configuration
+pathname, service type, executable, arguments and supported
+activation properties.
+
+Incompatible and unrecognized registrations must not authorize
+service mutation.
+
+Native activation policy interpretation recognizes supported
+descriptive and historical boolean override representations.
+An absent override establishes default enablement only when the
+complete supported representation and canonical default are known.
+
+MacOsServiceObserver combines independent configuration and native
+observations without treating them as an atomic operating-system
+snapshot.
+
+MacOsServiceCommands performs explicit native mutations and preserves
+original unsuccessful native results through MacOsLaunchctlFailure.
+
+Native launchctl subprocess execution has an explicit deadline.
+A timeout terminates the launchctl subprocess, not the managed
+service process, and propagates a potentially partial native failure.
+Native subprocess disposal must complete before ownership is released.
+
+The supported diagnostic representations require native acceptance
+verification on the supported macOS versions.
+
+**Implementation verification:** Pending local verification.
+
+#### 7E.3B.3C — Cross-process service operation ownership
+
+ServiceOperationLifetime retains ordered ownership scopes around
+complete service operations.
+
+Ownership acquisition precedes initial native observation.
+Ownership disposal follows final verification and also occurs
+after unsuccessful acquisition or operation execution.
+
+Previously acquired resources are disposed of in reverse order.
+Simultaneous operation and disposal failures retain both original
+failure objects and stack traces.
+
+Native service operation ownership uses a persistent exclusive
+Darwin lock located at:
+
+`<resolved-home>/Library/.rudra-service.lock`
+
+The user Library boundary and lock metadata are validated using
+the existing native configuration and runtime security capabilities.
+
+The service operation lock is independent of the runtime directory
+and host execution ownership lock.
+
+The persistent lock entry is retained following ownership disposal.
+Cooperating processes must not unlink or replace the coordination
+resource.
+
+Production service mutations acquire ownership in the following
+order:
+
+1. Shared machine-wide installation coordination.
+2. Exclusive per-user service operation ownership.
+3. Temporary host execution ownership probing when required.
+
+The temporary host ownership probe releases any acquired descriptor
+before native registration or activation.
+
+The service manager never retains exclusive host execution ownership
+while requesting managed process startup or shutdown.
+
+The managed host continues acquiring shared machine-wide coordination
+followed by exclusive per-user host execution ownership.
+
+Administrator installation retains exclusive machine-wide coordination
+and is therefore excluded while a service mutation is executing.
+
+Service inspection remains read-only and does not acquire mutation
+ownership.
+
+Service mutation requires previously provisioned machine-wide
+installation coordination. No application provisioning or privilege
+escalation is performed implicitly.
+
+The native service lock remains outside the private runtime directory
+so its persistent presence does not invalidate existing runtime
+uninstallation requirements.
+
+A temporary host ownership observation cannot prevent an independent
+foreground host from acquiring ownership after the observation.
+The existing host ownership provider remains authoritative for
+exclusive application execution.
+
+Cross-process tests exercise actual Darwin ownership, contention,
+process termination, independent host admission and reacquisition.
+
+**Implementation verification:** Pending local verification.
+
+#### 7E.3B.3D — Managed startup and shutdown pipelines
+
+Managed startup uses immutable operation-specific evidence and an
+explicitly ordered lifecycle:
+
+- Native startup prerequisite validation and registration.
+- Explicit activation when required.
+- Bounded managed execution verification.
+
+Startup requires compatible installed configuration, known native
+activation permission and recognizable native registration and
+execution conditions.
+
+When activation is necessary, the installed production executable
+bundle is validated and competing exclusive host execution ownership
+is inspected.
+
+Native registration may initiate execution through RunAtLoad.
+A successful bootstrap of an automatic-start definition is followed
+by execution verification rather than an additional kickstart.
+
+Existing inactive registrations may receive an explicit kickstart.
+Native activation never requests forced replacement.
+
+Failed or unconfirmed activation is not retried automatically.
+
+Managed shutdown uses an independent immutable operation context
+and an explicitly ordered lifecycle:
+
+- Graceful native SIGTERM request when execution is confirmed.
+- Bounded managed termination verification.
+
+Shutdown targets only a recognizable managed native registration.
+An unregistered or inactive service requires no termination request.
+
+Shutdown preserves installed configuration, native registration
+and activation policy.
+
+Independently started foreground hosts must remain unaffected.
+
+Failed graceful termination is not followed by forced termination,
+implicit unregistration or another mutation attempt.
+
+Lifecycle verification performs bounded read-only observations.
+Native process execution does not establish authenticated application
+readiness.
+
+**Implementation verification:** Pending local verification.
+
+#### 7E.3B.3E — Configuration and activation policy operations
+
+Configuration installation, configuration removal, native activation
+policy and automatic login startup have separate typed lifecycles.
+
+Installation establishes canonical configuration without requesting
+native registration, activation or automatic login startup.
+
+Existing compatible configuration and explicitly configured native
+activation policies are preserved.
+
+A new configuration requires confirmed native registration absence.
+
+Uninstallation requires confirmed managed inactivity. A recognized
+inactive native registration may be retired before configuration
+removal.
+
+Uninstallation never implicitly terminates an executing service.
+
+Native enablement and disablement require compatible installed
+configuration and recognizable activation policy observations.
+
+An actual activation policy change additionally requires a safe
+native registration condition.
+
+Enablement and disablement do not implicitly start or terminate
+managed execution.
+
+Automatic login startup modification requires compatible installed
+configuration.
+
+An already satisfied login startup policy requires no native
+registration or configuration mutation.
+
+An actual login startup configuration change requires confirmed
+managed inactivity.
+
+A recognized inactive native registration is retired before replacing
+its configuration so launchd cannot retain a stale loaded definition.
+
+Automatic login startup modification does not implicitly terminate,
+activate, enable or disable the managed service.
+
+Every operation confirms its explicitly requested outcome.
+
+Native failures preserve partial changes. No implicit rollback or
+repeated mutating operation is introduced.
+
+**Implementation verification:** Pending local verification.
+
+#### 7E.3B.3F — Native service manager composition and plugin registration
+
+MacOsHostServiceManager implements the complete portable
+HostServiceManager contract.
+
+Public orchestration methods define independently typed lifecycle
+step sequences.
+
+ServiceOperationRunner executes lifecycle responsibilities.
+ServiceOperationLifetime establishes and disposes native ownership.
+
+Native observation, diagnostic interpretation, mutation, startup
+prerequisites, inactive registration retirement and bounded lifecycle
+verification remain independently composed responsibilities.
+
+Operation contexts retain immutable observations, explicit requested
+policy values and actual native command results.
+
+Universal mutable lifecycle contexts and completion flags are not
+introduced.
+
+MacOsHostServicePlugin composes the inactive native service manager
+for a trusted non-root operating-system identity.
+
+The plugin registers HostServiceManager through the existing
+HostPlatformRegistration contract.
+
+Construction and registration perform no native operations or
+resource acquisition.
+
+The native plugin is exposed through the host package for subsequent
+trusted product composition.
+
+Portable SDK contracts, existing lifecycle runner infrastructure,
+host execution, communication and persistence remain unchanged.
+
+Synthetic native command tests and disposable native configuration
+filesystem tests exercise the complete service manager without
+registering or activating actual operating-system services.
+
+The existing macOS diagnostic interpretation and the complete native
+managed service lifecycle require explicit acceptance verification.
+
+**Implementation verification:** Pending local verification.
+
+**Service installation contribution and product composition:**
+Deferred to 7E.3C.
+
+**CLI service lifecycle integration:** Deferred to 7E.3D.
+
+**Explicit executable bundle replacement:** Deferred to 7E.3E.
+
+**Native service acceptance flow and Epic 7 closure:** Deferred to 7E.3F.
 
 ## 7. Test architecture and acceptance checklist
 

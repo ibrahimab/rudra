@@ -40,3 +40,6 @@ export 'package:rudra_communication/rudra_communication.dart'
 export 'src/identity/macos/macos_identity.dart';
 export 'src/lifecycle/macos/macos_host_shutdown.dart';
 export 'src/ownership/macos/macos_host_ownership_provider.dart';
+
+/// Native service plugin available to trusted platform composition.
+export 'src/plugins/service/macos/macos_host_service_plugin.dart';
