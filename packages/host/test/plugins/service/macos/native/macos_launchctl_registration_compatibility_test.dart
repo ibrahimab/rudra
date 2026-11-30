@@ -91,11 +91,11 @@ void main() {
       _manual.replaceFirst('/usr/bin:/bin:/usr/sbin:/sbin', '/usr/bin:/bin'),
     ),
     (
-      'different inherited SSH agent and locale',
+      'different inherited SSH agent and an unrelated session variable',
       _manual.replaceFirst(
         'SSH_AUTH_SOCK => /var/run/com.apple.launchd.ABC123/Listeners',
         'SSH_AUTH_SOCK => /private/tmp/ssh-fixture/agent.5\n'
-            '\t\tLC_CTYPE => en_US.UTF-8',
+            '\t\tSESSION_EXTRA => user-specific',
       ),
     ),
     (
@@ -107,12 +107,15 @@ void main() {
       ),
     ),
     (
-      'different launchd logging rate',
-      _manual.replaceFirst('OSLogRateLimit => 64', 'OSLogRateLimit => 128'),
+      'different and repeated launchd logging values',
+      _manual.replaceFirst(
+        'OSLogRateLimit => 64',
+        'OSLogRateLimit => 64\n\t\tOSLogRateLimit => platform-specific',
+      ),
     ),
     ('no logging rate', _manual.replaceFirst('\t\tOSLogRateLimit => 64\n', '')),
     (
-      'different system memory policy',
+      'different native resource management settings',
       _manual
           .replaceFirst('jetsam priority = 40', 'jetsam priority = 30')
           .replaceFirst(
@@ -122,7 +125,53 @@ void main() {
           .replaceFirst(
             'jetsam memory limit (inactive) = (unlimited)',
             'jetsam memory limit (inactive) = 128',
-          ),
+          )
+          .replaceFirst(
+            'jetsamproperties category = daemon',
+            'jetsamproperties category = utility',
+          )
+          .replaceFirst('jetsam thread limit = 32', 'jetsam thread limit = 64')
+          .replaceFirst('cpumon = default', 'cpumon = custom')
+          .replaceFirst('sanitizer flags = 0x0', 'sanitizer flags = 0x1'),
+    ),
+    (
+      'different timing and an unfamiliar spawn profile',
+      _manual
+          .replaceFirst('minimum runtime = 10', 'minimum runtime = 71')
+          .replaceFirst('exit timeout = 5', 'exit timeout = 17')
+          .replaceFirst('spawn type = daemon (3)', 'spawn type = new (9)'),
+    ),
+    (
+      'new and repeated unrelated fields with a nested lookalike',
+      _with_fields('''
+\tNative Counter.v2 = 4
+\tNative Counter.v2 = 7
+\tresource coalition = {
+\t\tumask = 77
+\t\tfuture counters = {
+\t\t\tcounter = 1
+\t\t\tcounter = 2
+\t\t\tbare observation
+\t\t}
+\t}'''),
+    ),
+    (
+      'unfamiliar default environment entry',
+      _manual.replaceFirst(
+        '\t\tPATH',
+        '\t\tUNREVIEWED_SETTING => value\n\t\tPATH',
+      ),
+    ),
+    (
+      'explicit resource tuning',
+      _with_fields('''
+\tnice = 1
+\tresource limits = {
+\t\tmaxfiles (soft) => 128
+\t}''').replaceFirst(
+        'properties = inferred program',
+        'properties = low priority i/o | inferred program',
+      ),
     ),
   ]) {
     test('$name preserves registration compatibility', () {
@@ -249,10 +298,10 @@ void main() {
       _with_fields('\targuments = {\n\t\t$_executable\n\t}'),
     ),
     (
-      'duplicate visible environment key',
+      'duplicate job service name',
       _manual.replaceFirst(
-        '\t\tOSLogRateLimit => 64',
-        '\t\tOSLogRateLimit => 64\n\t\tOSLogRateLimit => 64',
+        '\t\tXPC_SERVICE_NAME => $_label',
+        '\t\tXPC_SERVICE_NAME => $_label\n\t\tXPC_SERVICE_NAME => $_label',
       ),
     ),
     (
@@ -260,53 +309,53 @@ void main() {
       _manual.replaceFirst('\t\tXPC_SERVICE_NAME => $_label\n', ''),
     ),
     (
-      'unreviewed inherited environment',
+      'malformed job environment entry',
       _manual.replaceFirst(
-        '\t\tSSH_AUTH_SOCK',
-        '\t\tRUDRA_FIXTURE => isolated\n\t\tSSH_AUTH_SOCK',
+        '\t\tXPC_SERVICE_NAME => $_label',
+        '\t\tXPC_SERVICE_NAME = $_label',
       ),
     ),
     (
-      'unreviewed default environment',
-      _manual.replaceFirst(
-        '\t\tPATH',
-        '\t\tUNREVIEWED_SETTING => value\n\t\tPATH',
+      'nested configuration cannot supply missing top-level evidence',
+      _with_fields('\tresource coalition = {\n\t\tumask = 7\n\t}')
+          .replaceFirst('\tumask = 7\n', ''),
+    ),
+    (
+      'unrelated unclosed block',
+      _with_fields('\tnative details = {\n\t\tstate = running'),
+    ),
+    (
+      'duplicate activation block',
+      _with_fields(
+        '\tendpoints = {\n\t\tendpoint = value\n\t}\n'
+        '\tendpoints = {\n\t\tendpoint = value\n\t}',
       ),
     ),
     (
-      'ambiguous minimum runtime',
-      _manual.replaceFirst('minimum runtime = 10', 'minimum runtime = 71'),
+      'activation block rendered as a scalar',
+      _with_fields('\tendpoints = value'),
+    ),
+    ('empty activation block', _with_fields('\tendpoints = {\n\t}')),
+    (
+      'duplicate interval',
+      _with_fields(
+        '\trun interval = 600 seconds\n\trun interval = 600 seconds',
+      ),
     ),
     (
-      'ambiguous system exit timeout',
-      _manual.replaceFirst('exit timeout = 5', 'exit timeout = 17'),
-    ),
-    (
-      'unfamiliar spawn profile',
-      _manual.replaceFirst('spawn type = daemon (3)', 'spawn type = new (9)'),
-    ),
-    (
-      'unfamiliar CPU monitor policy',
-      _manual.replaceFirst('cpumon = default', 'cpumon = custom'),
-    ),
-    (
-      'unfamiliar sanitizer settings',
-      _manual.replaceFirst('sanitizer flags = 0x0', 'sanitizer flags = 0x1'),
-    ),
-    (
-      'empty explicit resource limits block',
-      _with_fields('\tresource limits = {\n\t}'),
-    ),
-    ('unknown top-level field', _with_fields('\tunrecognized setting = value')),
-    (
-      'nested configuration lookalike',
-      _with_fields('\tresource coalition = {\n\t\tumask = 7\n\t}'),
+      'malformed property separator',
+      _manual.replaceFirst(
+        'properties = inferred program',
+        'properties = inferred program|runatload',
+      ),
     ),
     (
       'contradictory session fields',
       _manual.replaceFirst('asid = 100021', 'asid = 100022'),
     ),
     ('stopped with contradictory PID', _with_fields('\tpid = 42')),
+    ('stopped with duplicate zero PID', _with_fields('\tpid = 0\n\tpid = 0')),
+    ('stopped with PID block', _with_fields('\tpid = {\n\t}')),
     (
       'unrecognized service state',
       _manual.replaceFirst('state = not running', 'state = invented'),
@@ -378,35 +427,10 @@ void main() {
       ),
     ),
     (
-      'different process type',
-      _manual.replaceFirst(
-        'spawn type = daemon (3)',
-        'spawn type = background (5)',
-      ),
-    ),
-    (
-      'adaptive process type',
-      _manual.replaceFirst(
-        'spawn type = daemon (3)',
-        'spawn type = adaptive (6)',
-      ),
-    ),
-    (
-      'interactive process type',
-      _manual.replaceFirst(
-        'spawn type = daemon (3)',
-        'spawn type = interactive (4)',
-      ),
-    ),
-    (
-      'explicit resource limits',
-      _with_fields('\tresource limits = {\n\t\tmaxfiles (soft) => 128\n\t}'),
-    ),
-    (
       'explicit wait for debugger',
       _with_fields('\tstarted suspended = 1').replaceFirst(
         'properties = inferred program',
-        'properties = wait for debugger | inferred program',
+        'properties = wait for debugger | inferred program | unrelated flag',
       ),
     ),
     (

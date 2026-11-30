@@ -2664,7 +2664,10 @@ skipped tests. The workspace root was skipped because it has no test
 directory. The full run used the current user outside the sandbox, where
 macOS resolves the existing protective ACL fixtures to `group:everyone`.
 
-##### Native registration compatibility policy review
+##### Native registration compatibility policy review (historical)
+
+The simplified policy below supersedes this review's compatibility rules.
+The native observations and verification results remain relevant evidence.
 
 | Responsibility | Compatibility rule |
 | --- | --- |
@@ -2735,6 +2738,60 @@ specific alternate values another release or machine will print.
 tests passed, along with Dart formatting, static analysis,
 `./rudra verify all` and `git diff --check`. The workspace run completed
 eight package suites with 2,063 tests passed and two skipped.
+
+##### Simplified native registration compatibility policy
+
+Rudra manages cooperating processes under a trusted operating-system
+identity. A launchctl diagnostic supplies evidence for the managed lifecycle
+operation. Canonical configuration, executable bundle and native ownership
+validation remain the strict checks on resources Rudra owns.
+
+The interpreter checks the targeted GUI registration, its configuration
+pathname, LaunchAgent type, executable, printed arguments and GUI session.
+Native process observations must have consistent state, active count and PID.
+The canonical policy requires matching RunAtLoad, no KeepAlive and an
+explicit octal umask of `007`. Recognizable additional activation or restart
+mechanisms and explicit job overrides remain incompatible. These include the
+observed timer, event, socket and Mach activation forms, lifecycle flags,
+job environment overrides, working directory and standard I/O paths.
+Authenticated application readiness is verified independently.
+
+Malformed, missing, duplicate or contradictory evidence remains unknown
+where it affects these checks. Block structure keeps nested observations
+from supplying top-level evidence. A structurally valid new field, including
+a new field inside runtime output, carries no compatibility requirement.
+Unrelated property flags are ignored. Recognizable lifecycle flags still
+require an unambiguous representation.
+
+Compatibility no longer compares native timing, process profiles, Jetsam or
+CPU resource policy, sanitizer settings, coalition fields, incidental
+runtime details, system-injected logging or graphical domain environment
+values. The job environment must still provide the expected
+`XPC_SERVICE_NAME` and is checked for noncanonical entries. Both injected and
+explicit logging entries are ignored. Resource tuning visible through
+`nice`, `resource limits` or the low-priority I/O flag is also outside this
+comparison.
+
+The reduced policy can accept an explicit override when its only evidence is
+an incidental setting or an unrecognized flag. It relies on cooperation
+under the managed identity and authorizes operations from the visible native
+evidence. Argument boundaries and the full loaded definition cannot be
+reconstructed from launchctl output. Native acceptance in 7E.3F must exercise
+the lifecycle and verify the required diagnostic evidence on supported
+macOS versions, hardware and graphical user environments.
+
+Replay of the existing native captures accepted the manual and automatic
+lifecycle observations. It also accepted the captured timeout, throttle,
+process profile, niceness and resource-limit overrides. Captured job
+environment overrides, interval activation and debugger waits remained
+incompatible. The service lifecycle regressions verify that new incidental
+fields, resource settings and inherited values preserve graceful shutdown.
+
+**Verification.** Formatting, static analysis, 149 focused tests,
+`./rudra verify all` and `git diff --check` passed. The workspace run
+completed eight package suites with 2,063 tests passed and two skipped.
+The three production interpretation files went from 999 to 799 source
+lines, including comments and whitespace.
 
 ## 7. Test architecture and acceptance checklist
 

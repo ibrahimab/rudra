@@ -108,11 +108,13 @@ abstract final class MacOsLaunchctlInterpreter {
       registered: true,
       running: execution.running,
       pid: execution.pid,
-      matches_configuration: MacOsLaunchctlRegistrationCompatibility.matches(
-        diagnostic: diagnostic,
-        uid: uid,
-        configuration: configuration,
-      ),
+      matches_configuration: execution.consistent
+          ? MacOsLaunchctlRegistrationCompatibility.matches(
+              diagnostic: diagnostic,
+              uid: uid,
+              configuration: configuration,
+            )
+          : null,
     );
   }
 
@@ -128,9 +130,10 @@ abstract final class MacOsLaunchctlInterpreter {
   /// Transitional states, duplicate observations and contradictory
   /// evidence remain unknown.
   ///
-  /// Returns the interpreted execution condition and any recognized
-  /// process identifier.
-  static ({bool? running, int? pid}) _interpret_execution(
+  /// Transitional observations can be consistent without establishing
+  /// running or stopped execution. The caller requires consistent evidence
+  /// before comparing the registration with its configuration.
+  static ({bool? running, int? pid, bool consistent}) _interpret_execution(
     MacOsLaunchctlServiceDiagnostic diagnostic,
   ) {
     final state = diagnostic.scalar('state');
@@ -143,7 +146,7 @@ abstract final class MacOsLaunchctlInterpreter {
     // A missing PID field differs from a present but ambiguous PID.
     // Duplicate or invalid PID values cannot establish inactivity.
     final has_inactive_pid_evidence =
-        !diagnostic.names.contains('pid') || pid_text == '0';
+        !diagnostic.has_field('pid') || pid_text == '0';
 
     final has_running_process =
         pid != null && active_count != null && active_count > 0;
@@ -158,7 +161,17 @@ abstract final class MacOsLaunchctlInterpreter {
       _ => null,
     };
 
-    return (running: running, pid: pid);
+    final transitional = switch (state) {
+      'spawn scheduled' || 'xpcproxy' =>
+        active_count != null && (has_inactive_pid_evidence || pid != null),
+      _ => false,
+    };
+
+    return (
+      running: running,
+      pid: pid,
+      consistent: running != null || transitional,
+    );
   }
 
   /// Interprets the native process identifier represented by [value].

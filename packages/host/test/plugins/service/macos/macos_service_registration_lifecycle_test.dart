@@ -74,9 +74,9 @@ void main() {
         'registration is incompatible',
       ),
       (
-        'timeout with ambiguous provenance',
+        'ambiguous creation mask',
         '\tproperties =',
-        '\texit timeout = 17\n\tproperties =',
+        '\tumask = 7\n\tproperties =',
         'evidence is insufficient',
       ),
     ]) {
@@ -105,7 +105,7 @@ void main() {
   }, skip: !Platform.isMacOS);
 }
 
-/// Models platform and domain variation in fields observed in native captures.
+/// Models incidental native observations, including new diagnostic fields.
 ///
 /// Native SDK documentation identifies Jetsam as system memory policy.
 /// Changing these values in a fixture exercises classification without
@@ -118,10 +118,18 @@ String _with_platform_variation(String diagnostic) => diagnostic
     .replaceFirst('\tdefault environment = {', '''
 \tinherited environment = {
 \t\tSSH_AUTH_SOCK => /private/tmp/ssh-fixture/agent.5
-\t\tLC_CTYPE => en_US.UTF-8
+\t\tSESSION_EXTRA => user-specific
 \t}
 \tdefault environment = {''')
     .replaceFirst('\tproperties =', '''
 \tjetsam priority = 30
 \tjetsam memory limit (active) = 256
+\tjetsamproperties category = utility
+\tminimum runtime = 71
+\texit timeout = 17
+\tspawn type = future (9)
+\tnative statistics = {
+\t\tstate = unrelated
+\t\tunavailable
+\t}
 \tproperties =''');

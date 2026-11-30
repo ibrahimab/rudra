@@ -139,6 +139,7 @@ $extra
 
       expect(observed.running, isFalse);
       expect(observed.pid, isNull);
+      expect(observed.matches_configuration, isTrue);
     });
 
     test('rejects running state without PID evidence', () {
@@ -147,24 +148,28 @@ $extra
       );
 
       expect(observed.running, isNull);
+      expect(observed.matches_configuration, isNull);
     });
 
     test('rejects contradictory stopped state and PID evidence', () {
       final observed = interpret(service_output(pid: '1234'));
 
       expect(observed.running, isNull);
+      expect(observed.matches_configuration, isNull);
     });
 
     test('rejects duplicate execution observations', () {
       final observed = interpret(service_output(extra: '\tstate = running'));
 
       expect(observed.running, isNull);
+      expect(observed.matches_configuration, isNull);
     });
 
     test('transitional execution state remains unknown', () {
       final observed = interpret(service_output(state: 'spawn scheduled'));
 
       expect(observed.running, isNull);
+      expect(observed.matches_configuration, isTrue);
     });
 
     test('recognizes the specific native absence diagnostic', () {
@@ -263,12 +268,12 @@ $extra
       expect(observed.matches_configuration, isFalse);
     });
 
-    test('unknown registration properties remain unconfirmed', () {
+    test('ignores a property unrelated to the known lifecycle flags', () {
       final observed = interpret(
         service_output(properties: 'inferred program | unknown property'),
       );
 
-      expect(observed.matches_configuration, isNull);
+      expect(observed.matches_configuration, isTrue);
     });
 
     test('recognizes matching automatic login startup', () {

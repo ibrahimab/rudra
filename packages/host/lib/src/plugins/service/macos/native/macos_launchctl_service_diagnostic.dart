@@ -1,8 +1,12 @@
 /// Fields from a structured `launchctl print` service diagnostic.
 ///
 /// A scalar retains its full text. A block retains its interior lines,
-/// including their native indentation. Each field has exactly one form.
-typedef _DiagnosticField = ({String? scalar, List<String>? block});
+/// including indentation, and records whether its entries are structured.
+typedef _DiagnosticField = ({
+  String? scalar,
+  List<String>? block,
+  bool structured,
+});
 
 /// Reads the shape of the tab-indented service diagnostic printed by launchd.
 ///
@@ -18,14 +22,14 @@ typedef _DiagnosticField = ({String? scalar, List<String>? block});
 /// print(diagnostic?.scalar('state'));
 /// ```
 final class MacOsLaunchctlServiceDiagnostic {
-  /// Holds the parsed fields, including any repeated observations.
+  /// Holds the parsed fields and their ambiguity markers.
   MacOsLaunchctlServiceDiagnostic._(this._fields);
 
-  /// Groups observations by top-level field name without discarding duplicates.
-  final Map<String, List<_DiagnosticField>> _fields;
+  /// Stores null for a name with multiple top-level observations.
+  final Map<String, _DiagnosticField?> _fields;
 
   /// Captures the field name and printed value after one leading tab.
-  static final _top_level_field = RegExp(r'^\t([a-z][a-z0-9 ()/-]*) = (.*)$');
+  static final _top_level_field = RegExp(r'^\t(\S.*?) = (.*)$');
 
   /// Captures a nested key and value separated by an observed assignment form.
   static final _nested_entry = RegExp(r'^(.+?) (?:=|=>) (.*)$');
@@ -35,11 +39,11 @@ final class MacOsLaunchctlServiceDiagnostic {
 
   /// Reads [body] after the caller validates the service's outer boundaries.
   ///
-  /// Returns null for misplaced lines, unclosed blocks, unsupported
-  /// indentation or duplicate nested keys. Repeated top-level fields are
-  /// preserved so consumers can assess their own evidence independently.
+  /// Returns null for misplaced lines, unclosed blocks or unsupported
+  /// indentation. Repeated fields are marked ambiguous for consumers
+  /// that require them.
   static MacOsLaunchctlServiceDiagnostic? read(List<String> body) {
-    final fields = <String, List<_DiagnosticField>>{};
+    final fields = <String, _DiagnosticField?>{};
     for (var index = 0; index < body.length; index++) {
       final line = body[index];
       if (line.isEmpty) {
@@ -57,51 +61,63 @@ final class MacOsLaunchctlServiceDiagnostic {
       }
 
       final value = match[2]!;
-      final values = fields.putIfAbsent(name, () => []);
-      if (value != '{') {
-        values.add((scalar: value, block: null));
-        continue;
-      }
+      final _DiagnosticField field;
+      if (value == '{') {
+        final closing = _block_end(body, index, name: name);
+        if (closing == null) {
+          return null;
+        }
 
-      final closing = _block_end(body, index, name: name);
-      if (closing == null) {
-        return null;
+        field = (
+          scalar: null,
+          block: body.sublist(index + 1, closing.index),
+          structured: closing.structured,
+        );
+        index = closing.index;
+      } else {
+        field = (scalar: value, block: null, structured: false);
       }
-      values.add((scalar: null, block: body.sublist(index + 1, closing)));
-      index = closing;
+      fields[name] = fields.containsKey(name) ? null : field;
     }
     return MacOsLaunchctlServiceDiagnostic._(fields);
   }
 
-  /// Names of all top-level fields found in this diagnostic.
-  Iterable<String> get names => _fields.keys;
+  /// Whether [name] appears at the top level, including ambiguous fields.
+  bool has_field(String name) => _fields.containsKey(name);
 
-  /// Whether any top-level name has more than one observation.
-  bool get has_duplicates => _fields.values.any((values) => values.length > 1);
-
-  /// Returns a unique scalar field, or null if absent, ambiguous or a block.
-  String? scalar(String name) => _unique(name)?.scalar;
+  /// Returns a unique scalar whose printed value has no surrounding padding.
+  ///
+  /// Returns null when the field is absent, ambiguous, padded or a block.
+  String? scalar(String name) {
+    final value = _fields[name]?.scalar;
+    return value?.trim() == value ? value : null;
+  }
 
   /// Returns a unique block body, or null if absent, ambiguous or a scalar.
-  List<String>? block(String name) => _unique(name)?.block;
+  List<String>? block(String name) => _fields[name]?.block;
+
+  /// Returns a unique block with recognized entries and no duplicate keys.
+  List<String>? structured_block(String name) {
+    final field = _fields[name];
+    return field?.structured == true ? field?.block : null;
+  }
 
   /// Reads arguments in order, removing only the two structural tabs.
   List<String>? get arguments =>
       block('arguments')?.map((line) => line.substring(2)).toList();
 
-  /// Returns the single observation for [name], regardless of its shape.
-  _DiagnosticField? _unique(String name) {
-    final values = _fields[name];
-    return values != null && values.length == 1 ? values.single : null;
-  }
-
-  /// Finds the closing line for the block [name] starting at index [open].
+  /// Finds the closing line and records whether entries are interpretable.
   ///
   /// Arguments are printed as raw lines and may contain brace characters.
-  /// Only the list's own indentation can close an argument block. Structured
-  /// blocks require unique keys within each block.
-  static int? _block_end(List<String> body, int open, {required String name}) {
+  /// A balanced incidental block can contain opaque records. A consumer
+  /// interpreting the entries must establish their shape and uniqueness.
+  static ({int index, bool structured})? _block_end(
+    List<String> body,
+    int open, {
+    required String name,
+  }) {
     final arguments = name == 'arguments';
+    var structured = !arguments;
 
     // Each set tracks keys in one open block. The number of open blocks
     // determines the indentation required to close the innermost block.
@@ -119,7 +135,7 @@ final class MacOsLaunchctlServiceDiagnostic {
       if (line == '$indentation}') {
         entry_names.removeLast();
         if (entry_names.isEmpty) {
-          return index;
+          return (index: index, structured: structured);
         }
         continue;
       }
@@ -133,18 +149,21 @@ final class MacOsLaunchctlServiceDiagnostic {
       }
 
       final content = line.substring(inner_indentation.length);
+      if (content == '}') {
+        return null;
+      }
       final entry = _nested_entry.firstMatch(content);
       if (entry == null) {
         // A socket's diagnostic may list file descriptors as bare records.
-        if (name == 'sockets' && _socket_descriptor.hasMatch(content)) {
-          continue;
+        if (name != 'sockets' || !_socket_descriptor.hasMatch(content)) {
+          structured = false;
         }
-        return null;
+        continue;
       }
 
       final key = entry[1]!;
       if (key.trimRight() != key || !entry_names.last.add(key)) {
-        return null;
+        structured = false;
       }
       if (entry[2] == '{') {
         entry_names.add(<String>{});
