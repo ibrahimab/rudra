@@ -1685,6 +1685,85 @@ remain pending until the native integration slice.
 Real cross-user ownership transfer and administrator-level
 acceptance remain outstanding.
 
+**Implemented and developer-verified:**
+`18a416b7c5ccc93bd479f148d2a958358682be99`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2C — Production executable bundle installation
+
+HostExecutableBundle describes an explicitly supplied existing
+production executable bundle without performing native operations.
+
+Native executable installation consumes compiled artifacts rather
+than invoking development tooling or interpreting compiler output.
+
+MacOsResourceLayout defines the machine-wide executable bundle
+and installed production executable locations.
+
+The executable bundle is established alongside, rather than inside,
+the group-writable application data directory.
+
+MacOsExecutableBundleProvisioner owns native source inspection,
+private staging, content copying, metadata assignment, verification
+and publication.
+
+The complete relative source bundle layout is retained, including
+the production executable, SQLite native library and supporting
+assets.
+
+Source artifacts and their controlling identities must be trusted
+by the installation administrator. Unsafe links, resource types,
+ownership, ACLs and permission combinations block installation.
+
+Installed executable resources use administrator ownership,
+the wheel group and normalized native permissions.
+
+Bundle preparation occurs inside a private staging directory on
+the destination filesystem.
+
+Prepared file contents and security metadata are verified before
+publication.
+
+Publication occurs within an administrator-controlled parent
+while trusted composition retains exclusive machine-wide
+installation ownership.
+
+Existing executable resources are not deliberately replaced.
+Different installed contents require a separate explicit upgrade
+operation.
+
+Repeated installation verifies source and destination resource
+layout, normalized permissions and byte-for-byte file equivalence.
+
+Source-free verification establishes installed filesystem
+structure and security metadata, not executable authenticity
+or source content equivalence.
+
+MacOsExecutableBundleInstallStep contributes the shared executable
+installation responsibility through the existing HostInstaller.
+
+Executable provisioning has no shared storage or individual user
+authorization prerequisites.
+
+Ordinary per-user uninstallation retains the machine-wide
+executable bundle and shared application persistence.
+
+Native tests use isolated temporary directories, synthetic
+executable artifacts and the current process identity.
+
+Tests verify complete layout preservation, normalized metadata,
+idempotency, incompatible resource rejection, staging cleanup
+and retained persistence.
+
+Installation does not execute supplied bundle binaries under
+administrator privileges.
+
+Production installer composition, real executable relocation,
+native library loading and administrator-level acceptance
+remain outstanding.
+
 **Verification:** Pending local execution.
 
 ## 7. Test architecture and acceptance checklist

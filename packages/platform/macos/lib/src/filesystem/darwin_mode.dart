@@ -77,11 +77,15 @@ abstract final class DarwinMode {
   /// Permission for the group to execute or traverse, equivalent to POSIX 0010.
   static const group_execute = 0x0008;
 
-  /// Permission for other users to read, equivalent to POSIX 0004.
-  static const other_read = 0x0004;
+  /// Permission for other users to execute or traverse,
+  /// equivalent to POSIX 0001.
+  static const other_execute = 0x0001;
 
   /// Permission for other users to write, equivalent to POSIX 0002.
   static const other_write = 0x0002;
+
+  /// Permission for other users to read, equivalent to POSIX 0004.
+  static const other_read = 0x0004;
 
   /// Sticky bit, equivalent to POSIX 01000.
   static const sticky = 0x0200;

@@ -186,6 +186,69 @@ The build writes the executable and SQLite native library under `build/rudra-cli
 Run the executable at `build/rudra-cli/bundle/bin/rudra` with the bundle intact. The build
 checks that production help excludes development commands.
 
+#### Native macOS executable installation
+
+Native executable installation consumes an explicitly supplied,
+already compiled production bundle. The installer does not invoke
+the compiler or discover artifacts through compiler output.
+
+The machine-wide executable bundle is installed at:
+
+    /Library/Application Support/Rudra-bundle/
+
+The production executable is located at:
+
+    /Library/Application Support/Rudra-bundle/bin/rudra
+
+Executable resources remain separate from the group-writable
+application data directory.
+
+Installed bundle directories and executable files use administrator
+ownership, the wheel group and POSIX 0755 permissions. Other regular
+bundle files use POSIX 0644 permissions.
+
+The complete relative bundle layout is retained, including bundled
+native libraries and additional supporting assets.
+
+Source artifacts and their controlling identities must be explicitly
+trusted by the administrator. Native inspection rejects symbolic links,
+multiply linked regular files, extended ACLs, special permission bits
+and non-owner write permissions.
+
+Production source ancestors must satisfy the native trusted ownership
+and canonical path requirements. Unsuitable source locations are
+rejected rather than automatically modified.
+
+New bundles are prepared in a private staging directory on the
+destination filesystem. Prepared contents and native metadata are
+verified before publication into the administrator-controlled
+destination parent.
+
+Publication requires exclusive machine-wide installation ownership.
+Existing destination resources are not deliberately replaced.
+
+Repeated installation verifies relative resource layout, normalized
+permissions and byte-for-byte file equivalence.
+
+A differing installed bundle requires a separate explicit upgrade
+operation. Automatic executable upgrades are not implemented.
+
+Verification without the original source establishes installed
+filesystem structure and security metadata only.
+
+Executable authenticity, CPU architecture compatibility and native
+library loading require separate acceptance verification.
+
+Installation does not execute supplied binaries with administrator
+privileges.
+
+Ordinary per-user uninstallation retains the shared executable bundle.
+Removing the machine-wide executable bundle requires a separate
+explicitly authorized operation.
+
+Production installer command composition remains pending until
+the corresponding Epic 7 integration slice.
+
 ### 3.8 Drift code generation and migrations
 
 Rudra uses Drift for SQLite persistence and schema evolution.

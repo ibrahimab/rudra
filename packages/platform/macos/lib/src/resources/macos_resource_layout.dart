@@ -6,8 +6,25 @@
 /// print(runtime);
 /// ```
 abstract final class MacOsResourceLayout {
+  /// Administrator-controlled macOS application support location.
+  static const application_support_directory = '/Library/Application Support';
+
   /// Machine-wide data directory, provisioned by an administrator.
-  static const data_directory = '/Library/Application Support/Rudra';
+  static const data_directory = '$application_support_directory/Rudra';
+
+  /// Name of the administrator-controlled executable bundle directory.
+  static const bundle_name = 'Rudra-bundle';
+
+  /// Machine-wide executable bundle location.
+  ///
+  /// Kept separate from group-writable application persistence.
+  static const bundle_directory = '$application_support_directory/$bundle_name';
+
+  /// Relative pathname of the compiled production executable.
+  static const executable_relative_path = 'bin/rudra';
+
+  /// Absolute pathname of the installed production executable.
+  static const executable_path = '$bundle_directory/$executable_relative_path';
 
   /// Filename of the machine-wide workflow persistence database.
   static const database_name = 'rudra.sqlite';
