@@ -1910,6 +1910,60 @@ retained locally as `build/flows/macos-host-installation-c6t3Pl/report.json`.
 
 **Real multi-user acceptance:** Outstanding.
 
+#### 7E.3A — Portable service management contracts
+
+Managed host service management is an optional platform capability
+registered through the existing HostPlatformPlugin and
+HostPlatformRegistry contracts.
+
+The SDK defines HostServiceManager and HostServiceStatus beneath
+its host service feature.
+
+Service management exposes explicit inspection, installation,
+uninstallation, startup, shutdown, activation policy and automatic
+login startup configuration.
+
+Installation, activation policy, native registration, managed process
+execution and automatic login startup configuration remain independently
+observable conditions.
+
+Unknown native observations are not represented as confirmed negative
+conditions. Incompatible installed configuration is distinguished from
+absent configuration.
+
+Native process execution does not establish application readiness.
+Authenticated application connectivity remains the responsibility of
+the existing SDK communication infrastructure.
+
+Native composition establishes the trusted managed identity and
+supplies the concrete service manager. Consumers do not provide
+native service labels, executable paths, operating-system identities
+or service-manager configuration.
+
+Concrete service plugins follow feature-first, platform-second
+organization under packages/host/lib/src/plugins/service/.
+
+The initial macOS implementation will use a per-user LaunchAgent
+with the service identifier nl.ingeniousdev.rudra.host.
+
+The managed service will execute the existing foreground host
+runtime under native process supervision. No separate daemonization
+mechanism is introduced.
+
+Automatic login startup requires explicit configuration. Automatic
+process restart remains disabled until explicitly supported.
+
+Service management must not implicitly provision application
+resources, modify workflow persistence or terminate independently
+started foreground hosts.
+
+The existing host runtime, installation orchestrator and platform
+plugin registry remain unchanged.
+
+**Implementation verification:** Pending local verification.
+
+**Native service implementation:** Deferred to 7E.3B.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.
