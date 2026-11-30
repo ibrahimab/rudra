@@ -74,18 +74,7 @@ abstract final class MacOsRuntimeValidation {
     required int uid,
   }) {
     try {
-      final resource = DarwinLStat().inspect_security(path);
-      final metadata = resource.metadata;
-
-      if (resource.has_extended_acl ||
-          metadata.uid != uid ||
-          metadata.type != DarwinFileType.regular_file ||
-          metadata.permissions != lock_permissions ||
-          metadata.links != 1) {
-        throw FileSystemException('Invalid Rudra ownership lock.', path);
-      }
-
-      return metadata;
+      return _validate_lock(DarwinLStat().inspect_security(path), path, uid);
     } on FileSystemException catch (error) {
       if (error.osError?.errorCode == _entry_missing) {
         return null;
@@ -93,5 +82,94 @@ abstract final class MacOsRuntimeValidation {
 
       rethrow;
     }
+  }
+
+  /// Revalidates [directory] and the held runtime lock after native open.
+  ///
+  /// The directory identity must still match [previous_directory]. The
+  /// descriptor must match the validated [path] and any [previous_lock].
+  /// The caller retains the descriptor and must release it on failure.
+  static Future<void> require_acquired_runtime_lock({
+    required String directory,
+    required String path,
+    required int uid,
+    required int descriptor,
+    required DarwinStatSnapshot previous_directory,
+    required DarwinStatSnapshot? previous_lock,
+  }) async {
+    final current_directory = await require_directory(
+      path: directory,
+      uid: uid,
+    );
+    if (!previous_directory.is_same_entry(current_directory)) {
+      throw FileSystemException(
+        'Rudra runtime directory changed during ownership acquisition.',
+        directory,
+      );
+    }
+
+    require_acquired_lock(
+      path: path,
+      uid: uid,
+      descriptor: descriptor,
+      previous: previous_lock,
+    );
+  }
+
+  /// Validates a held private ownership [descriptor] against [path].
+  ///
+  /// Both observations must meet the lock security policy and identify
+  /// the same filesystem entry. When [previous] was observed before native
+  /// acquisition, it must identify that entry too. The caller retains
+  /// responsibility for descriptor disposal.
+  static void require_acquired_lock({
+    required String path,
+    required int uid,
+    required int descriptor,
+    required DarwinStatSnapshot? previous,
+  }) {
+    final current = inspect_lock(path: path, uid: uid);
+    if (current == null) {
+      throw FileSystemException(
+        'Acquired Rudra ownership lock is missing.',
+        path,
+      );
+    }
+    if (previous != null && !previous.is_same_entry(current)) {
+      throw FileSystemException(
+        'Rudra ownership lock changed during acquisition.',
+        path,
+      );
+    }
+
+    final security = DarwinLStat().inspect_descriptor_security(
+      descriptor,
+      path: path,
+    );
+    final opened = _validate_lock(security, path, uid, source: 'opened ');
+    if (!opened.is_same_entry(current)) {
+      throw FileSystemException(
+        'Acquired Rudra ownership descriptor does not match the lock entry.',
+        path,
+      );
+    }
+  }
+
+  /// Applies the same private lock policy to pathname and descriptor reads.
+  static DarwinStatSnapshot _validate_lock(
+    DarwinSecuritySnapshot security,
+    String path,
+    int uid, {
+    String source = '',
+  }) {
+    final metadata = security.metadata;
+    if (security.has_extended_acl ||
+        metadata.uid != uid ||
+        metadata.type != DarwinFileType.regular_file ||
+        metadata.permissions != lock_permissions ||
+        metadata.links != 1) {
+      throw FileSystemException('Invalid ${source}Rudra ownership lock.', path);
+    }
+    return metadata;
   }
 }

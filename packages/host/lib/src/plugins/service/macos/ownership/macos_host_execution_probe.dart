@@ -1,6 +1,7 @@
-import 'dart:io';
-
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+
+import '../../../../ownership/macos/macos_host_ownership_lease.dart';
+import '../../../../ownership/ownership_rollback.dart';
 
 /// Observes whether exclusive native host execution is already owned.
 ///
@@ -59,7 +60,10 @@ final class MacOsHostExecutionProbe {
 
     // The private runtime directory controls the host execution
     // lock and must satisfy the existing native security policy.
-    await MacOsRuntimeValidation.require_directory(path: directory, uid: uid);
+    final previous_directory = await MacOsRuntimeValidation.require_directory(
+      path: directory,
+      uid: uid,
+    );
 
     final path = '$directory/${MacOsResourceLayout.lock_name}';
 
@@ -91,16 +95,27 @@ final class MacOsHostExecutionProbe {
       return true;
     }
 
-    try {
-      _require_unchanged_lock(path: path, original_lock: original_lock);
+    final lease = MacOsHostOwnershipLease(
+      native: native,
+      descriptor: descriptor,
+      path: path,
+    );
+    await run_with_ownership_rollback(
+      lease,
+      () => MacOsRuntimeValidation.require_acquired_runtime_lock(
+        directory: directory,
+        path: path,
+        uid: uid,
+        descriptor: descriptor,
+        previous_directory: previous_directory,
+        previous_lock: original_lock,
+      ),
+    );
 
-      return false;
-    } finally {
-      // Release temporary ownership before reporting availability.
-      // The managed host must subsequently acquire this resource
-      // through its own exclusive execution ownership provider.
-      native.release(descriptor: descriptor, path: path);
-    }
+    // Release temporary ownership before reporting availability. The
+    // managed host must subsequently acquire its own exclusive lease.
+    await lease.release();
+    return false;
   }
 
   /// Requires execution under the intended non-root native identity.
@@ -112,51 +127,6 @@ final class MacOsHostExecutionProbe {
   void _require_managed_identity() {
     if (uid <= 0 || macos_effective_uid() != uid) {
       throw StateError('Host execution probing requires the managed user.');
-    }
-  }
-
-  /// Confirms that the observed host ownership resource remains present
-  /// with its previously established filesystem identity.
-  ///
-  /// [path] identifies the persistent native ownership resource.
-  ///
-  /// [original_lock] retains the validated observation obtained before
-  /// temporary acquisition.
-  ///
-  /// The caller must retain temporary exclusive ownership.
-  ///
-  /// Throws [FileSystemException] when the resource disappears or
-  /// its observed filesystem identity changes.
-  ///
-  /// This is a pathname consistency check, not descriptor-level
-  /// filesystem identity verification.
-  void _require_unchanged_lock({
-    required String path,
-    required DarwinStatSnapshot original_lock,
-  }) {
-    final current_lock = MacOsRuntimeValidation.inspect_lock(
-      path: path,
-      uid: uid,
-    );
-
-    if (current_lock == null) {
-      throw FileSystemException(
-        'Host ownership resource disappeared during probing.',
-        path,
-      );
-    }
-
-    // Device and inode identifiers together distinguish the previously
-    // observed native entry from a replacement filesystem resource.
-    final same_entry =
-        current_lock.device_id == original_lock.device_id &&
-        current_lock.inode == original_lock.inode;
-
-    if (!same_entry) {
-      throw FileSystemException(
-        'Host ownership resource was replaced during probing.',
-        path,
-      );
     }
   }
 }

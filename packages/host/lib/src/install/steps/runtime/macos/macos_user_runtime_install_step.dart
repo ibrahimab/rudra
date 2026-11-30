@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../../ownership/macos/macos_host_ownership_lease.dart';
+import '../../../../ownership/ownership_rollback.dart';
 import '../../../../storage/macos/macos_authorized_group.dart';
 import '../../../../storage/macos/macos_storage_validation.dart';
 import '../../../macos/macos_installation_context.dart';
@@ -337,7 +339,12 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
       );
     }
 
-    try {
+    final lease = MacOsHostOwnershipLease(
+      native: native,
+      descriptor: descriptor,
+      path: _lock_path,
+    );
+    await run_with_ownership_rollback(lease, () async {
       final current_directory = await _inspect_directory();
 
       if (current_directory == null) {
@@ -359,15 +366,20 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
       }
 
       _require_same_entry(lock, current_lock);
+      MacOsRuntimeValidation.require_acquired_lock(
+        path: _lock_path,
+        uid: _context.user.uid,
+        descriptor: descriptor,
+        previous: current_lock,
+      );
 
       // Remove only the validated ownership entry. The acquired
       // descriptor continues retaining its kernel lock until closed.
       File(_lock_path).deleteSync();
 
       await _remove_empty_directory(directory);
-    } finally {
-      native.release(descriptor: descriptor, path: _lock_path);
-    }
+    });
+    await lease.release();
   }
 
   /// Removes the previously observed empty runtime [directory].

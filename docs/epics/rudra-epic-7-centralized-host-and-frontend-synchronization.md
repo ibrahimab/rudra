@@ -2581,6 +2581,89 @@ Existing tests remain unchanged.
 **Native diagnostic and service acceptance verification:**
 Deferred to 7E.3F.
 
+#### 7E.3B.3H — Native service correctness hardening
+
+The service operation lock, host execution probe, exclusive host lock and
+installation coordination lock now validate the entry held by a successfully
+opened descriptor. Before this change, pathname checks could agree before and
+after open even when the descriptor referred to a different inode. The host
+ownership provider returned its descriptor after pre-acquisition checks alone.
+
+The macOS platform package calls `fstatx_np(int, struct stat *, filesec_t)`
+with Darwin's 64-bit inode layout and queries the resulting `FILESEC_ACL`
+property. The binding uses the existing stat snapshot and file-security
+helpers. The development Mac exercised the arm64 export. The SDK also lists
+the suffixed 64-bit inode export for x86_64.
+
+Successful acquisition now requires an acceptable descriptor and pathname
+observation with matching device and inode. A previously observed entry must
+retain its identity. The same lock policy applies to both observations,
+including the required owner UID, file type, permissions, a single hard link and
+absence of an extended ACL. The containing directories retain their
+capability-specific validation and are reobserved after open. Explicit runtime
+uninstallation also checks its held descriptor before removing an inactive
+lock. Existing entries are left as found during acquisition. On installation
+coordination first use, exclusive creation is followed by validation of the
+restrictive initial mode, descriptor-based `fchmod` and validation of the
+final mode.
+
+Shared host ownership rollback releases an acquired lease once after a failed
+acquisition or validation. If release succeeds, the original error and stack
+propagate. A simultaneous release failure retains both errors and stacks.
+Nested failures preserve additional disposal evidence. The service lifetime
+uses the same mechanism while retaining its exception type and reverse release
+order. Coordinated host shutdown releases the per-user lease first. If per-user
+disposal fails, the machine lease remains retained.
+
+Registration interpretation now checks tab-indented service and nested block
+boundaries, unique fields, GUI session agreement, executable and printed
+argument order, activation properties, the explicit octal umask, and the
+visible environment. Observed deviations in launch scheduling, Mach or socket
+activation, standard I/O paths, working directory and other visible launch
+settings are incompatible. Missing, malformed, contradictory or unsupported
+evidence leaves compatibility unknown. Canonical disk configuration,
+native registration compatibility, process execution and authenticated
+application readiness remain independent observations.
+
+**Native evidence.** Disposable LaunchAgents were loaded into the current
+user's graphical domain on macOS 27.0 build 26A428 (arm64). The fixtures used
+unique labels and temporary paths and were removed and checked for absence.
+The host application's production service was untouched. The fixtures showed
+manual and automatic startup, the runtime diagnostics after termination, an
+omitted unset umask, and a configured decimal mask of 63 printed as octal
+`77`. They showed separate job, default and inherited environment blocks,
+`runatload` and `keepalive` properties, interval and event triggers (including
+conditional KeepAlive), filesystem mount startup, Mach endpoints and sockets.
+The launchctl bootstrap required running outside the development sandbox
+under the same user identity.
+
+**Limits and test coverage.** Device and inode comparisons and pathname
+security checks are point-in-time observations. They neither lock the
+containing directory nor prevent pathname changes after validation. The
+temporary host probe still cannot reserve future execution. Native tests
+demonstrate descriptor identity, ACL and hard-link inspection, descriptor-only
+permission changes, replacement between matching pathname observations, and
+lock release on validation failure. Deterministic rollback tests inject
+acquisition, validation and disposal failures, including nested failures.
+They exercise the failure handling without inducing a kernel close error.
+
+The launchctl manual describes `print` output as a diagnostic format that can
+change across releases. Two native fixtures with different argument vectors
+produced identical printed arguments because embedded newlines were emitted
+verbatim. Compatibility therefore covers recognized visible evidence against
+the canonical configuration. Complete loaded-definition attestation would need
+a different source of evidence. Parser tests exercise normalized captures
+and malformed or incompatible variants. Intel, other macOS releases and
+end-to-end production service behavior remain unverified in this slice.
+
+**Implementation verification.** The focused host and Darwin suites passed,
+including the 41 registration compatibility cases. Dart formatting, static
+analysis, `./rudra verify all` and `git diff --check` passed. Workspace
+verification ran eight package suites with 2,037 passing tests and two
+skipped tests. The workspace root was skipped because it has no test
+directory. The full run used the current user outside the sandbox, where
+macOS resolves the existing protective ACL fixtures to `group:everyone`.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.

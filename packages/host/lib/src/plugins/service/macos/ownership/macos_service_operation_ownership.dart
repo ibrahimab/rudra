@@ -4,6 +4,7 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../../../../ownership/macos/macos_host_ownership_lease.dart';
+import '../../../../ownership/ownership_rollback.dart';
 
 import '../configuration/macos_launch_agent_directory_validation.dart';
 
@@ -89,8 +90,8 @@ final class MacOsServiceOperationOwnership {
   /// Validates the managed identity, Library directory and existing
   /// ownership resource before acquiring native ownership.
   ///
-  /// Reobserves the filesystem resources after acquisition to detect
-  /// observed directory or lock replacement.
+  /// Revalidates the directory and checks the opened lock descriptor
+  /// against the validated pathname and any pre-acquisition lock.
   ///
   /// Returns a lease owning the acquired native descriptor.
   ///
@@ -132,7 +133,9 @@ final class MacOsServiceOperationOwnership {
     final descriptor = native.try_acquire(
       path,
       mode: DarwinLockMode.exclusive,
-      file_policy: DarwinLockFilePolicy.create_if_missing,
+      file_policy: original_lock == null
+          ? DarwinLockFilePolicy.create_if_missing
+          : DarwinLockFilePolicy.existing,
     );
 
     if (descriptor == null) {
@@ -147,120 +150,26 @@ final class MacOsServiceOperationOwnership {
       path: path,
     );
 
-    try {
-      await _validate_acquired_resources(
-        library: library,
+    return run_with_ownership_rollback(lease, () async {
+      final current_directory = await _validation.require_directory(
+        library,
+        require_user_owner: true,
+        allow_protective_acl: true,
+      );
+      if (!original_directory.is_same_entry(current_directory)) {
+        throw FileSystemException(
+          'Service ownership directory changed during acquisition.',
+          library,
+        );
+      }
+
+      MacOsRuntimeValidation.require_acquired_lock(
         path: path,
-        original_directory: original_directory,
-        original_lock: original_lock,
+        uid: uid,
+        descriptor: descriptor,
+        previous: original_lock,
       );
-
       return lease;
-    } catch (_) {
-      await lease.release();
-
-      rethrow;
-    }
+    });
   }
-
-  /// Reobserves the native ownership resources after acquisition.
-  ///
-  /// [library] identifies the validated containing directory.
-  /// [path] identifies the acquired lock's filesystem pathname.
-  ///
-  /// [original_directory] retains the directory observed before
-  /// native acquisition.
-  ///
-  /// [original_lock] retains the previously existing lock identity,
-  /// or null when the lock was absent.
-  ///
-  /// Requires the caller to retain the acquired native descriptor.
-  ///
-  /// Throws when the current native resources cannot be validated
-  /// or their observed identities are inconsistent.
-  Future<void> _validate_acquired_resources({
-    required String library,
-    required String path,
-    required DarwinStatSnapshot original_directory,
-    required DarwinStatSnapshot? original_lock,
-  }) async {
-    final current_directory = await _validation.require_directory(
-      library,
-      require_user_owner: true,
-      allow_protective_acl: true,
-    );
-
-    final current_lock = MacOsRuntimeValidation.inspect_lock(
-      path: path,
-      uid: _validation.user.uid,
-    );
-
-    _require_unchanged_ownership_resources(
-      path: path,
-      original_directory: original_directory,
-      current_directory: current_directory,
-      original_lock: original_lock,
-      current_lock: current_lock,
-    );
-  }
-
-  /// Confirms consistency between the native ownership observations.
-  ///
-  /// [path] identifies the ownership resource for diagnostics.
-  ///
-  /// [original_directory] and [current_directory] must describe
-  /// the same containing filesystem entry.
-  ///
-  /// [original_lock] describes the lock before acquisition.
-  /// [current_lock] describes the lock after acquisition.
-  ///
-  /// Successful acquisition requires an observable current lock.
-  /// A previously existing lock must retain its native identity.
-  ///
-  /// These comparisons validate pathname observations rather than
-  /// the filesystem identity of the acquired descriptor itself.
-  ///
-  /// Throws [FileSystemException] when resource consistency cannot
-  /// be established.
-  void _require_unchanged_ownership_resources({
-    required String path,
-    required DarwinStatSnapshot original_directory,
-    required DarwinStatSnapshot current_directory,
-    required DarwinStatSnapshot? original_lock,
-    required DarwinStatSnapshot? current_lock,
-  }) {
-    if (!_same_entry(original_directory, current_directory)) {
-      throw FileSystemException(
-        'Service ownership directory changed during acquisition.',
-        path,
-      );
-    }
-
-    // Successful native acquisition must leave an observable
-    // ownership resource at the managed pathname.
-    if (current_lock == null) {
-      throw FileSystemException(
-        'Acquired service ownership resource is missing.',
-        path,
-      );
-    }
-
-    // Initial creation is permitted, but a previously observed
-    // lock must not be silently replaced by another filesystem entry.
-    if (original_lock != null && !_same_entry(original_lock, current_lock)) {
-      throw FileSystemException(
-        'Service ownership lock changed during acquisition.',
-        path,
-      );
-    }
-  }
-
-  /// Compares the native filesystem identities of [first] and [second].
-  ///
-  /// Returns true when the device and inode identifiers agree.
-  ///
-  /// Matching identifiers do not establish unchanged file contents
-  /// or prove that a particular native descriptor refers to the entry.
-  bool _same_entry(DarwinStatSnapshot first, DarwinStatSnapshot second) =>
-      first.device_id == second.device_id && first.inode == second.inode;
 }

@@ -100,10 +100,10 @@ final class DarwinTimestamp {
   }
 }
 
-/// An immutable observation obtained from Darwin's native `lstat`.
+/// An immutable observation of a Darwin filesystem entry.
 ///
-/// The values describe the filesystem entry itself, without following
-/// a symbolic link in the final path component.
+/// Pathname inspection does not follow a symbolic link in the final path
+/// component. Descriptor inspection reports the opened filesystem entry.
 ///
 /// The reported block count describes allocation at inspection time.
 ///
@@ -176,6 +176,12 @@ final class DarwinStatSnapshot {
   /// For symbolic links, this describes the link itself.
   /// It does not describe the destination.
   final DarwinTimestamp modification_time;
+
+  /// Whether this observation and [other] report the same device and inode.
+  ///
+  /// The comparison describes the two observations at inspection time.
+  bool is_same_entry(DarwinStatSnapshot other) =>
+      device_id == other.device_id && inode == other.inode;
 }
 
 /// The 64-bit Darwin representation of a POSIX timespec.
@@ -283,10 +289,16 @@ typedef _ErrnoNative = Pointer<Int32> Function();
 /// Dart FFI mapping for reading the native errno location.
 typedef _ErrnoDart = Pointer<Int32> Function();
 
+/// Filesystem metadata and extended ACL presence from the same native read.
+typedef DarwinSecuritySnapshot = ({
+  DarwinStatSnapshot metadata,
+  bool has_extended_acl,
+});
+
 /// Provides read-only native filesystem inspection on macOS.
 ///
-/// Uses `lstat` rather than `stat`, preserving the identity and type
-/// of symbolic links in the final path component.
+/// Pathname reads preserve the identity and type of symbolic links in the
+/// final component. Descriptor reads inspect the opened entry directly.
 ///
 /// A successful call returns a Dart-owned snapshot. Native memory
 /// is freed before the method returns.
@@ -335,6 +347,9 @@ final class DarwinLStat {
   /// Extended metadata inspection with the same no-follow behavior.
   late final _LstatExtendedDart _lstat_extended = _lookup_lstat_extended();
 
+  /// Extended metadata inspection of an open descriptor.
+  late final _FstatExtendedDart _fstat_extended = _lookup_fstat_extended();
+
   /// Native thread-local errno accessor.
   late final _ErrnoDart _errno;
 
@@ -356,25 +371,60 @@ final class DarwinLStat {
   ///
   /// print(result.inode);
   /// ```
-  DarwinStatSnapshot inspect(String path) => _inspect(path, _lstat);
+  DarwinStatSnapshot inspect(String path) =>
+      _inspect_path(path, 'lstat', _lstat);
 
   /// Inspects [path] and checks for an extended ACL in the same native read.
   ///
   /// Accepts the same absolute path syntax as [inspect]. Returns a snapshot
   /// together with the presence of an ACL. Throws [FileSystemException] when
   /// either metadata or ACL presence cannot be read.
-  ({DarwinStatSnapshot metadata, bool has_extended_acl}) inspect_security(
+  DarwinSecuritySnapshot inspect_security(String path) => _inspect_security(
+    path,
+    (security) => _inspect_path(
+      path,
+      'lstatx_np',
+      (native_path, stat) => _lstat_extended(native_path, stat, security),
+    ),
+  );
+
+  /// Inspects the entry referenced by an open [descriptor] using fstatx_np.
+  ///
+  /// [path] is used for diagnostics only. The caller retains responsibility
+  /// for the descriptor and must keep it open throughout the read.
+  /// Throws [FileSystemException] when metadata or ACL presence is unavailable.
+  ///
+  /// Example:
+  /// ```dart
+  /// final security = DarwinLStat().inspect_descriptor_security(
+  ///   descriptor,
+  ///   path: lock_path,
+  /// );
+  /// print(security.metadata.inode);
+  /// ```
+  DarwinSecuritySnapshot inspect_descriptor_security(
+    int descriptor, {
+    required String path,
+  }) => _inspect_security(
+    path,
+    (security) => _inspect_stat(
+      path,
+      'fstatx_np',
+      (stat) => _fstat_extended(descriptor, stat, security),
+    ),
+  );
+
+  /// Reads native metadata and queries the ACL property of its file security.
+  DarwinSecuritySnapshot _inspect_security(
     String path,
+    DarwinStatSnapshot Function(Pointer<Void>) read_stat,
   ) {
     final security = _filesec_init();
     if (security == nullptr) {
       throw _native_error('filesec_init', path);
     }
     try {
-      final metadata = _inspect(
-        path,
-        (native_path, stat) => _lstat_extended(native_path, stat, security),
-      );
+      final metadata = read_stat(security);
       final has_acl = calloc<Int>();
       try {
         if (_filesec_query(security, _filesec_acl, has_acl) != 0) {
@@ -389,8 +439,12 @@ final class DarwinLStat {
     }
   }
 
-  /// Maps native metadata from [read_stat] to Dart values for [path].
-  DarwinStatSnapshot _inspect(String path, _LstatDart read_stat) {
+  /// Validates and encodes a native [path] before reading its metadata.
+  DarwinStatSnapshot _inspect_path(
+    String path,
+    String operation,
+    _LstatDart read_stat,
+  ) {
     if (path.isEmpty ||
         !path.startsWith('/') ||
         path.contains('\u0000') ||
@@ -402,39 +456,50 @@ final class DarwinLStat {
       );
     }
 
-    final native_stat = calloc<_DarwinStat>();
-
+    final native_path = path.toNativeUtf8(allocator: calloc);
     try {
-      final native_path = path.toNativeUtf8(allocator: calloc);
+      return _inspect_stat(
+        path,
+        operation,
+        (stat) => read_stat(native_path, stat),
+      );
+    } finally {
+      calloc.free(native_path);
+    }
+  }
 
-      try {
-        if (read_stat(native_path, native_stat) != 0) {
-          throw _native_error('lstat', path);
-        }
-
-        final stat = native_stat.ref;
-
-        return DarwinStatSnapshot(
-          mode: stat.st_mode,
-          uid: stat.st_uid,
-          gid: stat.st_gid,
-          links: stat.st_nlink,
-          device_id: stat.st_dev,
-          inode: stat.st_ino,
-          logical_size_bytes: stat.st_size,
-          allocated_blocks: stat.st_blocks,
-          access_time: DarwinTimestamp(
-            seconds: stat.st_atimespec.tv_sec,
-            nanoseconds: stat.st_atimespec.tv_nsec,
-          ),
-          modification_time: DarwinTimestamp(
-            seconds: stat.st_mtimespec.tv_sec,
-            nanoseconds: stat.st_mtimespec.tv_nsec,
-          ),
-        );
-      } finally {
-        calloc.free(native_path);
+  /// Copies the native metadata returned by [read_stat] into Dart values.
+  DarwinStatSnapshot _inspect_stat(
+    String path,
+    String operation,
+    int Function(Pointer<_DarwinStat>) read_stat,
+  ) {
+    final native_stat = calloc<_DarwinStat>();
+    try {
+      if (read_stat(native_stat) != 0) {
+        throw _native_error(operation, path);
       }
+
+      final stat = native_stat.ref;
+
+      return DarwinStatSnapshot(
+        mode: stat.st_mode,
+        uid: stat.st_uid,
+        gid: stat.st_gid,
+        links: stat.st_nlink,
+        device_id: stat.st_dev,
+        inode: stat.st_ino,
+        logical_size_bytes: stat.st_size,
+        allocated_blocks: stat.st_blocks,
+        access_time: DarwinTimestamp(
+          seconds: stat.st_atimespec.tv_sec,
+          nanoseconds: stat.st_atimespec.tv_nsec,
+        ),
+        modification_time: DarwinTimestamp(
+          seconds: stat.st_mtimespec.tv_sec,
+          nanoseconds: stat.st_mtimespec.tv_nsec,
+        ),
+      );
     } finally {
       calloc.free(native_stat);
     }
@@ -490,6 +555,37 @@ _LstatExtendedDart _lookup_lstat_extended() {
   } on ArgumentError {
     return library.lookupFunction<_LstatExtendedNative, _LstatExtendedDart>(
       'lstatx_np',
+    );
+  }
+}
+
+/// C ABI for fstatx_np(int, struct stat *, filesec_t) from sys/stat.h.
+typedef _FstatExtendedNative = Int Function(
+  Int,
+  Pointer<_DarwinStat>,
+  Pointer<Void>,
+);
+
+/// Dart binding for extended descriptor metadata.
+typedef _FstatExtendedDart = int Function(
+  int,
+  Pointer<_DarwinStat>,
+  Pointer<Void>,
+);
+
+/// Resolves the extended stat symbol for the 64-bit inode layout.
+///
+/// The arm64 SDK export is unsuffixed. The suffixed export supports the
+/// 64-bit inode ABI on x86_64.
+_FstatExtendedDart _lookup_fstat_extended() {
+  final library = DynamicLibrary.process();
+  try {
+    return library.lookupFunction<_FstatExtendedNative, _FstatExtendedDart>(
+      'fstatx_np\$INODE64',
+    );
+  } on ArgumentError {
+    return library.lookupFunction<_FstatExtendedNative, _FstatExtendedDart>(
+      'fstatx_np',
     );
   }
 }

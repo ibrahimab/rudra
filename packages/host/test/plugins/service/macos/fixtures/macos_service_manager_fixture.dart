@@ -488,6 +488,16 @@ $target = {
 \t\t--foreground
 \t}
 ${running ? '\tpid = 4321' : ''}
+\tdefault environment = {
+\t\tPATH => /usr/bin:/bin:/usr/sbin:/sbin
+\t}
+\tenvironment = {
+\t\tOSLogRateLimit => 64
+\t\tXPC_SERVICE_NAME => ${MacOsLaunchAgentConfiguration.label}
+\t}
+\tdomain = gui/$uid [100021]
+\tumask = 7
+\tasid = 100021
 \tproperties = $properties
 }
 ''');

@@ -148,6 +148,12 @@ final class DarwinFlock {
   /// Native descriptor disposal.
   late final _CloseDart _close;
 
+  /// Sets the POSIX mode of an opened file using Darwin's mode_t (uint16_t).
+  late final _fchmod = DynamicLibrary.process()
+      .lookupFunction<Int Function(Int, Uint16), int Function(int, int)>(
+        'fchmod',
+      );
+
   /// Native thread-local error retrieval.
   late final _ErrnoDart _errno;
 
@@ -236,6 +242,25 @@ final class DarwinFlock {
       );
     } finally {
       calloc.free(native_path);
+    }
+  }
+
+  /// Sets [permissions] on the entry referenced by [descriptor].
+  ///
+  /// [path] is used for diagnostics only. The caller must own the descriptor
+  /// and authorize the permission change before calling this method.
+  void set_permissions({
+    required int descriptor,
+    required String path,
+    required int permissions,
+  }) {
+    if (_fchmod(descriptor, permissions) != 0) {
+      final error_number = _errno().value;
+      throw FileSystemException(
+        'Unable to establish native lock permissions.',
+        path,
+        OSError('fchmod', error_number),
+      );
     }
   }
 

@@ -34,6 +34,7 @@ void main() {
     String program = executable,
     String properties = 'inferred program',
     String extra = '',
+    String coalition_process_field = '\t\tactive count = 0',
   }) =>
       '''
 $target = {
@@ -51,8 +52,18 @@ $target = {
 ${pid == null ? '' : '\tpid = $pid'}
 \tresource coalition = {
 \t\tstate = active
-\t\tpid = 9999
+$coalition_process_field
 \t}
+\tdefault environment = {
+\t\tPATH => /usr/bin:/bin:/usr/sbin:/sbin
+\t}
+\tenvironment = {
+\t\tOSLogRateLimit => 64
+\t\tXPC_SERVICE_NAME => ${MacOsLaunchAgentConfiguration.label}
+\t}
+\tdomain = gui/$uid [100021]
+\tumask = 7
+\tasid = 100021
 \tproperties = $properties
 $extra
 }
@@ -122,7 +133,9 @@ $extra
     });
 
     test('ignores nested process diagnostic fields', () {
-      final observed = interpret(service_output());
+      final observed = interpret(
+        service_output(coalition_process_field: '\t\tpid = 9999'),
+      );
 
       expect(observed.running, isFalse);
       expect(observed.pid, isNull);

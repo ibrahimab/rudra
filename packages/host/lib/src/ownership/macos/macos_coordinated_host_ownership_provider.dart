@@ -1,5 +1,6 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../ownership_rollback.dart';
 import 'macos_host_ownership_provider.dart';
 import 'macos_installation_ownership.dart';
 
@@ -57,14 +58,11 @@ final class MacOsCoordinatedHostOwnershipProvider
   Future<HostOwnershipLease> acquire() async {
     final machine = await _installation_ownership.acquire_host();
 
-    try {
+    return run_with_ownership_rollback(machine, () async {
       final user = await _user_ownership.acquire();
 
       return _MacOsCoordinatedHostOwnershipLease(machine: machine, user: user);
-    } catch (_) {
-      await machine.release();
-      rethrow;
-    }
+    });
   }
 }
 

@@ -1,6 +1,7 @@
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../ownership_rollback.dart';
 import 'macos_host_ownership_lease.dart';
 
 /// Establishes one live host per effective macOS user using a Darwin lock.
@@ -37,11 +38,17 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
     final directory =
         runtime_directory ?? MacOsResourceLayout.user_runtime(uid);
 
-    await MacOsRuntimeValidation.require_directory(path: directory, uid: uid);
+    final previous_directory = await MacOsRuntimeValidation.require_directory(
+      path: directory,
+      uid: uid,
+    );
 
     final path = '$directory/${MacOsResourceLayout.lock_name}';
 
-    MacOsRuntimeValidation.inspect_lock(path: path, uid: uid);
+    final previous_lock = MacOsRuntimeValidation.inspect_lock(
+      path: path,
+      uid: uid,
+    );
 
     // Darwin acquires exclusive ownership atomically during open
     // and rejects symbolic links at the final path component.
@@ -50,17 +57,30 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
     final descriptor = native.try_acquire(
       path,
       mode: DarwinLockMode.exclusive,
-      file_policy: DarwinLockFilePolicy.create_if_missing,
+      file_policy: previous_lock == null
+          ? DarwinLockFilePolicy.create_if_missing
+          : DarwinLockFilePolicy.existing,
     );
 
     if (descriptor == null) {
       throw HostAlreadyOwnedException(os_user_id: macos_user_id(uid));
     }
 
-    return MacOsHostOwnershipLease(
+    final lease = MacOsHostOwnershipLease(
       native: native,
       descriptor: descriptor,
       path: path,
     );
+    return run_with_ownership_rollback(lease, () async {
+      await MacOsRuntimeValidation.require_acquired_runtime_lock(
+        directory: directory,
+        path: path,
+        uid: uid,
+        descriptor: descriptor,
+        previous_directory: previous_directory,
+        previous_lock: previous_lock,
+      );
+      return lease;
+    });
   }
 }

@@ -1,5 +1,7 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../ownership/ownership_rollback.dart';
+
 /// Acquires ownership for an explicit service operation lifetime.
 ///
 /// The returned lease belongs to the consuming lifetime wrapper.
@@ -22,32 +24,15 @@ typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
 ///   rethrow;
 /// }
 /// ```
-final class ServiceOperationDisposalException implements Exception {
+final class ServiceOperationDisposalException
+    extends OwnershipDisposalException {
   /// Creates a combined failure from operation and disposal evidence.
-  ///
-  /// [operation_error] and [operation_stack] describe the primary
-  /// failure.
-  ///
-  /// [disposal_error] and [disposal_stack] describe the subsequent
-  /// ownership release failure.
   const ServiceOperationDisposalException({
-    required this.operation_error,
-    required this.operation_stack,
-    required this.disposal_error,
-    required this.disposal_stack,
+    required super.operation_error,
+    required super.operation_stack,
+    required super.disposal_error,
+    required super.disposal_stack,
   });
-
-  /// Primary operation failure.
-  final Object operation_error;
-
-  /// Original primary failure stack trace.
-  final StackTrace operation_stack;
-
-  /// Ownership disposal failure.
-  final Object disposal_error;
-
-  /// Original disposal failure stack trace.
-  final StackTrace disposal_stack;
 
   /// Returns a diagnostic description retaining both failures.
   @override
@@ -123,57 +108,15 @@ final class ServiceOperationLifetime {
 
     final lease = await _acquisitions[index]();
 
-    late final T result;
+    final result = await run_with_ownership_rollback(
+      lease,
+      () => _run_at(index + 1, operation),
+      disposal_failure: ServiceOperationDisposalException.new,
+    );
 
-    try {
-      // The current lease remains retained while the next ownership
-      // scope acquires its resource and executes its responsibilities.
-      result = await _run_at(index + 1, operation);
-    } catch (error, stack) {
-      await _release_after_failure(
-        lease: lease,
-        operation_error: error,
-        operation_stack: stack,
-      );
-
-      // Successful disposal must not replace the original
-      // operation failure or its stack trace.
-      Error.throwWithStackTrace(error, stack);
-    }
-
-    // Keep successful-path disposal outside the catch boundary.
-    // A release failure must not cause another release attempt.
+    // A failure here must not cause another attempt to release this lease.
     await lease.release();
 
     return result;
-  }
-
-  /// Releases [lease] following unsuccessful operation execution.
-  ///
-  /// [operation_error] and [operation_stack] retain the original
-  /// operation or subsequent acquisition failure.
-  ///
-  /// Returns after successful ownership disposal. The caller remains
-  /// responsible for propagating the original operation failure.
-  ///
-  /// Throws [ServiceOperationDisposalException] if disposal also
-  /// fails, preserving both failure objects and stack traces.
-  ///
-  /// Does not repeat an unsuccessful ownership release.
-  Future<void> _release_after_failure({
-    required HostOwnershipLease lease,
-    required Object operation_error,
-    required StackTrace operation_stack,
-  }) async {
-    try {
-      await lease.release();
-    } catch (disposal_error, disposal_stack) {
-      throw ServiceOperationDisposalException(
-        operation_error: operation_error,
-        operation_stack: operation_stack,
-        disposal_error: disposal_error,
-        disposal_stack: disposal_stack,
-      );
-    }
   }
 }
