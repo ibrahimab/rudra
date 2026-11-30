@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
@@ -26,51 +24,29 @@ final class MacOsHostOwnershipProvider implements HostOwnershipProvider {
   /// Optional isolated directory for the ownership lock.
   final String? runtime_directory;
 
-  /// Stable filename retained across host acquisitions.
-  static const _lock_filename = 'rudra.lock';
-
-  /// Exclusive directory access for the effective owner.
-  static const _private_directory_permissions =
-      DarwinMode.owner_read_write | DarwinMode.owner_execute;
-
   /// Acquires the retained lock in the effective user's private directory.
   ///
-  /// Throws [HostAlreadyOwnedException] when another instance holds it, or
-  /// [FileSystemException] for an unsafe directory, lock or native failure.
+  /// Throws [HostAlreadyOwnedException] when another instance holds it.
+  /// Unsafe runtime resources and native acquisition failures propagate.
+  ///
+  /// The returned lease owns the acquired native descriptor until release.
   @override
   Future<HostOwnershipLease> acquire() async {
     final uid = macos_effective_uid();
+
     final directory =
         runtime_directory ?? MacOsResourceLayout.user_runtime(uid);
-    final native_metadata = DarwinLStat();
-    final runtime = native_metadata.inspect_security(directory);
-    if (runtime.has_extended_acl ||
-        runtime.metadata.uid != uid ||
-        runtime.metadata.type != DarwinFileType.directory ||
-        runtime.metadata.permissions != _private_directory_permissions ||
-        await Directory(directory).resolveSymbolicLinks() != directory) {
-      throw FileSystemException(
-        'Rudra requires a canonical, user-owned 0700 lock directory.',
-        directory,
-      );
-    }
 
-    final path = '$directory/$_lock_filename';
-    if (await FileSystemEntity.type(path, followLinks: false) !=
-        FileSystemEntityType.notFound) {
-      final lock = native_metadata.inspect_security(path);
-      if (lock.has_extended_acl ||
-          lock.metadata.uid != uid ||
-          lock.metadata.type != DarwinFileType.regular_file ||
-          lock.metadata.permissions != DarwinMode.owner_read_write ||
-          lock.metadata.links != 1) {
-        throw FileSystemException('Invalid Rudra ownership lock.', path);
-      }
-    }
+    await MacOsRuntimeValidation.require_directory(path: directory, uid: uid);
 
-    // Darwin acquires an exclusive, nonblocking lock at open and also
-    // rejects a symbolic link in the final path component.
+    final path = '$directory/${MacOsResourceLayout.lock_name}';
+
+    MacOsRuntimeValidation.inspect_lock(path: path, uid: uid);
+
+    // Darwin acquires exclusive ownership atomically during open
+    // and rejects symbolic links at the final path component.
     final native = DarwinFlock();
+
     final descriptor = native.try_acquire(
       path,
       mode: DarwinLockMode.exclusive,

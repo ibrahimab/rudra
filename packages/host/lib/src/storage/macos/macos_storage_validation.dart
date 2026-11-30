@@ -59,6 +59,10 @@ final class MacOsStorageValidation {
   /// Darwin ENOENT, indicating a missing filesystem entry.
   static const _entry_missing = 2;
 
+  /// Permission bits allowing non-owner directory modification.
+  static const _non_owner_write =
+      DarwinMode.group_write | DarwinMode.other_write;
+
   /// Absolute shared runtime parent location.
   String get runtime_directory =>
       '$data_directory/${MacOsResourceLayout.runtime_name}';
@@ -85,6 +89,55 @@ final class MacOsStorageValidation {
       }
 
       rethrow;
+    }
+  }
+
+  /// Validates the administrator-controlled storage ancestor boundary.
+  ///
+  /// Production validates every ancestor of the fixed native data path.
+  /// Isolated composition must supply a trusted fixture parent.
+  ///
+  /// Rejects symbolic paths, extended ACLs and directory permissions
+  /// allowing modification by non-owners.
+  ///
+  /// Throws [ArgumentError] for invalid paths and [FileSystemException]
+  /// for missing, unsafe or unverifiable ancestors.
+  ///
+  /// Never changes ancestor ownership or permissions.
+  Future<void> validate_ancestor_boundary() async {
+    if (!data_directory.startsWith('/') || data_directory.contains('\u0000')) {
+      throw ArgumentError.value(
+        data_directory,
+        'data_directory',
+        'Expected an absolute native storage path.',
+      );
+    }
+
+    var parent = Directory(data_directory).parent;
+
+    final production = data_directory == MacOsResourceLayout.data_directory;
+
+    while (true) {
+      final resource = inspect_entry(parent.path);
+
+      if (resource == null ||
+          resource.has_extended_acl ||
+          resource.metadata.uid != administrator_uid ||
+          resource.metadata.type != DarwinFileType.directory ||
+          (resource.metadata.permissions & _non_owner_write) != 0 ||
+          await parent.resolveSymbolicLinks() != parent.path) {
+        throw FileSystemException(
+          'Rudra requires a protected administrator-owned '
+          'storage ancestor.',
+          parent.path,
+        );
+      }
+
+      if (!production || parent.parent.path == parent.path) {
+        break;
+      }
+
+      parent = parent.parent;
     }
   }
 

@@ -68,10 +68,6 @@ final class MacOsUnixTransport implements Transport {
   /// The explicitly selected endpoint, or null for native default resolution.
   final String? socket_path;
 
-  /// Exclusive directory access for the effective owner.
-  static const _private_directory_permissions =
-      DarwinMode.owner_read_write | DarwinMode.owner_execute;
-
   /// Darwin sockaddr_un pathname capacity, including termination.
   static const int _socket_path_capacity = 104;
 
@@ -171,18 +167,11 @@ final class MacOsUnixTransport implements Transport {
       throw FileSystemException('Unix socket endpoint path is too long.', path);
     }
 
-    final directory = File(path).parent;
-    final runtime = DarwinLStat().inspect_security(directory.path);
-    if (runtime.has_extended_acl ||
-        runtime.metadata.uid != uid ||
-        runtime.metadata.type != DarwinFileType.directory ||
-        runtime.metadata.permissions != _private_directory_permissions ||
-        await directory.resolveSymbolicLinks() != directory.path) {
-      throw FileSystemException(
-        'Rudra requires a canonical, user-owned 0700 socket directory.',
-        directory.path,
-      );
-    }
+    await MacOsRuntimeValidation.require_directory(
+      path: File(path).parent.path,
+      uid: uid,
+    );
+
     return (
       address: InternetAddress(path, type: InternetAddressType.unix),
       path: path,
@@ -261,7 +250,8 @@ final class MacOsUnixTransport implements Transport {
 
 /// Resolves the deterministic default Unix endpoint for a trusted [uid].
 String macos_default_socket_path(int uid) =>
-    '${MacOsResourceLayout.user_runtime(uid)}/rudra.sock';
+    '${MacOsResourceLayout.user_runtime(uid)}/'
+    '${MacOsResourceLayout.socket_name}';
 
 /// Transfers [socket] to a managed connection after native peer verification.
 ///

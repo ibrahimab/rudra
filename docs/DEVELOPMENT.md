@@ -287,6 +287,35 @@ being automatically repaired.
 Shared storage, the database and existing SQLite auxiliary files are
 retained during ordinary uninstallation.
 
+Private runtime provisioning establishes the numeric UID directory
+for the explicitly resolved intended operating-system user.
+
+The administrator initially creates the directory with private
+permissions and transfers ownership to the intended user after
+validating the newly established resource.
+
+The installer, host ownership provider and native Unix transport
+share private runtime directory validation requirements.
+
+Installation does not create host ownership locks or communication
+endpoints. Those resources remain owned by their runtime capabilities.
+
+Private runtime removal requires exclusive machine-wide installation
+ownership and administrator authorization.
+
+An existing host ownership lock must be validated and acquired
+exclusively before removal. Empty runtime directories and directories
+containing only an inactive validated ownership lock can be removed.
+
+Unexpected directory contents, existing socket entries, unsafe
+resources and active ownership block removal.
+
+Runtime removal never recursively deletes directories and does not
+modify other users' runtime directories or shared persistence.
+
+Production installer composition remains responsible for ensuring
+all affected hosts are stopped before native resource mutation.
+
 Native provisioning contributions are implemented incrementally.
 Production installer command composition remains pending until the
 corresponding Epic 7 integration slice.

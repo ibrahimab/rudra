@@ -25,6 +25,12 @@ abstract final class MacOsResourceLayout {
   /// Name of the shared runtime parent in the data directory.
   static const runtime_name = 'runtime';
 
+  /// Filename of the persistent per-user host ownership lock.
+  static const lock_name = 'rudra.lock';
+
+  /// Filename of the native per-user Unix-domain socket.
+  static const socket_name = 'rudra.sock';
+
   /// Administrator-owned parent of the private per-user runtime directories.
   static const runtime_directory = '$data_directory/$runtime_name';
 

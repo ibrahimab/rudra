@@ -1628,6 +1628,63 @@ remain pending until the native integration slice.
 
 Real administrator and multi-user acceptance remain outstanding.
 
+**Implemented and developer-verified:**
+`8ee2117293da5561721b167604abb4d08fabef4c`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2B — Per-user runtime directory provisioning
+
+MacOsRuntimeValidation provides shared native security validation
+for private user-owned runtime directories and host ownership locks.
+
+The host ownership provider, native Unix transport and installation
+contribution consume the same private directory requirements.
+
+MacOsResourceLayout defines the retained ownership lock and native
+socket filenames.
+
+MacOsStorageValidation owns reusable administrator-controlled
+ancestor inspection.
+
+MacOsUserRuntimeInstallStep establishes the intended user's private
+numeric UID runtime directory.
+
+The contribution depends on the shared runtime parent and intended
+user group membership installation responsibilities.
+
+The administrator creates the new directory with private permissions.
+Native identity is verified before ownership is transferred to the
+explicitly resolved intended operating-system user.
+
+Existing valid directories are reused. Existing incompatible
+resources block installation without automatic repair.
+
+Host ownership locks and socket endpoints remain owned by the
+runtime capabilities that create them.
+
+Private runtime removal requires administrator authorization and
+exclusive machine-wide installation ownership.
+
+An existing ownership lock must be validated and exclusively
+acquired before removal. Existing sockets, unexpected directory
+contents and active host ownership prevent removal.
+
+Directory removal is non-recursive. Other users' runtime directories,
+shared storage and retained persistence remain unchanged.
+
+Native tests use isolated temporary directories and substituted
+Directory Services identities. Integration coverage verifies that
+the existing host ownership provider accepts the provisioned
+runtime directory.
+
+Production installer composition and machine-wide lease activation
+remain pending until the native integration slice.
+
+Real cross-user ownership transfer and administrator-level
+acceptance remain outstanding.
+
 **Verification:** Pending local execution.
 
 ## 7. Test architecture and acceptance checklist

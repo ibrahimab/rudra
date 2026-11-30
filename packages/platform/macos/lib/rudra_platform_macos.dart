@@ -21,3 +21,6 @@ export 'src/identity/darwin_identity.dart'
     show macos_effective_uid, macos_user_id;
 
 export 'src/resources/macos_resource_layout.dart' show MacOsResourceLayout;
+
+export 'src/resources/macos_runtime_validation.dart'
+    show MacOsRuntimeValidation;

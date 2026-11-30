@@ -88,10 +88,6 @@ final class MacOsSharedStorageProvisioner {
   static const _private_directory_permissions =
       DarwinMode.owner_read_write | DarwinMode.owner_execute;
 
-  /// Permission bits allowing non-owner directory modification.
-  static const _non_owner_write =
-      DarwinMode.group_write | DarwinMode.other_write;
-
   /// Prefix distinguishing installer-owned temporary staging directories.
   static const _staging_prefix = '.rudra-install-';
 
@@ -106,7 +102,7 @@ final class MacOsSharedStorageProvisioner {
   ///
   /// Performs no resource mutation.
   Future<bool> is_satisfied(MacOsSharedStorageResource resource) async {
-    await _validate_ancestor_boundary();
+    await _validation.validate_ancestor_boundary();
 
     final gid = await _resolve_group_id();
 
@@ -128,7 +124,7 @@ final class MacOsSharedStorageProvisioner {
   ///
   /// Previously established resources are not rolled back on failure.
   Future<void> install(MacOsSharedStorageResource resource) async {
-    await _validate_ancestor_boundary();
+    await _validation.validate_ancestor_boundary();
 
     final gid = await _resolve_group_id();
 
@@ -227,54 +223,6 @@ final class MacOsSharedStorageProvisioner {
         'The prerequisite shared data directory is missing.',
         _validation.data_directory,
       );
-    }
-  }
-
-  /// Validates the administrator-controlled ancestor boundary.
-  ///
-  /// Production checks the ancestors of the fixed native data path.
-  /// Isolated composition must supply a trusted fixture parent.
-  ///
-  /// Rejects symbolic paths, extended ACLs and directory permissions
-  /// allowing modification by non-owners.
-  ///
-  /// Never changes ancestor ownership or permissions.
-  Future<void> _validate_ancestor_boundary() async {
-    final data_directory = _validation.data_directory;
-
-    if (!data_directory.startsWith('/') || data_directory.contains('\u0000')) {
-      throw ArgumentError.value(
-        data_directory,
-        'data_directory',
-        'Expected an absolute native storage path.',
-      );
-    }
-
-    var parent = Directory(data_directory).parent;
-
-    final production = data_directory == MacOsResourceLayout.data_directory;
-
-    while (true) {
-      final resource = MacOsStorageValidation.inspect_entry(parent.path);
-
-      if (resource == null ||
-          resource.has_extended_acl ||
-          resource.metadata.uid != _validation.administrator_uid ||
-          resource.metadata.type != DarwinFileType.directory ||
-          (resource.metadata.permissions & _non_owner_write) != 0 ||
-          await parent.resolveSymbolicLinks() != parent.path) {
-        throw FileSystemException(
-          'Rudra requires a protected administrator-owned '
-          'storage ancestor.',
-          parent.path,
-        );
-      }
-
-      if (!production || parent.parent.path == parent.path) {
-        break;
-      }
-
-      parent = parent.parent;
     }
   }
 
