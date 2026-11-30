@@ -2193,6 +2193,62 @@ responsibility of the consuming service manager.
 
 **Concrete service management:** Deferred to 7E.3B.3.
 
+#### 7E.3B.3A — Typed service lifecycle execution
+
+The host service feature provides ServiceOperationStep and
+ServiceOperationRunner beneath its lifecycle infrastructure.
+
+Each lifecycle step encapsulates an independently executable
+responsibility and consumes an operation-specific typed context.
+
+Steps return the resulting context, including newly established
+operation evidence. Immutable context semantics are preferred
+over mutation of previously supplied observations.
+
+The runner captures the complete declared step sequence before
+execution and executes its responsibilities sequentially.
+
+Each step receives the context returned by its predecessor.
+An empty sequence returns the original context unchanged.
+
+Execution failures propagate without translation and prevent
+subsequent steps from executing.
+
+The runner does not implicitly retry failed operations, roll
+back native changes or dispose of operation-owned resources.
+
+Native operations may partially succeed. Subsequent execution
+must establish actual resource conditions rather than assume
+transactional rollback.
+
+Execution sequencing is independent of native ownership and
+resource lifetime management.
+
+Ownership and mandatory resource disposal must encompass the
+complete operation, including unsuccessful execution.
+
+The runner retains no operation context between invocations
+and does not implicitly serialize independent executions.
+
+Lifecycle execution infrastructure contains no platform-specific
+dependencies and remains local to the host service feature.
+
+Concrete lifecycle steps will be composed by the platform-specific
+service manager rather than implemented as private manager methods.
+
+Independent tests verify ordered execution, context propagation,
+asynchronous sequencing, stable operation definitions and
+failure propagation.
+
+No native service operations, additional dependencies, SDK
+contracts or production composition changes are introduced.
+
+**Implementation verification:** Pending local verification.
+
+**Native service observations:** Deferred to 7E.3B.3B.
+
+**Service operation ownership:** Deferred to 7E.3B.3C.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.
