@@ -272,6 +272,12 @@ final class NativeServiceFixture {
   /// Whether the registered configuration pathname is incompatible.
   bool foreign_registration = false;
 
+  /// Optional transformation of service diagnostics after state is rendered.
+  ///
+  /// Allows tests to replay observations without changing the loaded job or
+  /// substituting the manager's interpretation.
+  String Function(String diagnostic)? transform_service_diagnostic;
+
   /// Whether bootstrap with RunAtLoad initiates execution.
   bool bootstrap_activates = true;
 
@@ -474,7 +480,8 @@ final class NativeServiceFixture {
         ? 'runatload | inferred program'
         : 'inferred program';
 
-    return _success('''
+    final diagnostic =
+        '''
 $target = {
 \tactive count = ${running ? 1 : 0}
 \tpath = $path
@@ -500,7 +507,10 @@ ${running ? '\tpid = 4321' : ''}
 \tasid = 100021
 \tproperties = $properties
 }
-''');
+''';
+    return _success(
+      transform_service_diagnostic?.call(diagnostic) ?? diagnostic,
+    );
   }
 
   /// Returns the synthetic native activation override observation.

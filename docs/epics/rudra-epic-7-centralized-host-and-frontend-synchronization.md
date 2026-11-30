@@ -2656,11 +2656,6 @@ a different source of evidence. Parser tests exercise normalized captures
 and malformed or incompatible variants. Intel, other macOS releases and
 end-to-end production service behavior remain unverified in this slice.
 
-The default `PATH` and inherited environment assumptions, including the
-optional launchd-provided `SSH_AUTH_SOCK`, reflect the development fixtures.
-Native acceptance in 7E.3F must verify these assumptions across supported
-macOS versions and user environments.
-
 **Implementation verification.** The focused host and Darwin suites passed,
 including the 41 registration compatibility cases. Dart formatting, static
 analysis, `./rudra verify all` and `git diff --check` passed. Workspace
@@ -2668,6 +2663,78 @@ verification ran eight package suites with 2,037 passing tests and two
 skipped tests. The workspace root was skipped because it has no test
 directory. The full run used the current user outside the sandbox, where
 macOS resolves the existing protective ACL fixtures to `group:everyone`.
+
+##### Native registration compatibility policy review
+
+| Responsibility | Compatibility rule |
+| --- | --- |
+| Native service identity | Retain checks for the exact graphical service target, configuration pathname, LaunchAgent type and GUI UID. The domain's printed audit session ID must agree with the separate `asid` field. |
+| Canonical Rudra configuration | Retain the expected executable, inferred program, exact printed argument lines, explicit octal umask `007`, and the selected RunAtLoad policy. KeepAlive remains incompatible. The previously documented argument-boundary ambiguity still applies. |
+| Explicit execution and activation differences | Keep rejecting interval activation, event triggers and channels, Mach endpoints, sockets, a working directory, redirected standard I/O and an explicit `nice` setting. A populated `resource limits` block now establishes incompatibility. The observed properties for mounts, low-priority I/O, debugger waits, transactions, pressured exit and launch-once execution also establish incompatibility. Empty override blocks remain unknown. |
+| Effective process profile | The observed `daemon (3)` profile is compatible. Background, Interactive and Adaptive were distinguished by disposable fixtures and are incompatible. An unfamiliar printed profile is unknown. The field remains optional. |
+| Effective settings with uncertain provenance | Keep the supported values for minimum runtime, exit timeout, proxy startup suspension, Jetsam category and thread limit, CPU monitor and sanitizer flags when printed. A different value leaves compatibility unknown and still blocks lifecycle mutations. |
+| Operating-system memory policy | Jetsam priority and active and inactive memory limits are recognized system policy fields. Their literal values no longer determine compatibility. The separately observed explicit `resource limits` block and pressured-exit properties still block managed operations. |
+| Job environment | Require a structured job environment and the intended `XPC_SERVICE_NAME`. An observed launchd-injected decimal `OSLogRateLimit` is optional and its value can vary. Extra job keys, including a job-level override of an ambient variable, are incompatible. Duplicate keys remain ambiguous. |
+| Default and graphical domain inherited environment | Recognize these separately from the job environment. Both scopes are optional. Values for `PATH`, `SSH_AUTH_SOCK`, `LANG` and the supported `LC_*` locale fields can vary. Unreviewed ambient keys and malformed maps leave compatibility unknown. The managed executable and native lifecycle commands use absolute paths. |
+| Runtime process and resource observations | Keep checking consistency of the top-level state, active count and PID. Transitional evidence can establish compatibility while execution remains unknown. Run, fork, exec, initialization, trampoline and allocation observations, exit detail, immediate reason and recognized coalition records are runtime data. The `started suspended` field is now treated as start history. The explicit debugger property is a separate check. |
+| Unsupported or ambiguous evidence | Keep rejecting positive interpretation of unsupported top-level names, wrong field shapes, duplicate or unrecognized properties, malformed blocks and missing or contradictory safety-relevant observations. Startup and graceful shutdown both require the same compatibility evidence. |
+
+**Native evidence.** Disposable agents on macOS 27.0 build 26A428 (arm64)
+exercised manual bootstrap and kickstart, automatic activation on bootstrap,
+process readiness, SIGTERM handling with exit status zero, retained inactive
+registration, bootout and confirmed absence. An executable in a temporary
+directory verified the canonical argument shape and recorded signal handling.
+The fixture's self-applied niceness and file-limit changes did not change its
+printed registration. By contrast, job-level Nice and SoftResourceLimits
+appeared as separate diagnostic entries. Explicit debugger startup retained
+`started suspended = 1` after the process continued and still showed
+`wait for debugger` in the properties. The production service and graphical
+domain environment were left alone.
+
+The local `launchd.plist(5)` describes `ExitTimeOut` as system-defined.
+Apple's published launchd source manual documents 20 seconds. The
+unconfigured fixture on this Mac printed five seconds.
+Fixtures confirmed that explicit `ExitTimeOut` and `ThrottleInterval` use the
+same fields as their defaults. Explicit values matching those defaults and
+explicit `ProcessType=Standard` produced the same diagnostic as omission.
+The effective-value comparison can therefore still block an otherwise
+canonical registration on a system with unfamiliar values. Automatically
+allowing such values would also allow explicit changes to exit and restart
+timing. The current policy keeps them unknown until supported evidence can
+distinguish them. Apple describes Jetsam priority and active and inactive
+budgets as values supplied by the system's memory policy database. Their
+printed values cannot independently establish provenance or rule out an
+undisclosed configuration source. [LaunchAgent configuration reference](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchd.plist.5)
+· [Apple XNU memory policy documentation](https://github.com/apple-oss-distributions/xnu/blob/main/doc/vm/memorystatus.md#jetsam-bands)
+
+An explicit job `PATH` or `SSH_AUTH_SOCK` appeared in the job block even when
+it matched the default or inherited value. Explicit `OSLogRateLimit` produced
+duplicate entries whether its value matched the injected value or differed.
+An explicit `XPC_SERVICE_NAME` equal to the label printed identically to the
+injected service name. The diagnostic confirms the visible service name and
+cannot attest the origin of that matching value.
+
+**Replay and acceptance.** Captured manual and automatic diagnostics passed
+the existing policy without modification. Replaying the running captures
+with changed ambient and Jetsam observations reproduced the old policy's
+failure at the graceful shutdown prerequisite. The revised policy accepted
+both replays. Synthetic lifecycle tests exercise activation verification and
+graceful shutdown with those changes, including changes introduced after
+successful startup. They also verify that explicit and ambiguous safety
+differences still prevent SIGTERM.
+
+Native acceptance in 7E.3F must repeat the complete lifecycle on supported
+macOS versions and hardware, including Intel, and in different graphical
+user environments. In particular, verify effective execution defaults,
+spawn profiles, resource and runtime field shapes, and the separation and
+injected keys of job, default and inherited environment scopes. Variants
+replayed from the current host are policy tests. They do not establish which
+specific alternate values another release or machine will print.
+
+**Policy verification.** The 149 focused interpreter and service lifecycle
+tests passed, along with Dart formatting, static analysis,
+`./rudra verify all` and `git diff --check`. The workspace run completed
+eight package suites with 2,063 tests passed and two skipped.
 
 ## 7. Test architecture and acceptance checklist
 

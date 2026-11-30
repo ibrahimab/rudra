@@ -85,6 +85,51 @@ void main() {
     expect(observed.matches_configuration, isTrue);
   });
 
+  for (final (name, output) in [
+    (
+      'different default PATH',
+      _manual.replaceFirst('/usr/bin:/bin:/usr/sbin:/sbin', '/usr/bin:/bin'),
+    ),
+    (
+      'different inherited SSH agent and locale',
+      _manual.replaceFirst(
+        'SSH_AUTH_SOCK => /var/run/com.apple.launchd.ABC123/Listeners',
+        'SSH_AUTH_SOCK => /private/tmp/ssh-fixture/agent.5\n'
+            '\t\tLC_CTYPE => en_US.UTF-8',
+      ),
+    ),
+    (
+      'no default environment block',
+      _manual.replaceFirst(
+        '\tdefault environment = {\n'
+            '\t\tPATH => /usr/bin:/bin:/usr/sbin:/sbin\n\t}\n',
+        '',
+      ),
+    ),
+    (
+      'different launchd logging rate',
+      _manual.replaceFirst('OSLogRateLimit => 64', 'OSLogRateLimit => 128'),
+    ),
+    ('no logging rate', _manual.replaceFirst('\t\tOSLogRateLimit => 64\n', '')),
+    (
+      'different system memory policy',
+      _manual
+          .replaceFirst('jetsam priority = 40', 'jetsam priority = 30')
+          .replaceFirst(
+            'jetsam memory limit (active) = (unlimited)',
+            'jetsam memory limit (active) = 256',
+          )
+          .replaceFirst(
+            'jetsam memory limit (inactive) = (unlimited)',
+            'jetsam memory limit (inactive) = 128',
+          ),
+    ),
+  ]) {
+    test('$name preserves registration compatibility', () {
+      expect(_interpret(output).matches_configuration, isTrue);
+    });
+  }
+
   test('matches the observed running automatic LaunchAgent', () {
     final output = _manual
         .replaceFirst('state = not running', 'state = running')
@@ -112,6 +157,13 @@ void main() {
     expect(observed.running, isTrue);
     expect(observed.pid, 1234);
     expect(observed.matches_configuration, isTrue);
+
+    final with_start_history = _interpret(
+      output.replaceFirst('started suspended = 0', 'started suspended = 1'),
+      automatic: true,
+    );
+    expect(with_start_history.running, isTrue);
+    expect(with_start_history.matches_configuration, isTrue);
   });
 
   test('matches stopped automatic startup after native SIGTERM', () {
@@ -204,8 +256,46 @@ void main() {
       ),
     ),
     (
-      'incomplete environment',
-      _manual.replaceFirst('\t\tOSLogRateLimit => 64\n', ''),
+      'job environment without the service name',
+      _manual.replaceFirst('\t\tXPC_SERVICE_NAME => $_label\n', ''),
+    ),
+    (
+      'unreviewed inherited environment',
+      _manual.replaceFirst(
+        '\t\tSSH_AUTH_SOCK',
+        '\t\tRUDRA_FIXTURE => isolated\n\t\tSSH_AUTH_SOCK',
+      ),
+    ),
+    (
+      'unreviewed default environment',
+      _manual.replaceFirst(
+        '\t\tPATH',
+        '\t\tUNREVIEWED_SETTING => value\n\t\tPATH',
+      ),
+    ),
+    (
+      'ambiguous minimum runtime',
+      _manual.replaceFirst('minimum runtime = 10', 'minimum runtime = 71'),
+    ),
+    (
+      'ambiguous system exit timeout',
+      _manual.replaceFirst('exit timeout = 5', 'exit timeout = 17'),
+    ),
+    (
+      'unfamiliar spawn profile',
+      _manual.replaceFirst('spawn type = daemon (3)', 'spawn type = new (9)'),
+    ),
+    (
+      'unfamiliar CPU monitor policy',
+      _manual.replaceFirst('cpumon = default', 'cpumon = custom'),
+    ),
+    (
+      'unfamiliar sanitizer settings',
+      _manual.replaceFirst('sanitizer flags = 0x0', 'sanitizer flags = 0x1'),
+    ),
+    (
+      'empty explicit resource limits block',
+      _with_fields('\tresource limits = {\n\t}'),
     ),
     ('unknown top-level field', _with_fields('\tunrecognized setting = value')),
     (
@@ -266,25 +356,71 @@ void main() {
       ),
     ),
     (
-      'unexpected default PATH',
-      _manual.replaceFirst('/usr/bin:/bin:/usr/sbin:/sbin', '/bin'),
-    ),
-    (
-      'unexpected inherited environment',
+      'explicit job PATH matching the default',
       _manual.replaceFirst(
-        '\t\tSSH_AUTH_SOCK',
-        '\t\tRUDRA_FIXTURE => isolated\n\t\tSSH_AUTH_SOCK',
+        '\t\tOSLogRateLimit',
+        '\t\tPATH => /usr/bin:/bin:/usr/sbin:/sbin\n\t\tOSLogRateLimit',
       ),
     ),
     (
-      'different minimum runtime',
-      _manual.replaceFirst('minimum runtime = 10', 'minimum runtime = 71'),
+      'explicit job SSH agent matching the inherited value',
+      _manual.replaceFirst(
+        '\t\tOSLogRateLimit',
+        '\t\tSSH_AUTH_SOCK => /var/run/com.apple.launchd.ABC123/Listeners\n'
+            '\t\tOSLogRateLimit',
+      ),
+    ),
+    (
+      'different job service name',
+      _manual.replaceFirst(
+        'XPC_SERVICE_NAME => $_label',
+        'XPC_SERVICE_NAME => other',
+      ),
     ),
     (
       'different process type',
       _manual.replaceFirst(
         'spawn type = daemon (3)',
         'spawn type = background (5)',
+      ),
+    ),
+    (
+      'adaptive process type',
+      _manual.replaceFirst(
+        'spawn type = daemon (3)',
+        'spawn type = adaptive (6)',
+      ),
+    ),
+    (
+      'interactive process type',
+      _manual.replaceFirst(
+        'spawn type = daemon (3)',
+        'spawn type = interactive (4)',
+      ),
+    ),
+    (
+      'explicit resource limits',
+      _with_fields('\tresource limits = {\n\t\tmaxfiles (soft) => 128\n\t}'),
+    ),
+    (
+      'explicit wait for debugger',
+      _with_fields('\tstarted suspended = 1').replaceFirst(
+        'properties = inferred program',
+        'properties = wait for debugger | inferred program',
+      ),
+    ),
+    (
+      'explicit pressured exit and transactions',
+      _manual.replaceFirst(
+        'properties = inferred program',
+        'properties = supports transactions | supports pressured exit | inferred program',
+      ),
+    ),
+    (
+      'single-launch policy',
+      _manual.replaceFirst(
+        'properties = inferred program',
+        'properties = launch only once | inferred program',
       ),
     ),
     (

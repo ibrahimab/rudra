@@ -26,6 +26,9 @@ import 'macos_launchctl_service_diagnostic.dart';
 /// ```
 abstract final class MacOsLaunchctlRegistrationCompatibility {
   /// Native process observations that do not describe the loaded definition.
+  ///
+  /// The start-suspended flag remained set after the fixture continued.
+  /// WaitForDebugger was reported separately in the job properties.
   static const _runtime_fields = {
     'active count',
     'state',
@@ -36,6 +39,7 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'execs',
     'initialized',
     'trampolined',
+    'started suspended',
     'checked allocations',
     'checked allocations reason',
     'checked allocations flags',
@@ -43,23 +47,26 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'last terminating signal',
   };
 
-  /// Visible defaults of an isolated LaunchAgent on the observed macOS build.
+  /// Values of effective settings whose source launchctl did not establish.
   ///
-  /// Defaults that are printed must match. A release reporting different
-  /// values may require a new native fixture before it is supported.
-  static const _observed_defaults = {
+  /// Explicit ThrottleInterval and ExitTimeOut use the same fields as the
+  /// defaults. Unfamiliar values in these fields leave compatibility unknown.
+  static const _recognized_effective_settings = {
     'minimum runtime': '10',
     'exit timeout': '5',
-    'started suspended': '0',
     'proxy started suspended': '0',
-    'spawn type': 'daemon (3)',
-    'jetsam priority': '40',
-    'jetsam memory limit (active)': '(unlimited)',
-    'jetsam memory limit (inactive)': '(unlimited)',
     'jetsamproperties category': 'daemon',
     'jetsam thread limit': '32',
     'cpumon': 'default',
     'sanitizer flags': '0x0',
+  };
+
+  /// System memory-policy observations whose values can vary independently
+  /// of the LaunchAgent definition. Explicit job limits have a separate block.
+  static const _memory_policy_fields = {
+    'jetsam priority',
+    'jetsam memory limit (active)',
+    'jetsam memory limit (inactive)',
   };
 
   /// Observed indicators of additional execution or scheduling configuration.
@@ -72,12 +79,13 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'nice',
   };
 
-  /// Observed containers for additional launchd activation sources.
-  static const _activation_blocks = {
+  /// Observed containers for extra activation sources or job resource limits.
+  static const _incompatible_blocks = {
     'sockets',
     'endpoints',
     'event triggers',
     'event channels',
+    'resource limits',
   };
 
   /// Recognized coalition records report runtime state, not configuration.
@@ -101,6 +109,7 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'domain',
     'asid',
     'umask',
+    'spawn type',
   };
 
   /// Structured records for arguments and the three environment scopes.
@@ -124,6 +133,28 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     'keepalive',
     'start on fs mount',
     'low priority i/o',
+    'wait for debugger',
+    'supports transactions',
+    'supports pressured exit',
+    'launch only once',
+  };
+
+  /// Ambient values with known roles independent of the loaded definition.
+  ///
+  /// Rudra selects the executable and native lifecycle commands by absolute
+  /// path. Locale settings and an SSH agent socket belong to the user session.
+  /// Unreviewed ambient keys leave compatibility unknown.
+  static const _ambient_environment_keys = {
+    'PATH',
+    'SSH_AUTH_SOCK',
+    'LANG',
+    'LC_ALL',
+    'LC_COLLATE',
+    'LC_CTYPE',
+    'LC_MESSAGES',
+    'LC_MONETARY',
+    'LC_NUMERIC',
+    'LC_TIME',
   };
 
   /// Captures the user ID and audit session ID in `gui/<uid> [<asid>]`.
@@ -140,11 +171,6 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
 
   /// Recognizes the supported environment variable key format.
   static final _environment_key = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
-
-  /// Recognizes the observed launchd-provided SSH agent listener path.
-  static final _native_ssh_socket = RegExp(
-    r'^/var/run/com\.apple\.launchd\.[A-Za-z0-9]+/Listeners$',
-  );
 
   /// Returns true for compatible visible evidence, false for a recognized
   /// difference, or null when the supported observations are insufficient.
@@ -164,7 +190,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     if (configuration == null ||
         expected == null ||
         !_has_supported_fields(diagnostic) ||
-        !_has_consistent_execution_fields(diagnostic)) {
+        !_has_consistent_execution_fields(diagnostic) ||
+        !_has_recognized_effective_settings(diagnostic)) {
       return null;
     }
 
@@ -175,7 +202,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
       _matches_mask(diagnostic.scalar('umask')),
       _matches_properties(diagnostic.scalar('properties'), expected),
       _matches_environment(diagnostic),
-      _matches_visible_defaults(diagnostic),
+      _matches_visible_overrides(diagnostic),
+      _matches_spawn_type(diagnostic.scalar('spawn type')),
     ];
 
     // Report incompatibility only after all required comparisons have
@@ -196,7 +224,7 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
 
     for (final name in diagnostic.names) {
       if (_configuration_blocks.contains(name) ||
-          _activation_blocks.contains(name)) {
+          _incompatible_blocks.contains(name)) {
         if (diagnostic.block(name) == null) {
           return false;
         }
@@ -227,7 +255,8 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     }
     return (_configuration_scalars.contains(name) ||
             _runtime_fields.contains(name) ||
-            _observed_defaults.containsKey(name) ||
+            _memory_policy_fields.contains(name) ||
+            _recognized_effective_settings.containsKey(name) ||
             _incompatible_scalars.contains(name)) &&
         (value.isNotEmpty || name == 'properties');
   }
@@ -356,19 +385,20 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
         values.contains('runatload') == expected.start_on_login;
   }
 
-  /// Compares observed job, default and inherited environment configuration.
+  /// Verifies the job environment and recognizes supported ambient scopes.
   ///
   /// Keep the scopes separate because an explicit job override can affect
   /// execution even when the native defaults still match.
   ///
-  /// The assumed default `PATH` and optional inherited `SSH_AUTH_SOCK` come
-  /// from the development fixtures. Native acceptance in 7E.3F must verify
-  /// these assumptions across supported macOS versions and user environments.
+  /// Native acceptance in 7E.3F must verify the distinction between the scopes
+  /// and launchd-injected job keys across versions and user environments.
   static bool? _matches_environment(
     MacOsLaunchctlServiceDiagnostic diagnostic,
   ) {
     final job = _read_environment(diagnostic.block('environment'));
-    final defaults = _read_environment(diagnostic.block('default environment'));
+    final defaults = _read_environment(
+      diagnostic.block('default environment') ?? const [],
+    );
     final inherited = _read_environment(
       diagnostic.block('inherited environment') ?? const [],
     );
@@ -376,28 +406,26 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
       return null;
     }
 
-    const expected_job = {
-      'OSLogRateLimit': '64',
-      'XPC_SERVICE_NAME': MacOsLaunchAgentConfiguration.label,
-    };
-    const expected_defaults = {'PATH': '/usr/bin:/bin:/usr/sbin:/sbin'};
-    if (_differs_from_environment(job, expected_job) ||
-        _differs_from_environment(defaults, expected_defaults)) {
+    if (job.keys.any(
+      (key) => key != 'OSLogRateLimit' && key != 'XPC_SERVICE_NAME',
+    )) {
       return false;
     }
-    if (job.length != expected_job.length ||
-        defaults.length != expected_defaults.length) {
+    final service_name = job['XPC_SERVICE_NAME'];
+    final log_rate = job['OSLogRateLimit'];
+    if (service_name == null ||
+        (log_rate != null && !_decimal.hasMatch(log_rate))) {
       return null;
     }
 
-    // The graphical domain supplied an SSH agent socket independent of
-    // the job. A job-level override or any other inherited variable is
-    // outside the observed managed execution environment.
-    return inherited.entries.every(
-      (entry) =>
-          entry.key == 'SSH_AUTH_SOCK' &&
-          _native_ssh_socket.hasMatch(entry.value),
-    );
+    // The observed launchd injects OSLogRateLimit. Explicit job entries
+    // for that key appear alongside it, even when both values are equal,
+    // and duplicate entries fail structural validation.
+    if (!defaults.keys.every(_ambient_environment_keys.contains) ||
+        !inherited.keys.every(_ambient_environment_keys.contains)) {
+      return null;
+    }
+    return service_name == MacOsLaunchAgentConfiguration.label;
   }
 
   /// Reads a visible environment map without merging duplicate keys.
@@ -409,14 +437,6 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     }
     return entries;
   }
-
-  /// Checks for unexpected keys or values among the observed variables.
-  ///
-  /// The caller checks missing expected entries separately.
-  static bool _differs_from_environment(
-    Map<String, String> observed,
-    Map<String, String> expected,
-  ) => observed.entries.any((entry) => expected[entry.key] != entry.value);
 
   /// Reads direct entries using the caller's native [separator].
   ///
@@ -442,27 +462,39 @@ abstract final class MacOsLaunchctlRegistrationCompatibility {
     return entries;
   }
 
-  /// Rejects visible overrides of known settings and extra activation sources.
+  /// Rejects visible job overrides, resource limits and activation sources.
   ///
-  /// A populated activation block identifies an extra source. An empty block
-  /// has insufficient evidence to interpret. Native defaults are compared
-  /// when they appear in the diagnostic.
-  static bool? _matches_visible_defaults(
+  /// A populated override block establishes incompatibility. An empty block
+  /// leaves the meaning of its presence unknown.
+  static bool? _matches_visible_overrides(
     MacOsLaunchctlServiceDiagnostic diagnostic,
   ) {
-    for (final field in _activation_blocks) {
+    for (final field in _incompatible_blocks) {
       final block = diagnostic.block(field);
       if (block != null) {
         return block.any((line) => line.isNotEmpty) ? false : null;
       }
     }
-    if (diagnostic.names.any(_incompatible_scalars.contains)) {
-      return false;
-    }
-
-    return _observed_defaults.entries.every((entry) {
-      final observed = diagnostic.scalar(entry.key);
-      return observed == null || observed == entry.value;
-    });
+    return !diagnostic.names.any(_incompatible_scalars.contains);
   }
+
+  /// Interprets observed ProcessType profiles.
+  ///
+  /// Omitted ProcessType and explicit Standard both printed as daemon.
+  static bool? _matches_spawn_type(String? value) => switch (value) {
+    null || 'daemon (3)' => true,
+    'interactive (4)' || 'background (5)' || 'adaptive (6)' => false,
+    _ => null,
+  };
+
+  /// Accepts recognized effective values when the native fields are present.
+  ///
+  /// A different value may come from the platform or from a job override.
+  /// The printed value alone is insufficient to identify its source.
+  static bool _has_recognized_effective_settings(
+    MacOsLaunchctlServiceDiagnostic diagnostic,
+  ) => _recognized_effective_settings.entries.every((entry) {
+    final observed = diagnostic.scalar(entry.key);
+    return observed == null || observed == entry.value;
+  });
 }
