@@ -115,117 +115,43 @@ final class MacOsLaunchAgentConfigurationWriter {
 
   /// Publishes [configuration] relative to the observed [before] state.
   ///
-  /// Requires an established, validated LaunchAgents directory.
+  /// Validates the destination, prepares private configuration,
+  /// publishes the verified resource and confirms its final state.
   ///
-  /// Prepares the complete configuration privately on the destination
-  /// filesystem before publication.
-  ///
-  /// Initial installation uses hard-link publication without
-  /// deliberate replacement. Updates replace only the revalidated
-  /// recognized configuration.
+  /// Operation-owned staging resources are disposed of regardless
+  /// of publication success.
   ///
   /// The caller retains responsibility for cross-process serialization.
   ///
-  /// Publication and verification failures propagate.
+  /// Preparation, publication, disposal and verification failures
+  /// propagate to the caller.
   Future<void> publish({
     required MacOsLaunchAgentConfigurationSnapshot before,
     required MacOsLaunchAgentConfiguration configuration,
   }) async {
-    if (before.directory == null) {
-      throw MacOsLaunchAgentConfigurationConflict(
-        'LaunchAgents directory has not been established.',
-        before.path,
-      );
-    }
-
-    // Reject stale resource observations before creating staging
-    // resources, and repeat validation immediately before publication.
-    final initial = await _inspector.inspect();
-
-    _inspector.require_unchanged(before, initial);
+    await _validate_publication(before);
 
     _validation.require_managed_identity();
 
-    final parent = File(before.path).parent;
-
-    final stage = parent.createTempSync(_staging_prefix);
+    final stage = File(before.path).parent.createTempSync(_staging_prefix);
 
     final prepared = File(
       '${stage.path}/${MacOsLaunchAgentConfiguration.file_name}',
     );
 
     try {
-      final metadata = await _validation.require_directory(
-        stage.path,
-        require_user_owner: true,
+      await _prepare_configuration(
+        stage: stage,
+        prepared: prepared,
+        configuration: configuration,
       );
 
-      if (metadata.permissions != _private_directory_permissions) {
-        throw MacOsLaunchAgentConfigurationConflict(
-          'Configuration staging directory is not private.',
-          stage.path,
-        );
-      }
-
-      prepared.createSync(exclusive: true);
-
-      prepared.writeAsStringSync(
-        configuration.render(),
-        encoding: ascii,
-        flush: true,
-      );
-
-      await _execute('/bin/chmod', [
-        MacOsLaunchAgentConfigurationInspector.file_permissions
-            .toRadixString(8)
-            .padLeft(4, '0'),
-        prepared.path,
-      ]);
-
-      final verified = _inspector.inspect_file(prepared.path);
-
-      if (verified.configuration.start_on_login !=
-          configuration.start_on_login) {
-        throw MacOsLaunchAgentConfigurationConflict(
-          'Prepared configuration verification failed.',
-          prepared.path,
-        );
-      }
-
-      final current = await _inspector.inspect();
-
-      _inspector.require_unchanged(before, current);
-
-      _validation.require_managed_identity();
-
-      if (before.file == null) {
-        // Publish the prepared filename into the verified parent.
-        // Without -f, ln refuses an existing destination entry.
-        await _execute('/bin/ln', [prepared.path, parent.path]);
-      } else {
-        // Replace the previously recognized configuration using
-        // a same-filesystem rename rather than editing it in place.
-        prepared.renameSync(before.path);
-      }
+      await _publish_configuration(before: before, prepared: prepared);
     } finally {
-      // Remove only this operation's prepared file and staging
-      // directory. Never recursively delete LaunchAgents contents.
-      if (_validation.inspect_entry(prepared.path) != null) {
-        prepared.deleteSync();
-      }
-
-      stage.deleteSync();
+      _dispose_staging(stage: stage, prepared: prepared);
     }
 
-    final after = await _inspector.inspect();
-
-    if (after.path != before.path ||
-        after.configuration?.start_on_login != configuration.start_on_login) {
-      throw MacOsLaunchAgentConfigurationConflict(
-        'Published configuration could not be verified.',
-        before.path,
-      );
-    }
+    await _verify_publication(before: before, configuration: configuration);
   }
 
   /// Removes the recognized managed configuration described by [before].
@@ -264,6 +190,169 @@ final class MacOsLaunchAgentConfigurationWriter {
     if (after.path != before.path || after.configuration != null) {
       throw MacOsLaunchAgentConfigurationConflict(
         'Managed configuration removal could not be verified.',
+        before.path,
+      );
+    }
+  }
+
+  /// Validates the destination described by [before].
+  ///
+  /// Requires an established LaunchAgents directory and a fresh
+  /// configuration observation matching the supplied snapshot.
+  ///
+  /// Throws [MacOsLaunchAgentConfigurationConflict] when the
+  /// destination is absent, incompatible or has changed.
+  ///
+  /// Performs no filesystem mutation.
+  Future<void> _validate_publication(
+    MacOsLaunchAgentConfigurationSnapshot before,
+  ) async {
+    if (before.directory == null) {
+      throw MacOsLaunchAgentConfigurationConflict(
+        'LaunchAgents directory has not been established.',
+        before.path,
+      );
+    }
+
+    final current = await _inspector.inspect();
+
+    _inspector.require_unchanged(before, current);
+  }
+
+  /// Prepares [configuration] inside the private [stage] directory.
+  ///
+  /// [prepared] identifies the configuration file owned by the
+  /// current publication operation.
+  ///
+  /// Validates staging privacy, writes canonical configuration,
+  /// establishes required permissions and verifies the result.
+  ///
+  /// Throws [MacOsLaunchAgentConfigurationConflict] for
+  /// incompatible staging resources or verification failures.
+  ///
+  /// Native filesystem and command execution failures propagate.
+  Future<void> _prepare_configuration({
+    required Directory stage,
+    required File prepared,
+    required MacOsLaunchAgentConfiguration configuration,
+  }) async {
+    final metadata = await _validation.require_directory(
+      stage.path,
+      require_user_owner: true,
+    );
+
+    // Configuration preparation must remain private until the
+    // complete resource has been validated for publication.
+    if (metadata.permissions != _private_directory_permissions) {
+      throw MacOsLaunchAgentConfigurationConflict(
+        'Configuration staging directory is not private.',
+        stage.path,
+      );
+    }
+
+    _validation.require_managed_identity();
+
+    prepared.createSync(exclusive: true);
+
+    prepared.writeAsStringSync(
+      configuration.render(),
+      encoding: ascii,
+      flush: true,
+    );
+
+    // Establish the exact managed file permissions independently
+    // of the calling process's current file creation mask.
+    await _execute('/bin/chmod', [
+      MacOsLaunchAgentConfigurationInspector.file_permissions
+          .toRadixString(8)
+          .padLeft(4, '0'),
+      prepared.path,
+    ]);
+
+    final verified = _inspector.inspect_file(prepared.path);
+
+    if (verified.configuration.start_on_login != configuration.start_on_login) {
+      throw MacOsLaunchAgentConfigurationConflict(
+        'Prepared configuration verification failed.',
+        prepared.path,
+      );
+    }
+  }
+
+  /// Publishes the privately [prepared] configuration.
+  ///
+  /// [before] identifies the previously observed destination state.
+  ///
+  /// Revalidates the destination immediately before mutation.
+  ///
+  /// Initial installation publishes without deliberately replacing
+  /// an existing resource. Replacement requires an existing
+  /// recognized configuration matching the supplied observation.
+  ///
+  /// Native publication and resource validation failures propagate.
+  Future<void> _publish_configuration({
+    required MacOsLaunchAgentConfigurationSnapshot before,
+    required File prepared,
+  }) async {
+    await _validate_publication(before);
+
+    _validation.require_managed_identity();
+
+    if (before.file == null) {
+      // Publish the prepared filename into the verified parent.
+      // Without -f, ln refuses an existing destination entry.
+      await _execute('/bin/ln', [prepared.path, File(before.path).parent.path]);
+
+      return;
+    }
+
+    // Replace only the previously recognized configuration
+    // through a same-filesystem rename.
+    prepared.renameSync(before.path);
+  }
+
+  /// Disposes of the operation-owned [stage] directory and
+  /// its [prepared] configuration file.
+  ///
+  /// The prepared file may already be absent following successful
+  /// same-filesystem replacement.
+  ///
+  /// Does not recursively remove directories or remove unrelated
+  /// LaunchAgents configuration resources.
+  ///
+  /// Native inspection and disposal failures propagate.
+  void _dispose_staging({required Directory stage, required File prepared}) {
+    _validation.require_managed_identity();
+
+    // Initial publication retains the prepared hard link, whereas
+    // replacement moves the prepared file into its destination.
+    if (_validation.inspect_entry(prepared.path) != null) {
+      prepared.deleteSync();
+    }
+
+    // Non-recursive removal deliberately rejects unexpected
+    // staging directory contents.
+    stage.deleteSync();
+  }
+
+  /// Verifies that [configuration] has been published at the
+  /// managed destination described by [before].
+  ///
+  /// Obtains a fresh validated configuration observation.
+  ///
+  /// Throws [MacOsLaunchAgentConfigurationConflict] when the
+  /// resolved destination or configured startup policy differs
+  /// from the requested state.
+  Future<void> _verify_publication({
+    required MacOsLaunchAgentConfigurationSnapshot before,
+    required MacOsLaunchAgentConfiguration configuration,
+  }) async {
+    final after = await _inspector.inspect();
+
+    if (after.path != before.path ||
+        after.configuration?.start_on_login != configuration.start_on_login) {
+      throw MacOsLaunchAgentConfigurationConflict(
+        'Published configuration could not be verified.',
         before.path,
       );
     }

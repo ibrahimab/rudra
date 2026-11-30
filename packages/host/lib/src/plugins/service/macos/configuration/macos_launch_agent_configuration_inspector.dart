@@ -257,16 +257,50 @@ final class MacOsLaunchAgentConfigurationInspector {
   bool _same_entry(DarwinStatSnapshot first, DarwinStatSnapshot second) =>
       first.device_id == second.device_id && first.inode == second.inode;
 
-  /// Compares observed file identity and modification evidence.
+  /// Determines whether [first] and [second] retain equivalent
+  /// native file identity, security and modification evidence.
   ///
-  /// Returns true when [first] and [second] retain the same native
-  /// identity, metadata, size and modification timestamp.
+  /// Returns false when any observed responsibility has changed.
+  ///
+  /// Matching observations do not constitute proof of identical
+  /// file contents or protection against concurrent modification.
   bool _same_file(DarwinStatSnapshot first, DarwinStatSnapshot second) =>
       _same_entry(first, second) &&
+      _same_security_metadata(first, second) &&
+      _same_modification_evidence(first, second);
+
+  /// Compares the security metadata of [first] and [second].
+  ///
+  /// Ownership and permission changes may invalidate the
+  /// previously established resource authorization.
+  ///
+  /// Hard-link changes may introduce additional references to
+  /// a resource that must remain independently managed.
+  ///
+  /// Returns true when all observed security properties agree.
+  bool _same_security_metadata(
+    DarwinStatSnapshot first,
+    DarwinStatSnapshot second,
+  ) =>
       first.mode == second.mode &&
       first.uid == second.uid &&
       first.gid == second.gid &&
-      first.links == second.links &&
+      first.links == second.links;
+
+  /// Compares the observed modification evidence of [first]
+  /// and [second].
+  ///
+  /// Size and modification timestamps provide evidence of
+  /// potential changes to file contents.
+  ///
+  /// These observations do not establish byte-for-byte
+  /// content equivalence.
+  ///
+  /// Returns true when the observed modification properties agree.
+  bool _same_modification_evidence(
+    DarwinStatSnapshot first,
+    DarwinStatSnapshot second,
+  ) =>
       first.logical_size_bytes == second.logical_size_bytes &&
       first.modification_time.seconds == second.modification_time.seconds &&
       first.modification_time.nanoseconds ==
