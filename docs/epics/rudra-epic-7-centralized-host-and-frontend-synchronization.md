@@ -2064,6 +2064,74 @@ No native service configuration is installed or activated.
 
 **Concrete service management:** Deferred to 7E.3B.3.
 
+#### 7E.3B.2B — LaunchAgent configuration filesystem management
+
+The macOS host service feature provides
+MacOsLaunchAgentConfigurationStore.
+
+The store resolves the managed native account's configured home
+directory and manages only
+Library/LaunchAgents/nl.ingeniousdev.rudra.host.plist
+beneath that home.
+
+Configuration inspection and mutation require execution under
+the intended non-root operating-system identity.
+
+Administrator execution is not permitted to read configuration
+content or modify user-controlled service resources through
+this capability.
+
+Native directory boundaries must be canonical, controlled by
+trusted identities and protected against non-owner POSIX write
+access. The managed home, Library and LaunchAgents directories
+must belong to the intended user.
+
+The home and Library directories may retain the recognized
+standard macOS deletion-protection ACL. Unrecognized extended
+ACLs are rejected. Existing directory permissions and ACLs
+are never rewritten.
+
+Missing LaunchAgents directories are established explicitly.
+The store does not create missing home or Library directories.
+
+Managed property lists require POSIX 0600 permissions, one hard
+link, the intended user owner, no extended ACL and recognized
+canonical configuration content.
+
+Configuration inspection distinguishes confirmed absence from
+incompatible resources and native inspection failures.
+
+Installation preserves existing recognized configuration,
+including explicitly configured automatic startup policy.
+
+Configuration content is prepared privately on the destination
+filesystem and verified before publication.
+
+Initial publication does not deliberately replace an existing
+resource. Explicit startup policy updates replace only recognized
+and revalidated configuration.
+
+Uninstallation removes only the recognized managed configuration.
+Containing directories and unrelated entries are retained.
+
+The store does not manage native registration, activation policy,
+process execution or application readiness.
+
+The consuming service manager must establish lifecycle
+prerequisites and serialize cooperating service operations
+across processes.
+
+Path-based resource validation does not establish protection
+against deliberate concurrent modification by the managed user.
+
+Native filesystem tests use disposable configuration resources
+and substituted home directory resolution. No test registers
+or activates a native service.
+
+**Implementation verification:** Pending local verification.
+
+**Concrete service management:** Deferred to 7E.3B.3.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.
