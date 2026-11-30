@@ -9,7 +9,11 @@ import '../native/macos_service_observer.dart';
 
 /// Immutable managed configuration removal evidence.
 ///
-/// [observed] retains the latest native service observation.
+/// [observed] retains the most recent native service observation
+/// obtained during this operation.
+///
+/// The observation may precede a subsequent mutation and must
+/// not be treated as confirmation of that mutation's outcome.
 ///
 /// [bootout_result] retains the successful removal of an inactive
 /// native registration when required.
@@ -21,6 +25,20 @@ typedef MacOsServiceUninstallContext = ({
 /// Establishes native registration absence before configuration removal.
 ///
 /// Requires existing managed execution to be inactive.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsRetireServiceForUninstall(
+///   retirement: retirement,
+/// );
+///
+/// final context = await step.execute((
+///   observed: await observer.observe(),
+///   bootout_result: null,
+/// ));
+///
+/// print(context.bootout_result);
+/// ```
 final class MacOsRetireServiceForUninstall
     implements ServiceOperationStep<MacOsServiceUninstallContext> {
   /// Creates registration retirement using [retirement].
@@ -50,6 +68,16 @@ final class MacOsRetireServiceForUninstall
 /// Removes recognized managed configuration.
 ///
 /// Native registration absence is revalidated before removal.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsRemoveServiceConfiguration(
+///   configuration: store,
+///   observer: observer,
+/// );
+///
+/// final context = await step.execute(retired_context);
+/// ```
 final class MacOsRemoveServiceConfiguration
     implements ServiceOperationStep<MacOsServiceUninstallContext> {
   /// Creates configuration removal.
@@ -75,6 +103,9 @@ final class MacOsRemoveServiceConfiguration
   Future<MacOsServiceUninstallContext> execute(
     MacOsServiceUninstallContext context,
   ) async {
+    // Registration retirement and filesystem removal are separate
+    // native operations. Reobserve registration before removing
+    // the definition rather than trusting earlier absence evidence.
     final observed = await _observer.observe();
 
     final configuration = observed.require_configuration();
@@ -85,6 +116,7 @@ final class MacOsRemoveServiceConfiguration
       );
     }
 
+    // Already absent configuration requires no filesystem mutation.
     if (configuration.configuration != null) {
       await _configuration.uninstall();
     }
@@ -94,6 +126,20 @@ final class MacOsRemoveServiceConfiguration
 }
 
 /// Confirms managed configuration and native registration absence.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsVerifyServiceUninstallation(
+///   observer: observer,
+/// );
+///
+/// final verified_context = await step.execute(removal_context);
+///
+/// assert(
+///   verified_context.observed.status.installation ==
+///       HostServiceInstallation.absent,
+/// );
+/// ```
 final class MacOsVerifyServiceUninstallation
     implements ServiceOperationStep<MacOsServiceUninstallContext> {
   /// Creates removal verification using [observer].
@@ -113,11 +159,31 @@ final class MacOsVerifyServiceUninstallation
   ) async {
     final observed = await _observer.observe();
 
-    if (observed.require_configuration().configuration != null ||
-        observed.require_registration()) {
-      throw StateError('Managed service removal could not be confirmed.');
-    }
+    _require_service_removed(observed);
 
     return (observed: observed, bootout_result: context.bootout_result);
+  }
+
+  /// Confirms that [observed] establishes complete managed service
+  /// configuration and registration removal.
+  ///
+  /// Removing the property list alone does not establish native
+  /// unregistration. Removing native registration alone does not
+  /// establish filesystem configuration removal.
+  ///
+  /// Both conditions must be confirmed independently.
+  ///
+  /// Throws [StateError] when configuration or registration remains.
+  /// Incompatible and unknown native observations propagate.
+  void _require_service_removed(MacOsServiceObservation observed) {
+    final configuration = observed.require_configuration();
+
+    if (configuration.configuration != null) {
+      throw StateError('Managed service configuration remains installed.');
+    }
+
+    if (observed.require_registration()) {
+      throw StateError('Managed native service registration remains present.');
+    }
   }
 }

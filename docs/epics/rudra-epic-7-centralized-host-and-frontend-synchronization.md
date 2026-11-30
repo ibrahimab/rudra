@@ -2520,6 +2520,67 @@ Deferred to 7E.3C.
 
 **Native service acceptance flow and Epic 7 closure:** Deferred to 7E.3F.
 
+#### 7E.3B.3G — Native service readability and documentation review
+
+The native service implementation introduced in 7E.3B.3 receives
+a focused readability and documentation review before subsequent
+product composition.
+
+Independently constructible service responsibilities provide
+meaningful DartDoc usage examples.
+
+Native ownership acquisition separates resource acquisition,
+ownership transfer, post-acquisition validation and resource
+identity consistency comparisons.
+
+Ownership diagnostics distinguish missing resources, directory
+replacement and lock replacement.
+
+Pathname identity comparison is explicitly distinguished from
+descriptor-level filesystem identity verification.
+
+Temporary host execution ownership probing documents its native
+acquisition semantics, contention interpretation, resource
+consistency checks and mandatory descriptor disposal.
+
+Native diagnostic interpretation separates diagnostic boundary
+recognition, field extraction, process execution interpretation,
+registration identity, executable arguments and activation
+property comparison.
+
+Unsupported or contradictory native evidence retains the existing
+conservative interpretation behavior.
+
+Portable service observations distinguish incompatible
+registration evidence from insufficient native diagnostic evidence.
+
+Bounded lifecycle verification separates observation acceptance,
+resource compatibility, observation limits and failure reporting.
+
+Service operation lifetime documents recursive ownership
+acquisition, reverse-order disposal and preservation of
+simultaneous operation and disposal failures.
+
+Lifecycle steps document the reasons for native prerequisites,
+idempotent execution, reobservation and separation of command
+results from verified native conditions.
+
+Operation contexts explicitly distinguish previous native
+observations from subsequent successful command results.
+
+Service manager orchestration and platform composition retain
+their existing architectural responsibilities.
+
+No new public contracts, native capabilities, dependencies or
+service lifecycle functionality are introduced.
+
+Existing tests remain unchanged.
+
+**Implementation verification:** Pending local verification.
+
+**Native diagnostic and service acceptance verification:**
+Deferred to 7E.3F.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.
@@ -2567,7 +2628,32 @@ At every completed slice, run formatting, affected tests, full `./rudra verify a
 3. Work collaboratively with exact file paths and focused BEFORE/AFTER changes by default. Produce bulk apply scripts or ZIPs **only when explicitly requested**.
 4. Keep each slice coherent, independently testable and scoped to its responsibility; avoid arbitrary file-by-file micro-slices or broad rewrites.
 5. Favor additive feature ownership and explicit composition over modifications to generic infrastructure. Break pre-release interfaces cleanly when required; do not add temporary compatibility machinery without a reason.
-6. Write purposeful DartDocs for public types, constructors and methods: describe responsibility, parameters, return values, meaningful exceptions, ownership/lifetime and side effects where relevant. Avoid filler and documentation that only narrates syntax.
+6. Write purposeful DartDocs for public and private types, fields,
+   constants, constructors and methods. Describe responsibility,
+   parameters, return values, meaningful exceptions, resource
+   ownership, lifetime and side effects where relevant.
+
+   Independently constructible responsibilities provide meaningful
+   usage examples demonstrating their intended composition and
+   consumption.
+
+   Nonobvious implementation logic requires explanatory inline
+   comments describing why the logic is necessary.
+
+   Complex conditions representing independent invariants,
+   native interpretation rules or lifecycle policies should be
+   encapsulated in purposefully named private methods with
+   appropriate DartDoc.
+
+   Orchestration methods describe what an operation accomplishes.
+   Private implementation methods explain how and why individual
+   responsibilities are fulfilled.
+
+   Failure diagnostics should identify the specific unsatisfied
+   condition where the available evidence permits that distinction.
+
+   Avoid filler, comments that merely narrate syntax and unnecessary
+   method extraction that makes straightforward code harder to read.
 7. Keep SDK contract tests synthetic, component tests feature-local, persistence safety tests backed by real SQLite/Drift and cross-process guarantees proven with actual OS processes.
 8. Verify locally, commit, push, then review the updated repository before calling a slice complete.
 

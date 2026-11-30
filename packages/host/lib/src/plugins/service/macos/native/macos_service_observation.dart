@@ -14,6 +14,18 @@ import 'macos_registration_evidence.dart';
 ///
 /// Observations are collected independently and do not represent
 /// an atomic operating-system snapshot.
+///
+/// Example:
+/// ```dart
+/// final observation = await observer.observe();
+///
+/// if (observation.require_registration()) {
+///   print(observation.require_running());
+/// }
+///
+/// final status = observation.status;
+/// print(status.installation);
+/// ```
 final class MacOsServiceObservation {
   /// Creates an observation from independently established evidence.
   ///
@@ -60,25 +72,66 @@ final class MacOsServiceObservation {
   /// as a confirmed managed registration unless its observed
   /// definition matches the recognized configuration.
   HostServiceStatus get status {
-    final installation = configuration_conflict != null
-        ? HostServiceInstallation.incompatible
-        : configuration == null
-        ? HostServiceInstallation.unknown
-        : configuration!.configuration == null
-        ? HostServiceInstallation.absent
-        : HostServiceInstallation.installed;
+    final installation = _resolve_installation();
 
-    final recognized_registration =
-        registration.registered == false ||
-        registration.matches_configuration == true;
+    final has_managed_registration_evidence =
+        _has_managed_registration_evidence();
 
     return HostServiceStatus(
       installation: installation,
       is_enabled: is_enabled,
-      is_registered: recognized_registration ? registration.registered : null,
-      is_running: recognized_registration ? registration.running : null,
+      is_registered: has_managed_registration_evidence
+          ? registration.registered
+          : null,
+      is_running: has_managed_registration_evidence
+          ? registration.running
+          : null,
       start_on_login: configuration?.configuration?.start_on_login,
     );
+  }
+
+  /// Resolves the portable installation condition from configuration
+  /// observations.
+  ///
+  /// Incompatible resources take precedence over other configuration
+  /// evidence.
+  ///
+  /// Missing observations remain unknown. A successful observation
+  /// without a managed definition establishes confirmed absence.
+  ///
+  /// A recognized managed definition establishes installation.
+  HostServiceInstallation _resolve_installation() {
+    if (configuration_conflict != null) {
+      return HostServiceInstallation.incompatible;
+    }
+
+    final observed = configuration;
+
+    if (observed == null) {
+      return HostServiceInstallation.unknown;
+    }
+
+    if (observed.configuration == null) {
+      return HostServiceInstallation.absent;
+    }
+
+    return HostServiceInstallation.installed;
+  }
+
+  /// Determines whether native registration and execution observations
+  /// may be exposed as managed service conditions.
+  ///
+  /// Confirmed registration absence establishes that no managed
+  /// registration exists.
+  ///
+  /// An existing registration must match the recognized managed
+  /// configuration before its process evidence can be exposed.
+  ///
+  /// Unknown or incompatible registrations remain unknown in the
+  /// portable service observation.
+  bool _has_managed_registration_evidence() {
+    return registration.registered == false ||
+        registration.matches_configuration == true;
   }
 
   /// Requires a trustworthy configuration observation.
@@ -128,20 +181,45 @@ final class MacOsServiceObservation {
     final registered = registration.registered;
 
     if (registered == null) {
+      // Preserve original native failure diagnostics before reporting
+      // an unknown condition from otherwise successful observations.
       _require_success('print domain', domain_result);
       _require_success('print service', service_result);
 
       throw StateError('Native service registration is unknown.');
     }
 
-    if (registered && registration.matches_configuration != true) {
-      throw StateError(
-        'Native service registration cannot be recognized '
-        'as the managed Rudra service.',
-      );
+    if (registered) {
+      _require_compatible_registration();
     }
 
     return registered;
+  }
+
+  /// Requires a registered native definition to match the recognized
+  /// managed configuration.
+  ///
+  /// Explicit incompatibility differs from insufficient diagnostic
+  /// evidence, although neither condition authorizes native mutation.
+  ///
+  /// Throws [StateError] when the loaded definition is incompatible
+  /// or its compatibility cannot be established.
+  void _require_compatible_registration() {
+    final matches = registration.matches_configuration;
+
+    if (matches == false) {
+      throw StateError(
+        'Native service registration is incompatible with '
+        'the managed Rudra configuration.',
+      );
+    }
+
+    if (matches == null) {
+      throw StateError(
+        'Native diagnostic evidence is insufficient to recognize '
+        'the managed Rudra registration.',
+      );
+    }
   }
 
   /// Requires a trustworthy managed process execution condition.
@@ -151,6 +229,8 @@ final class MacOsServiceObservation {
   ///
   /// Unknown execution or incompatible registration fails.
   bool require_running() {
+    // Confirmed registration absence establishes managed inactivity,
+    // independently of any foreground Rudra host execution.
     if (!require_registration()) {
       return false;
     }

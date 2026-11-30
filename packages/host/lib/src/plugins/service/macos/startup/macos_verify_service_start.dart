@@ -8,6 +8,17 @@ import 'macos_service_start_context.dart';
 ///
 /// Does not establish application initialization or authenticated
 /// SDK communication.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsVerifyServiceStart(
+///   verification: verification,
+/// );
+///
+/// final verified_context = await step.execute(activated_context);
+///
+/// assert(verified_context.observed.registration.running == true);
+/// ```
 final class MacOsVerifyServiceStart
     implements ServiceOperationStep<MacOsServiceStartContext> {
   /// Creates startup verification using [verification].
@@ -27,6 +38,8 @@ final class MacOsVerifyServiceStart
   ) async {
     final observed = await _verification.wait_for_running();
 
+    // Successful startup requires the managed definition to remain
+    // installed as well as native process execution being observed.
     observed.require_installed();
 
     return (

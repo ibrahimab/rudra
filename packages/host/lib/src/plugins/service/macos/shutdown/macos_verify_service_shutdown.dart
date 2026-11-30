@@ -10,6 +10,17 @@ import 'macos_service_stop_context.dart';
 /// policy or modify installed configuration.
 ///
 /// Failed graceful termination does not trigger a forced fallback.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsVerifyServiceShutdown(
+///   verification: verification,
+/// );
+///
+/// final verified_context = await step.execute(shutdown_context);
+///
+/// assert(!verified_context.observed.require_running());
+/// ```
 final class MacOsVerifyServiceShutdown
     implements ServiceOperationStep<MacOsServiceStopContext> {
   /// Creates shutdown verification using [verification].

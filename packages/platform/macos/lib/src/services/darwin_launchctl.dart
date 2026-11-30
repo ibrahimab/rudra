@@ -287,6 +287,8 @@ Future<ProcessResult> _run_native(
   ]);
 
   try {
+    // The deadline covers subprocess completion and both diagnostic
+    // streams rather than successful process creation alone.
     final result = await completion.timeout(_native_command_timeout);
 
     return ProcessResult(
@@ -300,6 +302,9 @@ Future<ProcessResult> _run_native(
     // process whose lifecycle launchctl may have requested.
     process.kill(ProcessSignal.sigkill);
 
+    // A timeout does not confirm subprocess disposal. Wait for the
+    // native command and its diagnostic streams to complete before
+    // allowing the enclosing service operation to release ownership.
     await completion;
 
     throw ProcessException(

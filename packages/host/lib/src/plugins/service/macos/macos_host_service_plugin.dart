@@ -47,6 +47,8 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
   ///
   /// Construction performs no native operations or resource acquisition.
   factory MacOsHostServicePlugin({required DarwinUserIdentity user}) {
+    // Configuration and service operation ownership must resolve
+    // the same trusted native account's configured home directory.
     final home_directory = DarwinHomeDirectory();
 
     final configuration = MacOsLaunchAgentConfigurationStore(
@@ -54,6 +56,8 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
       home_directory: home_directory,
     );
 
+    // Observation and mutation share one native command capability
+    // targeting the same graphical domain and canonical service label.
     final launchctl = DarwinLaunchctl(
       uid: user.uid,
       label: MacOsLaunchAgentConfiguration.label,
@@ -66,6 +70,8 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
 
     final commands = MacOsServiceCommands(launchctl: launchctl);
 
+    // Startup, shutdown and registration retirement share bounded
+    // read-only verification of the same native service.
     final verification = MacOsServiceVerification(observer: observer);
 
     final retirement = MacOsInactiveRegistrationRetirement(
@@ -73,6 +79,8 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
       verification: verification,
     );
 
+    // Managed activation consumes existing production installation
+    // resources. Service management must not implicitly provision them.
     const bundle = MacOsExecutableBundleProvisioner();
 
     final host_probe = MacOsHostExecutionProbe(uid: user.uid);
@@ -90,6 +98,9 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
 
     const machine = MacOsInstallationOwnership();
 
+    // Service operation ownership is independent of exclusive host
+    // execution ownership. The managed host must remain able to
+    // acquire its own execution resource during native activation.
     final service = MacOsServiceOperationOwnership(
       validation: MacOsLaunchAgentDirectoryValidation(
         user: user,

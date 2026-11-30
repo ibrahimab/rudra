@@ -54,9 +54,14 @@ final class MacOsServiceObserver {
     try {
       configuration = await _configuration.inspect();
     } on MacOsLaunchAgentConfigurationConflict catch (error) {
+      // Configuration incompatibility is itself an observable condition.
+      // Retain it without suppressing independent native service evidence.
       conflict = error;
     }
 
+    // Service absence can be interpreted only in a recognizable
+    // graphical login domain. Domain failure must not be treated
+    // as evidence of an unregistered or stopped service.
     final domain = await _launchctl.inspect_domain();
 
     if (!MacOsLaunchctlInterpreter.confirms_domain(domain, _launchctl.uid)) {
@@ -71,6 +76,8 @@ final class MacOsServiceObserver {
       );
     }
 
+    // Registration and activation policy are independent native
+    // responsibilities and require separate observations.
     final service = await _launchctl.inspect_service();
     final policy = await _launchctl.inspect_disabled();
 

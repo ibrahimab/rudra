@@ -10,6 +10,20 @@ import 'macos_service_stop_context.dart';
 /// termination request.
 ///
 /// Independently executing foreground hosts are not targeted.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsRequestServiceShutdown(
+///   commands: commands,
+/// );
+///
+/// final context = await step.execute((
+///   observed: await observer.observe(),
+///   termination_result: null,
+/// ));
+///
+/// print(context.termination_result);
+/// ```
 final class MacOsRequestServiceShutdown
     implements ServiceOperationStep<MacOsServiceStopContext> {
   /// Creates a shutdown responsibility using [commands].
@@ -32,6 +46,9 @@ final class MacOsRequestServiceShutdown
 
     observed.require_configuration();
 
+    // Confirmed managed inactivity requires no termination request.
+    // Unknown execution and incompatible registrations propagate
+    // through the prerequisite instead of authorizing signalling.
     if (!observed.require_running()) {
       return context;
     }

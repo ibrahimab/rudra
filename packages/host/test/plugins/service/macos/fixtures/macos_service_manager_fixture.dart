@@ -21,6 +21,23 @@ import '../configuration/fixtures/launch_agent_configuration_fixture.dart';
 /// launchctl execution, executable availability and operation ownership.
 ///
 /// No actual operating-system service is modified.
+///
+/// Example:
+/// ```dart
+/// final fixture = await MacOsServiceManagerFixture.create();
+///
+/// try {
+///   await fixture.install();
+///   await fixture.manager.start();
+///
+///   expect(
+///     fixture.native.mutations,
+///     ['bootstrap', 'kickstart'],
+///   );
+/// } finally {
+///   await fixture.dispose();
+/// }
+/// ```
 final class MacOsServiceManagerFixture {
   /// Composes isolated service management using [files].
   MacOsServiceManagerFixture._(this.files) {
@@ -188,6 +205,21 @@ final class MacOsServiceManagerFixture {
 /// independently.
 ///
 /// Commands are captured for exact lifecycle mutation assertions.
+///
+/// Example:
+/// ```dart
+/// final native = fixture.native;
+///
+/// native.load(is_running: true);
+/// native.termination_completes = false;
+///
+/// await expectLater(
+///   fixture.manager.stop(),
+///   throwsStateError,
+/// );
+///
+/// expect(native.mutations, ['kill']);
+/// ```
 final class NativeServiceFixture {
   /// Creates a synthetic service targeting [uid] and [configuration_path].
   ///
@@ -415,6 +447,9 @@ final class NativeServiceFixture {
       );
     }
 
+    // Advance simulated automatic activation through observation
+    // count rather than elapsed wall-clock time. This permits
+    // deterministic testing of transitional execution conditions.
     if (_pending_automatic_reads > 0) {
       _pending_automatic_reads--;
 

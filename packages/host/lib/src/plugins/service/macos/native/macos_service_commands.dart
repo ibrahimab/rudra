@@ -12,6 +12,19 @@ import 'macos_launchctl_failure.dart';
 /// The consuming lifecycle step owns prerequisite validation.
 ///
 /// No operation is implicitly retried or rolled back.
+///
+/// Example:
+/// ```dart
+/// final commands = MacOsServiceCommands(
+///   launchctl: launchctl,
+/// );
+///
+/// // The caller has established the required native prerequisites
+/// // and retains service operation ownership.
+/// final result = await commands.bootstrap(configuration_path);
+///
+/// print(result.exitCode);
+/// ```
 final class MacOsServiceCommands {
   /// Creates inactive commands using [launchctl].
   const MacOsServiceCommands({required DarwinLaunchctl launchctl})
@@ -57,6 +70,9 @@ final class MacOsServiceCommands {
   ) async {
     final result = await execution;
 
+    // A failed native mutation may already have changed service
+    // resources. Preserve the result rather than translating it
+    // into absence, inactivity or an invitation to retry.
     if (result.exitCode != 0) {
       throw MacOsLaunchctlFailure(operation: operation, result: result);
     }

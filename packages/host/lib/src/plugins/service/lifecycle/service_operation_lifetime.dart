@@ -11,6 +11,17 @@ typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
 ///
 /// A disposal failure must not silently replace the primary
 /// native operation failure.
+///
+/// Example:
+/// ```dart
+/// try {
+///   await lifetime.run(execute_service_operation);
+/// } on ServiceOperationDisposalException catch (error) {
+///   print(error.operation_error);
+///   print(error.disposal_error);
+///   rethrow;
+/// }
+/// ```
 final class ServiceOperationDisposalException implements Exception {
   /// Creates a combined failure from operation and disposal evidence.
   ///
@@ -88,10 +99,24 @@ final class ServiceOperationLifetime {
 
   /// Executes [operation] within the ownership scope at [index].
   ///
-  /// Each recursive scope owns exactly one acquired resource.
-  /// This guarantees reverse-order disposal, including failures
-  /// during acquisition of subsequent ownership resources.
+  /// Each invocation owns exactly one acquired resource and delegates
+  /// subsequent acquisition to the next invocation.
+  ///
+  /// Once every configured resource has been acquired, executes
+  /// the requested operation.
+  ///
+  /// Releases successfully acquired resources in reverse acquisition
+  /// order, including when a later acquisition fails.
+  ///
+  /// Returns the operation result only after ownership disposal
+  /// completes successfully.
+  ///
+  /// Preserves the original operation failure and stack trace.
+  /// Simultaneous operation and disposal failures are retained
+  /// through ServiceOperationDisposalException.
   Future<T> _run_at<T>(int index, Future<T> Function() operation) async {
+    // The recursive boundary has acquired every configured resource.
+    // Only now may the actual service operation execute.
     if (index == _acquisitions.length) {
       return operation();
     }
@@ -101,24 +126,54 @@ final class ServiceOperationLifetime {
     late final T result;
 
     try {
+      // The current lease remains retained while the next ownership
+      // scope acquires its resource and executes its responsibilities.
       result = await _run_at(index + 1, operation);
     } catch (error, stack) {
-      try {
-        await lease.release();
-      } catch (disposal_error, disposal_stack) {
-        throw ServiceOperationDisposalException(
-          operation_error: error,
-          operation_stack: stack,
-          disposal_error: disposal_error,
-          disposal_stack: disposal_stack,
-        );
-      }
+      await _release_after_failure(
+        lease: lease,
+        operation_error: error,
+        operation_stack: stack,
+      );
 
+      // Successful disposal must not replace the original
+      // operation failure or its stack trace.
       Error.throwWithStackTrace(error, stack);
     }
 
+    // Keep successful-path disposal outside the catch boundary.
+    // A release failure must not cause another release attempt.
     await lease.release();
 
     return result;
+  }
+
+  /// Releases [lease] following unsuccessful operation execution.
+  ///
+  /// [operation_error] and [operation_stack] retain the original
+  /// operation or subsequent acquisition failure.
+  ///
+  /// Returns after successful ownership disposal. The caller remains
+  /// responsible for propagating the original operation failure.
+  ///
+  /// Throws [ServiceOperationDisposalException] if disposal also
+  /// fails, preserving both failure objects and stack traces.
+  ///
+  /// Does not repeat an unsuccessful ownership release.
+  Future<void> _release_after_failure({
+    required HostOwnershipLease lease,
+    required Object operation_error,
+    required StackTrace operation_stack,
+  }) async {
+    try {
+      await lease.release();
+    } catch (disposal_error, disposal_stack) {
+      throw ServiceOperationDisposalException(
+        operation_error: operation_error,
+        operation_stack: operation_stack,
+        disposal_error: disposal_error,
+        disposal_stack: disposal_stack,
+      );
+    }
   }
 }

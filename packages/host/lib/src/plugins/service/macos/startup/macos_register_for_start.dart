@@ -10,6 +10,22 @@ import 'macos_start_prerequisites.dart';
 /// Existing recognized registration is retained.
 ///
 /// Native bootstrap is attempted at most once.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsRegisterForStart(
+///   prerequisites: prerequisites,
+///   commands: commands,
+/// );
+///
+/// final context = await step.execute((
+///   observed: await observer.observe(),
+///   bootstrap_result: null,
+///   kickstart_result: null,
+/// ));
+///
+/// print(context.bootstrap_result);
+/// ```
 final class MacOsRegisterForStart
     implements ServiceOperationStep<MacOsServiceStartContext> {
   /// Creates a registration responsibility.
@@ -40,8 +56,13 @@ final class MacOsRegisterForStart
   ) async {
     final observed = context.observed;
 
+    // Registration may itself initiate execution through RunAtLoad.
+    // Startup prerequisites must therefore be established before
+    // bootstrap rather than only before explicit activation.
     await _prerequisites.validate(observed);
 
+    // Existing recognized registration can be reused. Repeated
+    // bootstrap would introduce unnecessary native mutation.
     if (observed.require_registration()) {
       return context;
     }
@@ -50,6 +71,9 @@ final class MacOsRegisterForStart
 
     final result = await _commands.bootstrap(configuration.path);
 
+    // Retain the successful native command result independently
+    // of the earlier observation. The command result alone does
+    // not establish the resulting registration or process state.
     return (
       observed: observed,
       bootstrap_result: result,

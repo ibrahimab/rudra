@@ -6,8 +6,11 @@ import '../native/macos_service_observer.dart';
 
 /// Immutable managed configuration installation evidence.
 ///
-/// [observed] describes the configuration and native service
-/// condition established during the operation.
+/// [observed] retains the most recent native service observation
+/// obtained during this operation.
+///
+/// The observation may precede a subsequent mutation and must
+/// not be treated as confirmation of that mutation's outcome.
 typedef MacOsServiceInstallContext = ({MacOsServiceObservation observed});
 
 /// Establishes canonical managed service configuration.
@@ -16,6 +19,17 @@ typedef MacOsServiceInstallContext = ({MacOsServiceObservation observed});
 /// startup policies remain unchanged.
 ///
 /// Does not register, enable or activate the service.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsInstallServiceConfiguration(
+///   configuration: store,
+/// );
+///
+/// final context = await step.execute((
+///   observed: await observer.observe(),
+/// ));
+/// ```
 final class MacOsInstallServiceConfiguration
     implements ServiceOperationStep<MacOsServiceInstallContext> {
   /// Creates configuration installation using [configuration].
@@ -38,6 +52,8 @@ final class MacOsInstallServiceConfiguration
   ) async {
     final observed = context.observed;
 
+    // Existing recognized configuration may contain an explicitly
+    // selected login startup policy. Preserve the existing definition.
     if (observed.require_configuration().configuration != null) {
       return context;
     }
@@ -50,6 +66,8 @@ final class MacOsInstallServiceConfiguration
       );
     }
 
+    // The configuration store owns filesystem mutation and resource
+    // revalidation. Native registration and activation remain separate.
     await _configuration.install();
 
     return context;
@@ -57,6 +75,17 @@ final class MacOsInstallServiceConfiguration
 }
 
 /// Confirms recognized installed service configuration.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsVerifyServiceInstallation(
+///   observer: observer,
+/// );
+///
+/// final verified_context = await step.execute(installation_context);
+///
+/// assert(verified_context.observed.status.is_installed);
+/// ```
 final class MacOsVerifyServiceInstallation
     implements ServiceOperationStep<MacOsServiceInstallContext> {
   /// Creates installation verification using [observer].

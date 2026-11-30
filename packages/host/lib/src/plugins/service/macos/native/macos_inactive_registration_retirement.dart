@@ -22,6 +22,19 @@ typedef MacOsRegistrationRetirementEvidence = ({
 /// implicit termination.
 ///
 /// Configuration and activation policy remain unchanged.
+///
+/// Example:
+/// ```dart
+/// final retirement = MacOsInactiveRegistrationRetirement(
+///   commands: commands,
+///   verification: verification,
+/// );
+///
+/// final observed = await observer.observe();
+/// final evidence = await retirement.retire(observed);
+///
+/// assert(evidence.observed.registration.registered == false);
+/// ```
 final class MacOsInactiveRegistrationRetirement {
   /// Creates inactive registration retirement.
   ///
@@ -49,6 +62,10 @@ final class MacOsInactiveRegistrationRetirement {
     MacOsServiceObservation observed,
   ) async {
     observed.require_configuration();
+
+    // Native bootout can terminate an executing process.
+    // Retirement must therefore establish managed inactivity
+    // before requesting removal of an existing registration.
     observed.require_stopped();
 
     if (!observed.require_registration()) {
@@ -57,6 +74,9 @@ final class MacOsInactiveRegistrationRetirement {
 
     final result = await _commands.bootout();
 
+    // Successful command execution alone is insufficient.
+    // Subsequent configuration mutation requires confirmed
+    // native registration absence.
     final current = await _verification.wait_for_unregistered();
 
     return (observed: current, bootout_result: result);

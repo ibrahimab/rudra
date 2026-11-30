@@ -9,6 +9,17 @@ import '../native/macos_service_observation.dart';
 /// ownership are validated when activation is necessary.
 ///
 /// No service mutation is performed by this capability.
+///
+/// Example:
+/// ```dart
+/// final prerequisites = MacOsStartPrerequisites(
+///   require_executable: require_installed_bundle,
+///   is_host_owned: host_probe.is_owned,
+/// );
+///
+/// final observed = await observer.observe();
+/// await prerequisites.validate(observed);
+/// ```
 final class MacOsStartPrerequisites {
   /// Creates startup prerequisites.
   ///
@@ -35,20 +46,25 @@ final class MacOsStartPrerequisites {
   /// Throws when configuration, policy or native execution cannot
   /// be established safely, or another host retains ownership.
   Future<void> validate(MacOsServiceObservation observed) async {
+    // Native activation requires an installed definition and an
+    // activation policy that explicitly permits execution.
     observed.require_installed();
 
     if (!observed.require_enabled()) {
       throw StateError('Managed service activation is disabled.');
     }
 
+    // A recognized executing service does not require another
+    // executable launch or independent host ownership probe.
     if (observed.require_running()) {
       return;
     }
 
     await _require_executable();
 
-    // Never attempt managed activation while an independently
-    // established host execution owner has been observed.
+    // Host ownership may belong to an independently started
+    // foreground process rather than the managed native service.
+    // Do not initiate competing native execution when observed.
     if (await _is_host_owned()) {
       throw StateError('Another Rudra host already owns native execution.');
     }

@@ -228,8 +228,14 @@ final class MacOsHostServiceManager implements HostServiceManager {
     required List<ServiceOperationStep<T>> steps,
   }) {
     return _lifetime.run<void>(() async {
+      // Initial observations must be obtained after native ownership
+      // acquisition so cooperating service mutations cannot invalidate
+      // the operation's prerequisites before its first lifecycle step.
       final observed = await _observer.observe();
 
+      // The typed runner owns sequential evidence propagation.
+      // The enclosing lifetime retains ownership through every step,
+      // including final outcome verification and unsuccessful execution.
       await ServiceOperationRunner<T>().run(
         context: context(observed),
         steps: steps,
