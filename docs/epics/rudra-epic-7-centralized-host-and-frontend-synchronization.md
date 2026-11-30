@@ -2008,6 +2008,62 @@ boundaries and failure preservation without modifying native services.
 
 **Concrete service management:** Deferred to 7E.3B.3.
 
+#### 7E.3B.2A — Native home resolution and LaunchAgent configuration
+
+The macOS platform package provides DarwinHomeDirectory beneath
+its native identity feature.
+
+Home directory resolution queries the operating-system identity
+directory using the resolved native UID.
+
+The returned account name, UID and primary GID must match the
+previously established DarwinUserIdentity.
+
+Configured home directory paths must be absolute and lexically
+unambiguous. Environment variables and conventional home directory
+locations are not used as authoritative identity information.
+
+Filesystem existence, canonicalization, ownership and permission
+validation remain the responsibility of the consuming capability.
+
+The host service feature defines MacOsLaunchAgentConfiguration
+beneath packages/host/lib/src/plugins/service/macos/.
+
+The native service identifier is nl.ingeniousdev.rudra.host.
+
+The managed property list executes the installed production
+executable using host start --foreground.
+
+Automatic login startup defaults to disabled and requires explicit
+configuration. Automatic process restart remains disabled.
+
+The configured native process creation mask is POSIX 0007,
+represented as decimal integer 7 in the property list.
+
+The configuration capability renders deterministic property list
+content and recognizes its supported canonical representations.
+
+Externally modified or unsupported configuration is considered
+incompatible. Noncanonical but semantically equivalent property
+lists are conservatively rejected.
+
+Configuration construction, rendering and recognition perform no
+native operations.
+
+Isolated tests verify native identity resolution, account consistency,
+configuration policy and incompatible content recognition.
+
+Native property list syntax is verified against disposable files
+using plutil on macOS.
+
+No native service configuration is installed or activated.
+
+**Implementation verification:** Pending local verification.
+
+**Configuration filesystem management:** Deferred to 7E.3B.2B.
+
+**Concrete service management:** Deferred to 7E.3B.3.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.

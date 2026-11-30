@@ -28,3 +28,6 @@ export 'src/resources/macos_runtime_validation.dart'
 
 /// Explicit user-scoped native service operations.
 export 'src/services/darwin_launchctl.dart' show DarwinLaunchctl;
+
+/// Native account home directory resolution.
+export 'src/identity/darwin_home_directory.dart' show DarwinHomeDirectory;
