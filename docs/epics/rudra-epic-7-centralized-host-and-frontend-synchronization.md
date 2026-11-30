@@ -1898,8 +1898,15 @@ contract. Explicit retention keeps exact compiled artifacts under a
 trusted durable source directory, and reports record their paths and
 SHA-256 fingerprints. [Native acceptance flows](../DEVELOPMENT.md#native-acceptance-flows)
 
-**Privileged existing-installation regression:** Awaiting a run of the
-refined scenario against the accepted artifact.
+**Privileged existing-installation regression:** Passed on November 30,
+2026, on macOS 27.0 (build 26A428). All nine required stages passed using
+the original accepted bundle. The run verified source equivalence,
+idempotency, relocated execution, SQLite dylib loading, and authenticated
+CLI communication. Both contention probes returned 75, and the owned
+host shut down gracefully. Final verification confirmed preservation
+of the existing private runtime and durable SQLite contents. Removal
+was outside the regression scenario. The machine-specific report is
+retained locally as `build/flows/macos-host-installation-c6t3Pl/report.json`.
 
 **Real multi-user acceptance:** Outstanding.
 
