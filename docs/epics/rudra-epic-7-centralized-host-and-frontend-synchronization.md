@@ -1964,6 +1964,50 @@ plugin registry remain unchanged.
 
 **Native service implementation:** Deferred to 7E.3B.
 
+#### 7E.3B.1 — Darwin launchctl capability
+
+The macOS platform package provides DarwinLaunchctl beneath its
+native services feature.
+
+Each capability instance targets one non-root operating-system
+identity and one native service label within the graphical login
+domain associated with that identity.
+
+Native command execution uses the absolute /bin/launchctl executable
+with explicitly supplied arguments. No shell intermediary or
+additional native binding is introduced.
+
+The capability exposes domain inspection, service inspection,
+activation policy inspection, registration, unregistration,
+activation, graceful termination requests, enabling and disabling.
+
+Activation does not request forced replacement of an executing
+process. Unregistration always targets the fully qualified service
+rather than the surrounding graphical login domain.
+
+Effective identity is revalidated before every native operation.
+Service mutations require execution under the managed non-root
+identity. Administrator execution may attempt read-only inspection.
+
+Native process results retain their original exit statuses and
+diagnostic output. An unsuccessful command result is not interpreted
+as evidence of service absence.
+
+The native capability does not own service configuration validation,
+lifecycle orchestration or application readiness.
+
+Construction and target resolution perform no native operations.
+
+Isolated tests substitute subprocess execution and effective
+identity resolution. They verify command construction, authorization
+boundaries and failure preservation without modifying native services.
+
+**Implementation verification:** Pending local verification.
+
+**Native service configuration:** Deferred to 7E.3B.2.
+
+**Concrete service management:** Deferred to 7E.3B.3.
+
 ## 7. Test architecture and acceptance checklist
 
 Test at the feature's owning boundary. Prefer separate unit, contract, real-persistence integration and process-level tests. Do not expand generic terminal decoder tests for new workflow actions.

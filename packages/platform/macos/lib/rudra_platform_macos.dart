@@ -1,4 +1,5 @@
-/// Shared Darwin metadata, identity and runtime locations used by Rudra.
+/// Shared Darwin metadata, identity, runtime locations and native
+/// operating-system capabilities used by Rudra.
 library;
 
 export 'src/filesystem/darwin_flock.dart'
@@ -24,3 +25,6 @@ export 'src/resources/macos_resource_layout.dart' show MacOsResourceLayout;
 
 export 'src/resources/macos_runtime_validation.dart'
     show MacOsRuntimeValidation;
+
+/// Explicit user-scoped native service operations.
+export 'src/services/darwin_launchctl.dart' show DarwinLaunchctl;
