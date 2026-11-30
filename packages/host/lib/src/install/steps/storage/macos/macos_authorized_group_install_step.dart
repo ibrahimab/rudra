@@ -1,0 +1,95 @@
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+import 'package:rudra_sdk/rudra_sdk.dart';
+
+import '../../../../storage/macos/macos_authorized_group.dart';
+
+/// Establishes the dedicated machine-wide Rudra authorization group.
+///
+/// Existing recognized groups are reused. Conflicting or
+/// unrecognized groups block installation.
+///
+/// The group is retained during uninstallation because it may
+/// authorize other users and protect retained workflow persistence.
+///
+/// Example:
+/// ```dart
+/// final step = MacOsAuthorizedGroupInstallStep(
+///   directory_services: DarwinDirectoryServices(),
+/// );
+///
+/// final inspection = await step.inspect(
+///   HostInstallOperation.install,
+/// );
+/// ```
+final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
+  /// Creates an inactive group installation contribution.
+  ///
+  /// [directory_services] supplies native group inspection and
+  /// administrator-authorized creation.
+  const MacOsAuthorizedGroupInstallStep({
+    required DarwinDirectoryServices directory_services,
+  }) : _directory_services = directory_services;
+
+  /// Native Directory Services capability.
+  final DarwinDirectoryServices _directory_services;
+
+  /// Stable installation responsibility identifier.
+  static const step_id = 'storage.authorized_group';
+
+  @override
+  String get id => step_id;
+
+  @override
+  Set<String> get prerequisites => const {};
+
+  @override
+  Future<HostInstallInspection> inspect(HostInstallOperation operation) async {
+    if (operation == HostInstallOperation.uninstall) {
+      return const HostInstallInspection(
+        disposition: HostInstallDisposition.satisfied,
+        description: 'The shared Rudra authorization group is retained.',
+      );
+    }
+
+    try {
+      final group = await MacOsAuthorizedGroup.resolve(_directory_services);
+
+      if (group == null) {
+        return const HostInstallInspection(
+          disposition: HostInstallDisposition.change_required,
+          description: 'The dedicated Rudra group must be created.',
+        );
+      }
+
+      return HostInstallInspection(
+        disposition: HostInstallDisposition.satisfied,
+        description: 'The Rudra group is established with GID ${group.gid}.',
+      );
+    } on Exception catch (error) {
+      return HostInstallInspection(
+        disposition: HostInstallDisposition.blocked,
+        description: error.toString(),
+      );
+    }
+  }
+
+  @override
+  Future<void> install() async {
+    final group = await MacOsAuthorizedGroup.resolve(_directory_services);
+
+    if (group != null) {
+      return;
+    }
+
+    await _directory_services.create_group(
+      name: MacOsAuthorizedGroup.name,
+      real_name: MacOsAuthorizedGroup.real_name,
+    );
+  }
+
+  @override
+  Future<void> uninstall() async {
+    // The group protects shared resources and may authorize
+    // users other than the one whose installation is removed.
+  }
+}

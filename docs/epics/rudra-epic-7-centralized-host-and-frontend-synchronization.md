@@ -1501,6 +1501,67 @@ coordination to be stopped.
 Native tests use isolated temporary resources and independent
 processes without requiring administrator privileges.
 
+**Implemented and developer-verified:**
+`7da5e34a445d6bd0190d99a459022312848d5d1e`.
+
+The developer confirmed successful local verification and pushed
+the accepted implementation.
+
+#### 7E.2A.2 — Authorized group and membership
+
+The macOS platform package provides DarwinDirectoryServices
+for explicit native account resolution, group inspection,
+group creation and membership modification.
+
+Native operations use absolute macOS executable paths and
+individual process arguments without a shell intermediary.
+
+No additional native bindings or package dependencies are
+introduced.
+
+Directory Services owns numeric group identifier allocation.
+Local group records and system name and numeric identifier
+resolution must agree before group identity is accepted.
+
+MacOsAuthorizedGroup defines the dedicated local rudra group
+and its administrative identification marker.
+
+Conflicting group identities, inconsistent identifiers and
+unrecognized existing groups block installation. Existing
+groups are not silently replaced or repurposed.
+
+MacOsInstallationContext distinguishes the explicitly resolved
+intended non-root user from the administrator performing
+privileged installation. The intended identity is revalidated
+before authorization.
+
+MacOsAuthorizedGroupInstallStep establishes the dedicated group.
+
+MacOsGroupMembershipInstallStep depends on the group installation
+step and establishes authorization for the intended user.
+
+Initial preflight permits absence of resources that registered
+prerequisites will establish. Native mutation requires those
+prerequisites to exist at execution time.
+
+Both contributions use the existing portable HostInstaller
+without changing its contracts or orchestration.
+
+Ordinary uninstallation retains the shared group and existing
+authorization. Revocation of data-access authorization remains
+a separate administrator responsibility.
+
+Native command tests use substituted process execution.
+Installation contribution tests use synthetic Directory Services
+operations and the actual portable installation orchestrator.
+
+Production storage validation and native installer composition
+are integrated in subsequent provisioning increments.
+
+Privileged group creation and real multi-user acceptance remain
+outstanding. Directory membership changes may require a renewed
+login session before runtime filesystem access is established.
+
 **Verification:** Pending local execution.
 
 ## 7. Test architecture and acceptance checklist

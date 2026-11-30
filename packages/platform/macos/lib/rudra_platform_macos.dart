@@ -3,9 +3,21 @@ library;
 
 export 'src/filesystem/darwin_flock.dart'
     show DarwinFlock, DarwinLockMode, DarwinLockFilePolicy;
+
 export 'src/filesystem/darwin_lstat.dart'
     show DarwinLStat, DarwinStatSnapshot, DarwinTimestamp;
+
 export 'src/filesystem/darwin_mode.dart' show DarwinFileType, DarwinMode;
+
+export 'src/identity/darwin_directory_services.dart'
+    show
+        DarwinDirectoryServices,
+        DarwinDirectoryServicesException,
+        DarwinGroupIdentity,
+        DarwinProcessRunner,
+        DarwinUserIdentity;
+
 export 'src/identity/darwin_identity.dart'
     show macos_effective_uid, macos_user_id;
+
 export 'src/resources/macos_resource_layout.dart' show MacOsResourceLayout;

@@ -67,11 +67,19 @@ final class MacOsInstallationOwnership {
   /// Trusted administrator identity for this resource.
   final int administrator_uid;
 
+  /// POSIX 0644 for the persistent coordination file.
+  ///
+  /// Only the administrator may modify the file. Unprivileged
+  /// host processes may open it for shared lock acquisition.
   static const _lock_permissions =
       DarwinMode.owner_read_write |
       DarwinMode.group_read |
       DarwinMode.other_read;
 
+  /// Permission bits permitting non-owner directory modification.
+  ///
+  /// The coordination parent must not allow group members or
+  /// other users to replace the retained lock resource.
   static const _untrusted_directory_write =
       DarwinMode.group_write | DarwinMode.other_write;
 

@@ -30,10 +30,19 @@ final class MacOsInstallationLease {
        _descriptor = descriptor,
        _path = path;
 
+  /// Native locking capability responsible for descriptor disposal.
   final DarwinFlock _native;
+
+  /// Acquired descriptor retaining the machine-wide coordination lock.
   final int _descriptor;
+
+  /// Associated lock file location retained for native diagnostics.
   final String _path;
 
+  /// Whether disposal of the acquired descriptor has been attempted.
+  ///
+  /// Prevents repeated disposal from accidentally closing an
+  /// unrelated descriptor after native descriptor-number reuse.
   bool _release_attempted = false;
 
   /// Concurrency permitted while this lease remains acquired.
