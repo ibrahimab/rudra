@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 // Trusted development tooling reuses the production native validators.
+import 'package:rudra_host/src/install/steps/executable/host_executable_bundle.dart';
+import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_provisioner.dart';
 import 'package:rudra_host/src/ownership/macos/macos_installation_ownership.dart';
 import 'package:rudra_host/src/storage/macos/macos_authorized_group.dart';
 import 'package:rudra_host/src/storage/macos/macos_storage_validation.dart';
@@ -24,15 +26,25 @@ typedef ResourceEvidence = ({
 
 /// Read-only observations used around native operations.
 final class InstallationEvidence {
+  /// Records [group], intended user [member] status, and managed [paths].
+  /// A null entry means native observation established absence.
   const InstallationEvidence(this.group, this.member, this.paths);
 
+  /// Dedicated group identity or null if absent.
   final DarwinGroupIdentity? group;
+
+  /// Whether the intended account belongs to the dedicated group.
   final bool member;
+
+  /// Native observations keyed by canonical production path.
   final Map<String, ResourceEvidence?> paths;
 
+  /// Whether group and all managed entries are absent.
   bool get fresh =>
       group == null && paths.values.every((entry) => entry == null);
 
+  /// Compares [other] against this snapshot, excluding only paths in [except].
+  /// Group identity and membership are always compared.
   bool same_as(InstallationEvidence other, {Set<String> except = const {}}) =>
       group == other.group &&
       member == other.member &&
@@ -44,26 +56,58 @@ final class InstallationEvidence {
 
 /// Native observations for the concrete macOS installation acceptance flow.
 class MacOsAcceptanceMachine {
+  /// Creates a read-only macOS observer using [_start] for bounded native
+  /// commands. Call [preflight] before requesting user-specific paths.
   MacOsAcceptanceMachine(this._start);
 
+  /// Process start capability shared with the acceptance runner.
   final StartFlowChild _start;
+
+  /// Production policy for shared storage and its protected parent.
   static const _storage = MacOsStorageValidation();
+
+  /// Production policy for persistent machine-wide coordination.
   static const _ownership = MacOsInstallationOwnership();
+
+  /// Production source-layout and ancestry validator.
+  static const _bundle_provisioner = MacOsExecutableBundleProvisioner();
+
+  /// Relative location of the dylib in a compiled macOS bundle.
   static const sqlite_library = 'lib/libsqlite3.dylib';
+
+  /// Canonical executable used by relocated production operations.
   static const installed = MacOsResourceLayout.executable_path;
+
+  /// Expected path in the owned foreground host’s mapped images.
   static const installed_library =
       '${MacOsResourceLayout.bundle_directory}/$sqlite_library';
 
+  /// Effective non-root account resolved and matched during preflight.
   late DarwinUserIdentity _user;
+
+  /// Short Directory Services name passed explicitly to the installer.
   String get username => _user.name;
+
+  /// Native effective identity used to derive private runtime paths.
   int get uid => _user.uid;
 
+  /// Canonical private runtime directory for [uid].
   String get runtime => MacOsResourceLayout.user_runtime(uid);
+
+  /// Ownership lock in the intended user’s private runtime.
   String get lock => '$runtime/${MacOsResourceLayout.lock_name}';
+
+  /// Unix endpoint in the intended user’s private runtime.
   String get endpoint => '$runtime/${MacOsResourceLayout.socket_name}';
+
+  /// Runtime, lock and socket paths eligible for guarded removal checks.
   Set<String> get private_paths => {runtime, lock, endpoint};
 
   /// Checks system tools, native identity, trusted destinations and ownership.
+  ///
+  /// [stage] receives native and subprocess evidence. [authorized] enables
+  /// checking that the sudo executable exists. Missing or incompatible
+  /// prerequisites raise [FlowBlocked]; native inspection errors propagate.
   Future<void> preflight(FlowStage stage, {required bool authorized}) async {
     if (!Platform.isMacOS) throw const FlowBlocked('This flow requires macOS.');
     final effective_uid = macos_effective_uid();
@@ -81,6 +125,7 @@ class MacOsAcceptanceMachine {
       '/bin/mkdir',
       '/bin/rmdir',
       '/bin/ln',
+      '/bin/cp',
       '/usr/bin/chgrp',
       '/usr/bin/cmp',
       '/bin/chmod',
@@ -168,6 +213,9 @@ class MacOsAcceptanceMachine {
   }
 
   /// Inspects the two required files in the actual compiled bundle.
+  ///
+  /// [bundle] is the absolute source or installed path. [stage] records and
+  /// rejects a missing executable, missing library or incompatible file type.
   void check_bundle(FlowStage stage, String bundle) {
     final executable = _entry(
       '$bundle/${MacOsResourceLayout.executable_relative_path}',
@@ -186,7 +234,61 @@ class MacOsAcceptanceMachine {
     );
   }
 
+  /// Checks the existing durable [path] before creating an artifact below it.
+  ///
+  /// The native installer validates the same source ancestor chain. Known
+  /// temporary paths and Rudra's production data tree are outside retention.
+  /// Throws [FlowBlocked] for unsafe destinations and writes no resources.
+  void validate_artifact_parent(String path) {
+    final temporary = Directory.systemTemp.resolveSymbolicLinksSync();
+    const data = MacOsResourceLayout.data_directory;
+    if (path == temporary ||
+        path.startsWith('$temporary/') ||
+        path == data ||
+        path.startsWith('$data/')) {
+      throw const FlowBlocked(
+        'Select a durable directory outside temporary and production data paths.',
+      );
+    }
+    _bundle_provisioner.validate_source_ancestors(
+      path: '$path/bundle',
+      source_uid: uid,
+    );
+    final metadata = _entry(path);
+    const owner_access = DarwinMode.owner_read_write | DarwinMode.owner_execute;
+    if (metadata == null ||
+        metadata.uid != uid ||
+        (metadata.permissions & owner_access) != owner_access) {
+      throw const FlowBlocked(
+        'The intended user needs owner access to the retention directory.',
+      );
+    }
+  }
+
+  /// Records the full layout and file hashes of a trusted source [bundle].
+  ///
+  /// The installer rejects unsafe paths, links and overlap with the installed
+  /// bundle before any bytes are read. Directories have null fingerprints.
+  /// Native validation, file I/O and hashing deadlines propagate to the caller.
+  Future<Map<String, String?>> fingerprint_bundle(String bundle) async {
+    final entries = _bundle_provisioner.inspect_source(
+      HostExecutableBundle(directory: Directory(bundle)),
+    );
+    final paths = entries.keys.where((path) => path.isNotEmpty).toList()
+      ..sort();
+    return {
+      for (final path in paths)
+        path: entries[path]!.type == DarwinFileType.regular_file
+            ? await _fingerprint_file('$bundle/$path')
+            : null,
+    };
+  }
+
   /// Captures the exact managed paths, including retained SQLite file bytes.
+  ///
+  /// [stage] receives native command evidence. [hash_files] controls whether
+  /// regular files are opened for SHA-256 evidence or observed as metadata only.
+  /// An observation failure propagates. SQLite files are read as plain bytes.
   Future<InstallationEvidence> observe(
     FlowStage stage, {
     bool hash_files = true,
@@ -227,17 +329,7 @@ class MacOsAcceptanceMachine {
         paths[file] = before;
         continue;
       }
-      final elapsed = Stopwatch()..start();
-      final bytes = File(file)
-          .openRead()
-          .timeout(const Duration(seconds: 20))
-          .map((chunk) {
-            if (elapsed.elapsed >= const Duration(seconds: 45)) {
-              throw TimeoutException('Timed out hashing $file.');
-            }
-            return chunk;
-          });
-      final digest = await sha256.bind(bytes).single;
+      final digest = await _fingerprint_file(file);
       if (before != resource(file)) {
         throw FileSystemException(
           'Managed file changed while reading it.',
@@ -250,13 +342,16 @@ class MacOsAcceptanceMachine {
         mode: before.mode,
         uid: before.uid,
         gid: before.gid,
-        digest: digest.toString(),
+        digest: digest,
       );
     }
     return InstallationEvidence(group, member, paths);
   }
 
   /// Checks installed resources using the existing native policy and WAL header reader.
+  ///
+  /// [evidence] gives native group observations. [stage] records provisioning
+  /// assertions. A validation failure prevents the stage from passing.
   Future<void> verify_provisioned(
     FlowStage stage,
     InstallationEvidence evidence,
@@ -293,6 +388,9 @@ class MacOsAcceptanceMachine {
   }
 
   /// Verifies the owned Unix socket and per-user lock observed for the child.
+  ///
+  /// [stage] records private runtime, endpoint and held lock assertions.
+  /// A missing or insecure resource fails the stage.
   Future<void> verify_endpoint(FlowStage stage) async {
     await MacOsRuntimeValidation.require_directory(path: runtime, uid: uid);
     final socket = MacOsStorageValidation.inspect_entry(endpoint);
@@ -311,6 +409,9 @@ class MacOsAcceptanceMachine {
     );
   }
 
+  /// Inspects [path] without following a final symbolic link.
+  ///
+  /// Returns null only for a missing entry and propagates other native errors.
   ResourceEvidence? resource(String path) {
     final metadata = _entry(path);
     return metadata == null
@@ -326,6 +427,9 @@ class MacOsAcceptanceMachine {
   }
 
   /// Tries a nonblocking exclusive lock on an existing file without writing it.
+  ///
+  /// [path] must be an existing validated lock. Returns false on contention
+  /// and releases a successful probe immediately. Native failures propagate.
   bool lock_available(String path) {
     final native = DarwinFlock();
     final fd = native.try_acquire(
@@ -338,9 +442,47 @@ class MacOsAcceptanceMachine {
     return true;
   }
 
+  /// Reads metadata at [path] through the shared fail-closed native inspector.
   DarwinStatSnapshot? _entry(String path) =>
       MacOsStorageValidation.inspect_entry(path)?.metadata;
 
+  /// Hashes a regular file at [path] with inactivity and elapsed deadlines.
+  ///
+  /// Metadata is observed on both sides of the read to detect changes. A
+  /// caller still needs the installer to revalidate a source at point of use.
+  Future<String> _fingerprint_file(String path) async {
+    final before = _entry(path);
+    if (before == null || before.type != DarwinFileType.regular_file) {
+      throw FileSystemException('Expected a regular file for hashing.', path);
+    }
+    final elapsed = Stopwatch()..start();
+    final bytes = File(path)
+        .openRead()
+        .timeout(const Duration(seconds: 20))
+        .map((chunk) {
+          if (elapsed.elapsed >= const Duration(seconds: 45)) {
+            throw TimeoutException('Timed out hashing $path.');
+          }
+          return chunk;
+        });
+    final digest = await sha256.bind(bytes).single;
+    final after = _entry(path);
+    if (after == null ||
+        before.device_id != after.device_id ||
+        before.inode != after.inode ||
+        before.mode != after.mode ||
+        before.uid != after.uid ||
+        before.gid != after.gid ||
+        before.logical_size_bytes != after.logical_size_bytes ||
+        before.modification_time.seconds != after.modification_time.seconds ||
+        before.modification_time.nanoseconds !=
+            after.modification_time.nanoseconds) {
+      throw FileSystemException('File changed while reading it.', path);
+    }
+    return digest.toString();
+  }
+
+  /// Binds Directory Services to bounded commands reported in [stage].
   DarwinDirectoryServices _services(FlowStage stage) => DarwinDirectoryServices(
     run: (executable, arguments) => run_flow_process(
       _start,

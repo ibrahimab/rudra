@@ -448,7 +448,12 @@ final class DevTasks {
     );
   }
 
-  /// Confirms that a compiled bundle runs and only exposes product commands.
+  /// Confirms that the compiled executable in [bundle] runs and exposes
+  /// product commands while excluding development commands.
+  ///
+  /// [run] optionally captures diagnostics and applies caller-owned timeouts.
+  /// Returns zero after verification, the executable's failure status, or one
+  /// if the executable cannot start or its command list is incompatible.
   Future<int> verify_production_bundle(
     Directory bundle, {
     Future<ProcessResult> Function(String, List<String>)? run,

@@ -13,7 +13,7 @@ import 'verify_command.dart';
 /// Integrates repository development tools into the Rudra CLI.
 ///
 /// This module adds verification, formatting, analysis, testing,
-/// and release-build commands to the shared command framework.
+/// release-build, and native acceptance commands to the shared framework.
 ///
 /// It must only be imported from development composition code.
 /// The production entrypoint must never depend on this module.

@@ -126,7 +126,7 @@ final class MacOsExecutableBundleProvisioner {
   Future<bool> is_satisfied(HostExecutableBundle? source) async {
     await _validation.validate_ancestor_boundary();
 
-    final source_entries = source == null ? null : _inspect_source(source);
+    final source_entries = source == null ? null : inspect_source(source);
 
     if (MacOsStorageValidation.inspect_entry(bundle_directory) == null) {
       if (source_entries == null) {
@@ -192,7 +192,7 @@ final class MacOsExecutableBundleProvisioner {
       );
     }
 
-    final source_entries = _inspect_source(source);
+    final source_entries = inspect_source(source);
 
     final parent = Directory(bundle_directory).parent;
 
@@ -215,7 +215,7 @@ final class MacOsExecutableBundleProvisioner {
 
       // Reobserve the source after copying. Verification checks
       // the actual staged bytes, not just successful copy results.
-      final current_source = _inspect_source(source);
+      final current_source = inspect_source(source);
 
       if (!await _matches(
         source_root: source.directory_path,
@@ -262,7 +262,10 @@ final class MacOsExecutableBundleProvisioner {
   /// ancestors and incompatible source resources.
   ///
   /// Returns observed metadata indexed by relative bundle pathname.
-  Map<String, DarwinStatSnapshot> _inspect_source(HostExecutableBundle source) {
+  ///
+  /// Trusted development tooling uses the same inspection before retaining
+  /// a build. This operation reads metadata and performs no mutation.
+  Map<String, DarwinStatSnapshot> inspect_source(HostExecutableBundle source) {
     final path = source.directory_path;
 
     if (!path.startsWith('/') ||
@@ -278,12 +281,14 @@ final class MacOsExecutableBundleProvisioner {
 
     final entries = _inspect_bundle(path, installed: false);
 
-    _validate_source_ancestors(path: path, source_uid: entries['']!.uid);
+    validate_source_ancestors(path: path, source_uid: entries['']!.uid);
 
     return entries;
   }
 
-  /// Validates the ancestors controlling the source [path].
+  /// Validates the ancestors controlling the source [path] without mutation.
+  ///
+  /// [path] may be a prospective source whose parent already exists.
   ///
   /// [source_uid] identifies the trusted owner of the source tree.
   ///
@@ -295,7 +300,7 @@ final class MacOsExecutableBundleProvisioner {
   /// boundary.
   ///
   /// Throws [FileSystemException] for incompatible ancestors.
-  void _validate_source_ancestors({
+  void validate_source_ancestors({
     required String path,
     required int source_uid,
   }) {

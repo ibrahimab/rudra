@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:test/test.dart';
@@ -14,6 +15,8 @@ import '../../../tool/src/flows/flow_report.dart';
 import '../../../tool/src/flows/macos_acceptance_machine.dart';
 import '../../../tool/src/flows/macos_host_installation_flow.dart';
 
+/// Exercises both scenarios with isolated artifacts and simulated hosts.
+/// Only the timeout test starts a real process, using an unprivileged sleep.
 void main() {
   test('only the development module registers the flow commands', () async {
     final errors = StringBuffer();
@@ -34,6 +37,15 @@ void main() {
       ]),
       64,
     );
+    const flow = ['flow', 'run', 'macos-host-installation'];
+    expect(await development().run(flow), 64);
+    expect(errors.toString(), contains('Select an acceptance scenario'));
+    expect(await development().run([...flow, '--scenario', 'unsupported']), 64);
+    expect(
+      await development().run([...flow, '--scenario', 'existing-installation']),
+      64,
+    );
+    expect(errors.toString(), contains('regression requires --bundle'));
   });
 
   late _Fixture fixture;
@@ -52,6 +64,7 @@ void main() {
       expect(fixture.commands, ['plan']);
       final report = await fixture.read_report();
       expect(report['flow'], 'macos-host-installation');
+      expect(report['scenario'], 'fresh-installation');
       expect(report['artifact'], endsWith('/build/rudra-cli/bundle'));
       expect(report['started_at'], isNotNull);
       expect(report['completed_at'], isNotNull);
@@ -96,6 +109,9 @@ void main() {
       ]);
       final report = await fixture.read_report();
       expect(report['status'], 'passed');
+      expect(report['scenario'], 'fresh-installation');
+      expect(report['details']['artifact_origin'], 'retained_build');
+      await fixture.expect_artifact(report);
       expect(_statuses(report), everyElement('passed'));
       expect(report['cleanup'], [
         {
@@ -121,41 +137,159 @@ void main() {
     },
   );
 
-  test('an existing runtime survives and removal remains incomplete', () async {
+  test('a fresh run blocks on an existing private runtime', () async {
     fixture.machine.provisioned = true;
     fixture.machine.lock_created = true;
 
     expect(await fixture.run(authorized: true), 78);
-    expect(
-      fixture.commands.where((command) => command == 'uninstall'),
-      hasLength(1),
-    );
+    expect(fixture.commands.last, 'plan');
+    expect(fixture.commands, isNot(contains('install')));
+    expect(fixture.commands, isNot(contains('uninstall')));
     expect(fixture.machine.resource(fixture.machine.runtime), isNotNull);
     expect(fixture.machine.resource(fixture.machine.lock), isNotNull);
     final report = await fixture.read_report();
-    expect(report['status'], 'incomplete');
+    expect(report['status'], 'blocked');
     expect(report['details']['installation_state'], 'already_satisfied');
-    expect(report['details']['runtime_creation_confirmed'], false);
-    expect(_statuses(report), [
-      ...List.filled(8, 'passed'),
-      'skipped',
-      'passed',
-    ]);
+    expect(_statuses(report)[2], 'blocked');
   });
 
   test(
-    'a repeat can select the exact retained artifact without building',
+    'regression preserves the existing runtime and passes without uninstall',
     () async {
       fixture.machine.provisioned = true;
+      fixture.machine.lock_created = true;
+      fixture.machine.recovery = true;
       final bundle = '${fixture.root.path}/retained/bundle';
-      expect(await fixture.run(authorized: true, bundle: bundle), 78);
+      await fixture.write_bundle(bundle);
+      expect(
+        await fixture.run(
+          authorized: true,
+          bundle: bundle,
+          scenario: MacOsAcceptanceScenario.existingInstallation,
+        ),
+        0,
+      );
       expect(fixture.commands, isNot(contains('build')));
+      expect(fixture.commands, isNot(contains('uninstall')));
+      expect(fixture.machine.resource(fixture.machine.runtime), _runtime);
+      expect(fixture.machine.resource(fixture.machine.lock), _lock);
       final report = await fixture.read_report();
       expect(report['artifact'], bundle);
-      expect(report['details']['artifact_origin'], 'explicit_retained_build');
+      expect(report['status'], 'passed');
+      expect(report['scenario'], 'existing-installation');
+      expect(report['details']['artifact_origin'], 'explicit_bundle');
       expect(report['details']['installation_state'], 'already_satisfied');
+      expect(_statuses(report), [
+        ...List.filled(8, 'passed'),
+        'notApplicable',
+        'passed',
+      ]);
     },
   );
+
+  test('regression blocks on an incomplete installation', () async {
+    final bundle = '${fixture.root.path}/retained/bundle';
+    await fixture.write_bundle(bundle);
+    expect(
+      await fixture.run(
+        authorized: true,
+        bundle: bundle,
+        scenario: MacOsAcceptanceScenario.existingInstallation,
+      ),
+      78,
+    );
+    expect(fixture.commands.last, 'plan');
+    expect(fixture.commands, isNot(contains('install')));
+    final report = await fixture.read_report();
+    expect(report['status'], 'blocked');
+    expect(_statuses(report)[8], 'notApplicable');
+  });
+
+  test(
+    'fresh acceptance stays incomplete when removal loses provenance',
+    () async {
+      fixture.replace_lock_on_stop = true;
+      expect(await fixture.run(authorized: true), 78);
+      expect(
+        fixture.commands.where((command) => command == 'uninstall'),
+        hasLength(1),
+      );
+      final report = await fixture.read_report();
+      expect(report['status'], 'incomplete');
+      expect(_statuses(report)[8], 'skipped');
+      expect(report['stages'][8]['required'], true);
+    },
+  );
+
+  test(
+    'regression fails if an existing private resource was replaced',
+    () async {
+      fixture.machine.provisioned = true;
+      fixture.machine.lock_created = true;
+      fixture.machine.recovery = true;
+      fixture.replace_lock_on_stop = true;
+      final bundle = '${fixture.root.path}/prior/bundle';
+      await fixture.write_bundle(bundle);
+      expect(
+        await fixture.run(
+          authorized: true,
+          bundle: bundle,
+          scenario: MacOsAcceptanceScenario.existingInstallation,
+        ),
+        70,
+      );
+      expect(fixture.commands, isNot(contains('uninstall')));
+      final report = await fixture.read_report();
+      expect(_statuses(report).last, 'failed');
+    },
+  );
+
+  test(
+    'preview retains a byte-for-byte copy and keeps older artifacts',
+    () async {
+      fixture.machine.provisioned = true;
+      final bundle = '${fixture.root.path}/legacy/bundle';
+      final retention = await Directory('${fixture.root.path}/retained')
+          .create();
+      final existing = await fixture.write_bundle(
+        '${retention.path}/old/bundle',
+      );
+      await fixture.write_bundle(bundle);
+      expect(
+        await fixture.run(
+          bundle: bundle,
+          retain_in: retention.path,
+          scenario: MacOsAcceptanceScenario.existingInstallation,
+        ),
+        78,
+      );
+      expect(fixture.commands, ['copy', 'help', 'flow', 'plan']);
+      final report = await fixture.read_report();
+      await fixture.expect_artifact(report);
+      expect(
+        report['artifact'],
+        startsWith('${retention.path}/rudra-acceptance-'),
+      );
+      expect(report['details']['artifact_origin'], 'retained_copy');
+      expect(report['details']['artifact_input'], bundle);
+      expect(
+        await File('$bundle/bin/rudra').readAsBytes(),
+        await existing.readAsBytes(),
+      );
+      expect(await Directory(bundle).exists(), true);
+      expect(_statuses(report)[8], 'notApplicable');
+    },
+  );
+
+  test('modified retained copy stops before any product command', () async {
+    fixture.corrupt_copy = true;
+    final bundle = '${fixture.root.path}/legacy/bundle';
+    await fixture.write_bundle(bundle);
+    expect(await fixture.run(bundle: bundle, retain_in: fixture.root.path), 70);
+    expect(fixture.commands, ['copy']);
+    final report = await fixture.read_report();
+    expect(report['status'], 'failed');
+  });
 
   test('an incompatible plan blocks before installation', () async {
     fixture.incompatible_bundle = true;
@@ -268,11 +402,13 @@ void main() {
   );
 }
 
+/// Reads the ordered stage status values from a decoded [report].
 List<String> _statuses(Map<String, dynamic> report) =>
     (report['stages'] as List)
         .map((stage) => stage['status'] as String)
         .toList();
 
+/// Expected installation responsibility identifiers in fixture CLI output.
 const _steps = [
   'storage.authorized_group',
   'storage.group_membership',
@@ -283,6 +419,7 @@ const _steps = [
   'executable.bundle',
 ];
 
+/// Synthetic identity of the intended user’s private runtime.
 const ResourceEvidence _runtime = (
   device: 1,
   inode: 3,
@@ -291,6 +428,8 @@ const ResourceEvidence _runtime = (
   mode: 0,
   digest: null,
 );
+
+/// Synthetic identity of the expected ownership lock.
 const ResourceEvidence _lock = (
   device: 1,
   inode: 4,
@@ -299,6 +438,8 @@ const ResourceEvidence _lock = (
   mode: 0,
   digest: null,
 );
+
+/// Stable synthetic SHA-256 evidence for persisted resources.
 const ResourceEvidence _file = (
   device: 1,
   inode: 5,
@@ -308,24 +449,96 @@ const ResourceEvidence _file = (
   digest: 'fixture',
 );
 
+/// Provides a test-owned output tree and simulates product subprocesses.
 final class _Fixture {
+  /// Uses [root] for reports, bundle inputs, and retained outputs.
   _Fixture(this.root);
+
+  /// Temporary directory cleaned up by the test.
   final Directory root;
+
+  /// Terminal summary captured for assertions.
   final output = StringBuffer();
+
+  /// Executed fixture operations in chronological order.
   final commands = <String>[];
+
+  /// Native observations backed by simulated resource identities.
   late final machine = _Machine(_start);
+
+  /// Makes the repeated install change database evidence.
   bool change_database_on_repeat = false;
+
+  /// Makes production planning reject executable equivalence.
   bool incompatible_bundle = false;
+
+  /// Changes the retained executable before fingerprint comparison.
+  bool corrupt_copy = false;
+
+  /// Simulates unrelated replacement of the existing lock at shutdown.
+  bool replace_lock_on_stop = false;
+
+  /// Optional failure status for a request to the running host.
   int? client_exit;
 
-  Future<int> run({bool authorized = false, String? bundle}) =>
-      MacOsHostInstallationFlow(
-        DevTasks(root),
-        start: _start,
-        machine: machine,
-        artifact_parent: root,
-      ).run(allow_system_changes: authorized, bundle: bundle, output: output);
+  /// Runs [scenario] in the isolated tree with simulated native operations.
+  ///
+  /// [authorized] enables the acceptance stages. [bundle] and [retain_in]
+  /// supply fixture paths for the source and retention location.
+  Future<int> run({
+    bool authorized = false,
+    String? bundle,
+    String? retain_in,
+    MacOsAcceptanceScenario scenario =
+        MacOsAcceptanceScenario.freshInstallation,
+  }) async {
+    if (!authorized && bundle == null) {
+      await write_bundle('${root.path}/build/rudra-cli/bundle');
+    }
+    return MacOsHostInstallationFlow(
+      DevTasks(root),
+      start: _start,
+      machine: machine,
+    ).run(
+      scenario: scenario,
+      allow_system_changes: authorized,
+      bundle: bundle,
+      retain_in: retain_in ?? (authorized && bundle == null ? root.path : null),
+      output: output,
+    );
+  }
 
+  /// Creates a small source tree at [path] and returns its executable file.
+  Future<File> write_bundle(String path) async {
+    final binary = await File('$path/bin/rudra').create(recursive: true);
+    await binary.writeAsBytes([1, 2, 3]);
+    final library = await File('$path/lib/libsqlite3.dylib')
+        .create(recursive: true);
+    await library.writeAsBytes([4, 5, 6]);
+    return binary;
+  }
+
+  /// Checks layout, bytes and SHA-256 evidence in [report].
+  Future<void> expect_artifact(Map<String, dynamic> report) async {
+    final artifact = report['artifact'] as String;
+    expect(await File('$artifact/bin/rudra').readAsBytes(), [1, 2, 3]);
+    expect(await File('$artifact/lib/libsqlite3.dylib').readAsBytes(), [
+      4,
+      5,
+      6,
+    ]);
+    expect(report['artifact_fingerprints'], {
+      'algorithm': 'sha256',
+      'entries': {
+        'bin': null,
+        'bin/rudra': sha256.convert([1, 2, 3]).toString(),
+        'lib': null,
+        'lib/libsqlite3.dylib': sha256.convert([4, 5, 6]).toString(),
+      },
+    });
+  }
+
+  /// Returns the sole run report as decoded JSON.
   Future<Map<String, dynamic>> read_report() async {
     final entries = await Directory('${root.path}/build/flows').list().toList();
     return jsonDecode(
@@ -333,6 +546,8 @@ final class _Fixture {
     ) as Map<String, dynamic>;
   }
 
+  /// Simulates [invocation] and records [expected] alongside observed status
+  /// in [stage]. The owned host stays active until its child handle is stopped.
   Future<FlowChild> _start(
     FlowInvocation invocation,
     FlowStage stage,
@@ -344,6 +559,7 @@ final class _Fixture {
     final command = switch (arguments) {
       ['-n', '-v'] => 'authorize',
       ['build', ...] => 'build',
+      ['-pR', _, _] => 'copy',
       ['--help'] => 'help',
       ['flow', 'list'] => 'flow',
       ['host', final operation, ...] => operation,
@@ -369,6 +585,24 @@ final class _Fixture {
     String lines(String status) =>
         _steps.map((step) => '$step: $status').join('\n');
     switch (command) {
+      case 'build':
+        final output = arguments.singleWhere(
+          (arg) => arg.startsWith('--output='),
+        );
+        await write_bundle('${output.substring('--output='.length)}/bundle');
+        return result(0);
+      case 'copy':
+        final source = arguments[1];
+        final destination = arguments.last;
+        for (final path in ['bin/rudra', 'lib/libsqlite3.dylib']) {
+          final target = File('$destination/$path');
+          await target.parent.create(recursive: true);
+          await File('$source/$path').copy(target.path);
+        }
+        if (corrupt_copy) {
+          await File('$destination/bin/rudra').writeAsBytes([8, 9]);
+        }
+        return result(0);
       case 'help':
         return result(0, '  about     About\n');
       case 'flow':
@@ -409,6 +643,7 @@ final class _Fixture {
           on_stop: () {
             commands.add('stop');
             machine.running = false;
+            if (replace_lock_on_stop) machine.lock_identity = _file;
             evidence['observed_exit_status'] = 0;
           },
         );
@@ -425,51 +660,96 @@ final class _Fixture {
   }
 }
 
+/// Tracks production-like resource observations without reading system paths.
 final class _Machine extends MacOsAcceptanceMachine {
+  /// Receives the fixture [start] callback through the base constructor.
   _Machine(super.start);
+
+  /// Whether a private runtime has been provisioned.
   bool provisioned = false;
+
+  /// Whether simulated machine-wide resources have been provisioned.
   bool shared = false;
+
+  /// Whether the per-user lock exists.
   bool lock_created = false;
+
+  /// Whether the fake foreground process owns the native endpoint.
   bool running = false;
+
+  /// Whether simulated WAL and SHM sidecars are present.
   bool recovery = false;
+
+  /// Preflight failure used to exercise blocked classification.
   String? blocker;
+
+  /// Current database identity and contents evidence.
   ResourceEvidence database = _file;
 
+  /// Observed identity of the current per-user lock.
+  ResourceEvidence lock_identity = _lock;
+
+  /// Synthetic effective UID used to derive runtime paths.
   @override
   int get uid => 501;
 
+  /// Synthetic explicit username for installer calls.
   @override
   String get username => 'fixture';
 
+  /// Establishes the fixture’s initial layout or throws its configured blocker.
   @override
   Future<void> preflight(FlowStage stage, {required bool authorized}) async {
     if (blocker != null) throw FlowBlocked(blocker!);
     shared = provisioned;
   }
 
+  /// Leaves executable structure checks to the isolated build fixtures.
   @override
   void check_bundle(FlowStage stage, String bundle) {}
 
+  /// Allows a test-owned temporary directory to stand in for durable storage.
+  @override
+  void validate_artifact_parent(String path) {}
+
+  /// Hashes the actual fixture files so copying and corruption are observable.
+  @override
+  Future<Map<String, String?>> fingerprint_bundle(String bundle) async => {
+    'bin': null,
+    'bin/rudra': sha256
+        .convert(await File('$bundle/bin/rudra').readAsBytes())
+        .toString(),
+    'lib': null,
+    'lib/libsqlite3.dylib': sha256
+        .convert(await File('$bundle/lib/libsqlite3.dylib').readAsBytes())
+        .toString(),
+  };
+
+  /// Uses fake planned resource evidence in place of native validators.
   @override
   Future<void> verify_provisioned(
     FlowStage stage,
     InstallationEvidence evidence,
   ) async {}
 
+  /// Leaves endpoint ownership to the simulated child state.
   @override
   Future<void> verify_endpoint(FlowStage stage) async {}
 
+  /// Reports contention while the fake foreground child owns the locks.
   @override
   bool lock_available(String path) => !running;
 
+  /// Returns synthetic metadata for [path] without checking the real filesystem.
   @override
   ResourceEvidence? resource(String path) => switch (path) {
     final path when path == runtime => provisioned ? _runtime : null,
-    final path when path == lock => lock_created ? _lock : null,
+    final path when path == lock => lock_created ? lock_identity : null,
     final path when path == endpoint => running ? _file : null,
     _ => _file,
   };
 
+  /// Returns a snapshot of the simulated layout and persistence.
   @override
   Future<InstallationEvidence> observe(
     FlowStage stage, {
@@ -492,20 +772,30 @@ final class _Machine extends MacOsAcceptanceMachine {
   }
 }
 
+/// Supplies a completed command or an owned simulated running host.
 final class _Child implements FlowChild {
+  /// Uses [_result] for a completed child, or [on_stop] for its live lifecycle.
   _Child(this._result, {this.on_stop});
+
+  /// Null until the simulated child has exited.
   ProcessResult? _result;
+
+  /// Updates fixture ownership when the live child stops.
   final void Function()? on_stop;
 
+  /// Stable simulated process identifier.
   @override
   int get pid => 12;
 
+  /// Whether the simulated process has recorded its exit.
   @override
   bool get exited => _result != null;
 
+  /// Returns the recorded result for a completed short command.
   @override
   Future<ProcessResult> wait(Duration timeout) async => _result!;
 
+  /// Records a graceful child exit and calls the fixture shutdown hook.
   @override
   Future<({bool forced, ProcessResult result})> stop() async {
     on_stop?.call();

@@ -1843,9 +1843,8 @@ Managed service configuration remains deferred to Epic 7E.3.
 **Local implementation verification:** Passed the repository quality gates,
 including isolated native installation and coordinated ownership tests.
 
-**Privileged native acceptance:** Pending real administrator
-provisioning, executable relocation, native library loading and
-multi-user verification.
+**Privileged native acceptance:** Passed on November 30, 2026.
+See the closure evidence in 7E.2D.2.
 
 #### 7E.2D.1 — Native acceptance flow runs
 
@@ -1875,9 +1874,34 @@ and report classification. The automated flow is the verification
 procedure for real macOS installer acceptance.
 [Native acceptance flows](../DEVELOPMENT.md#native-acceptance-flows)
 
-**Privileged native acceptance:** Outstanding until the full authorized
-flow completes successfully on a suitable macOS installation. Real
-multi-user verification remains a separate gate.
+#### 7E.2D.2 — Acceptance flow refinement and closure
+
+**Privileged fresh installation acceptance:** Passed on November 30, 2026,
+on macOS 27.0 (build 26A428) at commit
+`d7f2bc1d788377ec8a440da46d9e2cfde478dd8e`. All ten stages passed.
+The recorded execution provisioned the real native resources, verified
+source equivalence and idempotency, ran the relocated executable and
+confirmed loading of the installed SQLite dylib. The authenticated CLI
+remained responsive after all three contention probes returned 75.
+The foreground child shut down gracefully and released its endpoint and
+locks. Guarded removal retained the shared resources and SQLite
+persistence, then reinstallation and final verification passed.
+The machine-specific report is retained locally as
+`build/flows/macos-host-installation-pknfyl/report.json`.
+
+The development runner now selects fresh installation or
+existing-installation regression explicitly. Fresh acceptance still
+requires all ten stages. Regression requires the original bundle and
+an already satisfied installation, verifies idempotency and native
+execution, and preserves the pre-existing runtime. Removal is outside its
+contract. Explicit retention keeps exact compiled artifacts under a
+trusted durable source directory, and reports record their paths and
+SHA-256 fingerprints. [Native acceptance flows](../DEVELOPMENT.md#native-acceptance-flows)
+
+**Privileged existing-installation regression:** Awaiting a run of the
+refined scenario against the accepted artifact.
+
+**Real multi-user acceptance:** Outstanding.
 
 ## 7. Test architecture and acceptance checklist
 

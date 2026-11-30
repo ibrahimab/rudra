@@ -6,6 +6,12 @@ import 'flow_report.dart';
 
 /// Explicit subprocess arguments and execution requirements.
 final class FlowInvocation {
+  /// Defines one executable and its exact argument vector.
+  ///
+  /// [executable] is an absolute path and [arguments] supplies argv entries.
+  /// [timeout] bounds a short command wait. [separate_group] lets the macOS
+  /// supervisor signal descendants. [private_umask] also starts the helper
+  /// and applies the host policy. [clean_environment] omits inherited variables.
   const FlowInvocation(
     this.executable,
     this.arguments, {
@@ -15,15 +21,29 @@ final class FlowInvocation {
     this.clean_environment = true,
   });
 
+  /// Absolute executable path used without a shell.
   final String executable;
+
+  /// Arguments passed in this order without shell expansion.
   final List<String> arguments;
+
+  /// Time allowed for completion and diagnostic capture.
   final Duration timeout;
+
+  /// Whether to create a macOS process group for this child.
   final bool separate_group;
+
+  /// Whether to apply POSIX 0007 before executing the child.
   final bool private_umask;
+
+  /// Whether to pass only the supervisor’s fixed environment.
   final bool clean_environment;
 }
 
 /// Starts a managed child and attaches its diagnostics to the given stage.
+/// [invocation] describes the child. [stage] owns its diagnostics.
+/// [expected] is the expected exit code, or null if the caller interprets it.
+/// A spawn failure propagates after the supervisor records it.
 typedef StartFlowChild = Future<FlowChild> Function(
   FlowInvocation invocation,
   FlowStage stage,
@@ -32,19 +52,40 @@ typedef StartFlowChild = Future<FlowChild> Function(
 
 /// A child owned by this acceptance run.
 abstract interface class FlowChild {
+  /// PID of the child, kept across any exec replacement.
   int get pid;
+
+  /// Whether the operating system has reported the child exit.
   bool get exited;
+
+  /// Returns exit status and captured streams within [timeout].
+  /// A timeout leaves termination to the caller.
   Future<ProcessResult> wait(Duration timeout);
+
+  /// Requests graceful termination, then forces termination if needed.
+  /// Returns whether force was needed, or throws when disposal is unconfirmed.
   Future<({ProcessResult result, bool forced})> stop();
 }
 
 /// Supervises subprocesses with bounded output, waits and termination.
 final class FlowProcesses {
+  /// Creates an idle supervisor for children running from [repo_root].
   FlowProcesses(this.repo_root);
+
+  /// Checkout path used for working directories and the Dart exec helper.
   final Directory repo_root;
+
+  /// Children whose exit or stream capture remains outstanding.
   final _active = <_Child>{};
+
+  /// Whether a signal has closed admission to new children.
   bool _interrupted = false;
 
+  /// Starts [invocation] and attaches diagnostics to [stage].
+  ///
+  /// [expected] supplies the exit status recorded for comparison.
+  /// The grouped form uses the macOS helper in this checkout. A spawn failure
+  /// is recorded before propagation. An interrupt closes admission.
   Future<FlowChild> start(
     FlowInvocation invocation,
     FlowStage stage,
@@ -102,6 +143,10 @@ final class FlowProcesses {
 }
 
 /// Collects a short command's result and cleans up on timeout or I/O failure.
+///
+/// [start] launches [invocation] and attaches diagnostics to [stage].
+/// [expected] is recorded for the caller’s assertion. Returns the observed
+/// result even if its status differs. Wait and disposal failures propagate.
 Future<ProcessResult> run_flow_process(
   StartFlowChild start,
   FlowInvocation invocation,
@@ -120,7 +165,11 @@ Future<ProcessResult> run_flow_process(
   }
 }
 
+/// Owns a Process and the two capture streams until disposal.
 final class _Child implements FlowChild {
+  /// Begins capture for [_process] and records results into [_evidence].
+  /// [_group] permits group signalling. [relay_signals] sends SIGTERM to
+  /// sudo itself so it can relay the signal to the privileged child.
   _Child(
     this._process,
     this._group,
@@ -138,24 +187,48 @@ final class _Child implements FlowChild {
     done.ignore();
   }
 
+  /// Managed operating-system process.
   final Process _process;
+
+  /// Whether this child was launched with a private process group.
   final bool _group;
+
+  /// Whether the initial SIGTERM must be relayed by sudo.
   final bool _relay_signals;
+
+  /// Stage-owned report entry updated as capture and exit complete.
   final Map<String, Object?> _evidence;
+
+  /// Bounded standard output capture.
   late final _Output _out;
+
+  /// Bounded standard error capture.
   late final _Output _err;
+
+  /// Exit notification independent of pipe closure.
   late final Future<int> _exit;
+
+  /// Combined exit and stream completion observed by the supervisor.
   late final Future<ProcessResult> done;
+
+  /// Shared termination request so cleanup and interruption cannot race.
   Future<({ProcessResult result, bool forced})>? _stopping;
+
+  /// Observed exit status, populated when the OS reports it.
   int? _status;
+
+  /// Whether capture has released its ownership of the child pipes.
   bool _finished_capturing = false;
 
+  /// PID used for native file observation and group signalling.
   @override
   int get pid => _process.pid;
 
+  /// Whether an exit code has been received, even while draining output.
   @override
   bool get exited => _status != null;
 
+  /// Awaits OS exit and both streams, then records diagnostics even on error.
   Future<ProcessResult> _finished() async {
     try {
       final status = await _exit;
@@ -168,18 +241,24 @@ final class _Child implements FlowChild {
     }
   }
 
+  /// Applies the caller’s deadline to both exit and diagnostic capture.
   @override
   Future<ProcessResult> wait(Duration timeout) => done.timeout(timeout);
 
+  /// Reuses the same termination future across concurrent cleanup callers.
   @override
   Future<({ProcessResult result, bool forced})> stop() => _stopping ??= _stop();
 
+  /// Sends [signal] only to the owned child or its private [group].
+  /// A direct signal covers a helper stopped before setpgid.
   void _signal(ProcessSignal signal, {required bool group}) {
     if (_finished_capturing && exited) return;
     if (group && _group && Process.killPid(-pid, signal)) return;
     if (!exited) _process.kill(signal);
   }
 
+  /// Requests SIGTERM, escalates to SIGKILL after five seconds, and bounds
+  /// pipe disposal. Throws [StateError] when the child exit remains unconfirmed.
   Future<({ProcessResult result, bool forced})> _stop() async {
     _signal(ProcessSignal.sigterm, group: !_relay_signals);
     try {
@@ -198,7 +277,9 @@ final class _Child implements FlowChild {
   }
 }
 
+/// Drains one child pipe while retaining a bounded diagnostic prefix.
 final class _Output {
+  /// Begins decoding [bytes] immediately to avoid a full pipe blocking the child.
   _Output(Stream<List<int>> bytes) {
     _subscription = bytes
         .transform(const Utf8Decoder(allowMalformed: true))
@@ -220,15 +301,28 @@ final class _Output {
         );
   }
 
+  /// Maximum retained characters per pipe. Remaining data is still drained.
   static const _limit = 128 * 1024;
+
+  /// Retained diagnostic prefix.
   final _buffer = StringBuffer();
+
+  /// Completion or capture error for the decoder stream.
   final _done = Completer<void>();
+
+  /// The decoder subscription cancelled during forced cleanup.
   late final StreamSubscription<String> _subscription;
+
+  /// Whether the stream exceeded the retained diagnostic limit.
   bool _truncated = false;
 
+  /// Returns the prefix and a truncation marker when applicable.
   String get text => '$_buffer${_truncated ? '\n[output truncated]' : ''}';
+
+  /// Completes after the pipe closes, or fails if capture fails.
   Future<void> get done => _done.future;
 
+  /// Stops draining the pipe and completes outstanding capture waiters.
   Future<void> cancel() async {
     await _subscription.cancel();
     if (!_done.isCompleted) _done.complete();

@@ -159,7 +159,10 @@ final class DarwinFlock {
   ///
   /// Shared acquisition requires an existing file and opens it read-only.
   /// [read_only] allows an exclusive probe without write access to an
-  /// existing file. Newly created files request owner-only read and write permissions,
+  /// existing file. Use it to verify release of existing ownership without
+  /// requiring write access to an administrator-owned coordination file.
+  ///
+  /// Newly created files request owner-only read and write permissions,
   /// subject to the process umask.
   ///
   /// Returns an acquired descriptor, or null on lock contention.
