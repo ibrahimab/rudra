@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:args/command_runner.dart';
 import 'package:rudra_cli/rudra_cli.dart';
 
 import 'check_command.dart';
 import 'dev_command.dart';
 import 'dev_tasks.dart';
+import 'flows/flow_command.dart';
 import 'test_command.dart';
 import 'verify_command.dart';
 
@@ -44,6 +47,7 @@ final class DevToolsCliModule implements RudraCliModule {
       CheckCommand(_tasks),
       VerifyCommand(_tasks),
       TestCommand(_tasks),
+      FlowCommand(_tasks, stdout),
       DevCommand(
         name: 'analyze',
         description: 'Run static analysis.',

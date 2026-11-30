@@ -402,6 +402,10 @@ final class DevTasks {
     return RudraExitCode.success.value;
   }
 
+  /// Default location of production build outputs.
+  Directory get production_output =>
+      Directory('${repo_root.path}/build/rudra-cli');
+
   /// Builds and verifies the production Rudra CLI bundle.
   ///
   /// The compilation root is the production entrypoint rather than
@@ -411,34 +415,54 @@ final class DevTasks {
   /// verify that development commands are not publicly registered.
   ///
   /// Returns a nonzero status on compilation or verification failure.
-  Future<int> build() async {
-    final output_directory = Directory('${repo_root.path}/build/rudra-cli');
+  /// [output_directory] optionally isolates the build for an acceptance run.
+  /// [run] lets acceptance manage subprocess deadlines and capture evidence.
+  Future<int> build({
+    Directory? output_directory,
+    Future<ProcessResult> Function(String, List<String>)? run,
+  }) async {
+    output_directory ??= production_output;
 
     await output_directory.create(recursive: true);
-
-    final binary_name = Platform.isWindows ? 'rudra.exe' : 'rudra';
-    final binary_path = '${output_directory.path}/bundle/bin/$binary_name';
 
     // The host links SQLite through a Dart build hook. Keep its native
     // library alongside the executable. Dart replaces the output directory,
     // so use a dedicated location for the CLI bundle.
-    final status = await _run_dart([
+    final arguments = [
       'build',
       'cli',
       '--target=apps/cli/bin/rudra.dart',
       '--output=${output_directory.path}',
-    ]);
+    ];
+    final status = run == null
+        ? await _run_dart(arguments)
+        : (await run(Platform.resolvedExecutable, arguments)).exitCode;
 
     if (status != 0) {
       return status;
     }
 
+    return verify_production_bundle(
+      Directory('${output_directory.path}/bundle'),
+      run: run,
+    );
+  }
+
+  /// Confirms that a compiled bundle runs and only exposes product commands.
+  Future<int> verify_production_bundle(
+    Directory bundle, {
+    Future<ProcessResult> Function(String, List<String>)? run,
+  }) async {
+    final binary_name = Platform.isWindows ? 'rudra.exe' : 'rudra';
+    final binary_path = '${bundle.path}/bin/$binary_name';
     final ProcessResult result;
 
     try {
-      result = await Process.run(binary_path, [
-        '--help',
-      ], workingDirectory: repo_root.path);
+      result = run == null
+          ? await Process.run(binary_path, [
+              '--help',
+            ], workingDirectory: repo_root.path)
+          : await run(binary_path, ['--help']);
     } on ProcessException catch (error) {
       stderr.writeln(error);
       return 1;
@@ -468,6 +492,7 @@ final class DevTasks {
       'build',
       'verify',
       'migrate',
+      'flow',
     ];
 
     for (final command in developer_commands) {

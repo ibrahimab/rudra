@@ -289,52 +289,142 @@ Do not manually edit generated code.
 
 Neither command runs Git diff validation.
 
+### Native acceptance flows
+
+The repository launcher exposes development-only acceptance commands.
+
+```bash
+./rudra flow list
+./rudra flow run macos-host-installation
+```
+
+The default run inspects native prerequisites and an existing
+`build/rudra-cli/bundle/` from `./rudra build`. When preflight clears,
+it runs the compiled CLI's read-only `host plan` and compares the
+managed resources before and after. Report creation only writes to
+the checkout's ignored build directory. Preview mode returns a
+nonzero acceptance status because it leaves the privileged stages
+unexecuted.
+
+Use an ordinary terminal on macOS under the intended non-root host
+account. A new authorized build uses the account's canonical private
+temporary directory. The production source ownership and
+canonical-path rules also apply to preview and explicitly supplied
+artifacts. For example, an extended ACL on a home directory can
+block planning against a checkout-local build. Preview a bundle from
+an already suitable source directory with `--bundle`. The flow leaves
+permissions, ownership, and ACLs on system and source ancestors alone.
+
+For a full run, first authorize sudo in that terminal. The flag
+authorizes the compiled Rudra installer and the guarded uninstallation
+scenario for the effective user. It assumes that you trust the
+checkout and the generated artifacts.
+
+```bash
+sudo -v
+./rudra flow run macos-host-installation --allow-system-changes
+```
+
+The flow uses cached authorization through noninteractive sudo for
+production installation and uninstallation. The build, planning,
+verification, foreground host, and client run under the original
+non-root identity. If authorization is unavailable or expires, the
+report records an environmental blocker.
+
+The report records these stages in order.
+
+1. **Preflight** checks macOS, effective identity, system tools,
+   the production destinations, existing resources, and potentially
+   incompatible hosts. An authorized run also checks cached sudo
+   authorization.
+2. **Build** compiles the production bundle in a private build directory
+   or uses an explicitly selected retained build. It checks the
+   executable and SQLite dylib layout and verifies that production
+   help excludes the development commands.
+3. **Planning** runs production `host plan`, checks the seven native
+   responsibilities, and compares managed resources before and after.
+4. **Installation** provisions the production layout, then observes
+   authorization, shared storage, the SQLite WAL header, private
+   runtime, installed executable, and machine-wide coordination.
+5. **Idempotency** runs source-aware verification from the installed
+   executable, repeats installation, and compares resource identities
+   and file contents, including the database and recovery files.
+6. **Relocated execution** starts the installed foreground host as the
+   intended user. A private Unix socket and a successful authenticated
+   request establish readiness. `lsof` checks that the owned process
+   mapped the installed SQLite dylib.
+7. **Contention** checks exit status 75 from install, uninstall, and
+   a competing same-user host, then verifies that the original host
+   still serves an authenticated request.
+8. **Shutdown** signals the owned child, checks its exit and endpoint
+   disposal, and probes both native locks for release.
+9. **Removal** uninstalls only a runtime that this run can attribute to
+   its own provisioning and host lifecycle. It verifies retention of
+   shared resources, including the database and real WAL and SHM files,
+   then reinstalls and verifies the runtime.
+10. **Repeatability** verifies the final installation and records the
+    state a subsequent run should encounter.
+
+Every run writes `build/flows/macos-host-installation-*/report.json`.
+It records the artifact path, stage outcomes, assertions, subprocess
+exit statuses and diagnostics, environmental blockers, and cleanup
+results. A full pass exits 0. Product or runner failures exit 70.
+Blocked or incomplete acceptance, including a skipped removal, exits
+78. The report distinguishes skipped stages from stages that were
+never attempted after a blocker or failure.
+
+A subsequent run checks whether the installation is fresh, already
+satisfied, incompatible, or partially provisioned. Different installed
+bundle contents block the run. Dart can embed a different temporary
+snapshot path on each build, so a new build can differ byte for byte
+even when the source is unchanged. To rerun the exact artifact, use
+the absolute `artifact` path from its report. Keep a copy in a trusted
+source location if you need it after macOS clears temporary files.
+
+```bash
+./rudra flow run macos-host-installation --allow-system-changes \
+  --bundle /absolute/path/to/previous/production/bundle
+```
+
+A pre-existing private runtime stays in place and causes the removal
+stage to be skipped. To cover removal, use a dedicated acceptance
+machine or account whose private runtime
+path is absent at the start. Existing shared persistence may remain
+in place. The flow submits no workflow changes and uses the production
+host's normal startup and shutdown behavior.
+
+The runner bounds subprocess waits and cleans up the child it owns,
+including on stage failure or interruption. It does not stop unrelated
+hosts. Host detection combines process names, endpoint observations,
+and native locks. Stop any older host that predates coordination
+before starting acceptance, especially one launched under a different
+executable name. A failed or interrupted run can leave provisioned
+resources for later inspection, and the report identifies the last
+recorded stage.
+
+Unit tests exercise isolated behavior. Integration tests exercise native
+interfaces and real processes with isolated paths. Native acceptance
+exercises the built and relocated product, actual Directory Services,
+and the real production layout on macOS. Ordinary verification uses
+isolated tests and requires no administrator authorization. Real
+multi-user operation remains a separate acceptance gate.
+
 ### Running the macOS host
 
 The supported foreground invocation uses explicitly provisioned
 platform-defined resources.
 
-Build the production bundle as an ordinary development user:
+Use the [native acceptance flow](#native-acceptance-flows) to verify
+the compiled installer and foreground host on a macOS machine.
 
-```bash
-./rudra build
-```
-
-Resolve the intended user and absolute compiled bundle location:
-
-```bash
-intended_user="$(id -un)"
-bundle="$(pwd -P)/build/rudra-cli/bundle"
-```
-
-Inspect the intended installation before mutation:
-
-```bash
-sudo "$bundle/bin/rudra" host plan \
-  --user "$intended_user" \
-  --bundle "$bundle"
-```
-
-Explicitly establish the installation:
-
-```bash
-sudo "$bundle/bin/rudra" host install \
-  --user "$intended_user" \
-  --bundle "$bundle"
-```
-
+For ordinary product operation, build with `./rudra build`. The
+compiled CLI exposes `host plan`, `host install`, `host verify`, and
+`host uninstall`. Supply `--user <username>` explicitly for these
+commands. Supply `--bundle <absolute-directory>` to plan a fresh
+installation, install a bundle, or verify its contents against the
+source. Installation and removal require administrator privileges.
 The administrator must trust the executable bundle and the identities
 controlling its source location.
-
-Verify the installed resource structure:
-
-```bash
-sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
-  host verify --user "$intended_user"
-```
-
-A supplied source bundle additionally enables byte-for-byte verification
-against the installed executable resources.
 
 Start the installed host under the intended non-root user identity:
 

@@ -1840,11 +1840,44 @@ to be stopped.
 
 Managed service configuration remains deferred to Epic 7E.3.
 
-**Local implementation verification:** Pending local execution.
+**Local implementation verification:** Passed the repository quality gates,
+including isolated native installation and coordinated ownership tests.
 
 **Privileged native acceptance:** Pending real administrator
 provisioning, executable relocation, native library loading and
 multi-user verification.
+
+#### 7E.2D.1 — Native acceptance flow runs
+
+The development launcher registers `flow list` and
+`flow run macos-host-installation`. The default run performs read-only
+preflight and production planning against an existing compiled bundle.
+`--allow-system-changes` opts in to the native acceptance run. Only
+production installer mutations use cached administrator authorization.
+
+The flow builds and records a production artifact, verifies native
+provisioning and source-aware idempotency, and executes the relocated
+foreground host as the intended user. It checks authenticated
+readiness, the mapped SQLite dylib, ownership contention, graceful
+shutdown, and guarded runtime removal and reinstallation.
+
+Removal requires evidence that this run created the private runtime and
+lock. The flow compares shared resource identities and persistence
+contents before and after ordinary removal. Reports under
+`build/flows/` record environmental blockers separately from product
+failures and classify a skipped removal as incomplete acceptance.
+Repeat runs can select the exact retained production artifact with
+`--bundle`.
+
+Isolated runner tests cover development registration, preview behavior,
+stage order, subprocess deadlines and cleanup, resource preservation,
+and report classification. The automated flow is the verification
+procedure for real macOS installer acceptance.
+[Native acceptance flows](../DEVELOPMENT.md#native-acceptance-flows)
+
+**Privileged native acceptance:** Outstanding until the full authorized
+flow completes successfully on a suitable macOS installation. Real
+multi-user verification remains a separate gate.
 
 ## 7. Test architecture and acceptance checklist
 

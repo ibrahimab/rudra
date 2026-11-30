@@ -158,7 +158,8 @@ final class DarwinFlock {
   /// [file_policy] determines whether file creation is permitted.
   ///
   /// Shared acquisition requires an existing file and opens it read-only.
-  /// Newly created files request owner-only read and write permissions,
+  /// [read_only] allows an exclusive probe without write access to an
+  /// existing file. Newly created files request owner-only read and write permissions,
   /// subject to the process umask.
   ///
   /// Returns an acquired descriptor, or null on lock contention.
@@ -172,6 +173,7 @@ final class DarwinFlock {
     String path, {
     required DarwinLockMode mode,
     DarwinLockFilePolicy file_policy = DarwinLockFilePolicy.existing,
+    bool read_only = false,
   }) {
     if (!path.startsWith('/') || path.contains('\u0000')) {
       throw ArgumentError.value(
@@ -181,18 +183,18 @@ final class DarwinFlock {
       );
     }
 
-    if (mode == DarwinLockMode.shared &&
+    if ((mode == DarwinLockMode.shared || read_only) &&
         file_policy != DarwinLockFilePolicy.existing) {
       throw ArgumentError.value(
         file_policy,
         'file_policy',
-        'Shared ownership requires an existing lock file.',
+        'Read-only ownership requires an existing lock file.',
       );
     }
 
     final access_flags = switch (mode) {
       DarwinLockMode.shared => _o_rdonly | _o_shlock,
-      DarwinLockMode.exclusive => _o_rdwr | _o_exlock,
+      DarwinLockMode.exclusive => (read_only ? _o_rdonly : _o_rdwr) | _o_exlock,
     };
 
     final creation_flags = switch (file_policy) {

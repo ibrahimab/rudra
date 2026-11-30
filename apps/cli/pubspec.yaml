@@ -12,6 +12,10 @@ dependencies:
   args: ^2.7.0
   uuid: ^4.6.0
 dev_dependencies:
+  crypto: ^3.0.7
+  ffi: ^2.2.0
+  rudra_platform_macos:
+    path: ../../packages/platform/macos
   rudra_target_inspection:
     path: ../../packages/targets/inspection
   rudra_communication:
