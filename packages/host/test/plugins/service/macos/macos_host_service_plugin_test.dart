@@ -1,3 +1,4 @@
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_host/rudra_host.dart';
 import 'package:rudra_host/src/plugins/service/macos/macos_host_service_manager.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
@@ -9,11 +10,16 @@ import 'package:test/test.dart';
 void main() {
   const user = (name: 'fixture', uid: 501, primary_gid: 20);
 
+  MacOsHostServicePlugin plugin([DarwinUserIdentity identity = user]) =>
+      MacOsHostServicePlugin(
+        user: identity,
+        inspect_installation: () => throw StateError('Unexpected inspection'),
+        provision: () => throw StateError('Unexpected provisioning'),
+      );
+
   group('MacOsHostServicePlugin', () {
     test('contributes native service management through its SDK contract', () {
-      final registry = HostPlatformRegistry([
-        MacOsHostServicePlugin(user: user),
-      ]);
+      final registry = HostPlatformRegistry([plugin()]);
 
       expect(
         registry.require<HostServiceManager>(),
@@ -22,9 +28,7 @@ void main() {
     });
 
     test('retains its registered service capability instance', () {
-      final registry = HostPlatformRegistry([
-        MacOsHostServicePlugin(user: user),
-      ]);
+      final registry = HostPlatformRegistry([plugin()]);
 
       expect(
         registry.require<HostServiceManager>(),
@@ -33,26 +37,19 @@ void main() {
     });
 
     test('declares a stable native service plugin identifier', () {
-      final plugin = MacOsHostServicePlugin(user: user);
-
-      expect(plugin.id, 'service.macos.launchagent');
+      expect(plugin().id, 'service.macos.launchagent');
     });
 
     test('rejects duplicate native service plugin registration', () {
       expect(
-        () => HostPlatformRegistry([
-          MacOsHostServicePlugin(user: user),
-          MacOsHostServicePlugin(user: user),
-        ]),
+        () => HostPlatformRegistry([plugin(), plugin()]),
         throwsStateError,
       );
     });
 
     test('rejects root as a managed native service identity', () {
       expect(
-        () => MacOsHostServicePlugin(
-          user: const (name: 'root', uid: 0, primary_gid: 0),
-        ),
+        () => plugin((name: 'root', uid: 0, primary_gid: 0)),
         throwsArgumentError,
       );
     });

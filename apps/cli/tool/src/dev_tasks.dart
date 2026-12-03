@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+
 import 'package:rudra_cli/rudra_cli.dart';
 
 /// Identifies a package belonging to the Rudra Dart workspace.
@@ -406,6 +408,11 @@ final class DevTasks {
   Directory get production_output =>
       Directory('${repo_root.path}/build/rudra-cli');
 
+  /// Locates the application's distributable bundle in a Dart build directory.
+  Directory production_bundle(Directory output) => Directory(
+    '${output.path}/bundle${Platform.isMacOS ? '/${MacOsResourceLayout.bundle_name}' : ''}',
+  );
+
   /// Builds and verifies the production Rudra CLI bundle.
   ///
   /// The compilation root is the production entrypoint rather than
@@ -442,10 +449,31 @@ final class DevTasks {
       return status;
     }
 
-    return verify_production_bundle(
-      Directory('${output_directory.path}/bundle'),
-      run: run,
-    );
+    final bundle = production_bundle(output_directory);
+    if (Platform.isMacOS) {
+      final contents = await Directory('${bundle.path}/Contents')
+          .create(recursive: true);
+      final raw = bundle.parent.path;
+      await Directory('$raw/bin').rename('${contents.path}/MacOS');
+      await Directory(
+        '$raw/lib',
+      ).rename('${bundle.path}/${MacOsResourceLayout.library_relative_path}');
+      await File('${contents.path}/Info.plist')
+          .writeAsString(MacOsResourceLayout.info_plist);
+      final agent = await File(
+        '${bundle.path}/${MacOsResourceLayout.login_agent_path}',
+      ).create(recursive: true);
+      await agent.writeAsString(MacOsResourceLayout.login_agent_plist);
+      const codesign = '/usr/bin/codesign';
+      final args = ['--force', '--deep', '--sign', '-', bundle.path];
+      final signing = await (run ?? Process.run)(codesign, args);
+      if (signing.exitCode != 0) {
+        stderr.write(signing.stderr);
+        return signing.exitCode;
+      }
+    }
+
+    return verify_production_bundle(bundle, run: run);
   }
 
   /// Confirms that the compiled executable in [bundle] runs and exposes
@@ -458,8 +486,12 @@ final class DevTasks {
     Directory bundle, {
     Future<ProcessResult> Function(String, List<String>)? run,
   }) async {
-    final binary_name = Platform.isWindows ? 'rudra.exe' : 'rudra';
-    final binary_path = '${bundle.path}/bin/$binary_name';
+    final relative_path = Platform.isMacOS
+        ? MacOsResourceLayout.executable_relative_path
+        : Platform.isWindows
+        ? 'bin/rudra.exe'
+        : 'bin/rudra';
+    final binary_path = '${bundle.path}/$relative_path';
     final ProcessResult result;
 
     try {

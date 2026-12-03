@@ -81,8 +81,17 @@ final class HostInstaller {
   ///
   /// Initial inspection failures propagate before mutation begins.
   /// Throws [StateError] while another operation is outstanding.
-  Future<HostInstallResult> uninstall() {
-    return _exclusive(() => _execute(HostInstallOperation.uninstall));
+  /// [before_removal] runs after a successful preflight, before any step
+  /// removes an installation resource.
+  Future<HostInstallResult> uninstall({
+    Future<void> Function()? before_removal,
+  }) {
+    return _exclusive(
+      () => _execute(
+        HostInstallOperation.uninstall,
+        before_removal: before_removal,
+      ),
+    );
   }
 
   /// Executes one [operation] exclusively within this installer.
@@ -133,7 +142,10 @@ final class HostInstaller {
   ///
   /// A blocked preflight prevents all mutation. A later failure
   /// stops further execution without rolling back earlier steps.
-  Future<HostInstallResult> _execute(HostInstallOperation operation) async {
+  Future<HostInstallResult> _execute(
+    HostInstallOperation operation, {
+    Future<void> Function()? before_removal,
+  }) async {
     final preflight = await _inspect(operation);
     final results = <HostInstallStepResult>[];
 
@@ -158,6 +170,7 @@ final class HostInstaller {
       return HostInstallResult(operation: operation, entries: results);
     }
 
+    await before_removal?.call();
     final steps = _registry.ordered_for(operation);
 
     for (final step in steps) {

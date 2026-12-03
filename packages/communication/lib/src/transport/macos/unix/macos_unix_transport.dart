@@ -71,6 +71,9 @@ final class MacOsUnixTransport implements Transport {
   /// Darwin sockaddr_un pathname capacity, including termination.
   static const int _socket_path_capacity = 104;
 
+  /// Darwin ENOENT error code.
+  static const int _entry_missing = 2;
+
   /// Darwin ECONNREFUSED error code.
   static const int _connection_refused = 61;
 
@@ -127,20 +130,47 @@ final class MacOsUnixTransport implements Transport {
   /// and mismatched peers cause explicit failure.
   @override
   Future<TransportConnection> connect() async {
-    final endpoint = await _resolve_endpoint();
-    final type = await FileSystemEntity.type(endpoint.path, followLinks: false);
-    if (type != FileSystemEntityType.unixDomainSock) {
+    final ({InternetAddress address, String path, int uid}) endpoint;
+    try {
+      endpoint = await _resolve_endpoint();
+    } on FileSystemException catch (error) {
+      if (socket_path == null && error.osError?.errorCode == _entry_missing) {
+        throw LocalHostUnavailableException(error.path!);
+      }
+      rethrow;
+    }
+
+    final DarwinStatSnapshot resource;
+    try {
+      resource = DarwinLStat().inspect(endpoint.path);
+    } on FileSystemException catch (error) {
+      if (socket_path == null && error.osError?.errorCode == _entry_missing) {
+        throw LocalHostUnavailableException(endpoint.path);
+      }
+      rethrow;
+    }
+    if (resource.type != DarwinFileType.socket) {
       throw FileSystemException(
         'Existing Unix socket endpoint required.',
         endpoint.path,
       );
     }
 
-    final socket = await Socket.connect(
-      endpoint.address,
-      0,
-      timeout: _connection_timeout,
-    );
+    final Socket socket;
+    try {
+      socket = await Socket.connect(
+        endpoint.address,
+        0,
+        timeout: _connection_timeout,
+      );
+    } on SocketException catch (error) {
+      if (socket_path == null &&
+          (error.osError?.errorCode == _connection_refused ||
+              error.osError?.errorCode == _entry_missing)) {
+        throw LocalHostUnavailableException(endpoint.path);
+      }
+      rethrow;
+    }
     return authenticate_macos_unix_connection(
       socket,
       macos_user_id(endpoint.uid),
@@ -272,4 +302,14 @@ TransportConnection authenticate_macos_unix_connection(
     socket.destroy();
     rethrow;
   }
+}
+
+/// The default local endpoint is absent or has no listener.
+///
+/// Authentication, timeouts, custom endpoints and unsafe configurations
+/// retain their original errors.
+final class LocalHostUnavailableException extends FileSystemException {
+  /// Describes the unavailable default endpoint at [path].
+  const LocalHostUnavailableException(String path)
+    : super('No Rudra host is listening at the default local endpoint.', path);
 }

@@ -61,10 +61,7 @@ final class ServiceOperationDisposalException
 ///   acquire_service_ownership,
 /// ]);
 ///
-/// await lifetime.run(() => runner.run(
-///   context: initial_context,
-///   steps: steps,
-/// ));
+/// await lifetime.run(execute_service_operation);
 /// ```
 final class ServiceOperationLifetime {
   /// Creates a lifetime using the ordered [acquisitions].

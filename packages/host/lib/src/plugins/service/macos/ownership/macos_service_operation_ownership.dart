@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../../install/host_installation_busy_exception.dart';
 import '../../../../ownership/macos/macos_host_ownership_lease.dart';
 import '../../../../ownership/ownership_rollback.dart';
 
@@ -24,7 +25,8 @@ import '../configuration/macos_launch_agent_directory_validation.dart';
 ///   print(error.path);
 /// }
 /// ```
-final class MacOsServiceOperationBusyException implements Exception {
+final class MacOsServiceOperationBusyException
+    implements HostInstallationBusyException {
   /// Creates a contention failure for the native lock [path].
   const MacOsServiceOperationBusyException(this.path);
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../composition/product_sdk_composition.dart';
 import '../application/explorer_runner.dart';
 
 /// Starts the interactive, read-only filesystem Explorer.
@@ -48,6 +49,8 @@ final class ExploreCommand extends Command<int> {
   /// for the requested directory. It is invoked only after
   /// command arguments have been validated.
   ///
+  /// [on_local_host_absent] handles confirmed absence before a runner starts.
+  ///
   /// The caller must supply a factory bound to the same
   /// configured SDK target as [working_directory].
   ///
@@ -56,8 +59,10 @@ final class ExploreCommand extends Command<int> {
   ExploreCommand({
     required TargetPath working_directory,
     required FutureOr<ExplorerRunner> Function(TargetPath) create_runner,
+    Future<int> Function()? on_local_host_absent,
   }) : _working_directory = working_directory,
-       _create_runner = create_runner;
+       _create_runner = create_runner,
+       _on_local_host_absent = on_local_host_absent;
 
   /// Public command identifier.
   @override
@@ -77,6 +82,8 @@ final class ExploreCommand extends Command<int> {
 
   /// Factory supplied by the CLI application composition.
   final FutureOr<ExplorerRunner> Function(TargetPath) _create_runner;
+
+  final Future<int> Function()? _on_local_host_absent;
 
   /// Validates arguments and starts one Explorer interaction.
   ///
@@ -129,8 +136,15 @@ final class ExploreCommand extends Command<int> {
     // Composition supplies a fresh runner, controller,
     // renderer, and terminal host for this invocation.
     //
-    // No SDK or terminal operations occur in this command.
-    final runner = await _create_runner(directory);
+    // Confirmed local absence can delegate startup before opening a terminal.
+    final ExplorerRunner runner;
+    try {
+      runner = await _create_runner(directory);
+    } on CliHostUnavailableException catch (error) {
+      final on_absent = _on_local_host_absent;
+      if (!error.is_local_absence || on_absent == null) rethrow;
+      return on_absent();
+    }
 
     return runner.run();
   }

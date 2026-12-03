@@ -45,14 +45,20 @@ void main() {
 
       source_directory = Directory('${directory.path}/source');
 
-      executable = File('${source_directory.path}/bin/rudra');
+      executable = File('${source_directory.path}/Contents/MacOS/rudra');
 
-      library = File('${source_directory.path}/lib/libsqlite3.dylib');
+      library = File('${source_directory.path}/Contents/lib/libsqlite3.dylib');
 
       asset = File('${source_directory.path}/assets/nested/data.bin');
 
       await executable.create(recursive: true);
       await library.create(recursive: true);
+      await File('${source_directory.path}/Contents/Info.plist')
+          .writeAsString(MacOsResourceLayout.info_plist);
+      final agent = await File(
+        '${source_directory.path}/${MacOsResourceLayout.login_agent_path}',
+      ).create(recursive: true);
+      await agent.writeAsString(MacOsResourceLayout.login_agent_plist);
       await asset.create(recursive: true);
 
       await executable.writeAsBytes([1, 2, 3, 4]);
@@ -138,7 +144,7 @@ void main() {
       );
 
       expect(
-        File('${provisioner.bundle_directory}/lib/libsqlite3.dylib')
+        File('${provisioner.bundle_directory}/Contents/lib/libsqlite3.dylib')
             .readAsBytesSync(),
         library.readAsBytesSync(),
       );
@@ -314,7 +320,7 @@ void main() {
     });
 
     test('rejects multiply linked source files', () async {
-      final link = '${source_directory.path}/lib/linked.dylib';
+      final link = '${source_directory.path}/Contents/lib/linked.dylib';
 
       final result = await Process.run('/bin/ln', [library.path, link]);
 
@@ -364,7 +370,7 @@ void main() {
       expect((await installer.install()).is_successful, isTrue);
 
       final installed_library = File(
-        '${provisioner.bundle_directory}/lib/libsqlite3.dylib',
+        '${provisioner.bundle_directory}/Contents/lib/libsqlite3.dylib',
       );
 
       await installed_library.delete();

@@ -75,14 +75,15 @@ void main() {
     expect(errors.toString(), contains('data-dir'));
   });
 
-  test('rejects unsupported managed background startup', () async {
-    final cli = create_cli(unexpected_execution);
+  test('delegates managed background startup', () async {
+    final cli = compose_product_cli(
+      output: output,
+      error_output: errors,
+      start_host: () async => RudraExitCode.host_conflict.value,
+    );
 
-    final status = await cli.run(['host', 'start']);
-
-    expect(status, RudraExitCode.invalid_usage.value);
-
-    expect(errors.toString(), contains('Only foreground host execution'));
+    expect(await cli.run(['host', 'start']), RudraExitCode.host_conflict.value);
+    expect(errors.toString(), isEmpty);
   });
 
   test('rejects positional arguments before execution', () async {

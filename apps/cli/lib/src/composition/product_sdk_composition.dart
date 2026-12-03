@@ -60,4 +60,7 @@ final class CliHostUnavailableException implements Exception {
 
   /// The configuration, connectivity, authentication or disposal failure.
   final Object cause;
+
+  /// Whether native connectivity established absence of a local listener.
+  bool get is_local_absence => cause is LocalHostUnavailableException;
 }

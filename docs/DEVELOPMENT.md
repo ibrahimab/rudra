@@ -182,9 +182,11 @@ The production build command is:
 
     ./rudra build
 
-The build writes the executable and SQLite native library under `build/rudra-cli/bundle/`.
-Run the executable at `build/rudra-cli/bundle/bin/rudra` with the bundle intact. The build
-checks that production help excludes development commands.
+On macOS, the build packages and signs the GUI-less application under
+`build/rudra-cli/bundle/Rudra.app`. Run
+`build/rudra-cli/bundle/Rudra.app/Contents/MacOS/rudra` with the app intact.
+Dart's SQLite and Objective-C native libraries reside in `Contents/lib`.
+The build checks that production help excludes development commands.
 
 #### Native macOS executable installation
 
@@ -194,11 +196,11 @@ the compiler or discover artifacts through compiler output.
 
 The machine-wide executable bundle is installed at:
 
-    /Library/Application Support/Rudra-bundle/
+    /Library/Application Support/Rudra.app/
 
 The production executable is located at:
 
-    /Library/Application Support/Rudra-bundle/bin/rudra
+    /Library/Application Support/Rudra.app/Contents/MacOS/rudra
 
 Executable resources remain separate from the group-writable
 application data directory.
@@ -216,8 +218,8 @@ multiply linked regular files, extended ACLs, special permission bits
 and non-owner write permissions.
 
 Production source ancestors must satisfy the native trusted ownership
-and canonical path requirements. Unsuitable source locations are
-rejected rather than automatically modified.
+and canonical path requirements. The standard macOS ACL denying deletion
+to everyone is accepted on ancestors. Other extended ACLs block provisioning.
 
 New bundles are prepared in a private staging directory on the
 destination filesystem. Prepared contents and native metadata are
@@ -254,6 +256,16 @@ supplied absolute source path. It does not invoke development tooling.
 
 Native installation commands distinguish the administrator executing
 installation from the explicitly selected intended operating-system user.
+
+Use `./rudra host start` as the intended user for managed startup. When
+resources are missing, the development launcher builds the app after the
+host's provisioning prompt is accepted and invokes the installer with
+administrator authorization. Login registration is a separate choice.
+Use `./rudra host stop` to stop the managed host and
+`./rudra host start --foreground` for independently controlled execution.
+Explicit installation accepts the complete `Rudra.app` path as `--bundle`.
+Per-user uninstall unregisters the signed app's agent in the intended
+user's login context before removing private runtime resources.
 
 ### 3.8 Drift code generation and migrations
 
@@ -339,8 +351,7 @@ retention directory, or combine it with `--bundle` to retain a verified
 copy of an existing build. Supply an existing durable directory owned
 and accessible by the intended account. It and its ancestors must meet
 the production ownership, permissions, ACL and canonical-path rules.
-A home directory with an extended ACL may fail that policy. The flow
-leaves those permissions, ownership and ACLs alone.
+The flow leaves source permissions, ownership and ACLs untouched.
 
 For a new fresh run:
 
@@ -363,7 +374,7 @@ For regression, use that recorded absolute path:
 ```bash
 sudo -v
 ./rudra flow run macos-host-installation --scenario existing-installation \
-  --bundle /absolute/path/to/artifacts/rudra-acceptance-XXXXXX/bundle \
+  --bundle /absolute/path/to/artifacts/rudra-acceptance-XXXXXX/bundle/Rudra.app \
   --allow-system-changes
 ```
 
@@ -436,7 +447,7 @@ Start the installed host under the intended non-root user identity:
 
 ```bash
 umask 0007
-"/Library/Application Support/Rudra-bundle/bin/rudra" \
+"/Library/Application Support/Rudra.app/Contents/MacOS/rudra" \
   host start --foreground
 ```
 
@@ -570,14 +581,14 @@ Stop all running Rudra hosts before requesting native uninstallation.
 Inspect the intended removal:
 
 ```bash
-sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
+sudo "/Library/Application Support/Rudra.app/Contents/MacOS/rudra" \
   host plan --user "$intended_user" --uninstall
 ```
 
 Explicitly remove the intended user's managed runtime resources:
 
 ```bash
-sudo "/Library/Application Support/Rudra-bundle/bin/rudra" \
+sudo "/Library/Application Support/Rudra.app/Contents/MacOS/rudra" \
   host uninstall --user "$intended_user"
 ```
 
@@ -1505,8 +1516,8 @@ feature's actions and refreshes state explicitly.
 
 Run `dart pub get`, `./rudra verify all`, `./rudra build` and
 `git diff --check` after coordinated package and protocol changes. The build
-places the production executable under `build/rudra-cli/bundle/bin` and its
-SQLite library under `build/rudra-cli/bundle/lib`. The Epic 7 implementation
+places the production macOS executable in the app's `Contents/MacOS`
+directory and its SQLite library in `Contents/lib`. The Epic 7 implementation
 record tracks the verification evidence and the remaining acceptance gates.
 
 ## 21. Non-Negotiable Development Rules

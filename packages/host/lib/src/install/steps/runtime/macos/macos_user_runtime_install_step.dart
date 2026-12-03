@@ -23,7 +23,7 @@ import '../../storage/macos/macos_shared_storage_install_steps.dart';
 /// ownership throughout mutation and subsequent verification.
 ///
 /// Uninstallation removes only an empty runtime directory or one
-/// containing a validated, inactive host ownership lock.
+/// containing a validated inactive lock and an abandoned Rudra socket.
 ///
 /// Example:
 /// ```dart
@@ -118,7 +118,7 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
         );
       }
 
-      _inspect_removable_contents();
+      await _inspect_removable_contents();
 
       return const HostInstallInspection(
         disposition: HostInstallDisposition.change_required,
@@ -219,8 +219,8 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
   /// An existing ownership lock must be validated and exclusively
   /// acquired before removal.
   ///
-  /// Sockets, unexpected entries and incompatible resources
-  /// block removal. Recursive deletion is never performed.
+  /// Unexpected entries and active or unverifiable sockets block removal.
+  /// Recursive deletion is never performed.
   ///
   /// Native inspection, contention and removal failures propagate.
   @override
@@ -233,10 +233,14 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
 
     _require_administrator();
 
-    final lock = _inspect_removable_contents();
+    final contents = await _inspect_removable_contents();
 
-    if (lock != null) {
-      await _remove_inactive_lock(directory: directory, lock: lock);
+    if (contents.lock case final lock?) {
+      await _remove_inactive_lock(
+        directory: directory,
+        lock: lock,
+        socket: contents.socket,
+      );
 
       return;
     }
@@ -272,42 +276,80 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
     );
   }
 
-  /// Inspects the private directory's removable contents.
+  /// Identifies only the ownership file and a stale Rudra endpoint.
   ///
-  /// Returns validated lock metadata when the ownership lock
-  /// exists, or null when the directory is empty.
-  ///
-  /// Throws [FileSystemException] for sockets, unexpected entries,
-  /// symbolic links or unsafe ownership locks.
-  ///
-  /// Does not acquire ownership or delete resources.
-  DarwinStatSnapshot? _inspect_removable_contents() {
+  /// The managed pathname, matching private metadata and a connection
+  /// refusal establish an abandoned endpoint only alongside an ownership
+  /// file. Unexpected entries and ambiguous connection errors block removal.
+  Future<({DarwinStatSnapshot? lock, DarwinStatSnapshot? socket})>
+  _inspect_removable_contents() async {
     DarwinStatSnapshot? lock;
+    String? socket_path;
 
     for (final entry in Directory(
       runtime_directory,
     ).listSync(followLinks: false)) {
-      if (entry.path != _lock_path) {
-        throw FileSystemException(
-          'Unexpected runtime resource prevents removal.',
-          entry.path,
+      if (entry.path == _lock_path) {
+        lock = MacOsRuntimeValidation.inspect_lock(
+          path: _lock_path,
+          uid: _context.user.uid,
         );
+        if (lock != null) continue;
+      } else if (entry.path ==
+          '$runtime_directory/${MacOsResourceLayout.socket_name}') {
+        socket_path = entry.path;
+        continue;
       }
 
-      lock = MacOsRuntimeValidation.inspect_lock(
-        path: _lock_path,
-        uid: _context.user.uid,
+      throw FileSystemException(
+        'Unexpected runtime resource prevents removal.',
+        entry.path,
       );
-
-      if (lock == null) {
-        throw FileSystemException(
-          'Runtime ownership lock changed during inspection.',
-          _lock_path,
-        );
-      }
     }
 
-    return lock;
+    if (socket_path == null) return (lock: lock, socket: null);
+    if (lock == null) {
+      throw FileSystemException(
+        'Host socket has no companion ownership lock.',
+        socket_path,
+      );
+    }
+    final socket = _inspect_socket(socket_path);
+    try {
+      final connection = await Socket.connect(
+        InternetAddress(socket_path, type: InternetAddressType.unix),
+        0,
+        timeout: const Duration(seconds: 2),
+      );
+      connection.done.ignore();
+      connection.destroy();
+      throw FileSystemException(
+        'A process is listening at the Rudra endpoint.',
+        socket_path,
+      );
+    } on SocketException catch (error) {
+      // Only Darwin ECONNREFUSED establishes that the socket has no listener.
+      if (error.osError?.errorCode != 61) rethrow;
+    }
+    _require_same_entry(socket, _inspect_socket(socket_path));
+    return (lock: lock, socket: socket);
+  }
+
+  /// Validates the permissions and identity of the protected endpoint.
+  DarwinStatSnapshot _inspect_socket(String path) {
+    final resource = DarwinLStat().inspect_security(path);
+    final entry = resource.metadata;
+    if (entry.type != DarwinFileType.socket ||
+        entry.uid != _context.user.uid ||
+        entry.links != 1 ||
+        entry.permissions != DarwinMode.owner_read_write ||
+        resource.has_extended_acl) {
+      throw FileSystemException(
+        'Unsafe Rudra host socket prevents removal.',
+        path,
+      );
+    }
+    return entry;
   }
 
   /// Removes a validated inactive ownership lock and its directory.
@@ -324,6 +366,7 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
   Future<void> _remove_inactive_lock({
     required DarwinStatSnapshot directory,
     required DarwinStatSnapshot lock,
+    required DarwinStatSnapshot? socket,
   }) async {
     final native = DarwinFlock();
 
@@ -357,7 +400,8 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
 
       _require_same_entry(directory, current_directory);
 
-      final current_lock = _inspect_removable_contents();
+      final current = await _inspect_removable_contents();
+      final current_lock = current.lock;
 
       if (current_lock == null) {
         throw FileSystemException(
@@ -377,8 +421,18 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
         previous: current_lock,
       );
 
-      // Remove only the validated ownership entry. The acquired
-      // descriptor continues retaining its kernel lock until closed.
+      if (socket != null && current.socket != null) {
+        final path = '$runtime_directory/${MacOsResourceLayout.socket_name}';
+        _require_same_entry(socket, _inspect_socket(path));
+        File(path).deleteSync();
+      } else if (current.socket != null) {
+        throw FileSystemException(
+          'The Rudra endpoint appeared during removal.',
+          runtime_directory,
+        );
+      }
+
+      // The acquired descriptor retains its kernel lock through removal.
       File(_lock_path).deleteSync();
 
       await _remove_empty_directory(directory);

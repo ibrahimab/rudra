@@ -23,7 +23,9 @@ import 'product_sdk_composition.dart';
 /// [sdk_composition] optionally supplies an isolated SDK, starting directory
 /// and endpoint. [output] and [error_output] receive user-facing presentation
 /// and diagnostics. [explorer_terminal_host_factory] optionally supplies
-/// Explorer's terminal, which owns interactive output.
+/// Explorer's terminal, which owns interactive output. [prepare_host_bundle]
+/// optionally supplies development build artifacts after provisioning consent.
+/// [confirm_host_action] and [start_host] support isolated CLI composition.
 ///
 /// Returns a CLI with registered product modules. Connection establishment
 /// occurs on demand after argument validation. SDK disposal runs after command
@@ -39,11 +41,48 @@ RudraCli compose_product_cli({
   StringSink? error_output,
   ProductSdkComposition? sdk_composition,
   ExplorerTerminalHost Function()? explorer_terminal_host_factory,
+  Future<String?> Function()? prepare_host_bundle,
+  Future<bool> Function(String)? confirm_host_action,
+  Future<int> Function()? start_host,
 }) {
   final composition =
       sdk_composition ?? ProductSdkComposition.for_current_host();
   final presentation = output ?? stdout;
   final diagnostics = error_output ?? stderr;
+
+  Future<bool> confirm(String question) async {
+    if (confirm_host_action case final prompt?) return prompt(question);
+    presentation.write('$question [y/N] ');
+    return switch (stdin.readLineSync()?.trim().toLowerCase()) {
+      'y' || 'yes' => true,
+      _ => false,
+    };
+  }
+
+  Future<int> start_managed() async {
+    if (start_host case final delegate?) return delegate();
+    try {
+      final host = await compose_local_host_service(
+        prepare_bundle: prepare_host_bundle,
+      );
+      return await host.start(confirm: confirm, report: presentation.writeln)
+          ? RudraExitCode.success.value
+          : RudraExitCode.host_unavailable.value;
+    } catch (error) {
+      return _host_failure(error, diagnostics);
+    }
+  }
+
+  Future<int> stop_managed() async {
+    try {
+      final host = await compose_local_host_service();
+      await host.stop();
+      presentation.writeln('Rudra Host is stopped.');
+      return RudraExitCode.success.value;
+    } catch (error) {
+      return _host_failure(error, diagnostics);
+    }
+  }
 
   return RudraCli(
       error_output: diagnostics,
@@ -67,6 +106,8 @@ RudraCli compose_product_cli({
     ..register_module(
       HostCliModule(
         run_host: run_local_host,
+        start_managed: start_managed,
+        stop_managed: stop_managed,
         compose_installation: compose_local_host_installation,
         output: presentation,
         error_output: diagnostics,
@@ -94,6 +135,24 @@ RudraCli compose_product_cli({
         ]),
         error_output: diagnostics,
         create_terminal_host: explorer_terminal_host_factory,
+        on_local_host_absent: () async {
+          if (!await confirm(
+            'The local Rudra host is unavailable. Start it now?',
+          )) {
+            return RudraExitCode.host_unavailable.value;
+          }
+          return start_managed();
+        },
       ),
     );
+}
+
+int _host_failure(Object error, StringSink diagnostics) {
+  diagnostics.writeln('Rudra Host operation failed. $error');
+  return switch (error) {
+    HostInstallationBusyException() => RudraExitCode.host_conflict.value,
+    UnsupportedError() ||
+    FileSystemException() => RudraExitCode.configuration_error.value,
+    _ => RudraExitCode.software_error.value,
+  };
 }

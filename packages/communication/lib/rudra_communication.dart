@@ -61,4 +61,4 @@ export 'src/sessions/message_session_options.dart';
 
 /// Explicitly selectable native macOS transport implementation.
 export 'src/transport/macos/unix/macos_unix_transport.dart'
-    show MacOsUnixTransport;
+    show LocalHostUnavailableException, MacOsUnixTransport;

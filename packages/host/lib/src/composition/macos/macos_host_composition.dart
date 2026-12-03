@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 import '../../identity/macos/macos_identity.dart';
 import '../../lifecycle/macos/macos_host_shutdown.dart';
+import '../../lifecycle/macos/managed_host_messaging.dart';
 import '../../ownership/macos/macos_coordinated_host_ownership_provider.dart';
 import '../../storage/macos/macos_host_storage.dart';
 import '../host_composition.dart';
@@ -15,6 +18,7 @@ const _target_id = 'local-macos';
 ///
 /// [on_ready] receives verified state before authenticated admission.
 /// [transport_configuration] optionally selects the listening endpoints.
+/// [managed] permits graceful shutdown through authenticated IPC.
 /// Startup and disposal failures propagate to the caller.
 ///
 /// Production execution requires a non-root effective identity and
@@ -30,6 +34,7 @@ const _target_id = 'local-macos';
 Future<void> run_macos_host({
   required HostReadyCallback on_ready,
   TransportConfiguration? transport_configuration,
+  bool managed = false,
 }) async {
   // Production host execution must retain the intended user's native
   // filesystem identity rather than the installation administrator's.
@@ -48,8 +53,22 @@ Future<void> run_macos_host({
     transport_configuration: transport_configuration,
   );
 
+  final requested = Completer<void>();
+
   // Catch termination signals before acquiring host resources.
   await const MacOsHostShutdown().run(
-    (shutdown) => composition.run(shutdown: shutdown, on_ready: on_ready),
+    (shutdown) => composition.run(
+      shutdown: Future.any([shutdown, requested.future]),
+      on_ready: on_ready,
+      additional_messaging: [
+        ManagedHostMessaging(
+          managed
+              ? () {
+                  if (!requested.isCompleted) requested.complete();
+                }
+              : null,
+        ),
+      ],
+    ),
   );
 }

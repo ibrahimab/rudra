@@ -1910,6 +1910,12 @@ retained locally as `build/flows/macos-host-installation-c6t3Pl/report.json`.
 
 **Real multi-user acceptance:** Outstanding.
 
+#### Historical service management implementation
+
+The 7E.3A through 7E.3B.3H records below describe the retired
+standalone LaunchAgent implementation. The current design is in
+[7E.4](#7e4--explicit-host-lifecycle-and-native-login-startup).
+
 #### 7E.3A — Portable service management contracts
 
 Managed host service management is an optional platform capability
@@ -2792,6 +2798,83 @@ fields, resource settings and inherited values preserve graceful shutdown.
 completed eight package suites with 2,063 tests passed and two skipped.
 The three production interpretation files went from 999 to 799 source
 lines, including comments and whitespace.
+
+#### 7E.4 — Explicit host lifecycle and native login startup
+
+The host application owns the startup and shutdown pipelines. The
+`HostServiceManager` platform capability exposes explicit start and stop.
+The existing installer continues to own installation resources and requires
+exclusive machine-wide ownership for removal. A per-user operation lease
+serializes lifecycle requests. The existing per-user execution lease remains
+authoritative for execution and prevents concurrent foreground, manual and
+login hosts from binding endpoints or opening persistence.
+
+- `host install` checks and provisions the signed GUI-less `Rudra.app`,
+  the existing shared SQLite layout and private runtime resources.
+- `host start` accepts an existing host after an authenticated state read.
+  Otherwise it checks installation, offers provisioning if required, and
+  offers login registration when Service Management finds no registration.
+  It launches the installed executable as a detached process if needed and
+  waits for an authenticated state response. An unavailable or unresponsive
+  owner does not authorize a competing launch.
+- `host stop` identifies the managed process over the existing authenticated
+  application session, requests normal shutdown on that same session and
+  waits for Darwin's process-exit event. The lifecycle also checks that
+  ownership was released. Foreground execution declines managed shutdown.
+- `host uninstall` requires exclusive installer ownership and completes
+  the installed app's per-user unregistration before removing private runtime
+  resources. It retains shared executable and storage resources, group
+  membership and workflow data. It reports a blocker if the installed
+  bundle cannot be validated or an identified login registration cannot
+  be removed.
+- Explorer offers explicit startup only after native transport reports that
+  the default local listener is absent. Acceptance dispatches the same
+  application operation as `host start` and ends the Explorer invocation.
+  SDK connections remain passive.
+
+The `Rudra.app/Contents/Library/LaunchAgents` definition uses
+`BundleProgram` and `RunAtLoad`, with no restart or demand-activation
+keys. Generated Dart Objective-C bindings call
+`SMAppService.agent(plistName:)`, `status`, `register()` and
+`unregister()` from the installed executable. Registration can launch
+immediately. Unregistration can terminate a running agent, so the
+installer first excludes running Rudra hosts. The package keeps the
+Dart build's SQLite dylib beside the Objective-C runtime library.
+
+A legacy per-user plist at
+`~/Library/LaunchAgents/nl.ingeniousdev.rudra.host.plist` blocks native
+login migration and complete uninstall. It does not prevent explicit
+manual startup. The new bundle uses a distinct label. The presence of a
+legacy file does not establish which definition a loaded label belongs
+to, and its absence does not prove a legacy job was unloaded.
+
+**Disposable native observations on macOS 27.0 (26A428)**
+
+| Condition | Public Service Management status and runtime evidence |
+| --- | --- |
+| Fresh valid signed app | `notFound`. Unconditional unregister returned an error. |
+| Register | `enabled`. The agent started immediately. |
+| Process terminated externally | `enabled`. The agent did not restart. |
+| Manual unload, bootout or activation override changes | `enabled` persisted across unload, bootout, disable and enable. The endpoint must be examined independently. |
+| Bundled plist missing or modified, signature invalid | `notFound`. Rudra's bundle validation also rejects the installation. |
+| App moved away from its installed path | The executable at that path is absent. Launching the moved probe still reported `enabled` under its bundle identity. |
+| System Settings switched off and back on | `requiresApproval` after switching off and `enabled` after switching on. macOS terminated and then started the probe. |
+| External unregistration | `notRegistered`. Unregistering the running probe delivered SIGTERM. |
+
+`enabled` establishes registration and eligibility as reported by
+Service Management. It cannot establish that the job is loaded, running
+or reachable, or describe a launchctl activation override. `notFound`
+can also reflect an unavailable or damaged bundle. Rudra validates the
+installed package independently and requires native success when
+unregistering a recognized registration. A missing or damaged installed
+app prevents confirming unregistration. SDK connection establishment
+does not activate launchd. No launchctl inventory, diagnostic parsing or
+private registration data is used.
+
+The disposable product scenario exercised a standalone Dart development
+launcher and a production AOT app, with isolated storage, a private
+socket and a unique login label. The root-owned production installation
+and cross-user authorization path need privileged native acceptance.
 
 ## 7. Test architecture and acceptance checklist
 

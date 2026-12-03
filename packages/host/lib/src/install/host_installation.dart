@@ -24,14 +24,19 @@ final class HostInstallation {
   /// [inspect_coordination] inspects native coordination without mutation.
   /// [acquire_mutation_ownership] establishes exclusive native ownership.
   ///
+  /// [retire_login] removes the user's login registration during
+  /// uninstallation, while exclusive installation ownership is retained.
+  ///
   /// Construction performs no resource inspection or mutation.
   HostInstallation({
     required HostInstaller installer,
     required Future<bool> Function() inspect_coordination,
     required Future<HostOwnershipLease> Function() acquire_mutation_ownership,
+    Future<void> Function()? retire_login,
   }) : _installer = installer,
        _inspect_coordination = inspect_coordination,
-       _acquire_mutation_ownership = acquire_mutation_ownership;
+       _acquire_mutation_ownership = acquire_mutation_ownership,
+       _retire_login = retire_login;
 
   /// Existing portable installation orchestration.
   final HostInstaller _installer;
@@ -41,6 +46,8 @@ final class HostInstallation {
 
   /// Acquires exclusive native ownership for explicit mutation.
   final Future<HostOwnershipLease> Function() _acquire_mutation_ownership;
+
+  final Future<void> Function()? _retire_login;
 
   /// Prevents overlapping operations through this application instance.
   bool _is_busy = false;
@@ -142,7 +149,9 @@ final class HostInstallation {
     try {
       final result = switch (operation) {
         HostInstallOperation.install => await _installer.install(),
-        HostInstallOperation.uninstall => await _installer.uninstall(),
+        HostInstallOperation.uninstall => await _installer.uninstall(
+          before_removal: _retire_login,
+        ),
       };
 
       if (result.is_successful) {

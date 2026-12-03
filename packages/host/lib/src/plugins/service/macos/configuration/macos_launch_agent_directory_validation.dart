@@ -178,7 +178,8 @@ final class MacOsLaunchAgentDirectoryValidation {
     }
 
     if (resource.has_extended_acl &&
-        (!allow_protective_acl || !await _has_protective_acl(path))) {
+        (!allow_protective_acl ||
+            !darwin_has_only_delete_protection_acl(path))) {
       throw MacOsLaunchAgentConfigurationConflict(
         'Required directory has an unsupported extended ACL.',
         path,
@@ -223,38 +224,5 @@ final class MacOsLaunchAgentDirectoryValidation {
         '${user.uid}.',
       );
     }
-  }
-
-  /// Checks whether [path] has only the recognized macOS
-  /// deletion-protection ACL.
-  ///
-  /// Uses native ACL presentation conservatively. Unexpected output
-  /// never authorizes an otherwise unsupported ACL.
-  ///
-  /// Does not remove or modify existing ACL entries.
-  Future<bool> _has_protective_acl(String path) async {
-    require_managed_identity();
-
-    final result = await Process.run(
-      '/bin/ls',
-      ['-lde', path],
-      runInShell: false,
-      environment: const {'LC_ALL': 'C'},
-    );
-
-    if (result.exitCode != 0 || result.stdout is! String) {
-      return false;
-    }
-
-    final lines = (result.stdout as String).trimRight().split('\n');
-
-    if (lines.length != 2) {
-      return false;
-    }
-
-    final entry = lines.last.trim();
-
-    return entry == '0: group:everyone deny delete' ||
-        entry == '0: everyone deny delete';
   }
 }

@@ -74,7 +74,7 @@ export 'src/host/host.dart';
 
 /// Explicit host connectivity configuration.
 export 'package:rudra_communication/rudra_communication.dart'
-    show ConnectionParams, MacOsUnixTransport;
+    show ConnectionParams, LocalHostUnavailableException, MacOsUnixTransport;
 
 export 'src/client/client_connection.dart' show ClientCommunicationFactory;
 

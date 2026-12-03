@@ -8,8 +8,7 @@ import '../../../core/cli/rudra_exit_code.dart';
 
 /// Starts the Rudra host through the configured application operation.
 ///
-/// Translates explicit command-line configuration into a host
-/// lifecycle request and presents verified startup information.
+/// Delegates managed startup and presents foreground host lifecycle events.
 ///
 /// Host execution, platform selection, persistence ownership and
 /// graceful termination remain responsibilities of the injected
@@ -26,6 +25,7 @@ import '../../../core/cli/rudra_exit_code.dart';
 final class HostStartCommand extends Command<int> {
   /// Creates a host start command with injected dependencies.
   ///
+  /// [start_managed] delegates background startup to the host application.
   /// [run_host] executes the configured host application lifecycle.
   /// [output] receives lifecycle and readiness information.
   /// [error_output] receives host execution diagnostics.
@@ -34,9 +34,11 @@ final class HostStartCommand extends Command<int> {
   /// starting the host or acquiring application resources.
   HostStartCommand({
     required HostRunOperation run_host,
+    Future<int> Function()? start_managed,
     required StringSink output,
     required StringSink error_output,
   }) : _run_host = run_host,
+       _start_managed = start_managed,
        _output = output,
        _error_output = error_output {
     argParser.addFlag(
@@ -45,6 +47,8 @@ final class HostStartCommand extends Command<int> {
       help: 'Run the host in the current process.',
     );
   }
+
+  final Future<int> Function()? _start_managed;
 
   /// Application operation responsible for executing the host lifecycle.
   final HostRunOperation _run_host;
@@ -63,13 +67,14 @@ final class HostStartCommand extends Command<int> {
   @override
   String get description => 'Start the Rudra host.';
 
-  /// Supported invocation for a provisioned foreground host.
+  /// Supported explicit startup invocation.
   @override
-  String get invocation => 'rudra host start --foreground';
+  String get invocation => 'rudra host start [--foreground]';
 
   /// Validates and executes an explicit host start request.
   ///
-  /// Returns [RudraExitCode.success] after graceful termination.
+  /// Managed startup returns the host application's result. Foreground
+  /// execution returns [RudraExitCode.success] after graceful termination.
   ///
   /// Unsupported platform configuration returns
   /// [RudraExitCode.configuration_error]. Other host execution
@@ -78,8 +83,7 @@ final class HostStartCommand extends Command<int> {
   /// An existing Rudra host for this operating-system user returns
   /// [RudraExitCode.host_conflict].
   ///
-  /// Throws [UsageException] for unsupported arguments or missing
-  /// foreground selection.
+  /// Throws [UsageException] for unsupported arguments.
   @override
   Future<int> run() async {
     final options = argResults!;
@@ -91,14 +95,12 @@ final class HostStartCommand extends Command<int> {
       );
     }
 
-    // Reserve managed background startup for the process ownership
-    // implementation rather than reporting unsupported behavior
-    // as a successfully launched background service.
     if (!(options['foreground'] as bool)) {
-      throw UsageException(
-        'Only foreground host execution is currently supported.',
-        usage,
-      );
+      final start = _start_managed;
+      if (start == null) {
+        throw UsageException('Managed host startup is unavailable.', usage);
+      }
+      return start();
     }
 
     _output.writeln('Rudra Host starting');

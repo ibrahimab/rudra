@@ -28,16 +28,21 @@ final class MacOsExecutableBundleInstallStep implements HostInstallStep {
   /// omitted when verifying an already installed bundle's structure
   /// or performing ordinary per-user uninstallation.
   ///
+  /// [allow_missing_source] permits a read-only startup plan before consent.
   /// [provisioner] supplies native bundle inspection and mutation.
   const MacOsExecutableBundleInstallStep({
     HostExecutableBundle? source,
+    bool allow_missing_source = false,
     MacOsExecutableBundleProvisioner provisioner =
         const MacOsExecutableBundleProvisioner(),
   }) : _source = source,
+       _allow_missing_source = allow_missing_source,
        _provisioner = provisioner;
 
   /// Explicitly supplied compiled executable bundle source.
   final HostExecutableBundle? _source;
+
+  final bool _allow_missing_source;
 
   /// Native executable bundle provisioning capability.
   final MacOsExecutableBundleProvisioner _provisioner;
@@ -73,7 +78,10 @@ final class MacOsExecutableBundleInstallStep implements HostInstallStep {
     }
 
     try {
-      final satisfied = await _provisioner.is_satisfied(_source);
+      final satisfied = await _provisioner.is_satisfied(
+        _source,
+        allow_missing_source: _allow_missing_source,
+      );
 
       return HostInstallInspection(
         disposition: satisfied

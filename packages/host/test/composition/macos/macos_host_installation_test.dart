@@ -25,6 +25,7 @@ void main() {
   late MacOsInstallationOwnership ownership;
   late _DirectoryServices services;
   late HostInstallation installation;
+  late Future<void> Function() retire_login;
 
   late String user_runtime;
   late String bundle_directory;
@@ -59,12 +60,18 @@ void main() {
 
       source = Directory('${directory.path}/source');
 
-      final executable = File('${source.path}/bin/rudra');
+      final executable = File('${source.path}/Contents/MacOS/rudra');
 
-      final library = File('${source.path}/lib/libsqlite3.dylib');
+      final library = File('${source.path}/Contents/lib/libsqlite3.dylib');
 
       await executable.create(recursive: true);
       await library.create(recursive: true);
+      await File('${source.path}/Contents/Info.plist')
+          .writeAsString(MacOsResourceLayout.info_plist);
+      final agent = await File(
+        '${source.path}/${MacOsResourceLayout.login_agent_path}',
+      ).create(recursive: true);
+      await agent.writeAsString(MacOsResourceLayout.login_agent_plist);
 
       await executable.writeAsBytes([1, 2, 3, 4]);
       await library.writeAsBytes([5, 6, 7, 8]);
@@ -80,6 +87,7 @@ void main() {
 
       await _chmod('0755', executable.path);
 
+      retire_login = () async {};
       installation = await compose_macos_host_installation(
         username: services.user.name,
         bundle_directory: source.path,
@@ -87,6 +95,8 @@ void main() {
         validation: validation,
         ownership: ownership,
         administrator_gid: native.gid,
+        retire_login: () => retire_login(),
+        verify_signature: (_) async {},
       );
     });
 
@@ -186,19 +196,18 @@ void main() {
         uid: services.user.uid,
       );
 
-      expect(File('$bundle_directory/bin/rudra').readAsBytesSync(), [
+      expect(File('$bundle_directory/Contents/MacOS/rudra').readAsBytesSync(), [
         1,
         2,
         3,
         4,
       ]);
 
-      expect(File('$bundle_directory/lib/libsqlite3.dylib').readAsBytesSync(), [
-        5,
-        6,
-        7,
-        8,
-      ]);
+      expect(
+        File('$bundle_directory/Contents/lib/libsqlite3.dylib')
+            .readAsBytesSync(),
+        [5, 6, 7, 8],
+      );
 
       expect((await installation.verify()).is_satisfied, isTrue);
     });
@@ -210,7 +219,9 @@ void main() {
 
       final runtime = DarwinLStat().inspect(user_runtime);
 
-      final executable = DarwinLStat().inspect('$bundle_directory/bin/rudra');
+      final executable = DarwinLStat().inspect(
+        '$bundle_directory/Contents/MacOS/rudra',
+      );
 
       services.mutations.clear();
 
@@ -233,13 +244,13 @@ void main() {
       expect(DarwinLStat().inspect(user_runtime).inode, runtime.inode);
 
       expect(
-        DarwinLStat().inspect('$bundle_directory/bin/rudra').inode,
+        DarwinLStat().inspect('$bundle_directory/Contents/MacOS/rudra').inode,
         executable.inode,
       );
     });
 
     test('blocked preflight prevents managed resource mutation', () async {
-      await File('${source.path}/lib/libsqlite3.dylib').delete();
+      await File('${source.path}/Contents/lib/libsqlite3.dylib').delete();
 
       final result = await installation.install();
 
@@ -360,6 +371,27 @@ void main() {
 
       expect(plan.is_satisfied, isTrue);
     });
+
+    test(
+      'unconfirmed login removal preserves private and shared resources',
+      () async {
+        expect((await installation.install()).is_successful, isTrue);
+        final database = File(validation.database_path);
+        final original = database.readAsBytesSync();
+        retire_login = () async {
+          await expectLater(
+            ownership.acquire_host(),
+            throwsA(isA<HostInstallationBusyException>()),
+          );
+          throw StateError('The native registration is still present.');
+        };
+
+        await expectLater(installation.uninstall(), throwsStateError);
+
+        expect(Directory(user_runtime).existsSync(), isTrue);
+        expect(database.readAsBytesSync(), original);
+      },
+    );
 
     test('verification does not establish missing coordination', () async {
       expect((await installation.install()).is_successful, isTrue);

@@ -43,19 +43,24 @@ final class MacOsExecutableBundleProvisioner {
   /// [administrator_gid] identifies the group assigned to installed
   /// executable resources. Production uses the native wheel GID.
   ///
+  /// [verify_signature] validates executable bundle integrity when supplied.
   /// Alternative values support trusted isolated composition and
   /// native filesystem tests.
   const MacOsExecutableBundleProvisioner({
     MacOsStorageValidation validation = const MacOsStorageValidation(),
     int administrator_gid = 0,
+    Future<void> Function(String)? verify_signature,
   }) : _validation = validation,
-       _administrator_gid = administrator_gid;
+       _administrator_gid = administrator_gid,
+       _verify_signature = verify_signature;
 
   /// Trusted native storage ancestor and administrator definition.
   final MacOsStorageValidation _validation;
 
   /// Required group of installed executable resources.
   final int _administrator_gid;
+
+  final Future<void> Function(String)? _verify_signature;
 
   /// POSIX 0644 for non-executable bundle files.
   static const file_permissions =
@@ -84,7 +89,7 @@ final class MacOsExecutableBundleProvisioner {
   static const _special_permissions = 0x0E00;
 
   /// Directory containing bundled native dynamic libraries.
-  static const _library_directory = 'lib';
+  static const _library_directory = MacOsResourceLayout.library_relative_path;
 
   /// Filename prefix of the bundled SQLite dynamic library.
   static const _sqlite_library_prefix = 'libsqlite3.';
@@ -123,13 +128,19 @@ final class MacOsExecutableBundleProvisioner {
   /// artifacts, incompatible installed contents or unsafe resources.
   ///
   /// Does not execute a bundle binary or mutate native resources.
-  Future<bool> is_satisfied(HostExecutableBundle? source) async {
+  /// [allow_missing_source] permits inspecting absence before obtaining
+  /// provisioning consent. Actual installation still requires a source.
+  Future<bool> is_satisfied(
+    HostExecutableBundle? source, {
+    bool allow_missing_source = false,
+  }) async {
     await _validation.validate_ancestor_boundary();
 
     final source_entries = source == null ? null : inspect_source(source);
+    if (source != null) await _verify_signature?.call(source.directory_path);
 
     if (MacOsStorageValidation.inspect_entry(bundle_directory) == null) {
-      if (source_entries == null) {
+      if (source_entries == null && !allow_missing_source) {
         throw FileSystemException(
           'An executable bundle source is required.',
           bundle_directory,
@@ -143,6 +154,8 @@ final class MacOsExecutableBundleProvisioner {
       bundle_directory,
       installed: true,
     );
+
+    await _verify_signature?.call(bundle_directory);
 
     if (source != null &&
         source_entries != null &&
@@ -212,6 +225,7 @@ final class MacOsExecutableBundleProvisioner {
       );
 
       final prepared_entries = _inspect_bundle(prepared, installed: true);
+      await _verify_signature?.call(prepared);
 
       // Reobserve the source after copying. Verification checks
       // the actual staged bytes, not just successful copy results.
@@ -293,8 +307,8 @@ final class MacOsExecutableBundleProvisioner {
   /// [source_uid] identifies the trusted owner of the source tree.
   ///
   /// Production requires canonical ancestors owned by the source
-  /// owner or administrator, without extended ACLs or non-owner
-  /// write permissions.
+  /// owner or administrator, without non-owner write permissions.
+  /// The standard macOS deletion-protection ACL is permitted on ancestors.
   ///
   /// Isolated composition verifies its explicitly trusted fixture
   /// boundary.
@@ -313,12 +327,13 @@ final class MacOsExecutableBundleProvisioner {
       final resource = MacOsStorageValidation.inspect_entry(parent.path);
 
       if (resource == null ||
-          resource.has_extended_acl ||
           resource.metadata.type != DarwinFileType.directory ||
           (resource.metadata.uid != source_uid &&
               resource.metadata.uid != _validation.administrator_uid) ||
           (resource.metadata.permissions & _non_owner_write) != 0 ||
-          parent.resolveSymbolicLinksSync() != parent.path) {
+          parent.resolveSymbolicLinksSync() != parent.path ||
+          (resource.has_extended_acl &&
+              !darwin_has_only_delete_protection_acl(parent.path))) {
         throw FileSystemException(
           'Executable source requires trusted canonical ancestors.',
           parent.path,
@@ -465,6 +480,21 @@ final class MacOsExecutableBundleProvisioner {
     Map<String, DarwinStatSnapshot> entries,
     String root,
   ) {
+    const definitions = {
+      'Contents/Info.plist': MacOsResourceLayout.info_plist,
+      MacOsResourceLayout.login_agent_path:
+          MacOsResourceLayout.login_agent_plist,
+    };
+    for (final MapEntry(key: path, value: content) in definitions.entries) {
+      if (entries[path]?.type != DarwinFileType.regular_file ||
+          File('$root/$path').readAsStringSync() != content) {
+        throw FileSystemException(
+          'The Rudra application definition is incompatible.',
+          '$root/$path',
+        );
+      }
+    }
+
     final executable = entries[MacOsResourceLayout.executable_relative_path];
 
     if (executable == null ||

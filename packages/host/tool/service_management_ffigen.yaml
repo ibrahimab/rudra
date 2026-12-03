@@ -1,0 +1,23 @@
+# Run ffigen 20.1.1 from packages/host with MACOS_SDK set to xcrun --show-sdk-path.
+name: ServiceManagementBindings
+description: The public SMAppService API used by Rudra's bundled LaunchAgent.
+language: objc
+output:
+  bindings: 'lib/src/plugins/service/macos/login/service_management.g.dart'
+exclude-all-by-default: true
+objc-interfaces:
+  include:
+    - 'SMAppService'
+  member-filter:
+    'SMAppService':
+      include:
+        - 'agentServiceWithPlistName:'
+        - 'status'
+        - 'registerAndReturnError:'
+        - 'unregisterAndReturnError:'
+enums:
+  include:
+    - 'SMAppServiceStatus'
+headers:
+  entry-points:
+    - '$MACOS_SDK/System/Library/Frameworks/ServiceManagement.framework/Headers/SMAppService.h'

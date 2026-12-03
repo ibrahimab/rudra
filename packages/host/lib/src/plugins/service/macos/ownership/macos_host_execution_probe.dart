@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 import '../../../../ownership/macos/macos_host_ownership_lease.dart';
@@ -64,10 +66,16 @@ final class MacOsHostExecutionProbe {
 
     // The private runtime directory controls the host execution
     // lock and must satisfy the existing native security policy.
-    final previous_directory = await MacOsRuntimeValidation.require_directory(
-      path: directory,
-      uid: uid,
-    );
+    final DarwinStatSnapshot previous_directory;
+    try {
+      previous_directory = await MacOsRuntimeValidation.require_directory(
+        path: directory,
+        uid: uid,
+      );
+    } on FileSystemException catch (error) {
+      if (error.osError?.errorCode == 2) return false;
+      rethrow;
+    }
 
     final path = '$directory/${MacOsResourceLayout.lock_name}';
 

@@ -332,7 +332,10 @@ final class _InstallationRun {
         }
       }
       if (!_authorized || _input_bundle != null) {
-        _use_bundle(_input_bundle ?? '${_tasks.production_output.path}/bundle');
+        _use_bundle(
+          _input_bundle ??
+              _tasks.production_bundle(_tasks.production_output).path,
+        );
         if (_machine.resource(_binary) == null) {
           throw FlowBlocked(
             _input_bundle == null
@@ -394,7 +397,11 @@ final class _InstallationRun {
       _machine.validate_artifact_parent(parent);
       final retained = await Directory(parent).createTemp('rudra-acceptance-');
       _report.details['artifact_retention_root'] = parent;
-      _use_bundle('${retained.path}/bundle');
+      _use_bundle(
+        _input_bundle == null
+            ? _tasks.production_bundle(retained).path
+            : '${retained.path}/${MacOsResourceLayout.bundle_name}',
+      );
       if (_input_bundle case final source?) {
         final original = _report.artifact_entries!;
         await _expect(
@@ -433,7 +440,7 @@ final class _InstallationRun {
 
     final status = _input_bundle == null
         ? await _tasks.build(
-            output_directory: Directory(_bundle).parent,
+            output_directory: Directory(_bundle).parent.parent,
             run: run,
           )
         : await _tasks.verify_production_bundle(Directory(_bundle), run: run);

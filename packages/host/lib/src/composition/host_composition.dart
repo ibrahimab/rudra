@@ -171,6 +171,7 @@ final class HostComposition {
   /// [shutdown] supplies the externally managed termination signal.
   /// [startup_root] optionally requests explicit workflow establishment
   /// at a validated target-native filesystem location.
+  /// [additional_messaging] supplies lifecycle handlers owned by the host.
   /// [on_ready] receives the trusted owner and verified current
   /// workflow after initial authoritative state publication and
   /// before client session admission.
@@ -193,6 +194,7 @@ final class HostComposition {
     required Future<void> shutdown,
     required HostReadyCallback on_ready,
     TargetPath? startup_root,
+    Iterable<ApplicationRequestHandlerModule> additional_messaging = const [],
   }) async {
     if (_has_run) {
       throw StateError('Host composition has already been run.');
@@ -257,6 +259,7 @@ final class HostComposition {
           transport_configuration: transport_configuration,
           transport_registry: transport_registry,
           communication_factory: communication_factory,
+          additional_messaging: additional_messaging,
         );
 
         await host.run(

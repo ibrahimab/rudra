@@ -65,7 +65,7 @@ void main() {
       final report = await fixture.read_report();
       expect(report['flow'], 'macos-host-installation');
       expect(report['scenario'], 'fresh-installation');
-      expect(report['artifact'], endsWith('/build/rudra-cli/bundle'));
+      expect(report['artifact'], endsWith('/build/rudra-cli/bundle/Rudra.app'));
       expect(report['started_at'], isNotNull);
       expect(report['completed_at'], isNotNull);
       expect(report['status'], 'incomplete');
@@ -86,6 +86,7 @@ void main() {
       expect(fixture.commands, [
         'authorize',
         'build',
+        'sign',
         'help',
         'flow',
         'plan',
@@ -273,7 +274,7 @@ void main() {
       expect(report['details']['artifact_origin'], 'retained_copy');
       expect(report['details']['artifact_input'], bundle);
       expect(
-        await File('$bundle/bin/rudra').readAsBytes(),
+        await File('$bundle/Contents/MacOS/rudra').readAsBytes(),
         await existing.readAsBytes(),
       );
       expect(await Directory(bundle).exists(), true);
@@ -493,7 +494,7 @@ final class _Fixture {
         MacOsAcceptanceScenario.freshInstallation,
   }) async {
     if (!authorized && bundle == null) {
-      await write_bundle('${root.path}/build/rudra-cli/bundle');
+      await write_bundle('${root.path}/build/rudra-cli/bundle/Rudra.app');
     }
     return MacOsHostInstallationFlow(
       DevTasks(root),
@@ -510,31 +511,35 @@ final class _Fixture {
 
   /// Creates a small source tree at [path] and returns its executable file.
   Future<File> write_bundle(String path) async {
-    final binary = await File('$path/bin/rudra').create(recursive: true);
+    final binary = await File('$path/Contents/MacOS/rudra')
+        .create(recursive: true);
     await binary.writeAsBytes([1, 2, 3]);
-    final library = await File('$path/lib/libsqlite3.dylib')
+    final library = await File('$path/Contents/lib/libsqlite3.dylib')
         .create(recursive: true);
     await library.writeAsBytes([4, 5, 6]);
+    await File('$path/Contents/Info.plist')
+        .writeAsString(MacOsResourceLayout.info_plist);
+    final agent = await File('$path/${MacOsResourceLayout.login_agent_path}')
+        .create(recursive: true);
+    await agent.writeAsString(MacOsResourceLayout.login_agent_plist);
     return binary;
   }
 
   /// Checks layout, bytes and SHA-256 evidence in [report].
   Future<void> expect_artifact(Map<String, dynamic> report) async {
     final artifact = report['artifact'] as String;
-    expect(await File('$artifact/bin/rudra').readAsBytes(), [1, 2, 3]);
-    expect(await File('$artifact/lib/libsqlite3.dylib').readAsBytes(), [
-      4,
-      5,
-      6,
+    expect(await File('$artifact/Contents/MacOS/rudra').readAsBytes(), [
+      1,
+      2,
+      3,
     ]);
+    expect(
+      await File('$artifact/Contents/lib/libsqlite3.dylib').readAsBytes(),
+      [4, 5, 6],
+    );
     expect(report['artifact_fingerprints'], {
       'algorithm': 'sha256',
-      'entries': {
-        'bin': null,
-        'bin/rudra': sha256.convert([1, 2, 3]).toString(),
-        'lib': null,
-        'lib/libsqlite3.dylib': sha256.convert([4, 5, 6]).toString(),
-      },
+      'entries': await machine.fingerprint_bundle(artifact),
     });
   }
 
@@ -561,6 +566,7 @@ final class _Fixture {
       ['build', ...] => 'build',
       ['-pR', _, _] => 'copy',
       ['--help'] => 'help',
+      ['--force', '--deep', '--sign', '-', _] => 'sign',
       ['flow', 'list'] => 'flow',
       ['host', final operation, ...] => operation,
       ['ls', ...] => 'ls',
@@ -589,19 +595,31 @@ final class _Fixture {
         final output = arguments.singleWhere(
           (arg) => arg.startsWith('--output='),
         );
-        await write_bundle('${output.substring('--output='.length)}/bundle');
+        final raw = '${output.substring('--output='.length)}/bundle';
+        final binary = await File('$raw/bin/rudra').create(recursive: true);
+        await binary.writeAsBytes([1, 2, 3]);
+        final library = await File('$raw/lib/libsqlite3.dylib')
+            .create(recursive: true);
+        await library.writeAsBytes([4, 5, 6]);
         return result(0);
       case 'copy':
         final source = arguments[1];
         final destination = arguments.last;
-        for (final path in ['bin/rudra', 'lib/libsqlite3.dylib']) {
+        for (final path in [
+          'Contents/MacOS/rudra',
+          'Contents/lib/libsqlite3.dylib',
+          'Contents/Info.plist',
+          MacOsResourceLayout.login_agent_path,
+        ]) {
           final target = File('$destination/$path');
           await target.parent.create(recursive: true);
           await File('$source/$path').copy(target.path);
         }
         if (corrupt_copy) {
-          await File('$destination/bin/rudra').writeAsBytes([8, 9]);
+          await File('$destination/Contents/MacOS/rudra').writeAsBytes([8, 9]);
         }
+        return result(0);
+      case 'sign':
         return result(0);
       case 'help':
         return result(0, '  about     About\n');
@@ -715,14 +733,10 @@ final class _Machine extends MacOsAcceptanceMachine {
   /// Hashes the actual fixture files so copying and corruption are observable.
   @override
   Future<Map<String, String?>> fingerprint_bundle(String bundle) async => {
-    'bin': null,
-    'bin/rudra': sha256
-        .convert(await File('$bundle/bin/rudra').readAsBytes())
-        .toString(),
-    'lib': null,
-    'lib/libsqlite3.dylib': sha256
-        .convert(await File('$bundle/lib/libsqlite3.dylib').readAsBytes())
-        .toString(),
+    await for (final entry in Directory(bundle).list(recursive: true))
+      entry.path.substring(bundle.length + 1): entry is File
+          ? sha256.convert(await entry.readAsBytes()).toString()
+          : null,
   };
 
   /// Uses fake planned resource evidence in place of native validators.

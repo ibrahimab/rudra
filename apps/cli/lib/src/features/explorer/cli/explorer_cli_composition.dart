@@ -34,8 +34,12 @@ ExplorerCliModule compose_explorer_cli({
   ExplorerActionRegistry? action_registry,
   required StringSink error_output,
   ExplorerTerminalHost Function()? create_terminal_host,
+  Future<int> Function()? on_local_host_absent,
 }) => ExplorerCliModule(
   working_directory: sdk_composition.working_directory,
+  on_local_host_absent: sdk_composition.connection_params.transport == null
+      ? on_local_host_absent
+      : null,
   create_runner: (directory) async {
     final controller = ExplorerController(
       sdk: await sdk_composition.connect(),

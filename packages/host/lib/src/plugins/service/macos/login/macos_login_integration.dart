@@ -1,0 +1,163 @@
+import 'dart:ffi';
+import 'dart:io';
+
+import 'package:objective_c/objective_c.dart';
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+
+import 'service_management.g.dart';
+
+/// Public registration and authorization observations from Service Management.
+enum MacOsLoginStatus {
+  /// Service Management reports no registration.
+  not_registered,
+
+  /// The registered agent is eligible to run at login.
+  enabled,
+
+  /// The registered agent requires approval in System Settings.
+  requires_approval,
+
+  /// Service Management could not find the service.
+  not_found,
+}
+
+/// Explicit operations on Rudra's bundled, per-user login agent.
+enum MacOsLoginOperation {
+  /// Inspect registration and authorization.
+  status,
+
+  /// Offer the bundled agent to Service Management after user consent.
+  register,
+
+  /// Retire the bundled agent after the host has stopped.
+  unregister,
+}
+
+/// Calls Service Management from the signed application's own executable.
+///
+/// Service Management resolves the agent through the running process's app
+/// bundle. The CLI running from Dart or from a relocated release invokes the
+/// installed executable for this operation.
+MacOsLoginStatus run_macos_login_operation(MacOsLoginOperation operation) {
+  if (!Platform.isMacOS || macos_effective_uid() == 0) {
+    throw UnsupportedError('Login integration requires a non-root macOS user.');
+  }
+
+  DynamicLibrary.open(
+    '/System/Library/Frameworks/ServiceManagement.framework/ServiceManagement',
+  );
+
+  return autoReleasePool(() {
+    final service = SMAppService.agentServiceWithPlistName(
+      MacOsResourceLayout.login_agent_name.toNSString(),
+    );
+    switch (operation) {
+      case MacOsLoginOperation.status:
+        break;
+      case MacOsLoginOperation.register:
+        if (!service.registerAndReturnError()) {
+          throw StateError('macOS did not confirm login registration.');
+        }
+      case MacOsLoginOperation.unregister:
+        // A signed, validated bundle has no agent for this invocation when
+        // Service Management reports either absence status. A fresh bundle
+        // returns notFound and rejects an unconditional unregister call.
+        final before = service.status;
+        if ((before == SMAppServiceStatus.SMAppServiceStatusEnabled ||
+                before ==
+                    SMAppServiceStatus.SMAppServiceStatusRequiresApproval) &&
+            !service.unregisterAndReturnError()) {
+          throw StateError('macOS did not confirm login unregistration.');
+        }
+    }
+
+    final status = switch (service.status) {
+      SMAppServiceStatus.SMAppServiceStatusNotRegistered =>
+        MacOsLoginStatus.not_registered,
+      SMAppServiceStatus.SMAppServiceStatusEnabled => MacOsLoginStatus.enabled,
+      SMAppServiceStatus.SMAppServiceStatusRequiresApproval =>
+        MacOsLoginStatus.requires_approval,
+      SMAppServiceStatus.SMAppServiceStatusNotFound =>
+        MacOsLoginStatus.not_found,
+    };
+
+    if (operation == MacOsLoginOperation.unregister &&
+        status != MacOsLoginStatus.not_registered &&
+        status != MacOsLoginStatus.not_found) {
+      throw StateError('macOS still reports a login registration.');
+    }
+
+    return status;
+  });
+}
+
+/// Validates the complete installed application's code signature.
+Future<void> require_macos_app_signature(String bundle) async {
+  final verified = await Process.run('/usr/bin/codesign', [
+    '--verify',
+    '--strict',
+    '--deep',
+    bundle,
+  ]);
+  if (verified.exitCode != 0) {
+    throw FileSystemException(
+      'Rudra application signature verification failed.',
+      bundle,
+    );
+  }
+}
+
+/// Invokes the installed application's Service Management operation.
+///
+/// An administrator performing a per-user uninstall runs the operation with
+/// the intended user's bootstrap and effective identity.
+Future<MacOsLoginStatus> invoke_macos_login_operation(
+  MacOsLoginOperation operation, {
+  required DarwinUserIdentity user,
+}) async {
+  const executable = MacOsResourceLayout.executable_path;
+  final arguments = ['_host-login', operation.name];
+
+  final ProcessResult result;
+  if (macos_effective_uid() == user.uid) {
+    result = await Process.run(executable, arguments);
+  } else if (macos_effective_uid() == 0) {
+    result = await Process.run('/bin/launchctl', [
+      'asuser',
+      user.uid.toString(),
+      '/usr/bin/sudo',
+      '-n',
+      '-u',
+      '#${user.uid}',
+      '--',
+      executable,
+      ...arguments,
+    ]);
+  } else {
+    throw StateError('Login integration requires the intended macOS user.');
+  }
+
+  if (result.exitCode != 0) {
+    throw StateError(
+      'Login integration ${operation.name} failed. ${result.stderr.toString().trim()}',
+    );
+  }
+  return MacOsLoginStatus.values.byName(result.stdout.toString().trim());
+}
+
+/// Locates a legacy definition without changing its files, label or policy.
+///
+/// launchd does not expose a supported way to bind a loaded legacy label to
+/// this file. Even a canonical-looking file cannot authorize its removal.
+Future<String?> find_legacy_launch_agent(DarwinUserIdentity user) async {
+  final home = await DarwinHomeDirectory().resolve(user);
+  final path =
+      '$home/Library/LaunchAgents/${MacOsResourceLayout.legacy_agent_label}.plist';
+  try {
+    DarwinLStat().inspect(path);
+    return path;
+  } on FileSystemException catch (error) {
+    if (error.osError?.errorCode == 2) return null;
+    rethrow;
+  }
+}

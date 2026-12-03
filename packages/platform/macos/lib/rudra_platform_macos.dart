@@ -2,6 +2,9 @@
 /// operating-system capabilities used by Rudra.
 library;
 
+export 'src/filesystem/darwin_delete_protection_acl.dart'
+    show darwin_has_only_delete_protection_acl;
+
 export 'src/filesystem/darwin_flock.dart'
     show DarwinFlock, DarwinLockMode, DarwinLockFilePolicy;
 
@@ -29,9 +32,6 @@ export 'src/resources/macos_resource_layout.dart' show MacOsResourceLayout;
 
 export 'src/resources/macos_runtime_validation.dart'
     show MacOsRuntimeValidation;
-
-/// Explicit user-scoped native service operations.
-export 'src/services/darwin_launchctl.dart' show DarwinLaunchctl;
 
 /// Native account home directory resolution.
 export 'src/identity/darwin_home_directory.dart' show DarwinHomeDirectory;

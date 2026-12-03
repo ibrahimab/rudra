@@ -42,9 +42,15 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
-  final cli = compose_product_cli();
-
   final tasks = DevTasks(repo_root);
+  final cli = compose_product_cli(
+    prepare_host_bundle: () async {
+      final status = await tasks.build();
+      if (status != 0)
+        throw StateError('Building Rudra failed with status $status.');
+      return tasks.production_bundle(tasks.production_output).path;
+    },
+  );
 
   cli.register_module(DevToolsCliModule(tasks));
 

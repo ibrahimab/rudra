@@ -180,6 +180,59 @@ void main() {
     expect(transport.attempts, 5);
   });
 
+  test(
+    'Explorer delegates local absence once, then exits without reopening',
+    () async {
+      final transport = _UnavailableTransport(
+        const LocalHostUnavailableException('/fixture/rudra.sock'),
+      );
+      final prompts = <String>[];
+      var delegated = 0;
+      for (final (arguments, accepts, expected) in [
+        (['explore'], false, RudraExitCode.host_unavailable.value),
+        (['explore'], true, RudraExitCode.host_conflict.value),
+        (['host', 'start'], true, RudraExitCode.host_conflict.value),
+      ]) {
+        final cli = compose_product_cli(
+          sdk_composition: _use_native_fixture(transport),
+          output: StringBuffer(),
+          error_output: StringBuffer(),
+          explorer_terminal_host_factory: () =>
+              fail('Explorer reopened after delegation.'),
+          confirm_host_action: (prompt) async {
+            prompts.add(prompt);
+            return accepts;
+          },
+          start_host: () async {
+            delegated++;
+            return RudraExitCode.host_conflict.value;
+          },
+        );
+        expect(await cli.run(arguments), expected);
+      }
+      expect(delegated, 2);
+      expect(prompts, hasLength(2));
+      expect(transport.attempts, 2);
+    },
+  );
+
+  test('Explorer does not offer startup for authorization or configuration failures', () async {
+    for (final failure in [
+      StateError('Connected peer does not match the trusted owner.'),
+      const FileSystemException('Unsafe endpoint metadata.'),
+    ]) {
+      final cli = compose_product_cli(
+        sdk_composition: _use_native_fixture(_UnavailableTransport(failure)),
+        output: StringBuffer(),
+        error_output: StringBuffer(),
+        confirm_host_action: (_) =>
+            fail('An unavailable host was not established.'),
+        start_host: () => fail('Startup was not requested.'),
+      );
+      expect(await cli.run(['explore']), RudraExitCode.host_unavailable.value);
+    }
+  });
+
   group('Native production composition', () {
     test(
       'lists a real macOS directory through the SDK',
@@ -298,13 +351,36 @@ final class _RecordingInspector implements TargetInspector {
   }
 }
 
+ProductSdkComposition _use_native_fixture(Transport transport) =>
+    ProductSdkComposition(
+      sdk: RudraSdk(
+        communication_factory: ({required codecs, required handlers}) =>
+            Communication(
+              codecs: codecs,
+              handlers: handlers,
+              transport_registry: TransportRegistry([
+                (
+                  id: 'isolated-local',
+                  default_platform: Platform.operatingSystem,
+                  create: (_) => transport,
+                ),
+              ]),
+            ),
+      ),
+      working_directory: TargetPath('/fixture'),
+    );
+
 final class _UnavailableTransport implements Transport {
+  _UnavailableTransport([Object? failure])
+    : failure = failure ?? StateError('Fixture host is unavailable.');
+
+  final Object failure;
   int attempts = 0;
 
   @override
   Future<TransportConnection> connect() async {
     attempts++;
-    throw StateError('Fixture host is unavailable.');
+    throw failure;
   }
 
   @override

@@ -52,14 +52,18 @@ final class ExplorerCliModule implements RudraCliModule {
   ExplorerCliModule({
     required TargetPath working_directory,
     required FutureOr<ExplorerRunner> Function(TargetPath) create_runner,
+    Future<int> Function()? on_local_host_absent,
   }) : _working_directory = working_directory,
-       _create_runner = create_runner;
+       _create_runner = create_runner,
+       _on_local_host_absent = on_local_host_absent;
 
   /// Configured default Explorer starting directory.
   final TargetPath _working_directory;
 
   /// Injected factory for individual Explorer invocations.
   final FutureOr<ExplorerRunner> Function(TargetPath) _create_runner;
+
+  final Future<int> Function()? _on_local_host_absent;
 
   /// Stable Explorer module identifier.
   @override
@@ -77,6 +81,7 @@ final class ExplorerCliModule implements RudraCliModule {
       ExploreCommand(
         working_directory: _working_directory,
         create_runner: _create_runner,
+        on_local_host_absent: _on_local_host_absent,
       ),
     ];
   }

@@ -26,9 +26,7 @@ void main() {
 
   group('MacOsUserRuntimeInstallStep', () {
     setUp(() async {
-      final fixture = await Directory.systemTemp.createTemp(
-        'rudra-user-runtime-',
-      );
+      final fixture = await Directory.systemTemp.createTemp('rur-');
 
       directory = Directory(await fixture.resolveSymbolicLinks());
 
@@ -264,6 +262,37 @@ void main() {
 
       expect(result.is_successful, isTrue);
 
+      expect(Directory(step.runtime_directory).existsSync(), isFalse);
+    });
+
+    test('uninstallation removes an abandoned host endpoint alongside its inactive lock', () async {
+      await step.install();
+      final ownership = MacOsHostOwnershipProvider(
+        runtime_directory: step.runtime_directory,
+      );
+      final lease = await ownership.acquire();
+      final path =
+          '${step.runtime_directory}/${MacOsResourceLayout.socket_name}';
+      final staging = '${step.runtime_directory}/socket';
+      final server = await ServerSocket.bind(
+        InternetAddress(staging, type: InternetAddressType.unix),
+        0,
+      );
+      try {
+        await _chmod('0600', staging);
+        // Keep the socket inode at the managed path after the listener
+        // closes and Dart cleans up its original bind pathname.
+        await File(staging).rename(path);
+      } finally {
+        await server.close();
+        await lease.release();
+      }
+
+      expect(
+        FileSystemEntity.typeSync(path),
+        FileSystemEntityType.unixDomainSock,
+      );
+      expect((await installer.uninstall()).is_successful, isTrue);
       expect(Directory(step.runtime_directory).existsSync(), isFalse);
     });
 

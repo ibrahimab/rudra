@@ -13,7 +13,60 @@ abstract final class MacOsResourceLayout {
   static const data_directory = '$application_support_directory/Rudra';
 
   /// Name of the administrator-controlled executable bundle directory.
-  static const bundle_name = 'Rudra-bundle';
+  static const bundle_name = 'Rudra.app';
+
+  /// Label of the former per-user, standalone LaunchAgent.
+  static const legacy_agent_label = 'nl.ingeniousdev.rudra.host';
+
+  /// Identity of the GUI-less application bundle.
+  static const bundle_id = 'nl.ingeniousdev.rudra';
+
+  /// Label of Rudra's bundled login agent.
+  static const login_agent_label = '$bundle_id.host.login';
+
+  /// Service Management looks up this name in Contents/Library/LaunchAgents.
+  static const login_agent_name = '$login_agent_label.plist';
+
+  /// Location of the signed login definition relative to the application.
+  static const login_agent_path =
+      'Contents/Library/LaunchAgents/$login_agent_name';
+
+  /// Directory containing the Dart build's native libraries beside MacOS.
+  static const library_relative_path = 'Contents/lib';
+
+  /// The app's Service Management and executable identity.
+  static const info_plist =
+      '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>$bundle_id</string>
+  <key>CFBundleName</key><string>Rudra</string>
+  <key>CFBundleExecutable</key><string>rudra</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSBackgroundOnly</key><true/>
+</dict>
+</plist>
+''';
+
+  /// Login runs the same managed host as a detached explicit start.
+  static const login_agent_plist =
+      '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$login_agent_label</string>
+  <key>BundleProgram</key><string>$executable_relative_path</string>
+  <key>ProgramArguments</key>
+  <array><string>rudra</string><string>_host-run</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>Umask</key><integer>7</integer>
+</dict>
+</plist>
+''';
 
   /// Machine-wide executable bundle location.
   ///
@@ -21,7 +74,7 @@ abstract final class MacOsResourceLayout {
   static const bundle_directory = '$application_support_directory/$bundle_name';
 
   /// Relative pathname of the compiled production executable.
-  static const executable_relative_path = 'bin/rudra';
+  static const executable_relative_path = 'Contents/MacOS/rudra';
 
   /// Absolute pathname of the installed production executable.
   static const executable_path = '$bundle_directory/$executable_relative_path';

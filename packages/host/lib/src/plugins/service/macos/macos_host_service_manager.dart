@@ -1,245 +1,198 @@
+import 'dart:io';
+
 import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../lifecycle/service_operation_lifetime.dart';
-import '../lifecycle/service_operation_runner.dart';
-import '../lifecycle/service_operation_step.dart';
+import 'login/macos_login_integration.dart';
 
-import 'installation/macos_service_installation.dart';
-import 'installation/macos_service_uninstallation.dart';
-
-import 'native/macos_inactive_registration_retirement.dart';
-import 'native/macos_service_commands.dart';
-import 'native/macos_service_observation.dart';
-import 'native/macos_service_observer.dart';
-import 'native/macos_service_verification.dart';
-
-import 'policy/macos_service_activation_policy.dart';
-import 'policy/macos_service_login_policy.dart';
-
-import 'shutdown/macos_request_service_shutdown.dart';
-import 'shutdown/macos_service_stop_context.dart';
-import 'shutdown/macos_verify_service_shutdown.dart';
-
-import 'startup/macos_activate_service.dart';
-import 'startup/macos_register_for_start.dart';
-import 'startup/macos_service_start_context.dart';
-import 'startup/macos_start_prerequisites.dart';
-import 'startup/macos_verify_service_start.dart';
-
-import 'macos_launch_agent_configuration_store.dart';
-
-/// Composes explicit native macOS host service lifecycles.
-///
-/// The manager defines operation sequencing. Individual lifecycle
-/// steps own native responsibilities, the runner executes them,
-/// and the lifetime wrapper retains operation ownership.
-///
-/// Configuration, activation policy, native registration and
-/// managed process execution remain separate responsibilities.
-///
-/// Construction performs no native operations.
-///
-/// Example:
-/// ```dart
-/// final service = registry.require<HostServiceManager>();
-///
-/// await service.install();
-/// await service.start();
-///
-/// final status = await service.inspect();
-/// print(status.is_running);
-/// ```
+/// Coordinates Rudra installation, optional login startup and explicit runtime.
 final class MacOsHostServiceManager implements HostServiceManager {
-  /// Creates an inactive native service manager.
-  ///
-  /// [configuration] supplies managed filesystem operations.
-  /// [observer] supplies read-only native observations.
-  /// [commands] supplies explicit launchctl mutations.
-  /// [verification] supplies bounded lifecycle verification.
-  /// [startup] validates native activation prerequisites.
-  /// [retirement] retires recognized inactive registrations.
-  /// [lifetime] establishes ordered cross-process ownership.
-  ///
-  /// Trusted composition must supply collaborators targeting
-  /// the same native user and canonical service definition.
+  /// Configures the application lifecycle with inactive native capabilities.
   const MacOsHostServiceManager({
-    required MacOsLaunchAgentConfigurationStore configuration,
-    required MacOsServiceObserver observer,
-    required MacOsServiceCommands commands,
-    required MacOsServiceVerification verification,
-    required MacOsStartPrerequisites startup,
-    required MacOsInactiveRegistrationRetirement retirement,
-    required ServiceOperationLifetime lifetime,
-  }) : _configuration = configuration,
-       _observer = observer,
-       _commands = commands,
-       _verification = verification,
-       _startup = startup,
-       _retirement = retirement,
-       _lifetime = lifetime;
+    required this.operations,
+    required this.machine,
+    required this.inspect_installation,
+    required this.provision,
+    required this.is_owned,
+    required this.wait_until_ready,
+    required this.inspect_login,
+    required this.register_login,
+    required this.legacy_agent,
+    required this.launch,
+    required this.shutdown,
+    required this.is_coordinated,
+  });
 
-  /// Managed configuration filesystem capability.
-  final MacOsLaunchAgentConfigurationStore _configuration;
+  /// Serializes explicit lifecycle requests for one user.
+  final ServiceOperationLifetime operations;
 
-  /// Read-only native service observation capability.
-  final MacOsServiceObserver _observer;
+  /// Excludes installer mutations while startup or shutdown is in progress.
+  final ServiceOperationLifetime machine;
 
-  /// Explicit native mutation capability.
-  final MacOsServiceCommands _commands;
+  /// Inspects the required resources, including the bundled app.
+  final Future<HostInstallPlan> Function() inspect_installation;
 
-  /// Bounded native lifecycle verification.
-  final MacOsServiceVerification _verification;
+  /// Provisions the missing resources after explicit consent.
+  final Future<void> Function() provision;
 
-  /// Native startup prerequisite validation.
-  final MacOsStartPrerequisites _startup;
+  /// Observes the host execution lease.
+  final Future<bool> Function() is_owned;
 
-  /// Explicit inactive native registration retirement.
-  final MacOsInactiveRegistrationRetirement _retirement;
+  /// Waits within a deadline for authenticated application readiness.
+  final Future<bool> Function(Duration timeout) wait_until_ready;
 
-  /// Complete cross-process service operation lifetime.
-  final ServiceOperationLifetime _lifetime;
+  /// Reads the public Service Management status.
+  final Future<MacOsLoginStatus> Function() inspect_login;
 
-  /// Returns independently observed native service conditions.
-  ///
-  /// Does not acquire mutation ownership or modify native resources.
+  /// Registers the bundled login agent after explicit consent.
+  final Future<MacOsLoginStatus> Function() register_login;
+
+  /// Finds a legacy definition that requires explicit retirement.
+  final Future<String?> Function() legacy_agent;
+
+  /// Starts an independent managed process.
+  final Future<void> Function() launch;
+
+  /// Requests and confirms graceful managed process exit.
+  final Future<void> Function() shutdown;
+
+  /// Checks whether native installer exclusion has been provisioned.
+  final Future<bool> Function() is_coordinated;
+
+  static const _startup_timeout = Duration(seconds: 8);
+  static const _registration_grace = Duration(seconds: 2);
+
   @override
-  Future<HostServiceStatus> inspect() async =>
-      (await _observer.observe()).status;
+  Future<bool> start({
+    required Future<bool> Function(String) confirm,
+    required void Function(String) report,
+  }) => operations.run(() async {
+    if (await is_coordinated() && await machine.run(_existing_host)) {
+      report('Rudra Host is ready.');
+      return true;
+    }
 
-  /// Establishes canonical managed service configuration.
-  ///
-  /// Existing configuration and native activation policy remain
-  /// unchanged. Native execution is not requested.
-  @override
-  Future<void> install() => _run<MacOsServiceInstallContext>(
-    context: (observed) => (observed: observed),
-    steps: [
-      MacOsInstallServiceConfiguration(configuration: _configuration),
-      MacOsVerifyServiceInstallation(observer: _observer),
-    ],
-  );
+    final plan = await inspect_installation();
+    _require_safe(plan);
+    if (!plan.is_satisfied || !await is_coordinated()) {
+      if (!await confirm(
+        'Provision the missing Rudra host resources with administrator authorization?',
+      )) {
+        return false;
+      }
+      // Provisioning needs exclusive machine ownership. Acquire shared
+      // ownership only after the installer has released its lease.
+      await provision();
+    }
 
-  /// Removes inactive managed service configuration.
-  ///
-  /// Retires an inactive native registration when necessary.
-  /// Does not implicitly terminate active service execution.
-  @override
-  Future<void> uninstall() => _run<MacOsServiceUninstallContext>(
-    context: (observed) => (observed: observed, bootout_result: null),
-    steps: [
-      MacOsRetireServiceForUninstall(retirement: _retirement),
-      MacOsRemoveServiceConfiguration(
-        configuration: _configuration,
-        observer: _observer,
-      ),
-      MacOsVerifyServiceUninstallation(observer: _observer),
-    ],
-  );
-
-  /// Establishes and confirms managed native process execution.
-  ///
-  /// Does not implicitly install, enable or replace the service.
-  /// Native execution does not establish application readiness.
-  @override
-  Future<void> start() => _run<MacOsServiceStartContext>(
-    context: (observed) =>
-        (observed: observed, bootstrap_result: null, kickstart_result: null),
-    steps: [
-      MacOsRegisterForStart(prerequisites: _startup, commands: _commands),
-      MacOsActivateService(
-        prerequisites: _startup,
-        verification: _verification,
-        commands: _commands,
-      ),
-      MacOsVerifyServiceStart(verification: _verification),
-    ],
-  );
-
-  /// Requests graceful managed process termination and verifies
-  /// native inactivity.
-  ///
-  /// Preserves configuration, registration and activation policy.
-  /// Independently started foreground hosts remain untouched.
-  @override
-  Future<void> stop() => _run<MacOsServiceStopContext>(
-    context: (observed) => (observed: observed, termination_result: null),
-    steps: [
-      MacOsRequestServiceShutdown(commands: _commands),
-      MacOsVerifyServiceShutdown(verification: _verification),
-    ],
-  );
-
-  /// Permits subsequent managed activation without starting execution.
-  @override
-  Future<void> enable() => _set_enabled(true);
-
-  /// Prevents subsequent managed activation without terminating execution.
-  @override
-  Future<void> disable() => _set_enabled(false);
-
-  /// Establishes the explicitly requested automatic login startup policy.
-  ///
-  /// [enabled] selects the new startup policy.
-  ///
-  /// Actual changes require inactive service execution and may
-  /// retire an inactive native registration before replacement.
-  @override
-  Future<void> set_start_on_login(bool enabled) =>
-      _run<MacOsServiceLoginContext>(
-        context: (observed) =>
-            (observed: observed, start_on_login: enabled, bootout_result: null),
-        steps: [
-          MacOsRetireServiceForLoginPolicy(retirement: _retirement),
-          MacOsWriteServiceLoginPolicy(
-            configuration: _configuration,
-            observer: _observer,
-          ),
-          MacOsVerifyServiceLoginPolicy(observer: _observer),
-        ],
-      );
-
-  /// Composes the native activation policy lifecycle for [enabled].
-  ///
-  /// Enabling and disabling share the same operation responsibilities
-  /// without duplicating implementation mechanics.
-  Future<void> _set_enabled(bool enabled) =>
-      _run<MacOsServiceActivationContext>(
-        context: (observed) =>
-            (observed: observed, enabled: enabled, policy_result: null),
-        steps: [
-          MacOsSetServiceActivationPolicy(commands: _commands),
-          MacOsVerifyServiceActivationPolicy(observer: _observer),
-        ],
-      );
-
-  /// Executes operation-specific [steps] within native ownership.
-  ///
-  /// [context] constructs the immutable initial operation context
-  /// from an observation obtained after ownership acquisition.
-  ///
-  /// [T] identifies the operation-specific context.
-  ///
-  /// Ownership encompasses initial observation, every lifecycle
-  /// responsibility and final verification.
-  ///
-  /// Native execution and ownership disposal failures propagate.
-  Future<void> _run<T>({
-    required T Function(MacOsServiceObservation) context,
-    required List<ServiceOperationStep<T>> steps,
-  }) {
-    return _lifetime.run<void>(() async {
-      // Initial observations must be obtained after native ownership
-      // acquisition so cooperating service mutations cannot invalidate
-      // the operation's prerequisites before its first lifecycle step.
-      final observed = await _observer.observe();
-
-      // The typed runner owns sequential evidence propagation.
-      // The enclosing lifetime retains ownership through every step,
-      // including final outcome verification and unsuccessful execution.
-      await ServiceOperationRunner<T>().run(
-        context: context(observed),
-        steps: steps,
-      );
+    return machine.run(() async {
+      final installed = await inspect_installation();
+      _require_safe(installed);
+      if (!installed.is_satisfied) {
+        throw StateError(
+          'Required Rudra host installation resources are missing.',
+        );
+      }
+      if (!await _existing_host()) {
+        await _offer_login(confirm, report);
+        // Registration may have begun launching the agent. The execution
+        // lease also excludes a foreground host racing this request.
+        if (!await _existing_host()) {
+          await launch();
+          if (!await wait_until_ready(_startup_timeout)) {
+            throw StateError(
+              'Rudra Host did not reach authenticated readiness.',
+            );
+          }
+        }
+      }
+      report('Rudra Host is ready.');
+      return true;
     });
+  });
+
+  Future<bool> _existing_host() async {
+    if (!await is_owned()) return false;
+    if (!await wait_until_ready(_startup_timeout)) {
+      throw StateError('A Rudra host retains ownership but is unresponsive.');
+    }
+    return true;
+  }
+
+  Future<void> _offer_login(
+    Future<bool> Function(String) confirm,
+    void Function(String) report,
+  ) async {
+    final MacOsLoginStatus status;
+    try {
+      final legacy = await legacy_agent();
+      if (legacy != null) {
+        report(
+          'Legacy Rudra login definition at $legacy requires explicit '
+          'retirement before login startup can be configured.',
+        );
+        return;
+      }
+      status = await inspect_login();
+    } catch (error) {
+      report('Rudra login authorization could not be inspected. $error');
+      return;
+    }
+    switch (status) {
+      case MacOsLoginStatus.enabled:
+        report('macOS reports Rudra is eligible to start at login.');
+      case MacOsLoginStatus.requires_approval:
+        report('Rudra login startup requires approval in System Settings.');
+      case MacOsLoginStatus.not_registered:
+      case MacOsLoginStatus.not_found:
+        if (!await confirm('Start Rudra automatically when you log in?'))
+          return;
+        final MacOsLoginStatus registered;
+        try {
+          registered = await register_login();
+        } catch (error) {
+          report('Rudra login startup could not be configured. $error');
+          return;
+        }
+        if (registered == MacOsLoginStatus.enabled) {
+          // Give the agent started by registration the first chance to
+          // claim ownership. Manual startup remains possible after bootout.
+          await wait_until_ready(_registration_grace);
+        } else {
+          report('macOS has not authorized Rudra login startup.');
+        }
+    }
+  }
+
+  @override
+  Future<void> stop() => operations.run(() async {
+    if (!await is_coordinated()) {
+      if (await is_owned()) {
+        throw StateError(
+          'Host ownership exists without installation coordination.',
+        );
+      }
+      return;
+    }
+    await machine.run(() async {
+      if (await is_owned()) await shutdown();
+      if (await is_owned()) {
+        throw StateError('Rudra still retains host ownership after shutdown.');
+      }
+    });
+  });
+
+  void _require_safe(HostInstallPlan plan) {
+    if (plan.can_execute) return;
+    final blocked = plan.entries
+        .where(
+          (entry) =>
+              entry.inspection.disposition == HostInstallDisposition.blocked,
+        )
+        .map((entry) => entry.inspection.description)
+        .join('\n');
+    throw FileSystemException(
+      'Rudra host installation is incompatible.\n$blocked',
+    );
   }
 }

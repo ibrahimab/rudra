@@ -1,9 +1,6 @@
 import 'dart:io';
 
-import 'package:rudra_host/src/plugins/service/macos/configuration/macos_launch_agent_configuration_inspector.dart';
-import 'package:rudra_host/src/plugins/service/macos/configuration/macos_launch_agent_configuration_writer.dart';
 import 'package:rudra_host/src/plugins/service/macos/configuration/macos_launch_agent_directory_validation.dart';
-import 'package:rudra_host/src/plugins/service/macos/macos_launch_agent_configuration.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:test/test.dart';
 
@@ -22,12 +19,6 @@ final class LaunchAgentConfigurationFixture {
       home_directory: DarwinHomeDirectory(run: _resolve_home),
       effective_uid: () => effective_uid,
     );
-
-    inspector = MacOsLaunchAgentConfigurationInspector(
-      directory_validation: validation,
-    );
-
-    writer = MacOsLaunchAgentConfigurationWriter(inspector: inspector);
   }
 
   /// Disposable canonical filesystem root.
@@ -51,12 +42,6 @@ final class LaunchAgentConfigurationFixture {
   /// Independently testable directory validation capability.
   late final MacOsLaunchAgentDirectoryValidation validation;
 
-  /// Independently testable configuration inspection capability.
-  late final MacOsLaunchAgentConfigurationInspector inspector;
-
-  /// Independently testable configuration mutation capability.
-  late final MacOsLaunchAgentConfigurationWriter writer;
-
   /// Configured disposable home directory.
   String get home => root.path;
 
@@ -65,10 +50,6 @@ final class LaunchAgentConfigurationFixture {
 
   /// Disposable LaunchAgents directory.
   String get agents_path => '$library_path/LaunchAgents';
-
-  /// Managed fixture configuration pathname.
-  String get configuration_path =>
-      '$agents_path/${MacOsLaunchAgentConfiguration.file_name}';
 
   /// Establishes a disposable native home directory fixture.
   ///
@@ -112,24 +93,6 @@ final class LaunchAgentConfigurationFixture {
     Directory(agents_path).createSync();
 
     await chmod(agents_path, '0700');
-  }
-
-  /// Writes canonical fixture configuration directly.
-  ///
-  /// [start_on_login] selects the supported automatic startup policy.
-  ///
-  /// Requires an existing fixture LaunchAgents directory.
-  ///
-  /// Deliberately bypasses the production writer so inspection tests
-  /// do not depend on the mutation implementation.
-  Future<void> write_configuration({bool start_on_login = false}) async {
-    final configuration = MacOsLaunchAgentConfiguration(
-      start_on_login: start_on_login,
-    );
-
-    File(configuration_path).writeAsStringSync(configuration.render());
-
-    await chmod(configuration_path, '0600');
   }
 
   /// Applies [permissions] to the disposable fixture [path].

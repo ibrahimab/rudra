@@ -22,6 +22,7 @@ export 'src/composition/host_composition.dart';
 
 /// Local host execution and readiness contracts.
 export 'src/composition/local_host.dart';
+export 'src/composition/local_host_service.dart';
 
 /// Local host installation composition.
 export 'src/composition/local_host_installation.dart';

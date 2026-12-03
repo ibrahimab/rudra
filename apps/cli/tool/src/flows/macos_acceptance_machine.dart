@@ -73,7 +73,8 @@ class MacOsAcceptanceMachine {
   static const _bundle_provisioner = MacOsExecutableBundleProvisioner();
 
   /// Relative location of the dylib in a compiled macOS bundle.
-  static const sqlite_library = 'lib/libsqlite3.dylib';
+  static const sqlite_library =
+      '${MacOsResourceLayout.library_relative_path}/libsqlite3.dylib';
 
   /// Canonical executable used by relocated production operations.
   static const installed = MacOsResourceLayout.executable_path;
@@ -222,7 +223,7 @@ class MacOsAcceptanceMachine {
     );
     final library = _entry('$bundle/$sqlite_library');
     stage.check(
-      'The bundle contains a nonempty executable at bin/rudra.',
+      'The bundle contains a nonempty executable at ${MacOsResourceLayout.executable_relative_path}.',
       executable?.type == DarwinFileType.regular_file &&
           executable!.logical_size_bytes > 0 &&
           (executable.permissions & DarwinMode.owner_execute) != 0,

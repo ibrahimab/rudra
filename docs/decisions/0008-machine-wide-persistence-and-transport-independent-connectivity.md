@@ -3,7 +3,7 @@
 **Status:** Accepted  
 **Date:** 26 November 2026  
 **Related:** ADR 0004, ADR 0006, ADR 0007  
-**Implementation:** Epic 7D.1.4 and 7D.2.1
+**Implementation:** Epic 7D.1.4, 7D.2.1 and 7E.4
 
 ## Context
 
@@ -147,13 +147,34 @@ Native peer credentials and endpoint handling remain in Communication.
 
 ### Lifecycle and installation
 
-Host execution does not implicitly install or configure operating-system services.
+Installation validates and provisions the machine-wide app and storage,
+and the intended user's private runtime. The host owns explicit startup,
+which may ask for provisioning and separately offer login registration.
+Required resources and authenticated readiness are verified before the
+start command succeeds. SDK connections remain passive. Explorer can
+offer to delegate local absence to explicit startup and exits when
+delegation completes.
 
-Required machine-wide directories and permissions are established through explicit provisioning.
+macOS installs a signed GUI-less `Rudra.app`. A bundled LaunchAgent
+registered through `SMAppService` may start at registration and at login.
+The agent has no automatic restart or demand activation. Service Management
+provides registration and authorization observations. Runtime availability
+comes from native execution ownership and authenticated application state.
+A detached launch is available regardless of native login authorization.
 
-Host startup fails when required native resources are unavailable or unsuitable.
+Managed hosts accept graceful shutdown through their existing authenticated
+IPC endpoint. Darwin process-exit observation and the execution lease
+confirm termination. Foreground hosts keep control of their own shutdown.
+Uninstallation requires exclusive installation ownership and confirmed
+retirement of a recognized Rudra login registration. It preserves shared
+storage and other users' installation resources.
 
-Service installation and managed startup remain separate capabilities.
+Legacy LaunchAgent configurations are preserved when their
+loaded ownership cannot be safely established. The retired launchctl
+implementation coupled product operations to a native service inventory
+and status diagnostics. Demand activation would give SDK connections an
+execution side effect and prevent host stop from staying stopped until the
+next explicit start or configured login.
 
 ## Consequences
 

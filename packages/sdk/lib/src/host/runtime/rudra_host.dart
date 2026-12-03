@@ -66,6 +66,9 @@ final class RudraHost {
   /// [communication_factory] optionally substitutes the default
   /// communication implementation using the host-owned registries.
   ///
+  /// [additional_messaging] contributes application-owned messages to this
+  /// host's existing authenticated sessions.
+  ///
   /// [filesystem_application] supplies authoritative filesystem
   /// inspection against the configured target environment.
   ///
@@ -83,6 +86,7 @@ final class RudraHost {
     TransportConfiguration? transport_configuration,
     TransportRegistry? transport_registry,
     HostCommunicationFactory? communication_factory,
+    Iterable<ApplicationRequestHandlerModule> additional_messaging = const [],
   }) {
     if (communication_factory != null &&
         (transport_configuration != null || transport_registry != null)) {
@@ -92,9 +96,10 @@ final class RudraHost {
     }
 
     // Use the same immutable runtime for execution and state codecs.
-    final modules = standard_messaging_modules(
-      workflow_runtime: application.runtime,
-    );
+    final modules = [
+      ...standard_messaging_modules(workflow_runtime: application.runtime),
+      ...additional_messaging,
+    ];
 
     final codecs = create_application_message_codecs(modules: modules);
 

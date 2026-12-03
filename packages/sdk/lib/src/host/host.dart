@@ -24,7 +24,6 @@ export 'install/host_installer.dart';
 
 /// Portable native host service management contracts.
 export 'service/host_service_manager.dart';
-export 'service/host_service_status.dart';
 
 /// Portable host execution lifecycle.
 export 'runtime/rudra_host.dart';
