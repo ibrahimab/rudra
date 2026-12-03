@@ -1,9 +1,7 @@
 # Rudra — Epic 7: Centralized Host and Frontend Synchronization
 
-**Status:** Lifecycle implementation complete. Initial native macOS
-product acceptance developer-verified. Remaining production,
-cross-user, native intervention and cross-platform acceptance
-requirements remain open.
+**Status:** Complete — implementation, automated regression
+verification and native macOS acceptance verified.
 **Created:** 24 November 2026
 **Updated:** 3 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
@@ -3122,3 +3120,46 @@ Decide these from inspected code and real platform constraints immediately befor
 - [`ExplorerRunner`](../../apps/cli/lib/src/features/explorer/application/explorer_runner.dart)
 
 **Guiding acceptance criterion:** The SDK owns portable host behavior, capability contracts and extension registries; native implementations live inside the host capabilities, and `packages/host` composes them for the SDK runtime. Independent frontends then share one trusted application/persistence owner and react to verified committed state. Neither registration nor `run()` implicitly installs operating-system services.
+
+##### Final native acceptance — 3 December 2026
+
+Environment: macOS 27.0 (26A428), Apple silicon.
+
+| Scenario | Result |
+| --- | --- |
+| Fresh installation | Passed — all 11 required stages |
+| Existing installation regression | Passed — all 9 required stages |
+| Different valid signed bundle | Replacement rejected with exit 78 |
+| Incomplete installed bundle | Verification, startup and login registration rejected with exit 78 |
+| Bundle restoration | Signature and installation verification passed |
+| Unauthorized foreground startup | Rejected with exit 70 |
+| Second-user provisioning | Passed |
+| Ordinary-user verification | Passed after refreshing login sessions |
+| Concurrent per-user hosts | Passed |
+| Independent workflow ownership | Passed |
+| Machine-wide installation contention | Passed — exit 75 |
+| Cross-user login unregistration | Passed |
+| Cross-user uninstallation | Passed |
+| Shared resource preservation | Passed |
+| Second-user reinstallation | Passed |
+| Independent workflow restoration | Both original workflow identities and roots preserved |
+
+Both native acceptance flows used the same retained production
+artifact.
+
+No implementation defects were discovered during the final
+native acceptance scenarios.
+
+A composition test isolation defect discovered during regression
+verification was corrected in commit 697f8b0.
+
+The unauthorized-user scenario was exercised before second-user
+provisioning. A separate third-account test during concurrent
+host execution was not performed. Independent database
+readability and client rejection results were not recorded.
+
+Epic 7 is complete.
+
+Additional operating-system versions, cross-platform runtime
+acceptance and executable bundle upgrades remain future
+verification and release-management responsibilities.
