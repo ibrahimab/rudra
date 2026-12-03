@@ -274,6 +274,32 @@ final class MacOsStorageValidation {
     return true;
   }
 
+  /// Validates each existing SQLite file independently for destructive removal.
+  ///
+  /// A prior purge may have already removed some files.
+  Future<Map<String, DarwinStatSnapshot>> database_removal_entries(
+    int? authorized_gid,
+  ) async {
+    if (!await has_data_directory(authorized_gid)) return const {};
+    final entries = <String, DarwinStatSnapshot>{};
+    for (final path in [
+      '$database_path-wal',
+      '$database_path-shm',
+      database_path,
+    ]) {
+      final resource = inspect_entry(path);
+      if (resource == null) continue;
+      _validate_database_resource(
+        path: path,
+        authorized_gid: authorized_gid!,
+        resource: resource,
+        require_administrator: path == database_path,
+      );
+      entries[path] = resource.metadata;
+    }
+    return entries;
+  }
+
   /// Validates one observed SQLite filesystem resource.
   ///
   /// [path] identifies the resource.

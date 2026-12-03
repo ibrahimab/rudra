@@ -86,7 +86,86 @@ final class MacOsServiceOperationOwnership {
   final MacOsLaunchAgentDirectoryValidation _validation;
 
   /// Persistent per-user service management lock filename.
-  static const lock_name = '.rudra-service.lock';
+  static const lock_name = MacOsResourceLayout.service_lock_name;
+
+  /// Inspects the service lock under the administrator's machine lease.
+  Future<
+    ({String path, DarwinStatSnapshot directory, DarwinStatSnapshot lock})?
+  >
+  inspect_removal({bool probe = false}) async {
+    final home = await _validation.resolve_home();
+    final library = '$home/Library';
+    if (_validation.inspect_entry(library) == null) return null;
+    final directory = await _validation.require_directory(
+      library,
+      require_user_owner: true,
+      allow_protective_acl: true,
+    );
+    final path = '$library/$lock_name';
+    final lock = MacOsRuntimeValidation.inspect_lock(
+      path: path,
+      uid: _validation.user.uid,
+    );
+    if (lock == null) return null;
+    if (probe) {
+      final native = DarwinFlock();
+      final descriptor = native.try_acquire(
+        path,
+        mode: DarwinLockMode.exclusive,
+        read_only: true,
+      );
+      if (descriptor == null) throw MacOsServiceOperationBusyException(path);
+      try {
+        MacOsRuntimeValidation.require_acquired_lock(
+          path: path,
+          uid: _validation.user.uid,
+          descriptor: descriptor,
+          previous: lock,
+        );
+      } finally {
+        native.release(descriptor: descriptor, path: path);
+      }
+    }
+    return (path: path, directory: directory, lock: lock);
+  }
+
+  /// Retires the validated lock while the caller excludes service operations.
+  ///
+  /// The existing descriptor also detects a command using the former
+  /// acquisition order (service lock before machine lease).
+  Future<void> retire() async {
+    final original = await inspect_removal();
+    if (original == null) return;
+
+    final native = DarwinFlock();
+    final descriptor = native.try_acquire(
+      original.path,
+      mode: DarwinLockMode.exclusive,
+    );
+    if (descriptor == null) {
+      throw MacOsServiceOperationBusyException(original.path);
+    }
+
+    try {
+      final current = await inspect_removal();
+      if (current == null ||
+          !original.directory.is_same_entry(current.directory)) {
+        throw FileSystemException(
+          'Service ownership directory changed during removal.',
+          original.path,
+        );
+      }
+      MacOsRuntimeValidation.require_acquired_lock(
+        path: original.path,
+        uid: _validation.user.uid,
+        descriptor: descriptor,
+        previous: original.lock,
+      );
+      File(original.path).deleteSync();
+    } finally {
+      native.release(descriptor: descriptor, path: original.path);
+    }
+  }
 
   /// Acquires exclusive native service operation ownership.
   ///

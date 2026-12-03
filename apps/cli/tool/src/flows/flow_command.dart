@@ -76,7 +76,7 @@ final class _RunFlow extends Command<int> {
       allowed: MacOsAcceptanceScenario.values.map(
         (scenario) => scenario.option,
       ),
-      help: 'Select fresh installation or existing installation regression.',
+      help: 'Select fresh installation, existing installation, or disposable machine removal.',
     );
     argParser.addFlag(
       'allow-system-changes',

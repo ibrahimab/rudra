@@ -2827,12 +2827,21 @@ login hosts from binding endpoints or opening persistence.
 - `host login disable` confirms the absence of the bundled registration.
   When unregistration is required, it reserves the per-user execution lock.
   If a host is active, it asks the user to stop the host and retry.
-- `host uninstall` requires exclusive installer ownership and completes
-  the installed app's per-user unregistration before removing private runtime
-  resources. It retains shared executable and storage resources, group
-  membership and workflow data. It reports a blocker if the installed
-  bundle cannot be validated or an identified login registration cannot
-  be removed.
+- `host uninstall --user <username>` retires the intended user's login
+  registration, private runtime and service lock. It preserves the app,
+  other users' installations, shared history and authorizations. Group
+  membership allows authorized users to recover their history after
+  reinstalling.
+- `host uninstall --all` retires native login registrations, runtime and
+  coordination resources, and the signed app including its libraries and
+  bundled agent. The database, WAL and SHM files, storage permissions,
+  dedicated group and root-owned confirmation of native unregistration
+  remain wherever workflow history is retained. The final inventory
+  reports their presence and purpose.
+- `host uninstall --all --purge` requires confirmation, then removes all
+  verified Rudra-owned resources, including historical workflow data and
+  the authorization group. `host plan --uninstall` accepts the same scope
+  flags and performs read-only inspection.
 - Explorer offers explicit startup only after native transport reports that
   the default local listener is absent. Acceptance dispatches the same
   application operation as `host start` and ends the Explorer invocation.
@@ -2881,6 +2890,33 @@ The baseline disposable product scenario exercised a standalone Dart
 development launcher and a production AOT app, with isolated storage,
 a private socket and a unique login label. Those observations predate the
 final login command implementation.
+
+##### Removal safety and acceptance
+
+Removal uses the portable installer and the macOS contributions. Before
+any mutation it checks resource ownership and expected entries and holds
+exclusive machine ownership so Rudra hosts cannot start. A previously
+provisioned account can remain in the native membership inventory after
+its runtime has disappeared. Rudra also checks local service lock and
+legacy paths. A missing graphical session, unverifiable bundle or
+recognized legacy definition blocks removal until the administrator
+resolves the reported issue.
+
+The installer records successful login confirmation before retiring the
+bundle and deleting its validated entries. It reports separately which
+changes completed and where execution stopped. A retry can continue
+after app retirement because the confirmation describes the enrolled
+users and the retired bundle's identity. Final verification precedes
+unlinking the machine lock. Existing descriptors must match the current
+pathname to authorize an operation, and no removal work follows that
+unlink. macOS may keep historical Login Items records under its own
+maintenance policy. [Apple Service Management installer guidance](https://developer.apple.com/documentation/ServiceManagement/updating-your-app-package-installer-to-use-the-new-service-management-api)
+
+The [disposable machine-removal scenario](../DEVELOPMENT.md#disposable-machine-removal-acceptance)
+covers declined confirmation, retained SQLite bytes, full purge,
+repeated removal, fresh installation and a final native inventory.
+Feature tests cover unavailable sessions, missing or damaged packages,
+an abandoned endpoint, contention, unexpected files and partial failure.
 
 ##### Disposition of 7E.3C through 7E.3F
 

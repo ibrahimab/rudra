@@ -33,10 +33,18 @@ final class HostInstallation {
     required Future<bool> Function() inspect_coordination,
     required Future<HostOwnershipLease> Function() acquire_mutation_ownership,
     Future<void> Function()? retire_login,
+    Future<void> Function()? inspect_removal_ownership,
+    HostRemovalScope removal_scope = HostRemovalScope.user,
+    String? coordination_path,
+    Future<void> Function(HostOwnershipLease)? retire_coordination,
   }) : _installer = installer,
        _inspect_coordination = inspect_coordination,
        _acquire_mutation_ownership = acquire_mutation_ownership,
-       _retire_login = retire_login;
+       _retire_login = retire_login,
+       _inspect_removal_ownership = inspect_removal_ownership,
+       _removal_scope = removal_scope,
+       _coordination_path = coordination_path,
+       _retire_coordination = retire_coordination;
 
   /// Existing portable installation orchestration.
   final HostInstaller _installer;
@@ -48,6 +56,13 @@ final class HostInstallation {
   final Future<HostOwnershipLease> Function() _acquire_mutation_ownership;
 
   final Future<void> Function()? _retire_login;
+
+  final Future<void> Function()? _inspect_removal_ownership;
+  final HostRemovalScope _removal_scope;
+  final String? _coordination_path;
+  final Future<void> Function(HostOwnershipLease)? _retire_coordination;
+
+  static const _coordination_id = 'installation.coordination';
 
   /// Prevents overlapping operations through this application instance.
   bool _is_busy = false;
@@ -62,9 +77,34 @@ final class HostInstallation {
     HostInstallOperation operation = HostInstallOperation.install,
   }) {
     return _exclusive(() async {
-      await _inspect_coordination();
-
-      return _installer.plan(operation: operation);
+      final coordinated = await _inspect_coordination();
+      if (operation == HostInstallOperation.install) {
+        _require_installation_scope();
+        return _installer.plan();
+      }
+      await _inspect_removal_ownership?.call();
+      final plan = await _installer.plan(operation: operation);
+      final path = _coordination_path;
+      if (path == null) return plan;
+      return HostInstallPlan(
+        operation: operation,
+        entries: [
+          ...plan.entries,
+          HostInstallPlanEntry(
+            step_id: _coordination_id,
+            inspection: HostInstallInspection(
+              disposition: coordinated && _retire_coordination != null
+                  ? HostInstallDisposition.change_required
+                  : HostInstallDisposition.satisfied,
+              description: !coordinated
+                  ? 'Absent: $path.'
+                  : _retire_coordination == null
+                  ? 'Retain $path to coordinate remaining installations.'
+                  : 'Retire $path after all other resources are verified.',
+            ),
+          ),
+        ],
+      );
     });
   }
 
@@ -78,6 +118,7 @@ final class HostInstallation {
   /// Native inspection failures propagate.
   Future<HostInstallPlan> verify() {
     return _exclusive(() async {
+      _require_installation_scope();
       final coordinated = await _inspect_coordination();
 
       final plan = await _installer.verify();
@@ -98,18 +139,30 @@ final class HostInstallation {
   /// Returns the portable execution result, including partial failures.
   /// Native acquisition and final verification failures propagate.
   Future<HostInstallResult> install() {
+    _require_installation_scope();
     return _exclusive(() => _mutate(HostInstallOperation.install));
   }
 
-  /// Explicitly removes the intended user's managed resources.
+  /// Explicitly removes the resources in the composed removal scope.
   ///
   /// Requires exclusive native installation ownership. Shared resources
   /// are retained according to their registered contribution policies.
   ///
   /// Returns the portable execution result, including partial failures.
   /// Native acquisition and final verification failures propagate.
-  Future<HostInstallResult> uninstall() {
+  Future<HostInstallResult> uninstall({bool confirm_purge = false}) {
+    if (_removal_scope == HostRemovalScope.purge && !confirm_purge) {
+      throw StateError(
+        'Permanent deletion of Rudra workflow history requires confirmation.',
+      );
+    }
     return _exclusive(() => _mutate(HostInstallOperation.uninstall));
+  }
+
+  void _require_installation_scope() {
+    if (_removal_scope != HostRemovalScope.user) {
+      throw StateError('Installation requires an explicitly selected user.');
+    }
   }
 
   /// Executes one application [operation] without local overlap.
@@ -147,7 +200,7 @@ final class HostInstallation {
     final lease = await _acquire_mutation_ownership();
 
     try {
-      final result = switch (operation) {
+      var result = switch (operation) {
         HostInstallOperation.install => await _installer.install(),
         HostInstallOperation.uninstall => await _installer.uninstall(
           before_removal: _retire_login,
@@ -171,13 +224,63 @@ final class HostInstallation {
               )
               .join('\n');
 
-          throw StateError(
-            'Final installation verification failed:\n$failures',
+          result = HostInstallResult(
+            operation: operation,
+            entries: [
+              ...result.entries,
+              HostInstallStepResult(
+                step_id: 'installation.final_verification',
+                status: HostInstallStepStatus.failed,
+                description:
+                    'Final resource verification found changes:\n$failures',
+                error: StateError(
+                  'Final installation verification failed:\n$failures',
+                ),
+              ),
+            ],
           );
         }
       }
 
-      return result;
+      final path = _coordination_path;
+      if (operation == HostInstallOperation.install || path == null)
+        return result;
+      final retire = _retire_coordination;
+      HostInstallStepResult coordination;
+      if (retire == null) {
+        coordination = HostInstallStepResult(
+          step_id: _coordination_id,
+          status: HostInstallStepStatus.unchanged,
+          description: 'Retained $path to coordinate remaining installations.',
+        );
+      } else if (!result.is_successful) {
+        coordination = HostInstallStepResult(
+          step_id: _coordination_id,
+          status: HostInstallStepStatus.not_attempted,
+          description: '$path remains for a safe retry.',
+        );
+      } else {
+        try {
+          await retire(lease);
+          coordination = HostInstallStepResult(
+            step_id: _coordination_id,
+            status: HostInstallStepStatus.applied,
+            description: 'Removed $path as the final operation.',
+          );
+        } catch (error, stack_trace) {
+          coordination = HostInstallStepResult(
+            step_id: _coordination_id,
+            status: HostInstallStepStatus.failed,
+            description: 'Could not retire $path.',
+            error: error,
+            stack_trace: stack_trace,
+          );
+        }
+      }
+      return HostInstallResult(
+        operation: operation,
+        entries: [...result.entries, coordination],
+      );
     } finally {
       await lease.release();
     }

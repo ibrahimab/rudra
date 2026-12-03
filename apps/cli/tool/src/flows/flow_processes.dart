@@ -19,6 +19,7 @@ final class FlowInvocation {
     this.separate_group = false,
     this.private_umask = false,
     this.clean_environment = true,
+    this.standard_input,
   });
 
   /// Absolute executable path used without a shell.
@@ -38,6 +39,9 @@ final class FlowInvocation {
 
   /// Whether to pass only the supervisor’s fixed environment.
   final bool clean_environment;
+
+  /// Optional input closed after delivery to the child.
+  final String? standard_input;
 }
 
 /// Starts a managed child and attaches its diagnostics to the given stage.
@@ -124,6 +128,7 @@ final class FlowProcesses {
         group,
         evidence,
         relay_signals: invocation.executable == '/usr/bin/sudo',
+        standard_input: invocation.standard_input,
       );
       _active.add(child);
       child.done.whenComplete(() => _active.remove(child)).ignore();
@@ -175,9 +180,11 @@ final class _Child implements FlowChild {
     this._group,
     this._evidence, {
     required bool relay_signals,
+    required String? standard_input,
   }) : _relay_signals = relay_signals {
     _out = _Output(_process.stdout);
     _err = _Output(_process.stderr);
+    if (standard_input != null) _process.stdin.write(standard_input);
     _process.stdin.close().ignore();
     _exit = _process.exitCode.then((code) {
       _evidence['observed_exit_status'] = code;

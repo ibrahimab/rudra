@@ -517,8 +517,8 @@ the compiled installer and lifecycle on a macOS machine.
 
 For ordinary product operation, build with `./rudra build`. The
 compiled CLI exposes `host plan`, `host install`, `host verify`, and
-`host uninstall`. Supply `--user <username>` explicitly for these
-commands. Supply `--bundle <absolute-directory>` to plan a fresh
+`host uninstall`. Supply `--user <username>` for installation, verification,
+and per-user removal. Supply `--bundle <absolute-directory>` to plan a fresh
 installation, install a bundle, or verify its contents against the
 source. Installation and removal require administrator privileges.
 The administrator must trust the executable bundle and the identities
@@ -664,8 +664,9 @@ The persistent native coordination file is located at:
 
     /private/var/db/rudra-install.lock
 
-The file is administrator-owned, uses POSIX 0644 permissions and remains
-present across installation, uninstallation and host termination.
+The file is administrator-owned and uses POSIX 0644 permissions. It
+survives per-user removal and host termination. Machine removal retires
+it only after all resource changes and verification have finished.
 
 Explicit first-use mutation may establish the coordination file before
 managed-resource preflight. Read-only planning and verification do not
@@ -683,30 +684,108 @@ running a version that predates machine-wide coordination.
 Installation contention returns the temporary host conflict exit
 status 75.
 
-#### Per-user uninstallation
+#### Removing Rudra
 
-Stop all running Rudra hosts before requesting native uninstallation.
+Use a trusted copy of the development launcher or compiled CLI outside
+the installed app when removing the whole machine installation. Keep the
+affected macOS accounts logged in to graphical sessions and stop all
+Rudra hosts first. Use `host stop` for managed hosts and end foreground
+hosts from their terminals. Active hosts and concurrent installers block
+removal with exit status 75.
 
-Inspect the intended removal:
+Run the read-only plan from the checkout with the desired scope. Use
+an administrator shell if the plan cannot inspect other accounts.
 
 ```bash
-sudo "/Library/Application Support/Rudra.app/Contents/MacOS/rudra" \
-  host plan --user "$intended_user" --uninstall
+./rudra host plan --uninstall --user "$intended_user"
+./rudra host plan --uninstall --all
+./rudra host plan --uninstall --all --purge
 ```
 
-Explicitly remove the intended user's managed runtime resources:
+Execute the matching command with administrator authorization. Use a
+sudo environment that can resolve the checkout's Dart SDK, or use the
+absolute path to the trusted compiled CLI.
 
 ```bash
-sudo "/Library/Application Support/Rudra.app/Contents/MacOS/rudra" \
-  host uninstall --user "$intended_user"
+sudo -- ./rudra host uninstall --user "$intended_user"
+sudo -- ./rudra host uninstall --all
+sudo -- ./rudra host uninstall --all --purge
 ```
 
-Ordinary uninstallation retains shared executable resources,
-authorization, application persistence, SQLite recovery resources
-and machine-wide coordination infrastructure.
+- **Per-user.** Removes the user's native login registration, private
+  runtime, inactive execution lock, abandoned Rudra socket, and service
+  operation lock. Other users' resources and the app remain. Group
+  membership still authorizes access to retained workflow history, so a
+  reinstalled user can resume access to that history.
+- **Machine-wide.** Unregisters login for affected accounts before retiring
+  `/Library/Application Support/Rudra.app`, including its executable,
+  libraries and agent definition. Removes all identified private runtimes,
+  the runtime parent and the service and installation locks. The result
+  names the retained SQLite database and any WAL and SHM files, their
+  protected storage directory and authorization group, and the root-owned
+  `Rudra.app.removed` confirmation beside the former app. That confirmation
+  allows a later purge to verify prior native unregistration without
+  the app. A new bundle publication invalidates it.
+- **Purge.** Requests affirmative confirmation before acquiring ownership
+  or deleting workflow history. It removes the remaining managed SQLite
+  files, data directory, authorization group and memberships, and native
+  confirmation. A successful result inventories the known resources.
+  Home directories, source checkouts and retained builds stay in place.
 
-Managed background startup and launchd service configuration remain
-separate responsibilities of Epic 7E.3.
+Discovery combines the dedicated group's native membership record,
+protected runtime UID entries, and known lock and legacy paths in local
+account homes. Native status comes from the signed app through
+`SMAppService` in the affected user's session. A permission change in
+System Settings or a manually unloaded agent can still be registered.
+If an affected session is unavailable, log the user in and retry. If
+the app is missing or damaged and Rudra has no prior confirmation,
+restore the trusted bundle at its installed path. A legacy plist
+requires separate manual retirement with verified ownership. A
+standalone legacy job whose file was removed externally cannot be
+identified from the file or label alone.
+
+Removal preflights every contribution and revalidates each resource
+before mutation. Unexpected entries block removal. An interrupted install
+can leave private staging. Review the reported staging path before
+deciding how to recover it. If an operation fails after preflight, completed
+steps remain applied, the CLI reports the failed and pending steps, and the
+same command can be retried after resolving the blocker. Exclusive
+installation ownership excludes cooperating processes. A process using
+an older service lock acquisition order can still block retirement of its
+held lock. Stop older Rudra processes before removal.
+
+macOS may continue to display a historical Login Items record after
+native unregistration. macOS owns and eventually cleans up that record.
+[Apple Service Management installer guidance](https://developer.apple.com/documentation/ServiceManagement/updating-your-app-package-installer-to-use-the-new-service-management-api)
+
+#### Disposable machine removal acceptance
+
+Run this scenario on a disposable macOS VM from a logged-in test account.
+Use a trusted retained build outside the installed app and its data
+directory. The runner requires an empty initial Rudra inventory and
+administrator authorization. It exercises declined purge, preserved
+database and recovery bytes after machine-wide removal, complete purge,
+repetition, fresh installation and final purge. It writes process
+outcomes and the final absence checks to `build/flows/`.
+
+```bash
+sudo -v
+./rudra flow run macos-host-installation --scenario machine-removal \
+  --allow-system-changes --bundle /absolute/path/to/Rudra.app
+```
+
+For cross-user acceptance on the disposable VM, provision two local test
+accounts and create distinct test workflows using the steps above. Keep
+both accounts logged in, enable login for one account, stop both hosts,
+and confirm per-user removal leaves the second account ready to
+reinstall or start with its original workflow. Reprovision the first
+account, confirm that logged-out users block unregistration with a
+per-account diagnostic, and rerun after logging them in. Run machine
+removal, compare the SQLite files to the pre-removal inventory, and
+confirm neither account retains a runtime or service lock. Run
+confirmed purge and a final `host plan --uninstall --all --purge` from the
+retained CLI. Verify the app, shared storage, runtimes, group and all
+known coordination files are absent.
 
 Any preprovisioned WAL or SHM files must have the shared group and mode.
 SQLite creates absent auxiliary files on access using the database's permissions.

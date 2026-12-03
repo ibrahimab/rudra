@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:rudra_sdk/rudra_sdk.dart';
+
 import '../install/host_installation.dart';
 
 import 'macos/macos_host_installer.dart';
@@ -12,7 +14,8 @@ import 'macos/macos_host_installer.dart';
 /// Returns the configured installation application without performing
 /// native resource mutation.
 typedef HostInstallationFactory = Future<HostInstallation> Function({
-  required String username,
+  String? username,
+  HostRemovalScope? removal_scope,
   String? bundle_directory,
 });
 
@@ -36,7 +39,8 @@ typedef HostInstallationFactory = Future<HostInstallation> Function({
 /// print(verification.is_satisfied);
 /// ```
 Future<HostInstallation> compose_local_host_installation({
-  required String username,
+  String? username,
+  HostRemovalScope? removal_scope,
   String? bundle_directory,
 }) async {
   if (!Platform.isMacOS) {
@@ -47,6 +51,7 @@ Future<HostInstallation> compose_local_host_installation({
 
   return compose_macos_host_installation(
     username: username,
+    removal_scope: removal_scope,
     bundle_directory: bundle_directory,
   );
 }

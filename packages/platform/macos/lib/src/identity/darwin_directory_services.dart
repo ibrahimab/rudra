@@ -79,6 +79,18 @@ abstract interface class DarwinDirectoryServices {
   /// account cannot be reliably resolved.
   Future<DarwinUserIdentity> resolve_user(String username);
 
+  /// Lists local account records and their configured home paths.
+  Future<Map<String, String>> local_home_paths();
+
+  /// Resolves and revalidates a numeric user identity.
+  Future<DarwinUserIdentity> resolve_uid(int uid);
+
+  /// Enumerates the dedicated group's direct users and validates its record.
+  Future<List<DarwinUserIdentity>> group_members(DarwinGroupIdentity group);
+
+  /// Removes an unchanged, validated local group and its memberships.
+  Future<void> delete_group(DarwinGroupIdentity group);
+
   /// Resolves the local group identified by [name].
   ///
   /// Returns null when no local or system-resolved group exists.
@@ -357,6 +369,148 @@ final class _DarwinDirectoryServices implements DarwinDirectoryServices {
       'user',
       group.name,
     ]);
+  }
+
+  @override
+  Future<Map<String, String>> local_home_paths() async {
+    final output = await _execute(_dscl, [
+      _local_node,
+      '-list',
+      '/Users',
+      'NFSHomeDirectory',
+    ]);
+    if (output.isEmpty) {
+      throw const DarwinDirectoryServicesException(
+        'Local user enumeration returned no records.',
+      );
+    }
+    final homes = <String, String>{};
+    for (final line in output.split('\n')) {
+      final match = RegExp(r'^([^ \t]+)[ \t]+(.+)$')
+          .firstMatch(line.trimRight());
+      if (match == null) {
+        throw const DarwinDirectoryServicesException(
+          'Unexpected local account home record.',
+        );
+      }
+      final name = match.group(1)!;
+      final home = match.group(2)!;
+      _validate_short_name(name);
+      if (homes.containsKey(name) ||
+          !home.startsWith('/') ||
+          home.codeUnits.any((unit) => unit < 32 || unit == 127) ||
+          home.split('/').any((part) => part == '.' || part == '..')) {
+        throw DarwinDirectoryServicesException(
+          'Unusable local home record for $name.',
+        );
+      }
+      homes[name] = home;
+    }
+    return homes;
+  }
+
+  @override
+  Future<DarwinUserIdentity> resolve_uid(int uid) async {
+    final output = await _execute(_dscacheutil, [
+      '-q',
+      'user',
+      '-a',
+      'uid',
+      '$uid',
+    ]);
+    final names = RegExp(
+      r'^name:[ \t]*(\S+)[ \t]*$',
+      multiLine: true,
+    ).allMatches(output);
+    if (names.length == 1) {
+      final user = await resolve_user(names.single.group(1)!);
+      if (user.uid == uid && uid > 0) return user;
+    }
+    throw DarwinDirectoryServicesException(
+      'Cannot confirm native account for UID $uid.',
+    );
+  }
+
+  @override
+  Future<List<DarwinUserIdentity>> group_members(
+    DarwinGroupIdentity group,
+  ) async {
+    if (await resolve_group(group.name) != group) {
+      throw DarwinDirectoryServicesException(
+        'Group identity changed: ${group.name}.',
+      );
+    }
+
+    final primary_users = await _execute(_dscl, [
+      _local_node,
+      '-search',
+      '/Users',
+      'PrimaryGroupID',
+      '${group.gid}',
+    ]);
+    if (primary_users.isNotEmpty) {
+      throw DarwinDirectoryServicesException(
+        'Cannot retire ${group.name}: a local account uses it as its primary group.',
+      );
+    }
+    final record = await _execute(_dscl, [
+      _local_node,
+      '-read',
+      '/Groups/${group.name}',
+    ]);
+    List<String> attribute(String name) {
+      final matches = record
+          .split('\n')
+          .where((line) => line.startsWith('$name:'));
+      if (matches.isEmpty) return const [];
+      final value = matches.single.substring(name.length + 1).trim();
+      return value.isEmpty ? const [] : value.split(RegExp(r'\s+'));
+    }
+
+    final names = attribute('GroupMembership');
+    final uuids = attribute('GroupMembers').toSet();
+    if (attribute('NestedGroups').isNotEmpty ||
+        attribute('GroupServices').isNotEmpty ||
+        names.toSet().length != names.length ||
+        uuids.length != names.length) {
+      throw DarwinDirectoryServicesException(
+        'Cannot account for all direct memberships in ${group.name}.',
+      );
+    }
+
+    final users = <DarwinUserIdentity>[];
+    for (final name in names) {
+      final user = await resolve_user(name);
+      final identity = await _execute(_dscl, [
+        '/Search',
+        '-read',
+        '/Users/$name',
+        'GeneratedUID',
+      ]);
+      const prefix = 'GeneratedUID:';
+      if (!identity.startsWith(prefix) ||
+          !uuids.remove(identity.substring(prefix.length).trim()) ||
+          user.uid <= 0 ||
+          !(await group_ids(name)).contains(group.gid)) {
+        throw DarwinDirectoryServicesException(
+          'Cannot verify ${group.name} membership for $name.',
+        );
+      }
+      users.add(user);
+    }
+    return users;
+  }
+
+  @override
+  Future<void> delete_group(DarwinGroupIdentity group) async {
+    _require_administrator();
+    await group_members(group);
+    if (await resolve_group(group.name) != group) {
+      throw DarwinDirectoryServicesException(
+        'Group identity changed: ${group.name}.',
+      );
+    }
+    await _execute(_dscl, [_local_node, '-delete', '/Groups/${group.name}']);
   }
 
   /// Enumerates local group names and their numeric identifiers.

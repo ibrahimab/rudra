@@ -118,7 +118,10 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
         );
       }
 
-      await _inspect_removable_contents();
+      final contents = await _inspect_removable_contents();
+      if (contents.lock case final lock?) {
+        _inspect_inactive_lock(lock);
+      }
 
       return const HostInstallInspection(
         disposition: HostInstallDisposition.change_required,
@@ -350,6 +353,31 @@ final class MacOsUserRuntimeInstallStep implements HostInstallStep {
       );
     }
     return entry;
+  }
+
+  void _inspect_inactive_lock(DarwinStatSnapshot lock) {
+    final native = DarwinFlock();
+    final descriptor = native.try_acquire(
+      _lock_path,
+      mode: DarwinLockMode.exclusive,
+      read_only: true,
+    );
+    if (descriptor == null) {
+      throw FileSystemException(
+        'Rudra Host is running. Stop it and retry.',
+        _lock_path,
+      );
+    }
+    try {
+      MacOsRuntimeValidation.require_acquired_lock(
+        path: _lock_path,
+        uid: _context.user.uid,
+        descriptor: descriptor,
+        previous: lock,
+      );
+    } finally {
+      native.release(descriptor: descriptor, path: _lock_path);
+    }
   }
 
   /// Removes a validated inactive ownership lock and its directory.

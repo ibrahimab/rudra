@@ -79,6 +79,15 @@ abstract final class MacOsResourceLayout {
   /// Absolute pathname of the installed production executable.
   static const executable_path = '$bundle_directory/$executable_relative_path';
 
+  /// Suffix identifying the app after the installer retires its live path.
+  static const retired_bundle_suffix = '.removing';
+
+  /// Suffix identifying the protected confirmation of native unregistration.
+  static const removal_receipt_suffix = '.removed';
+
+  /// Per-user service operation lock in the user's Library directory.
+  static const service_lock_name = '.rudra-service.lock';
+
   /// Filename of the machine-wide workflow persistence database.
   static const database_name = 'rudra.sqlite';
 
@@ -89,7 +98,7 @@ abstract final class MacOsResourceLayout {
   /// and administrator-controlled installation.
   ///
   /// The file resides outside the managed Rudra data directory and
-  /// remains present across installation and uninstallation.
+  /// remains present across per-user installation and removal.
   static const installation_lock = '/private/var/db/rudra-install.lock';
 
   /// Name of the shared runtime parent in the data directory.

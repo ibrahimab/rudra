@@ -49,12 +49,19 @@ final class MacOsInstallationLease implements HostOwnershipLease {
   /// Concurrency permitted while this lease remains acquired.
   final DarwinLockMode mode;
 
+  /// Describes the descriptor while this lease is still held.
+  int get descriptor {
+    if (_release_attempted)
+      throw StateError('Installation lease was released.');
+    return _descriptor;
+  }
+
   /// Releases the native coordination resource.
   ///
   /// Repeated calls do not attempt descriptor disposal again.
   /// Native disposal failures propagate.
   ///
-  /// The associated lock file is never removed.
+  /// Release does not unlink the associated lock file.
   @override
   Future<void> release() async {
     if (_release_attempted) {

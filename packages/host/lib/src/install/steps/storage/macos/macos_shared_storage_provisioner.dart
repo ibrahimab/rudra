@@ -109,6 +109,71 @@ final class MacOsSharedStorageProvisioner {
     return _observe(resource, gid);
   }
 
+  /// Inspects the resource without opening or changing SQLite.
+  Future<List<String>> removal_paths(
+    MacOsSharedStorageResource resource,
+  ) async {
+    await _validation.validate_ancestor_boundary();
+    final gid = await _resolve_group_id();
+    switch (resource) {
+      case MacOsSharedStorageResource.data_directory:
+        if (!await _validation.has_data_directory(gid)) return [];
+        final path = _validation.data_directory;
+        final allowed = {
+          _validation.runtime_directory,
+          _validation.database_path,
+          '${_validation.database_path}-wal',
+          '${_validation.database_path}-shm',
+        };
+        for (final entry in Directory(path).listSync(followLinks: false)) {
+          if (!allowed.contains(entry.path)) {
+            throw FileSystemException(
+              'Unexpected shared storage entry.',
+              entry.path,
+            );
+          }
+        }
+        return [path];
+      case MacOsSharedStorageResource.database:
+        final entries = await _validation.database_removal_entries(gid);
+        if (entries.containsKey(_validation.database_path)) {
+          SqliteDatabaseProvisioner.verify_wal_header(
+            File(_validation.database_path),
+          );
+        }
+        return entries.keys.toList();
+      case MacOsSharedStorageResource.runtime_parent:
+        return await _validation.has_runtime_parent(gid)
+            ? [_validation.runtime_directory]
+            : [];
+    }
+  }
+
+  /// Removes only the identified storage resource.
+  Future<void> remove(MacOsSharedStorageResource resource) async {
+    _require_administrator();
+    final paths = await removal_paths(resource);
+    if (paths.isEmpty) return;
+    if (resource != MacOsSharedStorageResource.database) {
+      Directory(paths.single).deleteSync();
+      return;
+    }
+
+    final gid = await _resolve_group_id();
+    final entries = await _validation.database_removal_entries(gid);
+    for (final path in paths) {
+      final first = entries[path];
+      final current = (await _validation.database_removal_entries(gid))[path];
+      if (first == null || current == null || !first.is_same_entry(current)) {
+        throw FileSystemException(
+          'SQLite resource changed during removal.',
+          path,
+        );
+      }
+      File(path).deleteSync();
+    }
+  }
+
   /// Explicitly establishes the specified shared storage [resource].
   ///
   /// Revalidates native resource state and authorization immediately

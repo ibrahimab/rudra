@@ -177,6 +177,53 @@ void main() {
       expect(fixture.mutation_count, 0);
     });
 
+    test(
+      'discovers and checks group members before retiring the exact record',
+      () async {
+        fixture.group_exists = true;
+        fixture.member_exists = true;
+        final group = (await services.resolve_group('rudra'))!;
+        expect(await services.group_members(group), [
+          await services.resolve_uid(501),
+        ]);
+        await services.delete_group(group);
+        expect(
+          fixture.commands.last,
+          '/usr/bin/dscl /Local/Default -delete /Groups/rudra',
+        );
+        expect(await services.resolve_group('rudra'), isNull);
+        expect(await services.group_ids('alice'), {20, 80});
+      },
+    );
+
+    test('ambiguous group authorization blocks deletion', () async {
+      fixture.group_exists = true;
+      fixture.member_exists = true;
+      final group = (await services.resolve_group('rudra'))!;
+      fixture.primary_group_in_use = true;
+      await expectLater(
+        services.delete_group(group),
+        throwsA(isA<DarwinDirectoryServicesException>()),
+      );
+      fixture.primary_group_in_use = false;
+      fixture.wrong_member_uuid = true;
+      await expectLater(
+        services.delete_group(group),
+        throwsA(isA<DarwinDirectoryServicesException>()),
+      );
+      expect(fixture.mutation_count, 0);
+    });
+
+    test(
+      'local account enumeration preserves spaces in configured homes',
+      () async {
+        expect(await services.local_home_paths(), {
+          'alice': '/Users/Alice Example',
+          '_daemon': '/var/empty',
+        });
+      },
+    );
+
     test('rejects a changed user identity before mutation', () async {
       fixture.group_exists = true;
 
@@ -237,6 +284,8 @@ final class _DirectoryServicesFixture {
 
   /// Whether native commands fail.
   bool fail_commands = false;
+  bool primary_group_in_use = false;
+  bool wrong_member_uuid = false;
 
   /// Canonical username returned by native account lookup.
   String canonical_username = 'alice';
@@ -301,6 +350,39 @@ final class _DirectoryServicesFixture {
               : 'name: rudra\ngid: 700',
         );
 
+      case '/usr/bin/dscl /Local/Default -list /Users NFSHomeDirectory':
+        return _success(
+          'alice             /Users/Alice Example\n_daemon           /var/empty',
+        );
+
+      case '/usr/bin/dscacheutil -q user -a uid 501':
+        return _success('name: alice\nuid: 501\ngid: 20');
+
+      case '/usr/bin/dscl /Local/Default -search /Users PrimaryGroupID 700':
+        return _success(
+          primary_group_in_use ? 'alice    PrimaryGroupID = (700)' : '',
+        );
+
+      case '/usr/bin/dscl /Local/Default -read /Groups/rudra':
+        return _success(
+          member_exists
+              ? 'GroupMembers: $member_uuid\nGroupMembership: alice'
+              : '',
+        );
+
+      case '/usr/bin/dscl /Search -read /Users/alice GeneratedUID':
+        return _success(
+          wrong_member_uuid
+              ? 'GeneratedUID: Other'
+              : 'GeneratedUID: $member_uuid',
+        );
+
+      case '/usr/bin/dscl /Local/Default -delete /Groups/rudra':
+        mutation_count++;
+        group_exists = false;
+        member_exists = false;
+        return _success('');
+
       case '/usr/bin/dscl /Local/Default -read /Groups/rudra RealName':
         return _success('RealName:\n Rudra Authorized Users');
 
@@ -323,6 +405,8 @@ final class _DirectoryServicesFixture {
         throw StateError('Unexpected fixture command: $command');
     }
   }
+
+  static const member_uuid = '2D561758-7A25-4B29-B1D5-90FFE03D22AC';
 
   /// Creates a successful native process result with [output].
   ProcessResult _success(String output) {

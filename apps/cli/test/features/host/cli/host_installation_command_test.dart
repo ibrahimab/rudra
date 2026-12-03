@@ -33,6 +33,7 @@ void main() {
           fail('Installation must not execute the host.');
         },
         compose_installation: fixture.compose,
+        confirm_removal: fixture.confirm,
         output: output,
         error_output: errors,
       ),
@@ -133,6 +134,58 @@ void main() {
     expect(output.toString(), contains('change_required'));
     expect(fixture.acquisitions, 0);
     expect(fixture.step.mutations, 0);
+  });
+
+  test(
+    'machine and purge plans require no user and perform no mutation',
+    () async {
+      for (final scope in [HostRemovalScope.machine, HostRemovalScope.purge]) {
+        final result = await create_cli().run([
+          'host',
+          'plan',
+          '--uninstall',
+          '--all',
+          if (scope == HostRemovalScope.purge) '--purge',
+        ]);
+        expect(result, RudraExitCode.success.value);
+        expect(fixture.scope, scope);
+        expect(fixture.username, isNull);
+      }
+      expect(fixture.prompts, isEmpty);
+      expect(fixture.acquisitions, 0);
+    },
+  );
+
+  test('purge requires consent before composition or ownership', () async {
+    fixture.step.established = true;
+    final arguments = ['host', 'uninstall', '--all', '--purge'];
+    expect(await create_cli().run(arguments), RudraExitCode.success.value);
+    expect(fixture.prompts.single, contains('Permanently delete'));
+    expect(fixture.compositions, 0);
+    expect(fixture.step.established, isTrue);
+    fixture.confirm_purge = true;
+    expect(await create_cli().run(arguments), RudraExitCode.success.value);
+    expect(fixture.scope, HostRemovalScope.purge);
+    expect(fixture.step.established, isFalse);
+  });
+
+  test('rejects incompatible removal scopes and source paths', () async {
+    for (final arguments in <List<String>>[
+      ['uninstall', '--user', 'alice', '--user', 'bob'],
+      ['uninstall', '--user', 'alice', '--all'],
+      ['uninstall', '--user', 'alice', '--purge'],
+      ['uninstall', '--purge'],
+      ['plan', '--all'],
+      ['plan', '--uninstall', '--all', '--bundle', '/fixture'],
+      ['plan', '--uninstall', '--user', 'alice', '--all', '--purge'],
+    ]) {
+      expect(
+        await create_cli().run(['host', ...arguments]),
+        RudraExitCode.invalid_usage.value,
+      );
+    }
+    expect(fixture.compositions, 0);
+    expect(fixture.prompts, isEmpty);
   });
 
   test('blocked planning returns a configuration error', () async {
@@ -322,6 +375,14 @@ final class _InstallationFixture {
 
   /// Explicit username supplied by command composition.
   String? username;
+  HostRemovalScope? scope;
+  bool confirm_purge = false;
+  final prompts = <String>[];
+
+  Future<bool> confirm(String question) async {
+    prompts.add(question);
+    return confirm_purge;
+  }
 
   /// Explicit artifact source supplied by command composition.
   String? bundle_directory;
@@ -333,17 +394,20 @@ final class _InstallationFixture {
   ///
   /// Records arguments without accessing native resources.
   Future<HostInstallation> compose({
-    required String username,
+    String? username,
+    HostRemovalScope? removal_scope,
     String? bundle_directory,
   }) async {
     compositions++;
     this.username = username;
+    scope = removal_scope;
     this.bundle_directory = bundle_directory;
 
     return HostInstallation(
       installer: HostInstaller(steps: [step]),
       inspect_coordination: () async => true,
       acquire_mutation_ownership: _acquire,
+      removal_scope: removal_scope ?? HostRemovalScope.user,
     );
   }
 

@@ -33,16 +33,19 @@ final class MacOsExecutableBundleInstallStep implements HostInstallStep {
   const MacOsExecutableBundleInstallStep({
     HostExecutableBundle? source,
     bool allow_missing_source = false,
+    Future<void> Function()? before_publish,
     MacOsExecutableBundleProvisioner provisioner =
         const MacOsExecutableBundleProvisioner(),
   }) : _source = source,
        _allow_missing_source = allow_missing_source,
-       _provisioner = provisioner;
+       _provisioner = provisioner,
+       _before_publish = before_publish;
 
   /// Explicitly supplied compiled executable bundle source.
   final HostExecutableBundle? _source;
 
   final bool _allow_missing_source;
+  final Future<void> Function()? _before_publish;
 
   /// Native executable bundle provisioning capability.
   final MacOsExecutableBundleProvisioner _provisioner;
@@ -109,7 +112,7 @@ final class MacOsExecutableBundleInstallStep implements HostInstallStep {
   /// Native installation failures propagate.
   @override
   Future<void> install() {
-    return _provisioner.install(_source);
+    return _provisioner.install(_source, before_publish: _before_publish);
   }
 
   /// Retains the executable bundle during per-user uninstallation.

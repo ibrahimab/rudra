@@ -256,6 +256,19 @@ void main() {
 
 /// Isolated Directory Services implementation for installation policy tests.
 final class _TestDirectoryServices implements DarwinDirectoryServices {
+  @override
+  Future<Map<String, String>> local_home_paths() async => {};
+
+  @override
+  Future<DarwinUserIdentity> resolve_uid(int uid) =>
+      throw UnsupportedError('UID lookup is outside this fixture.');
+  @override
+  Future<List<DarwinUserIdentity>> group_members(DarwinGroupIdentity group) =>
+      throw UnsupportedError('Group enumeration is outside this fixture.');
+  @override
+  Future<void> delete_group(DarwinGroupIdentity group) =>
+      throw UnsupportedError('Group removal is outside this fixture.');
+
   /// Recognized dedicated group returned by successful creation.
   static const DarwinGroupIdentity authorized_group = (
     name: MacOsAuthorizedGroup.name,

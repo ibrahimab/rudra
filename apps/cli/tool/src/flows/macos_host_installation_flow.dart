@@ -15,7 +15,10 @@ enum MacOsAcceptanceScenario {
   freshInstallation('fresh-installation'),
 
   /// Verifies and exercises an existing installation without uninstalling it.
-  existingInstallation('existing-installation');
+  existingInstallation('existing-installation'),
+
+  /// Exercises both machine removal scopes on an initially empty fixture.
+  machineRemoval('machine-removal');
 
   /// Associates the scenario with its stable command and report value.
   const MacOsAcceptanceScenario(this.option);
@@ -78,7 +81,12 @@ final class MacOsHostInstallationFlow {
       scenario: scenario.option,
       directory: directory,
       allow_system_changes: allow_system_changes,
-      stages: _Stage.values.map((stage) => stage.name).toList(),
+      stages: [
+        for (final stage in _Stage.values)
+          if (stage != _Stage.machineRemoval ||
+              scenario == MacOsAcceptanceScenario.machineRemoval)
+            stage.name,
+      ],
       excluded_stages: {
         if (scenario == MacOsAcceptanceScenario.existingInstallation) ...{
           _Stage.removal.name: 'Regression preserves the pre-existing runtime.',
@@ -171,6 +179,9 @@ enum _Stage {
 
   /// Exercise managed startup, shutdown and automatic login on a fresh user.
   managedLifecycle,
+
+  /// Preserve data, purge it, and verify an empty final native inventory.
+  machineRemoval,
 }
 
 /// Stable production installer step identifiers expected in plan and results.
@@ -182,6 +193,19 @@ const _responsibilities = {
   'storage.runtime_parent',
   'runtime.user_directory',
   'executable.bundle',
+};
+
+const _removal_responsibilities = {
+  'login.registration',
+  'service.user_coordination',
+  'runtime.user_directory',
+  'executable.bundle',
+  'storage.runtime_parent',
+  'storage.shared_database',
+  'storage.shared_directory',
+  'storage.authorized_group',
+  'login.confirmation',
+  'installation.coordination',
 };
 
 /// Owns the ordered stages and the foreground host of a single run.
@@ -268,6 +292,9 @@ final class _InstallationRun {
   bool get _authorized => _report.allow_system_changes;
 
   /// Whether the run is bound by existing-installation requirements.
+  bool get _machine_removal =>
+      _scenario == MacOsAcceptanceScenario.machineRemoval;
+
   bool get _regression =>
       _scenario == MacOsAcceptanceScenario.existingInstallation;
 
@@ -294,6 +321,7 @@ final class _InstallationRun {
     await _stage(_Stage.removal, _remove);
     await _stage(_Stage.repeatability, _repeatability);
     await _stage(_Stage.managedLifecycle, _managed_lifecycle);
+    if (_machine_removal) await _stage(_Stage.machineRemoval, _remove_machine);
   }
 
   /// Runs [action] for [name] through authorization, interruption and reporting.
@@ -538,9 +566,19 @@ final class _InstallationRun {
         'Regression requires an already satisfied, source-equivalent installation.',
       );
     }
-    if (!_regression && _before.paths[_runtime] != null) {
+    if (_machine_removal) {
+      if (!_before.fresh) {
+        throw const FlowBlocked(
+          'Machine removal acceptance requires an empty disposable installation.',
+        );
+      }
+      if (_authorized) await _require_empty_removal_plan(stage);
+    }
+    if (!_regression &&
+        (_before.paths[_runtime] != null ||
+            _before.paths[_machine.service_lock] != null)) {
       throw const FlowBlocked(
-        'Fresh installation requires an absent private runtime. '
+        'Fresh installation requires an absent private runtime and service lock. '
         'Select existing-installation to verify a pre-existing runtime.',
       );
     }
@@ -957,6 +995,123 @@ final class _InstallationRun {
     }
   }
 
+  Future<ProcessResult> _machine_command(
+    FlowStage stage,
+    List<String> arguments, {
+    String? input,
+  }) async {
+    _require_authorization();
+    return _expect(
+      stage,
+      FlowInvocation(
+        '/usr/bin/sudo',
+        ['-n', '--', _binary, 'host', ...arguments],
+        separate_group: true,
+        standard_input: input,
+        timeout: const Duration(minutes: 2),
+      ),
+      RudraExitCode.success,
+      'Production ${arguments.join(' ')} succeeded.',
+    );
+  }
+
+  Future<void> _require_empty_removal_plan(FlowStage stage) async {
+    final result = await _machine_command(stage, [
+      'plan',
+      '--uninstall',
+      '--all',
+      '--purge',
+    ]);
+    final inventory = result.stdout.toString().split('\n');
+    stage.check(
+      'The purge inventory confirms absence across all managed responsibilities.',
+      inventory.contains('Resources satisfied: true') &&
+          _removal_responsibilities.every(
+            (id) => inventory.any((line) => line.startsWith('$id: satisfied')),
+          ),
+    );
+  }
+
+  Future<void> _remove_machine(FlowStage stage) async {
+    await _expect(
+      stage,
+      const FlowInvocation(_installed, ['host', 'login', 'enable']),
+      RudraExitCode.success,
+      'Configured login registration for the disposable user.',
+    );
+    await _expect(
+      stage,
+      const FlowInvocation(_installed, ['host', 'stop']),
+      RudraExitCode.success,
+      'The disposable host is inactive before machine removal.',
+    );
+    final before = await _machine.observe(stage);
+    final declined = await _machine_command(stage, [
+      'uninstall',
+      '--all',
+      '--purge',
+    ], input: 'no\n');
+    stage.check(
+      'Purge explicitly declined.',
+      declined.stdout.toString().contains('Rudra purge declined.'),
+    );
+    stage.check(
+      'Declining leaves managed resources unchanged.',
+      before.same_as(await _machine.observe(stage)),
+    );
+
+    await _machine_command(stage, ['uninstall', '--all']);
+    final retained = await _machine.observe(stage);
+    const database = MacOsResourceLayout.database_path;
+    stage.check(
+      'Machine removal preserves the database, WAL, SHM and authorization.',
+      [database, '$database-wal', '$database-shm'].every(
+            (path) =>
+                before.paths[path]?.digest != null &&
+                retained.paths[path] == before.paths[path],
+          ) &&
+          retained.group == before.group &&
+          retained.member == before.member,
+    );
+    stage.check(
+      'Machine removal retires the app, runtimes and installer coordination.',
+      retained.paths[MacOsResourceLayout.bundle_directory] == null &&
+          retained.paths[MacOsResourceLayout.runtime_directory] == null &&
+          retained.paths[_coordination] == null,
+    );
+    await _machine_command(stage, ['uninstall', '--all']);
+
+    Future<void> purge() async {
+      await _machine_command(stage, [
+        'uninstall',
+        '--all',
+        '--purge',
+      ], input: 'yes\n');
+      final after = await _machine.observe(stage);
+      stage.check(
+        'Native filesystem and group observations confirm a fresh machine.',
+        after.fresh,
+      );
+      await _require_empty_removal_plan(stage);
+    }
+
+    await purge();
+    await purge();
+    final reinstalled = await _product(
+      stage,
+      _binary,
+      'install',
+      elevated: true,
+    );
+    stage.check(
+      'Fresh installation succeeds after full purge.',
+      reinstalled.exitCode == 0,
+    );
+    await _verify(stage);
+    await purge();
+    _report.details['final_installation_state'] = 'purged';
+  }
+
   /// Records final verification and compares the artifact fingerprints.
   ///
   /// [stage] also checks private runtime and durable SQLite resource
@@ -977,6 +1132,8 @@ final class _InstallationRun {
           after,
           except: {
             if (_before.paths[_lock] == null) _lock,
+            if (_before.paths[_machine.service_lock] == null)
+              _machine.service_lock,
             '${MacOsResourceLayout.database_path}-shm',
           },
         ),

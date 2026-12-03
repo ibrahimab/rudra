@@ -40,8 +40,10 @@ final class MacOsLaunchAgentDirectoryValidation {
     required this.user,
     DarwinHomeDirectory? home_directory,
     int Function()? effective_uid,
+    bool allow_administrator = false,
   }) : _home_directory = home_directory ?? DarwinHomeDirectory(),
-       _effective_uid = effective_uid ?? macos_effective_uid {
+       _effective_uid = effective_uid ?? macos_effective_uid,
+       _allow_administrator = allow_administrator {
     if (user.uid <= 0 || user.primary_gid < 0) {
       throw ArgumentError.value(
         user,
@@ -59,6 +61,8 @@ final class MacOsLaunchAgentDirectoryValidation {
 
   /// Resolves the effective identity of the calling process.
   final int Function() _effective_uid;
+
+  final bool _allow_administrator;
 
   /// Native administrator UID.
   static const _administrator_uid = 0;
@@ -218,7 +222,9 @@ final class MacOsLaunchAgentDirectoryValidation {
   /// Throws [StateError] before accessing configuration resources
   /// when the calling identity is incompatible.
   void require_managed_identity() {
-    if (_effective_uid() != user.uid) {
+    final uid = _effective_uid();
+    if (uid != user.uid &&
+        !(_allow_administrator && uid == _administrator_uid)) {
       throw StateError(
         'LaunchAgent configuration requires effective UID '
         '${user.uid}.',

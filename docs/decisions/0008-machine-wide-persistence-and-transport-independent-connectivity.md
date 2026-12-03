@@ -181,9 +181,40 @@ Managed hosts accept graceful shutdown through their existing authenticated
 IPC endpoint. Darwin process-exit observation and the execution lease
 confirm termination. Stop preserves automatic login configuration.
 Foreground hosts keep control of their own shutdown.
-Uninstallation requires exclusive installation ownership and confirmed
-retirement of a recognized Rudra login registration. It preserves shared
-storage and other users' installation resources.
+Uninstallation requires administrator authorization and exclusive
+installation ownership. The native contributions inspect login, runtime,
+executable, storage and authorization resources before mutation and
+revalidate them before removal. A busy host is stopped explicitly by
+its operator. The installer reports completed, blocked and pending
+contributions and leaves completed removals applied on failure.
+
+`host uninstall --user <username>` removes the intended user's native
+login registration, private runtime and service coordination. Group
+membership still grants access to retained workflow history and can be
+reused on reinstallation. `--all` removes the shared app and its bundled
+components, all identified runtimes and service locks, and the machine
+coordination file. It retains the SQLite database and recovery files,
+storage permissions and memberships that protect history. `--all --purge`
+requires affirmative confirmation and removes this retained data and its
+dedicated authorization group. Read-only removal plans use the same
+portable contribution registry and native inspection.
+
+macOS inventory combines Directory Services group membership, runtime
+UIDs and known service files in local homes. Service Management confirms
+unregistration in each affected account's graphical session using the
+signed installed app. When native confirmation remains unavailable,
+the app is retained and the command reports the affected account or
+invalid bundle. A root-owned confirmation permits retry after app
+retirement and a later purge. macOS can retain its own historical
+Login Items records. [Apple Service Management installer guidance](https://developer.apple.com/documentation/ServiceManagement/updating-your-app-package-installer-to-use-the-new-service-management-api)
+
+Service commands take shared machine ownership before per-user service
+ownership. User lock retirement takes the existing inode under the
+exclusive machine lease. The machine lock is unlinked only after all
+other resource verification. A fresh installer may then open a new
+inode. Acquisition validates the descriptor against the current pathname,
+which prevents a retired descriptor from authorizing competing changes.
+See the [disposable native acceptance procedure](../DEVELOPMENT.md#disposable-machine-removal-acceptance).
 
 The installer preserves a compatible existing executable bundle and rejects
 different or damaged contents. An explicit authorized upgrade operation

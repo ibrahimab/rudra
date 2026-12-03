@@ -29,11 +29,24 @@ final class HostInstaller {
   /// Construction performs no resource inspection or mutation.
   ///
   /// Invalid registration metadata propagates from the registry.
-  HostInstaller({required Iterable<HostInstallStep> steps})
-    : _registry = HostInstallRegistry(steps);
+  HostInstaller({
+    required Iterable<HostInstallStep> steps,
+    Iterable<HostInstallStep>? removal_steps,
+  }) : _registry = HostInstallRegistry(steps),
+       _removal_registry = removal_steps == null
+           ? null
+           : HostInstallRegistry(removal_steps);
 
   /// Validated installation contributions and dependency ordering.
   final HostInstallRegistry _registry;
+
+  final HostInstallRegistry? _removal_registry;
+
+  List<HostInstallStep> _steps_for(HostInstallOperation operation) =>
+      (operation == HostInstallOperation.uninstall
+              ? _removal_registry ?? _registry
+              : _registry)
+          .ordered_for(operation);
 
   /// Whether an inspection or execution operation is outstanding.
   bool _is_busy = false;
@@ -74,8 +87,7 @@ final class HostInstaller {
 
   /// Explicitly removes the configured managed installation resources.
   ///
-  /// Steps execute in reverse dependency order. Native implementations
-  /// retain workflow persistence and other user data.
+  /// Steps execute in reverse dependency order for the composed removal scope.
   ///
   /// Returns verified execution outcomes, including partial failures.
   ///
@@ -124,7 +136,7 @@ final class HostInstaller {
   Future<HostInstallPlan> _inspect(HostInstallOperation operation) async {
     final entries = <HostInstallPlanEntry>[];
 
-    for (final step in _registry.ordered_for(operation)) {
+    for (final step in _steps_for(operation)) {
       entries.add(
         HostInstallPlanEntry(
           step_id: step.id,
@@ -162,7 +174,7 @@ final class HostInstaller {
                 : HostInstallStepStatus.not_attempted,
             description: blocked
                 ? entry.inspection.description
-                : 'Installation preflight was blocked.',
+                : 'Installation preflight was blocked. ${entry.inspection.description}',
           ),
         );
       }
@@ -171,7 +183,7 @@ final class HostInstaller {
     }
 
     await before_removal?.call();
-    final steps = _registry.ordered_for(operation);
+    final steps = _steps_for(operation);
 
     for (final step in steps) {
       final result = await _execute_step(step, operation);
@@ -180,12 +192,14 @@ final class HostInstaller {
 
       if (!result.is_successful) {
         // Preserve explicit outcomes for steps that were never attempted.
-        for (final remaining in steps.skip(results.length)) {
+        for (final remaining in preflight.entries.skip(results.length)) {
           results.add(
             HostInstallStepResult(
-              step_id: remaining.id,
+              step_id: remaining.step_id,
               status: HostInstallStepStatus.not_attempted,
-              description: 'Execution stopped at ${step.id}.',
+              description:
+                  'Execution stopped at ${step.id}. '
+                  'Preflight observed: ${remaining.inspection.description}',
             ),
           );
         }

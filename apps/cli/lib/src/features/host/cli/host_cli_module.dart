@@ -44,6 +44,7 @@ final class HostCliModule implements RudraCliModule {
     Future<int> Function()? stop_managed,
     Future<int> Function(bool enabled)? set_login_enabled,
     HostInstallationFactory? compose_installation,
+    Future<bool> Function(String)? confirm_removal,
     required StringSink output,
     required StringSink error_output,
   }) : _run_host = run_host,
@@ -51,6 +52,7 @@ final class HostCliModule implements RudraCliModule {
        _stop_managed = stop_managed,
        _set_login_enabled = set_login_enabled,
        _compose_installation = compose_installation,
+       _confirm_removal = confirm_removal,
        _output = output,
        _error_output = error_output;
 
@@ -65,6 +67,8 @@ final class HostCliModule implements RudraCliModule {
 
   /// Optional explicitly contributed installation application factory.
   final HostInstallationFactory? _compose_installation;
+
+  final Future<bool> Function(String)? _confirm_removal;
 
   /// Shared destination for host command output.
   final StringSink _output;
@@ -101,6 +105,7 @@ final class HostCliModule implements RudraCliModule {
               HostInstallationCommand(
                 kind: kind,
                 compose_installation: compose_installation,
+                confirm: _confirm_removal,
                 output: _output,
                 error_output: _error_output,
               ),

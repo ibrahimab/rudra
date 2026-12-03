@@ -85,6 +85,7 @@ class MacOsAcceptanceMachine {
 
   /// Effective non-root account resolved and matched during preflight.
   late DarwinUserIdentity _user;
+  late String _service_lock;
 
   /// Short Directory Services name passed explicitly to the installer.
   String get username => _user.name;
@@ -101,8 +102,11 @@ class MacOsAcceptanceMachine {
   /// Unix endpoint in the intended user’s private runtime.
   String get endpoint => '$runtime/${MacOsResourceLayout.socket_name}';
 
-  /// Runtime, lock and socket paths eligible for guarded removal checks.
-  Set<String> get private_paths => {runtime, lock, endpoint};
+  /// Runtime and service coordination paths checked by guarded removal.
+  Set<String> get private_paths => {runtime, lock, endpoint, service_lock};
+
+  /// The managed user's service operation coordination path.
+  String get service_lock => _service_lock;
 
   /// Checks system tools, native identity, trusted destinations and ownership.
   ///
@@ -155,6 +159,8 @@ class MacOsAcceptanceMachine {
 
     final services = _services(stage);
     _user = await services.resolve_user((login.stdout as String).trim());
+    final home = await DarwinHomeDirectory().resolve(_user);
+    _service_lock = '$home/Library/${MacOsResourceLayout.service_lock_name}';
     if (_user.uid != effective_uid) {
       throw const FlowBlocked(
         'Directory Services identity differs from the effective UID.',
@@ -308,8 +314,11 @@ class MacOsAcceptanceMachine {
         MacOsResourceLayout.runtime_directory,
         ...private_paths,
         bundle,
-        '$bundle/bin',
-        '$bundle/lib',
+        '$bundle${MacOsResourceLayout.retired_bundle_suffix}',
+        '$bundle${MacOsResourceLayout.removal_receipt_suffix}',
+        '$bundle${MacOsResourceLayout.removal_receipt_suffix}.tmp',
+        '$bundle/${MacOsResourceLayout.library_relative_path}',
+        '$bundle/${MacOsResourceLayout.login_agent_path}',
         MacOsResourceLayout.installation_lock,
       ])
         path: resource(path),

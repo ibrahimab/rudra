@@ -16,7 +16,7 @@ enum HostInstallationCommandKind {
   verify('Verify the Rudra host installation.'),
 
   /// Removes the intended user's managed runtime resources.
-  uninstall('Uninstall the Rudra host for the intended user.');
+  uninstall('Uninstall Rudra for one user or the whole machine.');
 
   /// Associates an operation with its help [description].
   const HostInstallationCommandKind(this.description);
@@ -49,24 +49,39 @@ final class HostInstallationCommand extends Command<int> {
   HostInstallationCommand({
     required HostInstallationCommandKind kind,
     required HostInstallationFactory compose_installation,
+    Future<bool> Function(String)? confirm,
     required StringSink output,
     required StringSink error_output,
   }) : _kind = kind,
        _compose_installation = compose_installation,
+       _confirm = confirm,
        _output = output,
        _error_output = error_output {
-    argParser.addOption(
+    argParser.addMultiOption(
       'user',
+      splitCommas: false,
       help: 'Explicit intended operating-system username.',
       valueHelp: 'username',
     );
 
     if (kind != HostInstallationCommandKind.uninstall) {
-      argParser.addOption(
+      argParser.addMultiOption(
         'bundle',
+        splitCommas: false,
         help: 'Absolute path to an existing production executable bundle.',
         valueHelp: 'directory',
       );
+    }
+
+    if (kind == HostInstallationCommandKind.plan ||
+        kind == HostInstallationCommandKind.uninstall) {
+      argParser
+        ..addFlag('all', negatable: false, help: 'Remove Rudra machine-wide.')
+        ..addFlag(
+          'purge',
+          negatable: false,
+          help: 'Also erase workflow history.',
+        );
     }
 
     if (kind == HostInstallationCommandKind.plan) {
@@ -84,6 +99,8 @@ final class HostInstallationCommand extends Command<int> {
   /// Injected installation application composition.
   final HostInstallationFactory _compose_installation;
 
+  final Future<bool> Function(String)? _confirm;
+
   /// Destination for resource inspection and execution reports.
   final StringSink _output;
 
@@ -100,7 +117,14 @@ final class HostInstallationCommand extends Command<int> {
 
   /// Supported explicit installation invocation.
   @override
-  String get invocation => 'rudra host $name --user <username>';
+  String get invocation => switch (_kind) {
+    HostInstallationCommandKind.uninstall =>
+      'rudra host uninstall (--user <username> | --all [--purge])',
+    HostInstallationCommandKind.plan =>
+      'rudra host plan --user <username> [--bundle <directory>]\n'
+          'rudra host plan --uninstall (--user <username> | --all [--purge])',
+    _ => 'rudra host $name --user <username>',
+  };
 
   /// Validates and executes the requested installation operation.
   ///
@@ -123,16 +147,46 @@ final class HostInstallationCommand extends Command<int> {
       );
     }
 
-    final username = options['user'] as String?;
+    final users = options['user'] as List<String>;
+    if (users.length > 1) {
+      throw UsageException('Supply --user only once.', usage);
+    }
+    final username = users.singleOrNull;
+    final plan_uninstall =
+        _kind == HostInstallationCommandKind.plan &&
+        options['uninstall'] as bool;
+    final removing =
+        plan_uninstall || _kind == HostInstallationCommandKind.uninstall;
+    final can_select_scope =
+        removing || _kind == HostInstallationCommandKind.plan;
+    final all = can_select_scope && options['all'] as bool;
+    final purge = can_select_scope && options['purge'] as bool;
 
-    if (username == null || username.trim().isEmpty) {
+    if ((!removing && (all || purge)) ||
+        (purge && !all) ||
+        (all && username != null)) {
+      throw UsageException(
+        'Select --user or --all for removal. --purge requires --all.',
+        usage,
+      );
+    }
+    if (!all && (username == null || username.trim().isEmpty)) {
       throw UsageException('An explicit intended user is required.', usage);
     }
 
-    final bundle_directory = _kind == HostInstallationCommandKind.uninstall
-        ? null
-        : options['bundle'] as String?;
-
+    final bundles = _kind == HostInstallationCommandKind.uninstall
+        ? const <String>[]
+        : options['bundle'] as List<String>;
+    if (bundles.length > 1) {
+      throw UsageException('Supply --bundle only once.', usage);
+    }
+    final bundle_directory = bundles.singleOrNull;
+    if (removing && bundle_directory != null) {
+      throw UsageException(
+        'Uninstallation planning does not require a source bundle.',
+        usage,
+      );
+    }
     if (bundle_directory != null &&
         (!bundle_directory.startsWith('/') ||
             bundle_directory.contains('\u0000'))) {
@@ -142,20 +196,27 @@ final class HostInstallationCommand extends Command<int> {
       );
     }
 
-    final plan_uninstall =
-        _kind == HostInstallationCommandKind.plan &&
-        (options['uninstall'] as bool);
-
-    if (plan_uninstall && bundle_directory != null) {
-      throw UsageException(
-        'Uninstallation planning does not require a source bundle.',
-        usage,
-      );
-    }
+    final scope = switch ((removing, all, purge)) {
+      (false, _, _) => null,
+      (true, _, true) => HostRemovalScope.purge,
+      (true, true, false) => HostRemovalScope.machine,
+      _ => HostRemovalScope.user,
+    };
 
     try {
+      if (purge &&
+          !plan_uninstall &&
+          await _confirm?.call(
+                'Permanently delete all Rudra workflow history and application data?',
+              ) !=
+              true) {
+        _output.writeln('Rudra purge declined.');
+        return RudraExitCode.success.value;
+      }
+
       final installation = await _compose_installation(
         username: username,
+        removal_scope: scope,
         bundle_directory: bundle_directory,
       );
 
@@ -186,7 +247,9 @@ final class HostInstallationCommand extends Command<int> {
           return _present_result(await installation.install());
 
         case HostInstallationCommandKind.uninstall:
-          return _present_result(await installation.uninstall());
+          return _present_result(
+            await installation.uninstall(confirm_purge: purge),
+          );
       }
     } on HostInstallationBusyException catch (error) {
       _error_output.writeln('Host installation ownership conflict: $error');

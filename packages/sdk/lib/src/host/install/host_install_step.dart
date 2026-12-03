@@ -1,9 +1,21 @@
+/// Scope of an explicit host removal request.
+enum HostRemovalScope {
+  /// Remove one user's installation.
+  user,
+
+  /// Remove the machine's application components and keep workflow history.
+  machine,
+
+  /// Remove application components and permanently delete workflow history.
+  purge,
+}
+
 /// Explicit installation operation requested by trusted composition.
 enum HostInstallOperation {
   /// Establishes or repairs managed installation resources.
   install,
 
-  /// Removes managed installation resources while retaining user data.
+  /// Removes managed resources according to the composed removal scope.
   uninstall,
 }
 
@@ -114,7 +126,7 @@ abstract interface class HostInstallStep {
   /// Removes explicitly managed resources owned by this step.
   ///
   /// Revalidates native prerequisites and ownership before mutation.
-  /// Workflow persistence, journal history and user data are retained.
+  /// The composed removal scope determines which resources are retained.
   ///
   /// Completes after the requested changes have been attempted.
   /// Execution failures propagate to the caller.

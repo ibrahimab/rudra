@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../ownership/macos/macos_installation_ownership.dart';
 import '../../plugins/service/macos/login/macos_login_integration.dart';
 import '../../plugins/service/macos/macos_host_service_plugin.dart';
 import 'macos_host_composition.dart';
@@ -101,11 +102,17 @@ Future<int?> run_macos_host_entrypoint(List<String> arguments) async {
             'Service Management requires the installed Rudra application.',
           );
         }
-        final status = run_macos_login_operation(
-          MacOsLoginOperation.values.byName(operation),
-        );
-        stdout.writeln(status.name);
-        return 0;
+        final request = MacOsLoginOperation.values.byName(operation);
+        final lease = request == MacOsLoginOperation.register
+            ? await const MacOsInstallationOwnership().acquire_host()
+            : null;
+        try {
+          final status = run_macos_login_operation(request);
+          stdout.writeln(status.name);
+          return 0;
+        } finally {
+          await lease?.release();
+        }
     }
   } on HostAlreadyOwnedException {
     return 75;

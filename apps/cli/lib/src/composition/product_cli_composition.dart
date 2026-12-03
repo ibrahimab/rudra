@@ -123,6 +123,7 @@ RudraCli compose_product_cli({
         stop_managed: stop_managed,
         set_login_enabled: set_login_enabled,
         compose_installation: compose_local_host_installation,
+        confirm_removal: confirm,
         output: presentation,
         error_output: diagnostics,
       ),

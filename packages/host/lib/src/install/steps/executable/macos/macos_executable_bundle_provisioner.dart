@@ -175,6 +175,128 @@ final class MacOsExecutableBundleProvisioner {
     return true;
   }
 
+  /// Fixed administrator-controlled location for an app being retired.
+  String get retired_bundle_directory =>
+      '$bundle_directory${MacOsResourceLayout.retired_bundle_suffix}';
+
+  /// Inspects the signed bundle before any login unregistration or removal.
+  Future<Map<String, String>> removal_manifest() async {
+    await _validation.validate_ancestor_boundary();
+    final parent = Directory(bundle_directory).parent;
+    for (final entry in parent.listSync(followLinks: false)) {
+      if (entry.path.startsWith('${parent.path}/$_staging_prefix')) {
+        throw FileSystemException(
+          'Unverified executable staging entry.',
+          entry.path,
+        );
+      }
+    }
+    if (MacOsStorageValidation.inspect_entry(bundle_directory) == null)
+      return {};
+    final entries = _inspect_bundle(bundle_directory, installed: true);
+    const known_entries = {
+      '',
+      'Contents',
+      'Contents/Info.plist',
+      'Contents/MacOS',
+      MacOsResourceLayout.executable_relative_path,
+      'Contents/Library',
+      'Contents/Library/LaunchAgents',
+      MacOsResourceLayout.login_agent_path,
+      _library_directory,
+      '$_library_directory/objective_c.dylib',
+      'Contents/_CodeSignature',
+      'Contents/_CodeSignature/CodeResources',
+    };
+    for (final entry in entries.entries) {
+      final path = entry.key;
+      final sqlite =
+          path.startsWith('$_library_directory/$_sqlite_library_prefix') &&
+          path.endsWith(_dynamic_library_suffix) &&
+          entry.value.type == DarwinFileType.regular_file &&
+          !path.substring(_library_directory.length + 1).contains('/');
+      if (!known_entries.contains(path) && !sqlite) {
+        throw FileSystemException(
+          'Unexpected executable bundle entry.',
+          _entry_path(bundle_directory, path),
+        );
+      }
+    }
+    await _verify_signature?.call(bundle_directory);
+    return entries.map((path, entry) => MapEntry(path, _entry_identity(entry)));
+  }
+
+  /// Validates a staged bundle against the recorded signed bundle identities.
+  Map<String, DarwinStatSnapshot> inspect_retired_bundle(
+    Map<String, String> manifest,
+  ) {
+    final path = retired_bundle_directory;
+    if (MacOsStorageValidation.inspect_entry(path) == null) return {};
+    final entries = <String, DarwinStatSnapshot>{};
+    _inspect_entry(
+      root: path,
+      relative_path: '',
+      expected_uid: _validation.administrator_uid,
+      installed: true,
+      entries: entries,
+    );
+    for (final entry in entries.entries) {
+      if (manifest[entry.key] != _entry_identity(entry.value)) {
+        throw FileSystemException(
+          'Unverified retired bundle entry.',
+          _entry_path(path, entry.key),
+        );
+      }
+    }
+    return entries;
+  }
+
+  /// Retires the bundle and removes only its validated entries.
+  Future<void> remove(Map<String, String> manifest) async {
+    _require_administrator();
+    final installed = await removal_manifest();
+    final retired = inspect_retired_bundle(manifest);
+    if (installed.isNotEmpty) {
+      if (retired.isNotEmpty ||
+          installed.length != manifest.length ||
+          installed.entries.any(
+            (entry) => manifest[entry.key] != entry.value,
+          )) {
+        throw FileSystemException(
+          'Bundle changed after login confirmation.',
+          bundle_directory,
+        );
+      }
+      Directory(bundle_directory).renameSync(retired_bundle_directory);
+    }
+    final entries = inspect_retired_bundle(manifest);
+    // Traversal adds parents before children. Reverse it to remove only
+    // individual files and empty directories, including on retry.
+    for (final entry in entries.entries.toList().reversed) {
+      final path = _entry_path(retired_bundle_directory, entry.key);
+      final current = MacOsStorageValidation.inspect_entry(path);
+      if (current == null ||
+          current.has_extended_acl ||
+          !entry.value.is_same_entry(current.metadata) ||
+          current.metadata.permissions != entry.value.permissions ||
+          current.metadata.uid != entry.value.uid ||
+          current.metadata.gid != entry.value.gid ||
+          current.metadata.type != entry.value.type ||
+          (current.metadata.type == DarwinFileType.regular_file &&
+              current.metadata.links != 1)) {
+        throw FileSystemException('Retired bundle entry changed.', path);
+      }
+      if (current.metadata.type == DarwinFileType.directory) {
+        Directory(path).deleteSync();
+      } else {
+        File(path).deleteSync();
+      }
+    }
+  }
+
+  String _entry_identity(DarwinStatSnapshot entry) =>
+      '${entry.device_id}:${entry.inode}';
+
   /// Establishes the executable bundle from [source].
   ///
   /// Existing verified resources remain unchanged.
@@ -191,7 +313,10 @@ final class MacOsExecutableBundleProvisioner {
   /// destination resources and unsuccessful native operations.
   ///
   /// Native process and filesystem failures propagate.
-  Future<void> install(HostExecutableBundle? source) async {
+  Future<void> install(
+    HostExecutableBundle? source, {
+    Future<void> Function()? before_publish,
+  }) async {
     if (await is_satisfied(source)) {
       return;
     }
@@ -255,6 +380,7 @@ final class MacOsExecutableBundleProvisioner {
       // The destination parent is administrator-controlled.
       // Exclusive installation ownership serializes cooperating
       // installers throughout the absence check and publication.
+      await before_publish?.call();
       await Directory(prepared).rename(bundle_directory);
 
       if (!await is_satisfied(source)) {

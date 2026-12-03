@@ -175,6 +175,48 @@ void main() {
   });
 
   test(
+    'machine removal runs both scopes and verifies a final empty inventory',
+    () async {
+      expect(
+        await fixture.run(
+          authorized: true,
+          scenario: MacOsAcceptanceScenario.machineRemoval,
+        ),
+        0,
+      );
+      final report = await fixture.read_report();
+      expect(report['status'], 'passed');
+      expect(
+        fixture.commands.where((command) => command == 'uninstall-all'),
+        hasLength(2),
+      );
+      expect(
+        fixture.commands.where((command) => command == 'purge'),
+        hasLength(4),
+      );
+      expect(fixture.commands.last, 'plan-purge');
+      expect(fixture.machine.shared, isFalse);
+      expect(fixture.machine.coordinated, isFalse);
+    },
+  );
+
+  test(
+    'machine acceptance blocks a pre-existing installation before mutation',
+    () async {
+      fixture.machine.provisioned = true;
+      expect(
+        await fixture.run(
+          authorized: true,
+          scenario: MacOsAcceptanceScenario.machineRemoval,
+        ),
+        78,
+      );
+      expect(fixture.commands, isNot(contains('install')));
+      expect(fixture.commands, isNot(contains('purge')));
+    },
+  );
+
+  test(
     'regression preserves the existing runtime and passes without uninstall',
     () async {
       fixture.machine.provisioned = true;
@@ -589,6 +631,9 @@ final class _Fixture {
     final elevated = invocation.executable == '/usr/bin/sudo';
     if (elevated && arguments.last != '-v') arguments = arguments.sublist(3);
     final command = switch (arguments) {
+      ['host', 'plan', '--uninstall', '--all', '--purge'] => 'plan-purge',
+      ['host', 'uninstall', '--all'] => 'uninstall-all',
+      ['host', 'uninstall', '--all', '--purge'] => 'purge',
       ['-n', '-v'] => 'authorize',
       ['build', ...] => 'build',
       ['-pR', _, _] => 'copy',
@@ -656,6 +701,44 @@ final class _Fixture {
         return result(0, '  about     About\n');
       case 'flow':
         return result(64);
+      case 'plan-purge':
+        if (machine.shared) return result(0, 'Resources satisfied: false');
+        return result(
+          0,
+          [
+            'Host uninstall inspection',
+            for (final step in [
+              'login.registration',
+              'service.user_coordination',
+              'runtime.user_directory',
+              'executable.bundle',
+              'storage.runtime_parent',
+              'storage.shared_database',
+              'storage.shared_directory',
+              'storage.authorized_group',
+              'login.confirmation',
+              'installation.coordination',
+            ]) ...['$step: satisfied', '  Observed absence.'],
+            'Plan executable: true',
+            'Resources satisfied: true',
+          ].join('\n'),
+        );
+      case 'uninstall-all':
+      case 'purge':
+        if (command == 'purge' && invocation.standard_input != 'yes\n') {
+          return result(0, 'Rudra purge declined.');
+        }
+        expect(machine.running, isFalse);
+        machine.provisioned = false;
+        machine.lock_created = false;
+        machine.service_lock_created = false;
+        machine.coordinated = false;
+        login_status = 'not_registered';
+        if (command == 'purge') {
+          machine.shared = false;
+          machine.recovery = false;
+        }
+        return result(0);
       case 'plan':
         if (incompatible_bundle) {
           return result(
@@ -675,12 +758,14 @@ final class _Fixture {
         final already = machine.provisioned;
         if (already && change_database_on_repeat) machine.database = _lock;
         machine.shared = true;
+        machine.coordinated = true;
         machine.provisioned = true;
         return result(0, lines(already ? 'unchanged' : 'applied'));
       case 'uninstall':
         if (machine.running) return result(75);
         machine.provisioned = false;
         machine.lock_created = false;
+        machine.service_lock_created = false;
         return result(0);
       case 'start':
         if (machine.running) return result(75);
@@ -701,6 +786,7 @@ final class _Fixture {
         managed = true;
         return result(0, 'Start Rudra automatically when you log in?');
       case 'managed-stop':
+        machine.service_lock_created = true;
         if (machine.running && !managed) {
           return result(70, '', 'Rudra is running in the foreground.');
         }
@@ -741,6 +827,8 @@ final class _Machine extends MacOsAcceptanceMachine {
 
   /// Whether simulated machine-wide resources have been provisioned.
   bool shared = false;
+  bool coordinated = false;
+  bool service_lock_created = false;
 
   /// Whether the per-user lock exists.
   bool lock_created = false;
@@ -773,7 +861,12 @@ final class _Machine extends MacOsAcceptanceMachine {
   Future<void> preflight(FlowStage stage, {required bool authorized}) async {
     if (blocker != null) throw FlowBlocked(blocker!);
     shared = provisioned;
+    coordinated = provisioned;
   }
+
+  @override
+  String get service_lock =>
+      '/fixture/Library/${MacOsResourceLayout.service_lock_name}';
 
   /// Leaves executable structure checks to the isolated build fixtures.
   @override
@@ -811,6 +904,7 @@ final class _Machine extends MacOsAcceptanceMachine {
   @override
   ResourceEvidence? resource(String path) => switch (path) {
     final path when path == runtime => provisioned ? _runtime : null,
+    final path when path == service_lock => service_lock_created ? _lock : null,
     final path when path == lock => lock_created ? lock_identity : null,
     final path when path == endpoint => running ? _file : null,
     _ => _file,
@@ -830,7 +924,9 @@ final class _Machine extends MacOsAcceptanceMachine {
       shared,
       {
         for (final path in private_paths) path: resource(path),
-        MacOsResourceLayout.installation_lock: shared ? _lock : null,
+        MacOsResourceLayout.installation_lock: coordinated ? _lock : null,
+        MacOsResourceLayout.bundle_directory: coordinated ? _runtime : null,
+        MacOsResourceLayout.runtime_directory: coordinated ? _runtime : null,
         path: shared ? database : null,
         '$path-wal': recovery ? _file : null,
         '$path-shm': recovery ? _file : null,

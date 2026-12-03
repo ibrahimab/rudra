@@ -423,6 +423,19 @@ Future<void> _chmod(String mode, String path) async {
 ///
 /// Native account and group mutations are prohibited.
 final class _DirectoryServices implements DarwinDirectoryServices {
+  @override
+  Future<Map<String, String>> local_home_paths() async => {};
+
+  @override
+  Future<DarwinUserIdentity> resolve_uid(int uid) =>
+      throw UnsupportedError('UID lookup is outside this fixture.');
+  @override
+  Future<List<DarwinUserIdentity>> group_members(DarwinGroupIdentity group) =>
+      throw UnsupportedError('Group enumeration is outside this fixture.');
+  @override
+  Future<void> delete_group(DarwinGroupIdentity group) =>
+      throw UnsupportedError('Group removal is outside this fixture.');
+
   /// Creates a fixture for [user] and the authorized [group_id].
   _DirectoryServices({required this.user, required this.group_id});
 

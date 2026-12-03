@@ -172,6 +172,27 @@ Future<MacOsLoginStatus> invoke_macos_login_operation(
   return MacOsLoginStatus.values.byName(result.stdout.toString().trim());
 }
 
+/// Requires an active graphical bootstrap before inspecting another user's agent.
+///
+/// Uses the domain query's exit status. Service state is obtained from
+/// Service Management in the target bootstrap, with the user's credentials.
+Future<MacOsLoginStatus> inspect_macos_login_for_removal(
+  MacOsLoginOperation operation,
+  DarwinUserIdentity user,
+) async {
+  final session = await Process.run('/bin/launchctl', [
+    'print',
+    'gui/${user.uid}',
+  ]);
+  if (session.exitCode != 0) {
+    throw StateError(
+      'Cannot confirm Rudra login registration for ${user.name} (UID ${user.uid}). '
+      'Keep that user logged in to a macOS graphical session and retry.',
+    );
+  }
+  return invoke_macos_login_operation(operation, user: user);
+}
+
 /// Locates a legacy definition without changing its files, label or policy.
 ///
 /// launchd does not expose a supported way to bind a loaded legacy label to

@@ -27,7 +27,8 @@ final class MacOsInstallationBusyException
   @override
   String toString() =>
       'Rudra installation coordination is busy: '
-      '${mode.name} ownership unavailable at $path.';
+      '${mode.name} ownership unavailable at $path. '
+      'Stop all Rudra hosts and finish other lifecycle commands before retrying.';
 }
 
 /// Coordinates administrator installation with native host execution.
@@ -104,6 +105,51 @@ final class MacOsInstallationOwnership {
     await _validate_parent(native);
 
     return _inspect_existing_lock(native) != null;
+  }
+
+  /// Probes removal ownership without creating a coordination file.
+  Future<void> inspect_removal_ownership() async {
+    if (!await is_provisioned()) return;
+    final native = DarwinFlock();
+    final descriptor = native.try_acquire(
+      lock_path,
+      mode: DarwinLockMode.exclusive,
+      read_only: true,
+    );
+    if (descriptor == null) {
+      throw MacOsInstallationBusyException(
+        path: lock_path,
+        mode: DarwinLockMode.exclusive,
+      );
+    }
+    try {
+      final metadata = DarwinLStat();
+      await _validate_parent(metadata);
+      _require_acquired_lock(metadata, descriptor: descriptor, previous: null);
+    } finally {
+      native.release(descriptor: descriptor, path: lock_path);
+    }
+  }
+
+  /// Unlinks the validated coordination entry as the final removal action.
+  ///
+  /// Once unlinked, a new installer can establish a new lease. The caller
+  /// must finish all resource changes and verification before retirement.
+  /// Acquirers revalidate the opened descriptor against the current pathname,
+  /// so a descriptor for the retired inode cannot authorize subsequent work.
+  Future<void> retire(MacOsInstallationLease lease) async {
+    if (lease.mode != DarwinLockMode.exclusive ||
+        macos_effective_uid() != administrator_uid) {
+      throw StateError('Coordination retirement requires installer ownership.');
+    }
+    final metadata = DarwinLStat();
+    await _validate_parent(metadata);
+    _require_acquired_lock(
+      metadata,
+      descriptor: lease.descriptor,
+      previous: null,
+    );
+    File(lock_path).deleteSync();
   }
 
   /// Acquires shared ownership for native host execution.

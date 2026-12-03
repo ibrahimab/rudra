@@ -87,7 +87,7 @@ final class MacOsHostServiceManager implements HostServiceManager {
   Future<bool> start({
     required Future<bool> Function(String) confirm,
     required void Function(String) report,
-  }) => operations.run(() async {
+  }) async {
     if (await is_coordinated() && await machine.run(_existing_host)) {
       report('Rudra Host is ready.');
       return true;
@@ -106,25 +106,27 @@ final class MacOsHostServiceManager implements HostServiceManager {
       await provision();
     }
 
-    return machine.run(() async {
-      await _require_installed();
-      if (!await _existing_host()) {
-        await _offer_login(confirm, report);
-        // Registration may have begun launching the agent. The execution
-        // lease also excludes a foreground host racing this request.
+    return machine.run(
+      () => operations.run(() async {
+        await _require_installed();
         if (!await _existing_host()) {
-          await launch();
-          if (!await wait_until_ready(_startup_timeout)) {
-            throw StateError(
-              'Rudra Host did not reach authenticated readiness.',
-            );
+          await _offer_login(confirm, report);
+          // Registration may have begun launching the agent. The execution
+          // lease also excludes a foreground host racing this request.
+          if (!await _existing_host()) {
+            await launch();
+            if (!await wait_until_ready(_startup_timeout)) {
+              throw StateError(
+                'Rudra Host did not reach authenticated readiness.',
+              );
+            }
           }
         }
-      }
-      report('Rudra Host is ready.');
-      return true;
-    });
-  });
+        report('Rudra Host is ready.');
+        return true;
+      }),
+    );
+  }
 
   Future<bool> _existing_host() async {
     if (!await is_owned()) return false;
@@ -156,8 +158,8 @@ final class MacOsHostServiceManager implements HostServiceManager {
   Future<void> set_login_enabled({
     required bool enabled,
     required void Function(String message) report,
-  }) => operations.run(
-    () => machine.run(() async {
+  }) => machine.run(
+    () => operations.run(() async {
       if (enabled) {
         await _require_installed();
         await _enable_login(report: report);
@@ -247,7 +249,7 @@ final class MacOsHostServiceManager implements HostServiceManager {
   }
 
   @override
-  Future<void> stop() => operations.run(() async {
+  Future<void> stop() async {
     if (!await is_coordinated()) {
       if (await is_owned()) {
         throw StateError(
@@ -256,13 +258,17 @@ final class MacOsHostServiceManager implements HostServiceManager {
       }
       return;
     }
-    await machine.run(() async {
-      if (await is_owned()) await shutdown();
-      if (await is_owned()) {
-        throw StateError('Rudra still retains host ownership after shutdown.');
-      }
-    });
-  });
+    await machine.run(
+      () => operations.run(() async {
+        if (await is_owned()) await shutdown();
+        if (await is_owned()) {
+          throw StateError(
+            'Rudra still retains host ownership after shutdown.',
+          );
+        }
+      }),
+    );
+  }
 
   void _require_safe(HostInstallPlan plan) {
     if (plan.can_execute) return;
