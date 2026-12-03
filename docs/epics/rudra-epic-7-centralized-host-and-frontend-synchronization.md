@@ -1,7 +1,9 @@
 # Rudra — Epic 7: Centralized Host and Frontend Synchronization
 
-**Status:** Lifecycle implementation complete. Epic 7 remains open for
-privileged production, cross-user and manual macOS acceptance.
+**Status:** Lifecycle implementation complete. Initial native macOS
+product acceptance developer-verified. Remaining production,
+cross-user, native intervention and cross-platform acceptance
+requirements remain open.
 **Created:** 24 November 2026
 **Updated:** 3 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
@@ -2968,6 +2970,54 @@ comments and whitespace. The process-control messaging move is size-neutral.
 
 See the [manual acceptance procedures](../DEVELOPMENT.md#manual-epic-7-acceptance)
 for the pending production, cross-user, and graphical session checks.
+
+##### Subsequent developer native acceptance — 3 December 2026
+
+Following the recorded implementation verification, additional
+manual native macOS product acceptance was performed by the
+developer.
+
+The following scenarios were reported as successfully exercised:
+
+| Scenario | Status |
+| --- | --- |
+| Fresh native installation | Developer-verified |
+| Concurrent frontend synchronization | Developer-verified |
+| Repeated automatic login startup | Developer-verified |
+| External LaunchAgent unloading | Developer-verified |
+| External disabling and re-enabling | Developer-verified |
+| Missing executable bundle recovery | Developer-verified |
+| Complete uninstallation and purging | Developer-verified |
+
+These results supplement the preceding verification records.
+
+They do not establish that every documented native acceptance
+variant has been executed.
+
+The following requirements remain outstanding or require
+additional recorded evidence:
+
+- Complete privileged production acceptance matrix.
+- Cross-user production acceptance.
+- Remaining native intervention and graphical System Settings
+  scenarios.
+- Remaining actual-login and lifecycle policy variants.
+- Native verification across supported macOS versions.
+- Linux runtime acceptance.
+- Windows build and runtime acceptance.
+
+The Linux ARM64 cross-build remains verified independently
+of runtime acceptance.
+
+Executable bundle upgrades remain deferred to release
+management.
+
+Outstanding acceptance requirements remain tracked under
+Epic 7 and do not block commencement of the read-only
+filesystem scanning and analysis capability in Epic 8.
+
+Epic 7 SHALL NOT be represented as having completed all
+native and cross-platform acceptance requirements.
 
 ## 7. Test architecture and acceptance checklist
 

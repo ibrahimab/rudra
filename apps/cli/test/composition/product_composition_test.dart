@@ -138,6 +138,7 @@ void main() {
           sdk_composition: composition,
           output: StringBuffer(),
           error_output: StringBuffer(),
+          start_host: () async => RudraExitCode.host_unavailable.value,
         ).run(arguments);
         expect(composition.sdk.resources_released, isTrue);
       }

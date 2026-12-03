@@ -1,0 +1,595 @@
+# ADR 0009 — Filesystem Scanning and Analysis
+
+**Status:** Accepted
+**Date:** 3 December 2026
+**Related:** ADR 0002, ADR 0003, ADR 0004, ADR 0006, ADR 0007, ADR 0008
+**Implementation:** Pending — Epic 8
+
+## 1. Context
+
+Rudra provides platform-independent filesystem inspection through
+portable target contracts and platform-specific inspection adapters.
+
+The connected SDK exposes filesystem inspection and workflow
+operations through an authoritative host.
+
+Existing filesystem inspection supports immediate directory
+enumeration and individual filesystem observations.
+
+Rudra must extend these capabilities to support recursive filesystem
+scanning and analysis without coupling traversal to individual
+analytical requirements, workflow lifecycles or frontend
+presentation.
+
+The initial analytical capability identifies the ten largest regular
+files within a user-specified directory.
+
+Future analytical capabilities should be able to consume the same
+filesystem observations without requiring repeated traversal.
+
+## 2. Decision
+
+Filesystem inspection, observation, scanning, analysis, analytical
+artifacts, reporting and frontend presentation SHALL remain
+distinct responsibilities.
+
+Scanning and analysis are read-only application capabilities.
+
+Neither scanning nor analysis grants filesystem mutation or cleanup
+authorization.
+
+The SDK owns portable scanning and analysis behavior.
+
+The authoritative host executes that behavior using the configured
+target inspection capability.
+
+Connected frontends consume scan operations, progress snapshots and
+analysis reports through the SDK.
+
+Frontends SHALL NOT perform independent scanning or analysis.
+
+## 3. Architectural Responsibilities
+
+### 3.1 Filesystem inspection
+
+Filesystem inspection obtains available facts about individual
+filesystem entries and directory contents.
+
+Platform-specific inspection implementations translate native
+filesystem metadata and failures into portable target contracts.
+
+Native inspection SHALL NOT implement analytical policy.
+
+Existing target contracts and inspection implementations SHALL
+be reused and extended where necessary.
+
+### 3.2 Filesystem observation
+
+A filesystem observation represents an observed filesystem entry
+or an inspection issue.
+
+Observations describe facts obtained during inspection.
+
+An observation does not express a cleanup recommendation, user
+decision or authorization.
+
+Individual observations may be consumed incrementally without
+being retained after consumption.
+
+### 3.3 Filesystem scanning
+
+A scan traverses an explicitly selected filesystem scope under
+an immutable traversal policy.
+
+The scanner owns:
+
+- Recursive traversal.
+- Traversal boundaries.
+- Incremental observation production.
+- Traversal resource management.
+- Cancellation cooperation.
+- Coverage information.
+- Traversal-related exclusions and inspection issues.
+
+The scanner SHALL NOT contain analyzer-specific ranking,
+classification or recommendation logic.
+
+### 3.4 Filesystem analysis
+
+An analyzer consumes filesystem observations to answer a defined
+analytical question.
+
+Analyzers SHALL NOT independently repeat filesystem traversal
+when their required observations are available through the
+configured scanning pipeline.
+
+Multiple analyzers may consume observations from one scan.
+
+Analyzer instances own their operation-local analytical state.
+
+Analyzer state SHALL NOT be shared between independent scans.
+
+Each analyzer produces an immutable, typed analytical artifact.
+
+### 3.5 Analytical artifacts
+
+An analytical artifact represents the finalized result of a
+particular analytical operation.
+
+Artifacts SHALL have explicit type and serialization semantics.
+
+Artifacts SHALL be immutable after successful finalization.
+
+Internal analyzer data structures SHALL NOT form part of the
+public artifact contract.
+
+### 3.6 Analysis reports
+
+An analysis report associates finalized analytical artifacts with
+their scan identity, effective scope, observation interval and
+coverage information.
+
+Reports SHALL distinguish complete coverage from partial coverage.
+
+Reports SHALL NOT imply that historical observations remain
+current.
+
+Reports are portable domain objects, independent of persistence
+encoding and frontend presentation.
+
+### 3.7 Frontend presentation
+
+Frontends own the presentation of scan progress, analytical
+artifacts and reports.
+
+Formatting, unit conversion for display, terminal layout and
+graphical presentation belong to the frontend.
+
+Frontends SHALL NOT independently implement analytical ranking,
+scan lifecycle transitions or authoritative coverage decisions.
+
+## 4. Scan Identity and Workflow Independence
+
+A scan has an identity independent of workflow identity.
+
+A scan is bound to:
+
+- A unique scan identifier.
+- A trusted operating-system user.
+- An authoritative target identifier.
+- An immutable requested root.
+- A verified root filesystem identity.
+- An immutable traversal policy.
+- Its requested analytical operations.
+
+Standalone scanning SHALL NOT require an active workflow.
+
+Starting or completing a standalone scan SHALL NOT create,
+terminate or modify a workflow.
+
+Standalone scan operations SHALL NOT increment workflow stream
+versions.
+
+A workflow may subsequently reference analytical operations and
+artifacts through explicitly authorized workflow behavior.
+
+Workflow association is deferred until Epic 9.
+
+The single-unfinished-workflow invariant remains unchanged.
+
+## 5. Scan Lifecycle
+
+The scan lifecycle SHALL distinguish:
+
+- Accepted.
+- Running.
+- Cancelling.
+- Cancelled.
+- Completed.
+- Failed.
+- Interrupted.
+
+Exact state representations and transition contracts shall be
+established during implementation.
+
+A completed scan has a durably committed analysis report.
+
+Report coverage is independent of execution lifecycle.
+
+A completed scan may produce a partial report when non-fatal
+inspection issues prevent complete coverage.
+
+A failed, cancelled or interrupted scan SHALL NOT be presented
+as successfully completed.
+
+### 5.1 Ownership
+
+An accepted scan belongs to the authenticated operating-system
+user and authoritative host.
+
+A scan does not belong to an individual frontend process or
+communication session.
+
+Frontend disconnection SHALL NOT implicitly cancel an accepted
+scan.
+
+Authorized frontends may observe and request cancellation of an
+existing scan belonging to their user.
+
+Reconnection SHALL NOT implicitly repeat scan admission.
+
+### 5.2 Concurrency
+
+The initial implementation permits at most one active recursive
+scan per operating-system user.
+
+Competing scan admission SHALL be rejected through a typed
+application outcome.
+
+Ordinary directory inspection and workflow operations remain
+independent of this constraint.
+
+Separate authorized hosts may perform scans for different
+operating-system users.
+
+Scan scheduling, prioritization and queued execution are deferred.
+
+### 5.3 Cancellation
+
+Cancellation SHALL be cooperative and explicitly requested.
+
+Cancellation must stop further traversal and release all owned
+traversal and analytical resources.
+
+A scan SHALL NOT report successful cancellation before its
+execution resources have been released.
+
+The active scan admission slot remains occupied until execution
+resource disposal is confirmed.
+
+Cancellation and successful completion SHALL be coordinated so
+that a scan cannot acquire conflicting terminal outcomes.
+
+The initial implementation does not finalize analysis reports
+for cancelled scans.
+
+### 5.4 Host termination and recovery
+
+Orderly host shutdown SHALL stop accepting new scan operations
+and dispose of active scan execution resources.
+
+Unexpected host termination may leave a durable non-terminal
+scan record.
+
+A subsequent authoritative host SHALL reconcile such records
+within its trusted ownership scope as interrupted.
+
+Interrupted scans SHALL NOT automatically resume or restart.
+
+Resumable traversal is deferred.
+
+## 6. Traversal Policies
+
+### 6.1 Incremental traversal
+
+The initial scanner SHALL use incremental depth-first traversal.
+
+Traversal SHALL NOT require collecting the complete filesystem
+tree before analysis begins.
+
+Traversal resource usage SHALL be bounded by explicit resource
+management policies.
+
+Directory enumeration, observation consumption and cancellation
+must cooperate without unbounded buffering.
+
+Resource-budget exhaustion SHALL be reported explicitly and
+must not silently omit intended scan coverage.
+
+### 6.2 Root establishment
+
+The host SHALL validate the requested root using target-native
+path semantics.
+
+The initial scan operation requires an absolute directory path.
+
+A symbolic link supplied as the final root entry SHALL be
+rejected.
+
+Root establishment must explicitly account for symbolic links
+within ancestor components, path normalization and concurrent
+filesystem changes.
+
+The requested path and established traversal root SHALL remain
+distinguishable where native resolution requires it.
+
+Textual path-prefix checks alone do not establish containment.
+
+### 6.3 Symbolic links
+
+Recursive traversal SHALL NOT follow discovered symbolic links.
+
+Symbolic links SHALL NOT expand the established scan scope.
+
+Broken symbolic links are subject to the same exclusion policy.
+
+The native inspection boundary must account for directory
+replacement and symbolic-link substitution during traversal.
+
+No-follow behavior for only the final pathname component is
+insufficient to establish recursive traversal safety.
+
+Detected identity or boundary uncertainty SHALL prevent further
+traversal of the affected branch.
+
+Native implementations SHALL document their containment
+guarantees and limitations under concurrent filesystem changes.
+
+### 6.4 Filesystem boundaries
+
+The initial scanner SHALL remain within the established root
+filesystem identity.
+
+Entries belonging to a different filesystem identity SHALL be
+excluded from traversal and analysis.
+
+The effective filesystem-boundary policy SHALL be included in
+the resulting report.
+
+Unavailable identity information SHALL NOT be interpreted as
+proof that a boundary has been satisfied.
+
+The initial policy does not claim to identify every possible
+mount alias or filesystem-specific namespace arrangement.
+
+Cross-filesystem scanning is deferred.
+
+### 6.5 Entry inclusion
+
+Regular files are eligible for the initial largest-files analysis.
+
+Directories are traversal containers.
+
+Hidden entries and application bundles receive no special
+exclusion solely because of their naming or presentation.
+
+Symbolic links, sockets, devices and other non-regular entries
+are not eligible largest-file candidates.
+
+### 6.6 Coverage and inspection issues
+
+Expected policy exclusions SHALL be distinguishable from
+unexpected inspection failures.
+
+Non-fatal descendant inspection failures SHALL permit traversal
+of unaffected branches.
+
+Such failures SHALL reduce the reported coverage of the scan.
+
+An invalid or inaccessible root prevents successful scanning.
+
+Inspection issue collection SHALL remain bounded while
+preserving aggregate counts and representative diagnostics.
+
+A scan with complete coverage is not an atomic filesystem
+snapshot.
+
+Observations describe filesystem state encountered during the
+recorded observation interval.
+
+## 7. Largest-Files Analysis
+
+The initial analyzer identifies up to ten regular file entries
+ranked by logical file size.
+
+Allocated file size SHALL be retained when available.
+
+An unavailable logical file size excludes the affected file
+from ranking and reduces analytical coverage.
+
+Unavailable allocated size does not prevent logical-size
+ranking.
+
+The analyzer SHALL maintain a bounded set of candidates rather
+than retaining and sorting every encountered file.
+
+The initial implementation uses a min-heap.
+
+Equal-sized candidates SHALL have deterministic ordering
+independent of native directory enumeration order.
+
+The initial analysis ranks directory entries by path.
+
+Different hard-linked paths may independently appear in the
+result.
+
+Filesystem identity SHALL be retained when available.
+
+Logical and allocated size SHALL NOT be represented as a
+guarantee of reclaimable storage.
+
+Physical storage accounting, clone detection and global
+hard-link deduplication are deferred.
+
+## 8. Persistence
+
+Durable scan identity, lifecycle information, finalized artifacts
+and report coverage information SHALL be persisted independently
+of the workflow event journal.
+
+Individual filesystem observations, intermediate analyzer
+state and high-frequency progress snapshots SHALL NOT be
+persisted in the workflow event journal.
+
+The initial implementation does not persist the complete
+filesystem observation stream.
+
+### 8.1 Persistence ownership
+
+The SDK defines scan and artifact persistence contracts.
+
+Persistence adapters implement durable storage and transactional
+consistency.
+
+The existing host-owned SQLite persistence context SHALL be
+extended rather than introducing an independently managed
+scanning database connection.
+
+All scan and report operations SHALL remain scoped to trusted
+operating-system ownership.
+
+### 8.2 Admission and completion
+
+Scan admission SHALL be idempotent within its trusted ownership
+scope.
+
+Repeated equivalent requests using the same admission identity
+SHALL NOT create additional scans.
+
+Conflicting reuse of an admission identity SHALL be rejected.
+
+Successful scan completion SHALL atomically commit:
+
+- Terminal scan lifecycle.
+- Final execution and coverage information.
+- Finalized analytical artifacts.
+
+Successful completion SHALL NOT be published before its durable
+representation has been committed.
+
+A persistence failure SHALL NOT be represented as successful
+completion.
+
+### 8.3 Historical artifacts
+
+Finalized artifacts describe historical filesystem observations.
+
+A later scan produces independently identified results.
+
+Previously finalized artifacts SHALL NOT be silently replaced
+with observations from a later scan.
+
+Artifact retention and explicit report removal policies are
+deferred.
+
+### 8.4 Persistence trust boundary
+
+The machine-wide persistence trust model established by
+ADR 0008 remains applicable.
+
+Reports may contain sensitive filesystem paths and metadata.
+
+Owner-scoped SDK operations do not provide confidentiality
+against an authorized operating-system user directly accessing
+the shared SQLite database.
+
+The initial implementation SHALL document this limitation.
+
+Stronger per-user persistence confidentiality requires a
+separate architectural decision.
+
+## 9. Reactive Scan Observation
+
+The SDK SHALL expose authoritative scan status and reactive
+progress observation through the connected host.
+
+Progress snapshots are transient, replaceable representations
+of current execution state.
+
+Progress publication SHALL be bounded and coalescible.
+
+Slow or disconnected observers SHALL NOT introduce unbounded
+memory consumption or prevent scan execution from progressing.
+
+A newly attached observer SHALL be able to obtain current scan
+state without having received previous progress notifications.
+
+Terminal outcomes SHALL remain discoverable independently
+of transient progress delivery.
+
+Scan observation SHALL NOT require replaying workflow events.
+
+The scan implementation SHALL preserve host responsiveness
+during filesystem traversal and analysis.
+
+Execution isolation may be introduced where required to
+prevent native inspection from blocking host communication.
+
+## 10. Extension Boundaries
+
+The initial scanner SHALL support explicitly composed
+analytical consumers.
+
+Only extension contracts required by actual scanning and
+analysis responsibilities SHALL be introduced.
+
+Dynamic plugin discovery, loading, dependency resolution
+and general-purpose analysis middleware are deferred.
+
+Scanning and analysis initially remain features of the
+existing SDK.
+
+Independent packages may be introduced when a concrete
+dependency or reuse requirement justifies their extraction.
+
+## 11. Alternatives Considered
+
+### Treating every scan as a workflow
+
+Rejected because standalone read-only analysis does not
+represent a complete inspection and cleanup trajectory.
+
+### Performing analysis in frontends
+
+Rejected because it duplicates application behavior and
+requires transferring potentially millions of observations
+across the communication boundary.
+
+### Traversing separately for each analyzer
+
+Rejected because it repeats filesystem inspection and can
+produce inconsistent analytical observation intervals.
+
+### Persisting every observation as a workflow event
+
+Rejected because transient inspection data does not represent
+durable workflow decisions and would unnecessarily expand
+workflow history and replay costs.
+
+### Introducing a generalized plugin framework
+
+Deferred until concrete analytical requirements establish
+the necessary extension boundaries.
+
+## 12. Consequences
+
+### Benefits
+
+- Independent standalone analysis.
+- Reusable filesystem traversal.
+- Multiple analytical consumers of one observation stream.
+- Bounded initial analyzer memory.
+- Portable immutable analytical artifacts.
+- Authoritative connected execution.
+- Reactive progress without workflow journal growth.
+- Independent frontend presentation.
+
+### Costs
+
+- Explicit scan lifecycle and resource ownership.
+- Additional native traversal boundary guarantees.
+- Separate scan and artifact persistence responsibilities.
+- Cancellation and host recovery coordination.
+- Bounded progress publication and issue aggregation.
+- Verification of host responsiveness during scanning.
+
+## 13. Implementation Status
+
+Accepted architectural direction.
+
+Implementation is pending and governed by:
+
+[Epic 8 — Filesystem Scanning and Analysis](../epics/rudra-epic-8-filesystem-scanning-and-analysis.md).
+
+Explorer integration, cleanup planning and destructive execution
+remain outside Epic 8.

@@ -1,8 +1,8 @@
 
 # Rudra — Software Architecture
 
-Version: 1.5
-Last updated: 2026-11-27
+Version: 1.6
+Last updated: 2026-12-03
 **Status:** Architectural baseline
 
 ## 1. Purpose
@@ -1444,11 +1444,22 @@ Recovery must reconcile the persisted journal with current filesystem observatio
 
 ## 13. Target and Scan Boundaries
 
-A session has one immutable original root.
+A workflow has one immutable original root and target binding.
 
-A scan must not silently change that root or start inspecting an unrelated target.
+A standalone scan has an independent immutable root and target
+binding.
 
-The SDK owns traversal scope.
+A scan SHALL NOT silently change its established scope or
+start inspecting an unrelated target.
+
+Workflow-associated scanning must additionally respect the
+workflow's established scope.
+
+The SDK owns traversal scope and traversal policy.
+
+Standalone scanning does not require an active workflow.
+
+See [ADR 0009 — Filesystem Scanning and Analysis](decisions/0009-filesystem-scanning-and-analysis.md).
 
 ### 13.1 Path semantics
 
@@ -1466,17 +1477,70 @@ The presence of a symbolic link must not expand the cleanup scope.
 
 ### 13.3 Mounted filesystems
 
-Filesystem mount boundaries are distinct from session boundaries.
+Filesystem boundaries are distinct from workflow and scan
+identity boundaries.
 
-The detailed policy for crossing mounted filesystems remains a separate architectural decision.
+The initial recursive scanner remains within the established
+root filesystem identity.
 
-Until a safe policy and enforcement mechanism exist, the scanner must not silently expand its approved scope into another filesystem.
+Entries belonging to a different filesystem identity are
+excluded from traversal and analysis.
+
+Unavailable identity information must not be interpreted
+as proof that a filesystem boundary has been satisfied.
+
+The effective traversal policy and relevant exclusions are
+included in the analysis report.
+
+Cross-filesystem traversal configuration is deferred.
 
 ### 13.4 Target isolation
 
 A session must not combine cleanup candidates from unrelated target environments.
 
 Filesystem identity comparisons and cleanup authorization remain scoped to the session's target.
+
+### 13.5 Scanning and analysis
+
+Scanning and analysis are distinct SDK application capabilities.
+
+Filesystem inspection obtains native filesystem facts.
+
+Filesystem observations represent inspected entries and
+inspection issues.
+
+Recursive scanning produces observations within an explicitly
+established filesystem scope.
+
+Analytical consumers interpret those observations and produce
+typed, immutable analytical artifacts.
+
+An analysis report associates finalized artifacts with scan
+identity, traversal policy, observation interval and coverage
+information.
+
+Multiple analyzers may consume one filesystem observation
+stream.
+
+Scanning and analysis execute through the authoritative host.
+
+Connected frontends consume scan operations, progress snapshots
+and finalized reports through the SDK.
+
+Standalone scan identity and lifecycle remain independent of
+workflow identity and lifecycle.
+
+Scan metadata and finalized analytical artifacts are persisted
+independently of workflow history.
+
+Individual filesystem observations and high-frequency progress
+updates do not enter the workflow event journal.
+
+Analytical artifacts describe historical observations and do
+not constitute cleanup authorization.
+
+The governing architectural decision is
+[ADR 0009 — Filesystem Scanning and Analysis](decisions/0009-filesystem-scanning-and-analysis.md).
 
 ## 14. Testing Architecture
 
