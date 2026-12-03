@@ -73,7 +73,7 @@ void main() {
         'passed',
         'skipped',
         'passed',
-        ...List.filled(7, 'skipped'),
+        ...List.filled(8, 'skipped'),
       ]);
       expect(fixture.output.toString(), contains('Read-only preview'));
     },
@@ -91,6 +91,7 @@ void main() {
         'flow',
         'plan',
         'install',
+        'login-status',
         'verify',
         'install',
         'verify',
@@ -100,13 +101,32 @@ void main() {
         'install',
         'uninstall',
         'start',
+        'managed-stop',
         'ls',
         'stop',
         'ls',
+        'login-status',
         'uninstall',
         'install',
         'verify',
         'verify',
+        'login-status',
+        'managed-start',
+        'login-status',
+        'managed-start',
+        'ls',
+        'login-enable',
+        'login-status',
+        'login-enable',
+        'login-disable',
+        'ls',
+        'managed-stop',
+        'managed-stop',
+        'login-status',
+        'ls',
+        'login-disable',
+        'login-disable',
+        'login-status',
       ]);
       final report = await fixture.read_report();
       expect(report['status'], 'passed');
@@ -184,6 +204,7 @@ void main() {
         ...List.filled(8, 'passed'),
         'notApplicable',
         'passed',
+        'notApplicable',
       ]);
     },
   );
@@ -241,7 +262,7 @@ void main() {
       );
       expect(fixture.commands, isNot(contains('uninstall')));
       final report = await fixture.read_report();
-      expect(_statuses(report).last, 'failed');
+      expect(_statuses(report)[9], 'failed');
     },
   );
 
@@ -320,7 +341,7 @@ void main() {
       expect(_statuses(report), [
         ...List.filled(4, 'passed'),
         'failed',
-        ...List.filled(5, 'notAttempted'),
+        ...List.filled(6, 'notAttempted'),
       ]);
     },
   );
@@ -482,6 +503,12 @@ final class _Fixture {
   /// Optional failure status for a request to the running host.
   int? client_exit;
 
+  /// Service Management status, independent of the simulated running host.
+  String login_status = 'not_found';
+
+  /// Whether this test's running host responds to managed shutdown.
+  bool managed = false;
+
   /// Runs [scenario] in the isolated tree with simulated native operations.
   ///
   /// [authorized] enables the acceptance stages. [bundle] and [retain_in]
@@ -568,6 +595,10 @@ final class _Fixture {
       ['--help'] => 'help',
       ['--force', '--deep', '--sign', '-', _] => 'sign',
       ['flow', 'list'] => 'flow',
+      ['_host-login', 'status'] => 'login-status',
+      ['host', 'start'] => 'managed-start',
+      ['host', 'stop'] => 'managed-stop',
+      ['host', 'login', final operation] => 'login-$operation',
       ['host', final operation, ...] => operation,
       ['ls', ...] => 'ls',
       ['-a', '-p', ...] => 'images',
@@ -582,10 +613,10 @@ final class _Fixture {
     });
     final evidence = stage.processes.last;
 
-    FlowChild result(int code, [String stdout = '']) {
+    FlowChild result(int code, [String stdout = '', String stderr = '']) {
       evidence['observed_exit_status'] = code;
       evidence['stdout'] = stdout;
-      return _Child(ProcessResult(12, code, stdout, ''));
+      return _Child(ProcessResult(12, code, stdout, stderr));
     }
 
     String lines(String status) =>
@@ -665,6 +696,28 @@ final class _Fixture {
             evidence['observed_exit_status'] = 0;
           },
         );
+      case 'managed-start':
+        machine.running = true;
+        managed = true;
+        return result(0, 'Start Rudra automatically when you log in?');
+      case 'managed-stop':
+        if (machine.running && !managed) {
+          return result(70, '', 'Rudra is running in the foreground.');
+        }
+        machine.running = false;
+        managed = false;
+        return result(0);
+      case 'login-status':
+        return result(0, login_status);
+      case 'login-enable':
+        login_status = 'enabled';
+        return result(0);
+      case 'login-disable':
+        if (machine.running) {
+          return result(70, '', 'Stop it before disabling automatic login.');
+        }
+        login_status = 'not_registered';
+        return result(0);
       case 'ls':
         return result(machine.running ? client_exit ?? 0 : 69);
       case 'images':

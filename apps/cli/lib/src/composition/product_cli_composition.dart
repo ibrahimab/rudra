@@ -84,6 +84,19 @@ RudraCli compose_product_cli({
     }
   }
 
+  Future<int> set_login_enabled(bool enabled) async {
+    try {
+      final host = await compose_local_host_service();
+      await host.set_login_enabled(
+        enabled: enabled,
+        report: presentation.writeln,
+      );
+      return RudraExitCode.success.value;
+    } catch (error) {
+      return _host_failure(error, diagnostics);
+    }
+  }
+
   return RudraCli(
       error_output: diagnostics,
       run_default: compose_welcome(
@@ -108,6 +121,7 @@ RudraCli compose_product_cli({
         run_host: run_local_host,
         start_managed: start_managed,
         stop_managed: stop_managed,
+        set_login_enabled: set_login_enabled,
         compose_installation: compose_local_host_installation,
         output: presentation,
         error_output: diagnostics,

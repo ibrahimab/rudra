@@ -1,7 +1,9 @@
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../install/steps/executable/macos/macos_executable_bundle_provisioner.dart';
 import '../../../lifecycle/macos/macos_managed_host.dart';
+import '../../../ownership/macos/macos_host_ownership_provider.dart';
 import '../../../ownership/macos/macos_installation_ownership.dart';
 import '../lifecycle/service_operation_lifetime.dart';
 import 'configuration/macos_launch_agent_directory_validation.dart';
@@ -11,7 +13,10 @@ import 'ownership/macos_service_operation_ownership.dart';
 
 /// Registers the explicit local host lifecycle for a trusted macOS user.
 final class MacOsHostServicePlugin implements HostPlatformPlugin {
-  /// Assembles inactive capabilities for [user] and the host's installer.
+  /// Assembles inactive capabilities for [user].
+  ///
+  /// [inspect_installation] reads the current resource plan and [provision]
+  /// delegates administrator-authorized provisioning to the installer.
   factory MacOsHostServicePlugin({
     required DarwinUserIdentity user,
     required Future<HostInstallPlan> Function() inspect_installation,
@@ -22,12 +27,21 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
       validation: MacOsLaunchAgentDirectoryValidation(user: user),
     );
     final host = MacOsManagedHost(user.uid);
+    const bundle = MacOsExecutableBundleProvisioner(
+      verify_signature: require_macos_app_signature,
+    );
     return MacOsHostServicePlugin._(
       MacOsHostServiceManager(
         operations: ServiceOperationLifetime([service.acquire]),
         machine: ServiceOperationLifetime([machine.acquire_host]),
+        inactive_host: ServiceOperationLifetime([
+          const MacOsHostOwnershipProvider().acquire,
+        ]),
         inspect_installation: inspect_installation,
         provision: provision,
+        require_login_bundle: () async {
+          await bundle.is_satisfied(null);
+        },
         is_owned: host.is_owned,
         wait_until_ready: host.wait_until_ready,
         inspect_login: () => invoke_macos_login_operation(
@@ -36,6 +50,10 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
         ),
         register_login: () => invoke_macos_login_operation(
           MacOsLoginOperation.register,
+          user: user,
+        ),
+        unregister_login: () => invoke_macos_login_operation(
+          MacOsLoginOperation.unregister,
           user: user,
         ),
         legacy_agent: () => find_legacy_launch_agent(user),

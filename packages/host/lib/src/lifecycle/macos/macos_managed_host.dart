@@ -7,7 +7,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../../plugins/service/macos/ownership/macos_host_execution_probe.dart';
 import 'darwin_process_exit.dart';
-import 'managed_host_messaging.dart';
+import '../managed_host_messaging.dart';
 
 /// Executes the managed host and observes the application's own lifecycle.
 final class MacOsManagedHost {

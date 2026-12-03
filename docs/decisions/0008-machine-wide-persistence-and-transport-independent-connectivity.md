@@ -3,7 +3,7 @@
 **Status:** Accepted  
 **Date:** 26 November 2026  
 **Related:** ADR 0004, ADR 0006, ADR 0007  
-**Implementation:** Epic 7D.1.4, 7D.2.1 and 7E.4
+**Implementation:** Epic 7D.1.4, 7D.2.1, 7E.3 and 7E.4
 
 ## Context
 
@@ -148,7 +148,8 @@ Native peer credentials and endpoint handling remain in Communication.
 ### Lifecycle and installation
 
 Installation validates and provisions the machine-wide app and storage,
-and the intended user's private runtime. The host owns explicit startup,
+and the intended user's private runtime without starting the host or
+configuring automatic login. The host owns explicit startup,
 which may ask for provisioning and separately offer login registration.
 Required resources and authenticated readiness are verified before the
 start command succeeds. SDK connections remain passive. Explorer can
@@ -161,13 +162,32 @@ The agent has no automatic restart or demand activation. Service Management
 provides registration and authorization observations. Runtime availability
 comes from native execution ownership and authenticated application state.
 A detached launch is available regardless of native login authorization.
+Apple documents immediate LaunchAgent bootstrapping on registration and
+termination of a running agent on unregistration.
+[Registration](https://developer.apple.com/documentation/servicemanagement/smappservice/register%28%29),
+[unregistration](https://developer.apple.com/documentation/servicemanagement/smappservice/unregister%28%29).
+
+`host login enable` checks the existing installation and uses the same
+registration path as startup. An existing registration retains its macOS
+approval state. `host login disable` checks the resulting Service Management
+status and holds the per-user execution lease throughout native unregistration.
+If a host owns that lease, the user stops it explicitly before retrying.
+Rudra leaves external launchd policy in place. The SDK's
+`HostServiceManager` defines the operation without native status types.
+Host composition selects the macOS implementation, and the managed
+process-control messages are shared lifecycle code.
 
 Managed hosts accept graceful shutdown through their existing authenticated
 IPC endpoint. Darwin process-exit observation and the execution lease
-confirm termination. Foreground hosts keep control of their own shutdown.
+confirm termination. Stop preserves automatic login configuration.
+Foreground hosts keep control of their own shutdown.
 Uninstallation requires exclusive installation ownership and confirmed
 retirement of a recognized Rudra login registration. It preserves shared
 storage and other users' installation resources.
+
+The installer preserves a compatible existing executable bundle and rejects
+different or damaged contents. An explicit authorized upgrade operation
+is deferred to a separate release-management slice.
 
 Legacy LaunchAgent configurations are preserved when their
 loaded ownership cannot be safely established. The retired launchctl

@@ -1,10 +1,9 @@
 # Rudra — Epic 7: Centralized Host and Frontend Synchronization
 
-**Status:** 7A through 7D.3B implemented.
-Reactive Explorer acceptance demonstrated.
-Final workspace verification and 7E remain open.
+**Status:** Lifecycle implementation complete. Epic 7 remains open for
+privileged production, cross-user and manual macOS acceptance.
 **Created:** 24 November 2026
-**Updated:** 27 November 2026
+**Updated:** 3 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
 **Planning baseline:** `86cb08462467260afee8beba5f90d05be3aab33b`
 **Predecessors:** [Epic 6 — Architectural Realignment](rudra-epic-6-architectural-realignment.md) and [Epic 6C — Observability and Future Trusted Host Direction](rudra-epic-6c-observability-and-trusted-host-direction.md)
@@ -2802,7 +2801,8 @@ lines, including comments and whitespace.
 #### 7E.4 — Explicit host lifecycle and native login startup
 
 The host application owns the startup and shutdown pipelines. The
-`HostServiceManager` platform capability exposes explicit start and stop.
+`HostServiceManager` platform capability exposes start, stop and explicit
+login configuration.
 The existing installer continues to own installation resources and requires
 exclusive machine-wide ownership for removal. A per-user operation lease
 serializes lifecycle requests. The existing per-user execution lease remains
@@ -2821,6 +2821,12 @@ login hosts from binding endpoints or opening persistence.
   application session, requests normal shutdown on that same session and
   waits for Darwin's process-exit event. The lifecycle also checks that
   ownership was released. Foreground execution declines managed shutdown.
+- `host login enable` checks for compatible installed resources and applies the
+  same registration path used during startup. Repeated enable preserves an
+  existing registration and reports when System Settings approval is required.
+- `host login disable` confirms the absence of the bundled registration.
+  When unregistration is required, it reserves the per-user execution lock.
+  If a host is active, it asks the user to stop the host and retry.
 - `host uninstall` requires exclusive installer ownership and completes
   the installed app's per-user unregistration before removing private runtime
   resources. It retains shared executable and storage resources, group
@@ -2871,10 +2877,61 @@ app prevents confirming unregistration. SDK connection establishment
 does not activate launchd. No launchctl inventory, diagnostic parsing or
 private registration data is used.
 
-The disposable product scenario exercised a standalone Dart development
-launcher and a production AOT app, with isolated storage, a private
-socket and a unique login label. The root-owned production installation
-and cross-user authorization path need privileged native acceptance.
+The baseline disposable product scenario exercised a standalone Dart
+development launcher and a production AOT app, with isolated storage,
+a private socket and a unique login label. Those observations predate the
+final login command implementation.
+
+##### Disposition of 7E.3C through 7E.3F
+
+| Responsibility | Final disposition |
+| --- | --- |
+| **7E.3C** Service installation contribution and product composition | Complete under the simplified lifecycle. The signed executable bundle contribution provisions the bundled LaunchAgent. The former standalone plist installation and activation policy contributions were superseded. The macOS composition owns identity, bundle discovery, signature validation, administrator provisioning, and private entrypoint dispatch. The generic composition selects the platform. Per-user uninstall retires the bundled registration under exclusive installer ownership. |
+| **7E.3D** CLI service lifecycle integration | Implemented. `host start`, `host stop`, and `host login enable\|disable` delegate to the host capability. The SDK stays passive and Explorer delegates confirmed local absence to explicit startup. Activation override management and service inventory commands were superseded. |
+| **7E.3E** Explicit executable bundle replacement | Deferred as release management. Source-free verification validates installed layout, security metadata, and signature. With a source it also compares contents. Staged publication handles an absent destination and refuses to replace an existing bundle, including a different valid build. Per-user uninstall retains the shared app. A future upgrade operation needs explicit administrator authorization, machine-wide inactivity, verified staged replacement and recovery, and a check of login behavior across the update. An initial managed installation and its removal/reinstallation of per-user resources can be accepted independently of upgrade. |
+| **7E.3F** Native acceptance and Epic 7 closure | The existing acceptance flow now checks absence of login registration after installation, foreground protection, and explicit managed and login operations in the fresh scenario. Privileged and cross-user production runs, actual logins, and OS-driven policy cases remain open. The former launchctl diagnostic compatibility matrix was superseded by public Service Management status and independent authenticated runtime checks. |
+
+Process-control messaging now lives in shared host lifecycle code.
+Darwin process observation, process creation and Service Management
+remain in macOS features. The SDK dependency graph excludes Objective-C,
+and the host's Objective-C build hook skips non-Apple targets before
+discovering Apple tools.
+
+##### Finalization change inventory
+
+- Added the CLI's `host_login_command.dart` and its command tests.
+  Added `composition/macos/macos_host_service.dart` in the host.
+- Moved `managed_host_messaging.dart` from `lifecycle/macos/` to
+  `lifecycle/`. This removes the old path without changing the message
+  names or wire format.
+- Updated `product_cli_composition.dart` and `host_cli_module.dart` in
+  the CLI, and `host_service_manager.dart` in the SDK. The public
+  contract adds `set_login_enabled(enabled: ..., report: ...)`.
+- Updated `local_host_service.dart`, `macos_host_composition.dart`,
+  `macos_managed_host.dart`, `macos_login_integration.dart`,
+  `macos_host_service_manager.dart`, `macos_host_service_plugin.dart`,
+  and the host package manifest.
+- Updated `macos_host_installation_flow.dart`,
+  `macos_host_installation_flow_test.dart` and
+  `macos_host_service_manager_test.dart`. Updated ADR 0008,
+  this record, and the development guide.
+
+The change adds a net 251 production Dart lines, one manifest comment,
+154 development acceptance-runner lines, and 235 test lines including
+comments and whitespace. The process-control messaging move is size-neutral.
+
+##### Finalization verification on 3 December 2026
+
+| Check | Result |
+| --- | --- |
+| Repository verification | `./rudra format`, `./rudra analyze`, `./rudra verify all`, and `git diff --check` passed. Eight suites reported 1,829 tests passed and two skipped. The workspace root has no test directory. |
+| Signed AOT app on macOS 27.0 (26A428), Apple silicon | The production build and strict signature verification passed. The app exposed both login commands. With the installed app absent, explicit login enable returned 78. Declining startup provisioning returned 69. The app remained absent, with the existing private runtime entries and shared database digest retained. |
+| Read-only production acceptance | The signed AOT app planned all seven native resources. The plan required an executable bundle and preserved the observed resources. The fresh scenario blocked because the intended user already had a private runtime. |
+| Portable build | The Linux ARM64 AOT cross-build succeeded and bundled an ELF executable and the SQLite shared library. The installed Dart toolchain does not provide a Windows x64 cross-compiler from this host. Windows build and non-macOS runtime acceptance remain unexecuted. |
+| Privileged installation and native login | Administrator authorization required a password. Fresh install, repeated production install, managed and login changes on the installed AOT app, uninstallation and reinstall, cross-user checks, System Settings changes, native intervention and actual logins were not executed in this finalization run. |
+
+See the [manual acceptance procedures](../DEVELOPMENT.md#manual-epic-7-acceptance)
+for the pending production, cross-user, and graphical session checks.
 
 ## 7. Test architecture and acceptance checklist
 

@@ -4,6 +4,7 @@ import 'package:rudra_host/rudra_host.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 
 import 'host_installation_command.dart';
+import 'host_login_command.dart';
 import 'host_start_command.dart';
 
 /// Registers explicit Rudra host lifecycle and installation commands.
@@ -16,6 +17,7 @@ import 'host_start_command.dart';
 /// cli.register_module(
 ///   HostCliModule(
 ///     run_host: run_local_host,
+///     set_login_enabled: configure_login,
 ///     compose_installation: compose_local_host_installation,
 ///     output: output,
 ///     error_output: error_output,
@@ -31,6 +33,7 @@ final class HostCliModule implements RudraCliModule {
   /// Isolated lifecycle-only composition does not expose installation.
   ///
   /// [start_managed] and [stop_managed] delegate the managed lifecycle.
+  /// [set_login_enabled] contributes explicit automatic login commands.
   /// [output] receives lifecycle and installation information.
   /// [error_output] receives execution diagnostics.
   ///
@@ -39,12 +42,14 @@ final class HostCliModule implements RudraCliModule {
     required HostRunOperation run_host,
     Future<int> Function()? start_managed,
     Future<int> Function()? stop_managed,
+    Future<int> Function(bool enabled)? set_login_enabled,
     HostInstallationFactory? compose_installation,
     required StringSink output,
     required StringSink error_output,
   }) : _run_host = run_host,
        _start_managed = start_managed,
        _stop_managed = stop_managed,
+       _set_login_enabled = set_login_enabled,
        _compose_installation = compose_installation,
        _output = output,
        _error_output = error_output;
@@ -54,6 +59,9 @@ final class HostCliModule implements RudraCliModule {
 
   final Future<int> Function()? _start_managed;
   final Future<int> Function()? _stop_managed;
+
+  /// Delegates explicit login changes to the host capability.
+  final Future<int> Function(bool enabled)? _set_login_enabled;
 
   /// Optional explicitly contributed installation application factory.
   final HostInstallationFactory? _compose_installation;
@@ -86,6 +94,8 @@ final class HostCliModule implements RudraCliModule {
             error_output: _error_output,
           ),
           if (_stop_managed case final stop?) _HostStopCommand(stop),
+          if (_set_login_enabled case final configure?)
+            HostLoginCommand(configure),
           if (compose_installation != null)
             for (final kind in HostInstallationCommandKind.values)
               HostInstallationCommand(

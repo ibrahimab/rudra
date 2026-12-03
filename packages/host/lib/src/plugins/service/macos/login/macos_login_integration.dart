@@ -37,7 +37,8 @@ enum MacOsLoginOperation {
 ///
 /// Service Management resolves the agent through the running process's app
 /// bundle. The CLI running from Dart or from a relocated release invokes the
-/// installed executable for this operation.
+/// installed executable for [operation]. The calling application retains
+/// the inactivity reservation throughout unregistration.
 MacOsLoginStatus run_macos_login_operation(MacOsLoginOperation operation) {
   if (!Platform.isMacOS || macos_effective_uid() == 0) {
     throw UnsupportedError('Login integration requires a non-root macOS user.');
@@ -55,17 +56,12 @@ MacOsLoginStatus run_macos_login_operation(MacOsLoginOperation operation) {
       case MacOsLoginOperation.status:
         break;
       case MacOsLoginOperation.register:
-        if (!service.registerAndReturnError()) {
-          throw StateError('macOS did not confirm login registration.');
-        }
+        _register_if_needed(service);
       case MacOsLoginOperation.unregister:
         // A signed, validated bundle has no agent for this invocation when
         // Service Management reports either absence status. A fresh bundle
         // returns notFound and rejects an unconditional unregister call.
-        final before = service.status;
-        if ((before == SMAppServiceStatus.SMAppServiceStatusEnabled ||
-                before ==
-                    SMAppServiceStatus.SMAppServiceStatusRequiresApproval) &&
+        if (_is_registered(service.status) &&
             !service.unregisterAndReturnError()) {
           throw StateError('macOS did not confirm login unregistration.');
         }
@@ -86,10 +82,39 @@ MacOsLoginStatus run_macos_login_operation(MacOsLoginOperation operation) {
         status != MacOsLoginStatus.not_found) {
       throw StateError('macOS still reports a login registration.');
     }
+    if (operation == MacOsLoginOperation.register &&
+        status != MacOsLoginStatus.enabled &&
+        status != MacOsLoginStatus.requires_approval) {
+      throw StateError('macOS did not confirm login registration.');
+    }
 
     return status;
   });
 }
+
+/// Registers [service] only when macOS reports no existing registration.
+///
+/// Settings may change after the caller reads status or asks for consent.
+/// A fresh status also distinguishes confirmed System Settings approval
+/// requirements from errors that left the registration absent.
+void _register_if_needed(SMAppService service) {
+  if (_is_registered(service.status)) return;
+  try {
+    service.registerAndReturnError();
+  } on NSErrorException catch (error) {
+    if (!_is_registered(service.status)) {
+      throw StateError(
+        'macOS declined login registration. Check Rudra in System Settings. '
+        '$error',
+      );
+    }
+  }
+}
+
+/// Returns whether [status] describes a registered agent.
+bool _is_registered(SMAppServiceStatus status) =>
+    status == SMAppServiceStatus.SMAppServiceStatusEnabled ||
+    status == SMAppServiceStatus.SMAppServiceStatusRequiresApproval;
 
 /// Validates the complete installed application's code signature.
 Future<void> require_macos_app_signature(String bundle) async {
@@ -109,8 +134,10 @@ Future<void> require_macos_app_signature(String bundle) async {
 
 /// Invokes the installed application's Service Management operation.
 ///
-/// An administrator performing a per-user uninstall runs the operation with
-/// the intended user's bootstrap and effective identity.
+/// [operation] selects the native action. The caller must retain exclusive
+/// installation ownership or an inactive host's execution lease during
+/// unregistration. An administrator uses [user]'s bootstrap and effective
+/// identity for per-user uninstallation.
 Future<MacOsLoginStatus> invoke_macos_login_operation(
   MacOsLoginOperation operation, {
   required DarwinUserIdentity user,

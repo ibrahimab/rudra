@@ -80,8 +80,11 @@ final class MacOsHostInstallationFlow {
       allow_system_changes: allow_system_changes,
       stages: _Stage.values.map((stage) => stage.name).toList(),
       excluded_stages: {
-        if (scenario == MacOsAcceptanceScenario.existingInstallation)
+        if (scenario == MacOsAcceptanceScenario.existingInstallation) ...{
           _Stage.removal.name: 'Regression preserves the pre-existing runtime.',
+          _Stage.managedLifecycle.name:
+              'Regression preserves the pre-existing login configuration.',
+        },
       },
       output: output,
     );
@@ -165,6 +168,9 @@ enum _Stage {
 
   /// Confirm final installation state and artifact integrity.
   repeatability,
+
+  /// Exercise managed startup, shutdown and automatic login on a fresh user.
+  managedLifecycle,
 }
 
 /// Stable production installer step identifiers expected in plan and results.
@@ -287,6 +293,7 @@ final class _InstallationRun {
     await _stage(_Stage.shutdown, _shutdown);
     await _stage(_Stage.removal, _remove);
     await _stage(_Stage.repeatability, _repeatability);
+    await _stage(_Stage.managedLifecycle, _managed_lifecycle);
   }
 
   /// Runs [action] for [name] through authorization, interruption and reporting.
@@ -549,6 +556,9 @@ final class _InstallationRun {
       await _machine.verify_provisioned(stage, _before);
       return;
     }
+    if (_before.paths[_installed] != null) {
+      await _require_login_absent(stage);
+    }
     final result = await _product(stage, _binary, 'install', elevated: true);
     stage.check(
       'The compiled production installer succeeded.',
@@ -556,6 +566,7 @@ final class _InstallationRun {
     );
     final installed = await _machine.observe(stage);
     await _machine.verify_provisioned(stage, installed);
+    await _require_login_absent(stage);
     stage.check(
       'Provisioning preserved every pre-existing persistence file.',
       _retains_persistence(_before, installed),
@@ -706,6 +717,16 @@ final class _InstallationRun {
       _conflict,
       'A competing host for the same user exits 75.',
     );
+    final stop = await _expect(
+      stage,
+      const FlowInvocation(_installed, ['host', 'stop']),
+      RudraExitCode.software_error,
+      'Managed shutdown refuses independent foreground execution.',
+    );
+    stage.check(
+      'Managed shutdown identifies the foreground host.',
+      stop.stderr.toString().contains('running in the foreground'),
+    );
     await _expect(
       stage,
       _client_command(),
@@ -761,6 +782,7 @@ final class _InstallationRun {
         'Cannot prove this run created the runtime and its ownership lock.',
       );
     }
+    await _require_login_absent(stage);
 
     const database = MacOsResourceLayout.database_path;
     stage.check(
@@ -801,6 +823,138 @@ final class _InstallationRun {
     );
     await _machine.verify_provisioned(stage, restored);
     await _verify(stage);
+  }
+
+  /// Confirms no registration through the installed app's public native API.
+  ///
+  /// This check does not establish process availability. A pre-existing
+  /// registration blocks the fresh scenario so it can be preserved.
+  Future<void> _require_login_absent(FlowStage stage) async {
+    if (!await _login_absent(stage)) {
+      throw const FlowBlocked(
+        'The intended account already has a Rudra login registration.',
+      );
+    }
+    stage.check('Service Management reports no bundled registration.', true);
+  }
+
+  /// Reads the adapter's status field for [stage], independently of IPC.
+  Future<String> _login_status(FlowStage stage) async {
+    final result = await _expect(
+      stage,
+      const FlowInvocation(_installed, ['_host-login', 'status']),
+      RudraExitCode.success,
+      'The installed app reports Service Management status.',
+    );
+    return result.stdout.toString().trim();
+  }
+
+  /// Recognizes both native absence statuses after bundle verification.
+  Future<bool> _login_absent(FlowStage stage) async {
+    final status = await _login_status(stage);
+    return status == 'not_registered' || status == 'not_found';
+  }
+
+  /// Exercises the signed product on the newly provisioned acceptance user.
+  ///
+  /// The runner closes stdin, which declines the optional login prompt.
+  /// Restore the initial inactive, unregistered state even if a check fails.
+  Future<void> _managed_lifecycle(FlowStage stage) async {
+    await _require_login_absent(stage);
+    stage.check(
+      'There is no endpoint before managed startup.',
+      _machine.resource(_endpoint) == null,
+    );
+    Future<ProcessResult> command(
+      List<String> arguments,
+      String description, {
+      RudraExitCode expected = RudraExitCode.success,
+    }) => _expect(
+      stage,
+      FlowInvocation(_installed, ['host', ...arguments]),
+      expected,
+      description,
+    );
+
+    var started = false;
+    var login_attempted = false;
+    try {
+      started = true;
+      final start = await command([
+        'start',
+      ], 'Explicit managed startup succeeded.');
+      stage.check(
+        'Startup offered optional automatic login.',
+        start.stdout.toString().contains('Start Rudra automatically'),
+      );
+      await _require_login_absent(stage);
+      await command(['start'], 'Repeated startup reused the existing host.');
+      await _expect(
+        stage,
+        _client_command(),
+        RudraExitCode.success,
+        'The managed host answers authenticated requests.',
+      );
+
+      login_attempted = true;
+      await command([
+        'login',
+        'enable',
+      ], 'Login enable succeeded while the host was active.');
+      final status = await _login_status(stage);
+      if (status == 'requires_approval') {
+        throw const FlowBlocked(
+          'macOS requires System Settings approval for the test registration.',
+        );
+      }
+      stage.check(
+        'Service Management reports eligible registration.',
+        status == 'enabled',
+      );
+      await command(['login', 'enable'], 'Repeated login enable succeeded.');
+      final refused = await command(
+        ['login', 'disable'],
+        'Login disable refused to change the active host registration.',
+        expected: RudraExitCode.software_error,
+      );
+      stage.check(
+        'Login disable instructs the user to stop the host.',
+        refused.stderr.toString().contains('Stop it before disabling'),
+      );
+      await _expect(
+        stage,
+        _client_command(),
+        RudraExitCode.success,
+        'The host still answers after both login operations.',
+      );
+
+      await command(['stop'], 'Explicit managed shutdown succeeded.');
+      await command(['stop'], 'Repeated managed shutdown succeeded.');
+      started = false;
+      stage.check(
+        'Explicit stop preserved login eligibility.',
+        await _login_status(stage) == 'enabled',
+      );
+      await _expect(
+        stage,
+        _client_command(),
+        _unavailable,
+        'The host remains unavailable after stopping with login enabled.',
+      );
+      await command([
+        'login',
+        'disable',
+      ], 'Login disable succeeded after shutdown.');
+      await command(['login', 'disable'], 'Repeated login disable succeeded.');
+      await _require_login_absent(stage);
+      login_attempted = false;
+    } finally {
+      if (started)
+        await command(['stop'], 'Cleanup confirmed managed shutdown.');
+      if (login_attempted) {
+        await command(['login', 'disable'], 'Cleanup restored login absence.');
+      }
+    }
   }
 
   /// Records final verification and compares the artifact fingerprints.

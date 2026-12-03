@@ -1,4 +1,4 @@
-/// Runs Rudra's explicit background host lifecycle for the current user.
+/// Manages Rudra's background host and automatic login for the current user.
 ///
 /// Installation remains a separate operation. Implementations may offer
 /// provisioning during startup and must confirm authenticated readiness.
@@ -18,4 +18,16 @@ abstract interface class HostServiceManager {
   /// An inactive host satisfies the request. An independently started
   /// foreground host or an unconfirmed shutdown causes failure.
   Future<void> stop();
+
+  /// Sets automatic startup at login for a compatible installed host.
+  ///
+  /// [enabled] requests registration when true and unregistration when false.
+  /// [report] presents the resulting login configuration or required approval.
+  /// Login configuration does not establish runtime readiness. Disabling an
+  /// existing registration must refuse if unregistration could stop an active
+  /// host.
+  Future<void> set_login_enabled({
+    required bool enabled,
+    required void Function(String message) report,
+  });
 }

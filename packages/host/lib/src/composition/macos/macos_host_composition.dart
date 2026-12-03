@@ -6,7 +6,7 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 import '../../identity/macos/macos_identity.dart';
 import '../../lifecycle/macos/macos_host_shutdown.dart';
-import '../../lifecycle/macos/managed_host_messaging.dart';
+import '../../lifecycle/managed_host_messaging.dart';
 import '../../ownership/macos/macos_coordinated_host_ownership_provider.dart';
 import '../../storage/macos/macos_host_storage.dart';
 import '../host_composition.dart';

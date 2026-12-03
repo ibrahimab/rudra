@@ -8,15 +8,27 @@ import 'login/macos_login_integration.dart';
 /// Coordinates Rudra installation, optional login startup and explicit runtime.
 final class MacOsHostServiceManager implements HostServiceManager {
   /// Configures the application lifecycle with inactive native capabilities.
+  ///
+  /// [operations], [machine] and [inactive_host] retain per-user service
+  /// serialization, installer exclusion and exclusive execution respectively.
+  /// [inspect_installation], [provision] and [is_coordinated] integrate
+  /// installation planning and consent. [require_login_bundle] validates
+  /// the installed app used for Service Management even if other resources
+  /// need repair. [inspect_login], [register_login], [unregister_login] and
+  /// [legacy_agent] supply native login operations. [is_owned],
+  /// [wait_until_ready], [launch] and [shutdown] supply runtime operations.
   const MacOsHostServiceManager({
     required this.operations,
     required this.machine,
+    required this.inactive_host,
     required this.inspect_installation,
     required this.provision,
+    required this.require_login_bundle,
     required this.is_owned,
     required this.wait_until_ready,
     required this.inspect_login,
     required this.register_login,
+    required this.unregister_login,
     required this.legacy_agent,
     required this.launch,
     required this.shutdown,
@@ -29,11 +41,17 @@ final class MacOsHostServiceManager implements HostServiceManager {
   /// Excludes installer mutations while startup or shutdown is in progress.
   final ServiceOperationLifetime machine;
 
+  /// Reserves exclusive execution while unregistration can terminate an agent.
+  final ServiceOperationLifetime inactive_host;
+
   /// Inspects the required resources, including the bundled app.
   final Future<HostInstallPlan> Function() inspect_installation;
 
   /// Provisions the missing resources after explicit consent.
   final Future<void> Function() provision;
+
+  /// Validates the installed application used to confirm unregistration.
+  final Future<void> Function() require_login_bundle;
 
   /// Observes the host execution lease.
   final Future<bool> Function() is_owned;
@@ -46,6 +64,9 @@ final class MacOsHostServiceManager implements HostServiceManager {
 
   /// Registers the bundled login agent after explicit consent.
   final Future<MacOsLoginStatus> Function() register_login;
+
+  /// Unregisters the bundled agent and reads the resulting status.
+  final Future<MacOsLoginStatus> Function() unregister_login;
 
   /// Finds a legacy definition that requires explicit retirement.
   final Future<String?> Function() legacy_agent;
@@ -86,13 +107,7 @@ final class MacOsHostServiceManager implements HostServiceManager {
     }
 
     return machine.run(() async {
-      final installed = await inspect_installation();
-      _require_safe(installed);
-      if (!installed.is_satisfied) {
-        throw StateError(
-          'Required Rudra host installation resources are missing.',
-        );
-      }
+      await _require_installed();
       if (!await _existing_host()) {
         await _offer_login(confirm, report);
         // Registration may have begun launching the agent. The execution
@@ -123,44 +138,111 @@ final class MacOsHostServiceManager implements HostServiceManager {
     Future<bool> Function(String) confirm,
     void Function(String) report,
   ) async {
-    final MacOsLoginStatus status;
+    final bool may_launch;
     try {
-      final legacy = await legacy_agent();
-      if (legacy != null) {
-        report(
-          'Legacy Rudra login definition at $legacy requires explicit '
-          'retirement before login startup can be configured.',
-        );
-        return;
-      }
-      status = await inspect_login();
+      may_launch = await _enable_login(confirm: confirm, report: report);
     } catch (error) {
-      report('Rudra login authorization could not be inspected. $error');
+      report('Rudra login startup could not be configured. $error');
       return;
+    }
+    if (may_launch) {
+      // Registration gives the agent a chance to claim ownership first.
+      // The execution lease still arbitrates a late launch.
+      await wait_until_ready(_registration_grace);
+    }
+  }
+
+  @override
+  Future<void> set_login_enabled({
+    required bool enabled,
+    required void Function(String message) report,
+  }) => operations.run(
+    () => machine.run(() async {
+      if (enabled) {
+        await _require_installed();
+        await _enable_login(report: report);
+      } else {
+        await _disable_login(report);
+      }
+    }),
+  );
+
+  /// Applies the shared registration policy after installation validation.
+  ///
+  /// [confirm] is supplied only when startup offers optional registration.
+  /// [report] receives the public status. Returns true when this request
+  /// registered an eligible agent that might now start.
+  Future<bool> _enable_login({
+    Future<bool> Function(String prompt)? confirm,
+    required void Function(String message) report,
+  }) async {
+    final legacy = await legacy_agent();
+    if (legacy != null) {
+      throw StateError(
+        'Legacy Rudra login definition at $legacy requires explicit '
+        'retirement before login startup can be configured.',
+      );
+    }
+
+    var status = await inspect_login();
+    final needs_registration = _is_unregistered(status);
+    if (needs_registration) {
+      if (confirm != null &&
+          !await confirm('Start Rudra automatically when you log in?')) {
+        return false;
+      }
+      status = await register_login();
     }
     switch (status) {
       case MacOsLoginStatus.enabled:
         report('macOS reports Rudra is eligible to start at login.');
+        return needs_registration;
       case MacOsLoginStatus.requires_approval:
         report('Rudra login startup requires approval in System Settings.');
+        return false;
       case MacOsLoginStatus.not_registered:
       case MacOsLoginStatus.not_found:
-        if (!await confirm('Start Rudra automatically when you log in?'))
-          return;
-        final MacOsLoginStatus registered;
-        try {
-          registered = await register_login();
-        } catch (error) {
-          report('Rudra login startup could not be configured. $error');
-          return;
-        }
-        if (registered == MacOsLoginStatus.enabled) {
-          // Give the agent started by registration the first chance to
-          // claim ownership. Manual startup remains possible after bootout.
-          await wait_until_ready(_registration_grace);
-        } else {
-          report('macOS has not authorized Rudra login startup.');
-        }
+        throw StateError('macOS did not confirm Rudra login registration.');
+    }
+  }
+
+  /// Confirms absence of the bundled registration and reports it via [report].
+  ///
+  /// Holds the same per-user lock as a running host across unregistration.
+  /// A point-in-time inactivity observation would allow a login launch to
+  /// acquire ownership between the check and the native operation.
+  Future<void> _disable_login(void Function(String) report) async {
+    await require_login_bundle();
+    if (!_is_unregistered(await inspect_login())) {
+      final MacOsLoginStatus status;
+      try {
+        status = await inactive_host.run(unregister_login);
+      } on HostAlreadyOwnedException {
+        throw StateError(
+          'Rudra Host is running. Stop it before disabling automatic login.',
+        );
+      }
+      if (!_is_unregistered(status)) {
+        throw StateError('macOS still reports a Rudra login registration.');
+      }
+    }
+    report('macOS reports the bundled Rudra login agent is unregistered.');
+  }
+
+  /// Treats absence statuses as no registration after bundle validation.
+  bool _is_unregistered(MacOsLoginStatus status) =>
+      status == MacOsLoginStatus.not_registered ||
+      status == MacOsLoginStatus.not_found;
+
+  /// Requires compatible installed resources without offering provisioning.
+  Future<void> _require_installed() async {
+    final installed = await inspect_installation();
+    _require_safe(installed);
+    if (!installed.is_satisfied) {
+      throw FileSystemException(
+        'Required Rudra host installation resources are missing. '
+        'Run host install or host start first.',
+      );
     }
   }
 

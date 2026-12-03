@@ -157,6 +157,122 @@ void main() {
     await expectLater(fixture.host.stop(), throwsStateError);
     expect(fixture.calls, ['owner', 'shutdown', 'owner']);
   });
+
+  test(
+    'explicit enable requires installed resources without provisioning',
+    () async {
+      for (final disposition in [
+        HostInstallDisposition.change_required,
+        HostInstallDisposition.blocked,
+      ]) {
+        final current = _HostFixture()..installation = disposition;
+        await expectLater(
+          current.configure_login(true),
+          throwsA(isA<FileSystemException>()),
+        );
+        expect(current.calls, ['installation']);
+      }
+    },
+  );
+
+  test('enable is repeatable and leaves a running host in place', () async {
+    fixture.owned = true;
+    await fixture.configure_login(true);
+    await fixture.configure_login(true);
+
+    expect(fixture.owned, isTrue);
+    expect(fixture.calls, [
+      'installation',
+      'legacy',
+      'login status',
+      'register',
+      'installation',
+      'legacy',
+      'login status',
+    ]);
+    expect(
+      fixture.reports,
+      everyElement(contains('eligible to start at login')),
+    );
+  });
+
+  test(
+    'enable reports approval and leaves macOS restrictions in place',
+    () async {
+      fixture.registration_status = MacOsLoginStatus.requires_approval;
+      await fixture.configure_login(true);
+      await fixture.configure_login(true);
+
+      expect(fixture.calls.where((entry) => entry == 'register'), hasLength(1));
+      expect(
+        fixture.reports,
+        everyElement(contains('approval in System Settings')),
+      );
+    },
+  );
+
+  test('explicit enable leaves a legacy definition in place', () async {
+    fixture.legacy = '/fixture/LaunchAgents/legacy.plist';
+    await expectLater(fixture.configure_login(true), throwsStateError);
+    expect(fixture.calls, ['installation', 'legacy']);
+  });
+
+  test(
+    'disable reserves execution, confirms absence and is repeatable',
+    () async {
+      fixture.login = MacOsLoginStatus.enabled;
+      await fixture.configure_login(false);
+      fixture.owned = true;
+      await fixture.configure_login(false);
+
+      expect(fixture.calls, [
+        'validate bundle',
+        'login status',
+        'reserve execution',
+        'unregister',
+        'release execution',
+        'validate bundle',
+        'login status',
+      ]);
+      expect(fixture.owned, isTrue);
+      expect(fixture.reports, everyElement(contains('unregistered')));
+    },
+  );
+
+  test('disable refuses a running host without requesting shutdown', () async {
+    fixture.login = MacOsLoginStatus.enabled;
+    fixture.owned = true;
+
+    await expectLater(
+      fixture.configure_login(false),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains('Stop it before disabling'),
+        ),
+      ),
+    );
+    expect(fixture.login, MacOsLoginStatus.enabled);
+    expect(fixture.calls, [
+      'validate bundle',
+      'login status',
+      'reserve execution',
+    ]);
+    expect(fixture.reports, isEmpty);
+  });
+
+  test(
+    'disable fails if Service Management still reports registration',
+    () async {
+      fixture.login = MacOsLoginStatus.requires_approval;
+      fixture.unregistration_status = fixture.login;
+
+      await expectLater(fixture.configure_login(false), throwsStateError);
+      expect(fixture.calls.last, 'release execution');
+      expect(fixture.reports, isEmpty);
+    },
+  );
 }
 
 final class _HostFixture {
@@ -176,6 +292,9 @@ final class _HostFixture {
   String? legacy;
   var installation = HostInstallDisposition.satisfied;
   var login = MacOsLoginStatus.not_found;
+  var registration_status = MacOsLoginStatus.enabled;
+  var unregistration_status = MacOsLoginStatus.not_registered;
+  bool execution_reserved = false;
 
   late final host = MacOsHostServiceManager(
     operations: ServiceOperationLifetime([
@@ -186,6 +305,17 @@ final class _HostFixture {
       },
     ]),
     machine: ServiceOperationLifetime([]),
+    inactive_host: ServiceOperationLifetime([
+      () async {
+        calls.add('reserve execution');
+        if (owned) throw const HostAlreadyOwnedException(os_user_id: 'fixture');
+        execution_reserved = true;
+        return _Lease(() {
+          execution_reserved = false;
+          calls.add('release execution');
+        });
+      },
+    ]),
     inspect_installation: () async {
       calls.add('installation');
       return HostInstallPlan(
@@ -205,6 +335,7 @@ final class _HostFixture {
       calls.add('provision');
       installation = HostInstallDisposition.satisfied;
     },
+    require_login_bundle: () async => calls.add('validate bundle'),
     is_owned: () async {
       calls.add('owner');
       return owned;
@@ -225,7 +356,12 @@ final class _HostFixture {
         owned = true;
         ready = true;
       }
-      return MacOsLoginStatus.enabled;
+      return login = registration_status;
+    },
+    unregister_login: () async {
+      calls.add('unregister');
+      expect(execution_reserved, isTrue);
+      return login = unregistration_status;
     },
     legacy_agent: () async {
       calls.add('legacy');
@@ -242,6 +378,9 @@ final class _HostFixture {
     },
     is_coordinated: () async => true,
   );
+
+  Future<void> configure_login(bool enabled) =>
+      host.set_login_enabled(enabled: enabled, report: reports.add);
 
   Future<bool> start() => host.start(
     report: reports.add,

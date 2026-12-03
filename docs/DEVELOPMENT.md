@@ -324,6 +324,10 @@ developer explicitly supplies both `--bundle` and `--retain-in`.
   intended user. It exercises provisioning, idempotency, relocated
   execution, authenticated communication, install and uninstall
   contention, graceful shutdown, guarded removal, and reinstallation.
+  It also exercises managed startup and explicit login changes on the
+  run-created private runtime. Use a disposable account in an ordinary
+  graphical login session, with both its Rudra runtime and login
+  registration initially absent.
   If runtime creation or ownership provenance is unconfirmed, acceptance
   stays blocked or incomplete. Compatible shared resources can be retained.
 - **`existing-installation`** requires a satisfied production installation
@@ -394,7 +398,8 @@ sudo -v
    the intended identity, confirms authenticated readiness, and uses
    `lsof` to confirm that it mapped the installed SQLite dylib.
 7. **Contention** checks exit 75 for operations covered by the selected
-   scenario, then verifies that the original child still answers.
+   scenario, checks that managed shutdown refuses foreground execution,
+   then verifies that the original child still answers.
 8. **Shutdown** signals the owned child and checks its exit, endpoint
    disposal and release of both native locks.
 9. **Removal** exercises guarded removal and reinstallation only in
@@ -402,6 +407,12 @@ sudo -v
    SHM files must survive.
 10. **Repeatability** verifies the final installation and source hashes,
     including preservation of existing resources in regression.
+11. **Managed lifecycle** runs only in fresh acceptance. It checks startup
+    with the optional registration declined through closed stdin, repeated
+    start and stop, explicit enable and repeated enable, refusal to disable
+    while the host is active, and explicit disable and repeated disable
+    after shutdown. It captures Service Management status and independently
+    checks authenticated client availability.
 
 Reports appear at `build/flows/macos-host-installation-*/report.json`.
 A completed scenario exits 0. Runner or product failures exit 70.
@@ -426,13 +437,83 @@ the production paths on macOS. Ordinary verification has no
 administrator dependency. Real multi-user acceptance is tracked
 separately.
 
+#### Manual Epic 7 acceptance
+
+Run the cases below in a disposable macOS VM or on a designated test
+Mac with fresh local accounts. Save the OS build from `sw_vers`, the
+flow JSON report, the signed bundle fingerprints, command exit statuses,
+the public Service Management status, and authenticated client results.
+Repeat the production cases on each supported macOS generation and
+hardware architecture available for release testing. Preserve existing
+accounts, app bundles, shared storage, and workflow data.
+
+Use the retained signed AOT artifact from the native flow. In the
+disposable account's graphical session set:
+
+```bash
+RUDRA='/Library/Application Support/Rudra.app/Contents/MacOS/rudra'
+APP='/Library/Application Support/Rudra.app'
+PLIST="$APP/Contents/Library/LaunchAgents/nl.ingeniousdev.rudra.host.login.plist"
+LABEL='nl.ingeniousdev.rudra.host.login'
+GUI="gui/$(id -u)"
+PROBE="$(mktemp -d)"
+```
+
+Run `"$RUDRA" ls "$PROBE"` to check authenticated availability. With no
+listener it returns 69. Use `"$RUDRA" _host-login status` in the fixture
+to record the adapter's public Service Management observation. The
+reported fields describe separate native and runtime conditions.
+
+| Case | Procedure and expected result |
+| --- | --- |
+| Missing application and declined provisioning | Before the fresh run, invoke `host start` from the retained bundle and answer **n** to provisioning. Expect exit 69, no installed app, and no new private runtime or socket. `host login enable` from the retained bundle requires an installed app and must fail without provisioning. Then authorize the fresh flow from the fixture terminal with `sudo -v`. |
+| Incompatible or partial bundle | With no host and using a VM snapshot of a disposable installation, move the installed login plist outside the fixture app. From the retained AOT bundle run `host verify --user "$(id -un)"`, `host start`, and `host login enable`. Each must fail without starting, registering, or replacing the damaged bundle. Restore the snapshot. Use a second valid signed AOT artifact with different contents for `host plan --user "$(id -un)" --bundle /absolute/path/to/other/Rudra.app`. Expect a blocked executable step and identical installed bytes. |
+| Explorer delegation | Stop the fixture host and run `"$RUDRA" explore` in `"$PROBE"`. Confirm startup, decline automatic login if asked, and check that Explorer exits and the client probe succeeds. With the host stopped again, decline the Explorer prompt and confirm the client probe still returns 69. |
+| Competing starts, external termination and stale socket | With login registration absent, issue two `"$RUDRA" host start </dev/null` commands concurrently. One host must own the lock and answer the client. A competing invocation may report operation contention or reuse authenticated readiness. Find the fixture's listener PID with `lsof -t -a -U "$(/usr/bin/printf '/Library/Application Support/Rudra/runtime/%s/rudra.sock' "$(id -u)")"` and verify the PID belongs to this fixture. Send it SIGKILL and check that the client fails and the socket remains. Explicit start must validate and replace the stale socket and recover the same workflow state. |
+| Unresponsive or foreground host | Stop the managed fixture host and start `"$RUDRA" host start --foreground` in another terminal. Use the PID printed at readiness. Confirm `host stop` refuses and the client still answers. Send SIGSTOP to that PID and confirm managed start reports ownership without readiness and launches no competitor. Send SIGCONT, verify authenticated service resumes, then terminate from the foreground terminal. |
+| Explicit login registration from idle | With the host stopped and automatic login absent, run `"$RUDRA" host login enable` twice. Expect `enabled` or an explicit approval message and `requires_approval`. Approve a pending request through System Settings. Registration can launch immediately. Observe the client separately and confirm at most one owner. If registration did not activate a listener, explicit start must still work. |
+| System Settings | With an eligible registered fixture, switch Rudra off in **General → Login Items & Extensions**, record `requires_approval` and independently observe runtime. Run `host login enable` again and expect the approval message without a policy change. Switch it back on and expect `enabled`. Check authenticated availability separately in both states. |
+| Native unload, bootout and override | With the test agent active, run `launchctl unload "$PLIST"`. On a separate repetition with the fixture agent active again, run `launchctl bootout "$GUI/$LABEL"`. Record native command exit codes and independently check the client after each accepted change. On the fixture only, run `launchctl disable "$GUI/$LABEL"`. Repeating Rudra login enable must leave the external restriction in place even if Service Management reports `enabled`. Explicit managed startup remains available. Restore the fixture override with `launchctl enable "$GUI/$LABEL"`. If the OS rejects a native operation, record it as unexecuted and exercise it on an OS version that accepts it. |
+| External unregistration | Stop the fixture host and invoke `"$RUDRA" _host-login unregister` directly from its graphical session to apply the native change outside the public lifecycle command. Expect absence. Run `host login disable` and expect idempotent success, then verify the app and data still exist. |
+| Real login and no restart on stop | With the macOS restriction restored and automatic login `enabled`, run `host stop` and probe the client repeatedly for at least 15 seconds. Expect 69 throughout and unchanged login status. Log out of the graphical session and log back in. Before running any start command, wait for the client probe to succeed. Stop and disable, log out and back in again, and confirm the client stays unavailable. |
+
+#### Privileged and cross-user production acceptance
+
+1. Run the authorized fresh flow from the disposable non-root account.
+   Expect a complete report, an administrator-owned signed bundle, and
+   an intact installation after reinstallation. Repeat using
+   `existing-installation` with that exact retained source. Do not remove
+   an existing runtime to satisfy the fresh scenario.
+2. With no host running, provision two disposable local users by running
+   `sudo -- "$RUDRA" host install --user <username>` for each. Start new
+   login sessions so group membership is current. Keep a third account
+   unprovisioned. As that account, confirm the shared database is
+   unreadable, local client probing is unavailable, and foreground
+   startup fails.
+3. In both provisioned accounts run `host start </dev/null` and
+   `ls "$PROBE"` against an account-owned probe directory. Create one
+   workflow per account from distinct fixture directories with
+   `workflow start`. Read the IDs from the two Explorers. Each user
+   must see their own workflow. Both hosts must coexist and privileged
+   install and uninstall attempts must return 75 while either host
+   owns the machine coordination lease.
+4. Configure login only in the first user's graphical session and stop
+   both hosts. Keep that user logged in while an administrator runs
+   `sudo -- "$RUDRA" host uninstall --user <first-user>` from a
+   different account. Confirm that native unregistration succeeded for
+   the intended user, only that user's private runtime was removed,
+   and the shared app, database, recovery files, and second user's
+   runtime remain. Reinstall the first user's resources, start both
+   hosts and confirm that the original per-user workflow IDs are
+   restored. Stop the fixture workflows and both hosts after recording
+   the results.
+
 ### Running the macOS host
 
-The supported foreground invocation uses explicitly provisioned
-platform-defined resources.
+Managed and foreground invocations use the same provisioned resources.
 
 Use the [native acceptance flow](#native-acceptance-flows) to verify
-the compiled installer and foreground host on a macOS machine.
+the compiled installer and lifecycle on a macOS machine.
 
 For ordinary product operation, build with `./rudra build`. The
 compiled CLI exposes `host plan`, `host install`, `host verify`, and
@@ -453,8 +534,36 @@ umask 0007
 
 Production host execution rejects the root effective identity.
 
-Normal host startup does not install resources, grant group membership,
-configure services or establish missing installation coordination.
+Foreground startup uses the existing resources. Managed startup can
+ask to provision missing resources with administrator authorization and
+separately offer automatic login. Start waits for an authenticated state
+response. Explorer can delegate confirmed local listener absence to the
+same startup operation and then exits. SDK connections are passive.
+
+```bash
+./rudra host start
+./rudra host login enable
+./rudra host stop
+./rudra host login disable
+```
+
+The compiled CLI exposes the same commands. Initial installation leaves
+automatic login unconfigured and repeated installation preserves its setting.
+Login enable requires compatible installed resources.
+macOS can start the agent during registration. If approval is required,
+approve Rudra in System Settings under General → Login Items & Extensions.
+Service Management reports configuration and approval. Run a client request
+to confirm authenticated host availability. Login disable confirms
+unregistration and preserves installed resources. If it asks you to stop
+the host, run `host stop` and retry. Stop preserves configuration and
+leaves the host inactive until another explicit start or configured login.
+
+The SDK owns the portable `HostServiceManager` contract. The macOS host
+composition owns native identity, bundle resolution, administrator
+provisioning and private entrypoint dispatch. The Objective-C dependency
+and generated Service Management bindings belong to the host's macOS
+login adapter. Its dependency build hook skips non-Apple targets before
+compiler or SDK discovery.
 
 Start the host after explicit administrator provisioning. Production
 storage validation requires the dedicated local macOS group `rudra`
