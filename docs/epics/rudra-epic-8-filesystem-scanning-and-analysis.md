@@ -176,7 +176,7 @@ boundaries rather than an exhaustive file inventory.
     packages/sdk/lib/src/
       filesystem/
         application/
-        traversal/
+        filesystem_capabilities.dart
       scanning/
         application/
         lifecycle/
@@ -189,6 +189,10 @@ boundaries rather than an exhaustive file inventory.
         artifacts/
         reports/
         persistence/
+
+    packages/scope/
+    packages/tree_shaking/
+    packages/traversal/
 
     packages/targets/contracts/
     packages/targets/inspection/
@@ -211,8 +215,14 @@ boundaries rather than an exhaustive file inventory.
 Concrete directories and types SHALL be introduced only
 when required by an implementation slice.
 
-The SDK owns portable traversal policy and application
-behavior.
+The scope, tree-shaking and traversal packages independently
+own their respective filesystem capabilities.
+
+The SDK exposes these capabilities and owns their composition
+within application behavior.
+
+Scanning consumes these capabilities rather than implementing
+their internal algorithms.
 
 Target inspection adapters own native traversal mechanics.
 
@@ -240,7 +250,7 @@ verification.
 
 ### 8A — Scope-guided filesystem traversal
 
-**Status:** Pending
+**Status:** In progress — implementation pending verification
 
 Deliver scope resolution, portable traversal contracts, native macOS
 mechanics and incremental traversal as one cohesive implementation
@@ -275,14 +285,34 @@ selection interaction and intelligent plugins remain deferred.
 Use scanning terminology (visit, descend, ignore, inspect); pruning
 belongs to future cleanup functionality.
 
-The current native inspection implementation uses pathname
-metadata inspection and no-follow directory opening.
+The existing immediate filesystem inspection capability remains
+available through `TargetInspector`.
 
-These operations do not independently establish protection
-against intermediate pathname substitution.
+Scope-guided traversal uses a separate portable `TargetTraversal`
+capability.
 
-Investigate descriptor-relative traversal and verified
-directory identity before claiming recursive containment.
+The native macOS implementation establishes verified roots and
+performs descriptor-relative child inspection and directory
+acquisition.
+
+Native directory resources remain independently owned and
+explicitly disposed.
+
+Original selection declaration spellings are retained for native
+alias verification independently of effective scope reduction.
+
+The initial traversal implementation enforces the established
+filesystem boundary and configured directory resource limits.
+
+Resource exhaustion produces incomplete coverage rather than
+silently terminating traversal.
+
+Detected directory replacement, changed ancestry or ambiguous
+native path equivalence prevents continued traversal of the
+affected branch.
+
+Native containment verification is not atomic across the
+filesystem namespace.
 
 Native mechanics SHALL remain behind portable contracts.
 

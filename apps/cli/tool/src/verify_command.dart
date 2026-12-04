@@ -11,6 +11,10 @@ const Map<String, String> _package_aliases = {
   'sqlite': 'rudra_persistence_sqlite',
   'contracts': 'rudra_target_contracts',
   'macos': 'rudra_target_inspection',
+  'scope': 'rudra_scope',
+  'tree_shaking': 'rudra_tree_shaking',
+  'traversal': 'rudra_traversal',
+  'platform_macos': 'rudra_platform_macos',
 };
 
 /// Resolves a verification target to its workspace package name.

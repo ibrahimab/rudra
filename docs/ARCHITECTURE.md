@@ -178,6 +178,9 @@ The established package organization is:
 
       packages/
         sdk/
+        scope/
+        tree_shaking/
+        traversal/
         communication/
         host/
           lib/src/
@@ -454,6 +457,81 @@ commits within its own context. The SQLite adapter owns schema and transaction
 coordination.
 
 [ADR 0008](decisions/0008-machine-wide-persistence-and-transport-independent-connectivity.md) records the architecture. [Host provisioning and usage](DEVELOPMENT.md#running-the-macos-host) describes the native paths and operating requirements.
+
+### 4.7 rudra_scope
+
+Provides immutable filesystem selection contracts and
+selection composition.
+
+The scope package owns:
+
+- Requested filesystem scopes.
+- Explicit inclusion and exclusion declarations.
+- Selection composition.
+- Effective filesystem scope representation.
+- Distinction between entire-base and explicit empty selection.
+
+Scope composition performs no filesystem I/O.
+
+The package depends on portable target contracts for
+target-native lexical path semantics.
+
+### 4.8 rudra_tree_shaking
+
+Provides pure filesystem selection resolution.
+
+The tree-shaking package resolves inherited selection and
+reduces redundant declarations into an immutable sparse
+effective scope.
+
+It operates exclusively on declared filesystem paths and
+their lexical ancestry.
+
+It does not inspect filesystem entries or construct an
+inventory of actual filesystem contents.
+
+The package depends on scope and portable target contracts.
+
+### 4.9 rudra_traversal
+
+Provides incremental scope-guided filesystem traversal.
+
+The traversal package owns:
+
+- Depth-first traversal orchestration.
+- Effective selection evaluation.
+- Filesystem boundary policy.
+- Entry observation and descent policy.
+- Directory resource budgeting.
+- Cooperative cancellation.
+- Typed exclusions and coverage accounting.
+- Execution-local resource coordination and disposal.
+
+Traversal consumes an effective filesystem scope and a
+portable native traversal capability.
+
+It does not depend on tree-shaking implementation, scanning
+jobs, workflows, analytical operations or frontend state.
+
+Native filesystem access remains behind portable target
+contracts.
+
+### 4.10 Filesystem capability composition
+
+The SDK exposes filesystem scope composition, tree shaking
+and traversal through `FilesystemCapabilities`.
+
+The configured target supplies lexical path semantics and
+verified native traversal access.
+
+Consumers interact with these capabilities without constructing
+their intrinsic execution dependencies.
+
+Filesystem capability composition is intended for authoritative
+application execution.
+
+It does not establish an independent frontend filesystem
+execution path or replace the authenticated host connection.
 
 ## 5. CLI Architecture
 
@@ -1455,12 +1533,16 @@ start inspecting an unrelated target.
 Workflow-associated scanning must additionally respect the
 workflow's established scope.
 
-The SDK owns requested scope resolution, effective traversal scope
-and traversal policy. Scope resolution tree shakes selection
-declarations without filesystem I/O. Directory selections inherit
-to descendants unless explicitly excluded; re-including a descendant
-of an excluded directory does not include unrelated siblings.
+The SDK composes independently reusable filesystem scope,
+tree-shaking and traversal capabilities.
+
+Scope resolution tree shakes selection declarations without
+filesystem I/O. Directory selections inherit to descendants
+unless explicitly excluded; re-including a descendant of an
+excluded directory does not include unrelated siblings.
+
 An explicitly empty scope never falls back to the entire base.
+
 Native root establishment remains a separate safety responsibility.
 
 Standalone scanning does not require an active workflow.
@@ -1475,11 +1557,43 @@ Textual path-prefix checks are insufficient to enforce filesystem containment.
 
 The design must account for path normalization differences, symbolic links in intermediate components, mount points, and concurrent filesystem changes.
 
+The initial POSIX lexical path policy preserves exact component
+spelling and rejects relative paths, repeated separators and
+ambiguous traversal components.
+
+Lexical ancestry does not establish native filesystem identity.
+
+Native declaration spelling verification detects case-equivalent
+and Unicode-equivalent aliases where supported by the target.
+
+Detected ambiguity or unavailable required spelling evidence
+prevents further traversal of the affected branch.
+
 ### 13.2 Symbolic-link boundaries
 
 Recursive inspection must not automatically follow symbolic links.
 
 The presence of a symbolic link must not expand the cleanup scope.
+
+The macOS traversal adapter establishes a native base directory
+or regular-file root.
+
+Explicitly requested ancestor aliases may be resolved during
+root establishment. Final symbolic-link roots are rejected.
+
+Descendant directory acquisition and inspection use immediate
+descriptor-relative operations.
+
+Opened directory identities and established ancestor relationships
+are revalidated around native traversal operations.
+
+Detected replacement or containment uncertainty prevents further
+access through the affected relationship.
+
+Descriptor-relative traversal and repeated identity verification
+do not establish an atomic filesystem namespace snapshot.
+Concurrent namespace changes between verification operations
+remain possible.
 
 ### 13.3 Mounted filesystems
 

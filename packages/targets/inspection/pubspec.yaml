@@ -13,4 +13,9 @@ dependencies:
     path: ../../platform/macos
 dev_dependencies:
   test: ^1.33.0
-
+  rudra_scope:
+    path: ../../scope
+  rudra_tree_shaking:
+    path: ../../tree_shaking
+  rudra_traversal:
+    path: ../../traversal

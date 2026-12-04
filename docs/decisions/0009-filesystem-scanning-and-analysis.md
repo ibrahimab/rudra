@@ -89,18 +89,31 @@ selection declarations before recursive traversal begins.
 Traversal visits that scope incrementally. Inspection obtains
 filesystem facts independently of traversal orchestration.
 
-The scanner owns:
+The scanning application owns the coordination of filesystem
+scope resolution, traversal and analytical operations.
 
-- Scope resolution and traversal orchestration.
-- Traversal boundaries and policy evaluation.
-- Incremental observation production.
-- Traversal resource management.
-- Cancellation cooperation.
-- Coverage information.
-- Traversal-related exclusions and inspection issues.
+Filesystem scope composition, tree shaking and filesystem
+traversal SHALL be independently reusable capabilities.
 
-These responsibilities SHALL be composed through narrowly scoped
-contracts rather than combined into a monolithic implementation.
+Their implementation responsibilities belong to:
+
+- `rudra_scope`: filesystem selection composition and immutable
+  requested and effective scope contracts.
+- `rudra_tree_shaking`: pure resolution of selection inheritance
+  and elimination of redundant declarations.
+- `rudra_traversal`: incremental scope-guided filesystem traversal,
+  traversal policies, resource budgeting, cancellation cooperation,
+  exclusions and coverage accounting.
+
+These capabilities SHALL remain independent of scan jobs,
+workflow state, frontend state and analytical operations.
+
+The SDK exposes and composes these capabilities for authoritative
+application execution.
+
+Traversal consumes an effective scope without depending on
+the implementation of tree shaking.
+
 Native traversal mechanics and resource ownership SHALL remain
 behind portable target contracts; filesystem observation data
 SHALL NOT own native traversal resources.
