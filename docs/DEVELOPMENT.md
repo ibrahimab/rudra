@@ -133,15 +133,23 @@ Do not suppress analyzer warnings merely to make the verification pipeline green
 
 If suppression is necessary, document the reason and keep its scope minimal.
 
-### 3.5 Full verification
+### 3.5 Verification scope
 
-The authoritative repository verification command is:
+Individual implementation slices require targeted verification of
+added, modified and removed functionality, including affected
+consumers. Apply formatting and static analysis to the affected
+code and run the relevant automated tests. Broaden verification
+when shared contracts or other foundational changes warrant it.
+
+The authoritative full repository verification command is:
 
     ./rudra check
 
 It verifies dependency resolution, formatting, static analysis, and applicable workspace tests.
 
-A development block is not complete until this command passes.
+Full workspace verification is mandatory at epic closure and earlier
+when a foundational change warrants it. Document the verification
+scope and any unexecuted or failed checks.
 
 ### 3.5.1 Convenient verification
 
@@ -173,8 +181,9 @@ The root development launcher supports:
     ./rudra test
 
 Use the existing command's supported filters for focused testing.
-
-Run the complete verification pipeline before considering a block complete.
+Select tests based on the change and its affected consumers, in
+accordance with section 3.5. Run full verification at epic closure
+or when the change warrants it.
 
 ### 3.7 Production builds
 
@@ -1642,11 +1651,12 @@ Run:
 
 ### Step 7 — Verify
 
-Run:
+Run targeted verification covering the changed functionality and
+its affected consumers. Run `./rudra check` for epic closure or
+when a foundational change warrants full workspace verification.
 
-    ./rudra check
-
-All applicable checks must pass.
+All applicable checks must pass. Record the verification scope
+and any checks that could not be executed.
 
 ### Step 8 — Review
 
@@ -1678,8 +1688,9 @@ An implementation block is complete only when:
 - Relevant automated tests exist.
 - Negative and failure cases are covered.
 - Code is formatted.
-- Static analysis passes.
-- `./rudra check` passes.
+- Applicable static analysis passes.
+- Targeted verification passes for changed functionality and affected consumers.
+- Full workspace verification passes when required by section 3.5.
 - No unresolved safety regression remains.
 - Any necessary architectural documentation is updated.
 

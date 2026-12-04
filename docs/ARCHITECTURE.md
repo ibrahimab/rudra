@@ -1446,8 +1446,8 @@ Recovery must reconcile the persisted journal with current filesystem observatio
 
 A workflow has one immutable original root and target binding.
 
-A standalone scan has an independent immutable root and target
-binding.
+A standalone scan has an independent immutable base scope and target
+binding. The base may identify a directory or a regular file.
 
 A scan SHALL NOT silently change its established scope or
 start inspecting an unrelated target.
@@ -1455,7 +1455,13 @@ start inspecting an unrelated target.
 Workflow-associated scanning must additionally respect the
 workflow's established scope.
 
-The SDK owns traversal scope and traversal policy.
+The SDK owns requested scope resolution, effective traversal scope
+and traversal policy. Scope resolution tree shakes selection
+declarations without filesystem I/O. Directory selections inherit
+to descendants unless explicitly excluded; re-including a descendant
+of an excluded directory does not include unrelated siblings.
+An explicitly empty scope never falls back to the entire base.
+Native root establishment remains a separate safety responsibility.
 
 Standalone scanning does not require an active workflow.
 
@@ -1504,16 +1510,25 @@ Filesystem identity comparisons and cleanup authorization remain scoped to the s
 
 Scanning and analysis are distinct SDK application capabilities.
 
-Filesystem inspection obtains native filesystem facts.
+An immutable scan job describes the requested scope, traversal
+policy and analytical operations independently of its origin.
+Scope resolution precedes recursive traversal.
+
+Filesystem inspection obtains native filesystem facts independently
+of traversal orchestration. Native traversal resources are owned
+behind portable target contracts, not by filesystem observation data.
 
 Filesystem observations represent inspected entries and
 inspection issues.
 
-Recursive scanning produces observations within an explicitly
-established filesystem scope.
+Incremental traversal follows the effective scope, applying policies
+as it visits entries and ignoring excluded branches rather than
+scanning everything and filtering afterwards. Scope and traversal
+decisions are distinct from analytical observation filters.
 
 Analytical consumers interpret those observations and produce
-typed, immutable analytical artifacts.
+typed, immutable analytical artifacts. Intelligent analysis and
+plugin design are deferred to a future epic.
 
 An analysis report associates finalized artifacts with scan
 identity, traversal policy, observation interval and coverage

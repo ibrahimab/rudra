@@ -2,7 +2,7 @@
 
 **Status:** Planned
 **Created:** 3 December 2026
-**Updated:** 3 December 2026
+**Updated:** 4 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
 **Planning baseline:** `0acdf0a93482695f0a589ed523a71771b8a50ceb`
 **Predecessor:** [Epic 7 — Centralized Host and Frontend Synchronization](rudra-epic-7-centralized-host-and-frontend-synchronization.md)
@@ -13,9 +13,9 @@
 Deliver Rudra's first end-to-end filesystem scanning and
 analysis capability.
 
-The initial product operation identifies the ten largest
-regular files encountered recursively within a user-specified
-directory.
+The initial product operation identifies up to ten largest regular
+files in a user-specified filesystem scope. The standalone command
+accepts an absolute directory or regular-file path.
 
 The provisional CLI interface is:
 
@@ -78,13 +78,19 @@ Epic 8 implementation has begun.
 
 Establish the following application pipeline:
 
-    Target inspection
+    Immutable scan job specification
         |
-    Filesystem observation
+    Requested scope and selection declarations
         |
-    Recursive traversal
+    Scope resolution (tree shaking; no filesystem I/O)
         |
-    Analysis orchestration
+    Effective traversal scope
+        |
+    Incremental traversal <-> Target inspection
+        |                       (portable native resource contracts)
+    Filesystem observations
+        |
+    Analysis orchestration and consumer-specific filtering
         |
     Analytical consumers
         |
@@ -94,8 +100,13 @@ Establish the following application pipeline:
         |
     Connected frontend presentation
 
+Traversal policies are evaluated during traversal; inspection
+supplies the facts required for those decisions. Observation
+filtering is separate from directory descent.
+
 A scan supplies observations to explicitly composed analytical
-consumers.
+consumers. The job and scope do not depend on workflow or frontend
+selection state.
 
 The initial implementation provides one largest-files analyzer.
 
@@ -113,10 +124,12 @@ analytical reports.
 ### 4.1 Included
 
 - Independent scan identity and lifecycle.
-- Absolute directory root validation.
-- Incremental recursive traversal.
+- Immutable scan job specification and effective traversal scope.
+- Absolute directory and regular-file root validation.
+- Portable selection semantics and pure scope tree shaking.
+- Incremental scope-guided recursive traversal.
 - Native traversal boundary enforcement.
-- Symbolic-link exclusion.
+- Symbolic-link no-follow policy.
 - Root-filesystem boundary enforcement.
 - Typed traversal exclusions and inspection issues.
 - Complete and partial coverage representation.
@@ -142,6 +155,8 @@ analytical reports.
 - Multiple concurrent scans for one user.
 - Resumable traversal checkpoints.
 - Cross-filesystem traversal configuration.
+- Intelligent analysis, contextual enrichment and automated
+  candidate marking; their plugin design is deferred.
 - Dynamic analyzer plugin discovery.
 - General-purpose analysis middleware.
 - Duplicate-file detection.
@@ -223,24 +238,42 @@ Establish:
 Completion requires developer review and repository
 verification.
 
-### 8A — Recursive filesystem traversal
+### 8A — Scope-guided filesystem traversal
 
 **Status:** Pending
 
-Establish a portable recursive traversal capability using
-existing filesystem inspection and observation concepts.
+Deliver scope resolution, portable traversal contracts, native macOS
+mechanics and incremental traversal as one cohesive implementation
+slice, using existing filesystem inspection and observation concepts.
 
 Implementation responsibilities:
 
-- Verified root establishment.
-- Native traversal resource contracts where required.
-- Incremental depth-first traversal.
-- Symbolic-link exclusion.
+- Immutable requested and effective traversal scope contracts.
+- Selection inheritance, explicit exclusions and descendant
+  re-inclusion with partially selected ancestors.
+- Pure, deterministic, idempotent tree shaking of selection
+  declarations using target-native path semantics.
+- Explicit distinction between default full scope and an empty
+  explicit selection.
+- Verified base and selected-root establishment for directories
+  and regular files.
+- Portable native traversal resource contracts and ownership.
+- Descriptor-relative macOS traversal and inspection mechanics.
+- Incremental depth-first traversal with composed policies.
+- Ignoring excluded entries without inspecting or enumerating
+  them, except verified ancestor access to a re-included descendant.
+- Symbolic-link no-follow policy; links may be observed as entries.
 - Root-filesystem boundary enforcement.
 - Directory resource budgeting.
-- Cancellation cooperation.
+- Cancellation cooperation and confirmed resource disposal.
 - Typed inspection issues and policy exclusions.
-- Coverage representation.
+- Coverage representation relative to the effective scope.
+
+Keep the scan job lifecycle, analyzers, persistence, messaging and
+CLI integration in their existing subsequent epic slices. Workflow
+selection interaction and intelligent plugins remain deferred.
+Use scanning terminology (visit, descend, ignore, inspect); pruning
+belongs to future cleanup functionality.
 
 The current native inspection implementation uses pathname
 metadata inspection and no-follow directory opening.
@@ -255,9 +288,14 @@ Native mechanics SHALL remain behind portable contracts.
 
 Verification:
 
+- Pure scope resolution, selection inheritance, explicit exclusions,
+  re-inclusion, redundant declarations and explicit empty scope.
+- Determinism, idempotence and target-native path ancestry.
+- Ignored branches are not inspected or recursively enumerated;
+  newly discovered siblings outside a re-inclusion remain ignored.
 - Empty and nested directory trees.
 - Wide and deeply nested directory trees.
-- Regular and non-regular filesystem entries.
+- Single regular-file roots and non-regular filesystem entries.
 - Symbolic-link cycles.
 - Symbolic-link root rejection.
 - Root ancestor resolution.
@@ -442,7 +480,7 @@ components.
 
 Implement:
 
-- Absolute directory argument handling.
+- Absolute directory or regular-file argument handling.
 - Connected scan admission.
 - Scan identifier presentation.
 - Reactive progress presentation.
@@ -612,7 +650,10 @@ procedure.
 8. Explain non-obvious implementation logic through
    purposeful comments.
 9. Keep tests feature-owned.
-10. Run repository verification.
+10. Run targeted verification of added, modified and removed
+    functionality and affected consumers. Reserve full workspace
+    verification for epic closure or foundational changes that
+    warrant it.
 11. Review, commit and push.
 12. Inspect the resulting repository state before beginning
     the next slice.
@@ -629,8 +670,9 @@ established in `docs/DEVELOPMENT.md`.
 The following decisions remain scoped to their respective
 implementation slices:
 
-- 8A: Portable native traversal resource contracts,
-  descriptor-relative mechanics, root resolution and
+- 8A: Concrete scope representation and composition contracts,
+  target-native path semantics, portable native traversal resource
+  contracts, descriptor-relative mechanics, root resolution and
   exact containment guarantees.
 - 8A: Directory resource limits and exhaustion behavior.
 - 8B: Analyzer interfaces and typed artifact composition.
@@ -650,7 +692,9 @@ reverse ADR 0009's architectural decisions.
 Epic 8 is complete when:
 
 - The standalone scan command executes through the
-  connected SDK and authoritative host.
+  connected SDK and authoritative host for directories and files.
+- Scope resolution tree shakes selection declarations without
+  filesystem I/O and traversal ignores out-of-scope branches.
 - Recursive traversal obeys documented boundary policies.
 - The ten largest observed regular files are correctly
   ranked by logical size.

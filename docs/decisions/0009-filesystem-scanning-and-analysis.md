@@ -21,17 +21,18 @@ scanning and analysis without coupling traversal to individual
 analytical requirements, workflow lifecycles or frontend
 presentation.
 
-The initial analytical capability identifies the ten largest regular
-files within a user-specified directory.
+The initial analytical capability identifies up to ten largest
+regular files within a user-specified filesystem scope. A standalone
+scan accepts an absolute directory or regular-file path.
 
 Future analytical capabilities should be able to consume the same
 filesystem observations without requiring repeated traversal.
 
 ## 2. Decision
 
-Filesystem inspection, observation, scanning, analysis, analytical
-artifacts, reporting and frontend presentation SHALL remain
-distinct responsibilities.
+Scope resolution, filesystem traversal, inspection, observation,
+scan execution, analysis, analytical artifacts, reporting and
+frontend presentation SHALL remain distinct responsibilities.
 
 Scanning and analysis are read-only application capabilities.
 
@@ -78,21 +79,36 @@ being retained after consumption.
 
 ### 3.3 Filesystem scanning
 
-A scan traverses an explicitly selected filesystem scope under
-an immutable traversal policy.
+A scan executes an immutable job specification describing the
+requested scope, traversal policies and analytical operations.
+The specification is independent of the frontend or workflow
+that supplied it and of mutable execution resources.
+
+Scope resolution derives an effective traversal scope from
+selection declarations before recursive traversal begins.
+Traversal visits that scope incrementally. Inspection obtains
+filesystem facts independently of traversal orchestration.
 
 The scanner owns:
 
-- Recursive traversal.
-- Traversal boundaries.
+- Scope resolution and traversal orchestration.
+- Traversal boundaries and policy evaluation.
 - Incremental observation production.
 - Traversal resource management.
 - Cancellation cooperation.
 - Coverage information.
 - Traversal-related exclusions and inspection issues.
 
+These responsibilities SHALL be composed through narrowly scoped
+contracts rather than combined into a monolithic implementation.
+Native traversal mechanics and resource ownership SHALL remain
+behind portable target contracts; filesystem observation data
+SHALL NOT own native traversal resources.
+
 The scanner SHALL NOT contain analyzer-specific ranking,
-classification or recommendation logic.
+classification or recommendation logic. Analytical filtering
+of observations is distinct from deciding whether to descend
+into a directory.
 
 ### 3.4 Filesystem analysis
 
@@ -157,8 +173,9 @@ A scan is bound to:
 - A unique scan identifier.
 - A trusted operating-system user.
 - An authoritative target identifier.
-- An immutable requested root.
-- A verified root filesystem identity.
+- An immutable requested base scope and selection declarations.
+- An immutable effective traversal scope.
+- A verified base filesystem identity.
 - An immutable traversal policy.
 - Its requested analytical operations.
 
@@ -220,8 +237,8 @@ Reconnection SHALL NOT implicitly repeat scan admission.
 
 ### 5.2 Concurrency
 
-The initial implementation permits at most one active recursive
-scan per operating-system user.
+The initial implementation permits at most one active scan per
+operating-system user, including single-file scans.
 
 Competing scan admission SHALL be rejected through a typed
 application outcome.
@@ -268,14 +285,56 @@ Interrupted scans SHALL NOT automatically resume or restart.
 
 Resumable traversal is deferred.
 
-## 6. Traversal Policies
+## 6. Traversal Scope and Policies
 
-### 6.1 Incremental traversal
+### 6.1 Scope resolution and incremental traversal
 
-The initial scanner SHALL use incremental depth-first traversal.
+The requested scope consists of a base path and selection intent.
+A standalone scan without selection declarations includes the
+entire base scope. An explicitly empty selection SHALL NOT be
+interpreted as a request to scan the entire base scope.
 
-Traversal SHALL NOT require collecting the complete filesystem
-tree before analysis begins.
+Selecting a directory recursively includes its descendants unless
+an explicit exclusion applies. Selecting a regular file includes
+that entry only. Unspecified descendants inherit the applicable
+ancestor selection. Branches outside the effective selection
+remain untouched.
+
+Selecting a descendant of an excluded directory re-includes only
+that descendant's scope. Its ancestors become partially selected
+without implicitly including unrelated siblings or newly discovered
+entries outside the selected descendant. For example, excluding
+`/workspace/projects` and then selecting
+`/workspace/projects/frontend/app` includes only the latter branch
+within `projects`.
+
+Scope resolution SHALL tree shake redundant selection declarations
+into an immutable, sparse effective traversal scope. This operation
+is pure, deterministic, idempotent and semantics-preserving. It
+operates on target-native path ancestry, not on a materialized
+filesystem tree, and SHALL NOT perform filesystem I/O.
+
+For example, selecting `/workspace/projects` and its `frontend`
+and `backend` descendants, and `/workspace/downloads`, while
+excluding `/workspace/projects/node_modules` and
+`/workspace/downloads/personal`, reduces to the two parent
+inclusions and the two explicit exclusions.
+
+The initial scanner SHALL use incremental depth-first traversal
+guided by the effective scope. It SHALL NOT recursively enumerate
+the entire base and discard unwanted observations afterwards.
+Known selected roots may be established safely without enumerating
+unrelated siblings. An ignored entry SHALL NOT be inspected,
+opened for enumeration or recursively visited merely to discard it.
+An ancestor needed to reach a re-included descendant may be opened
+and verified for that purpose without enumerating its siblings.
+
+Scope and traversal rules SHALL be evaluated before descent and
+before unnecessary inspection wherever possible. Rules requiring
+metadata are evaluated after obtaining the required facts.
+Observation filtering does not determine directory descent.
+Mandatory native safety checks cannot be bypassed by policy
+composition.
 
 Traversal resource usage SHALL be bounded by explicit resource
 management policies.
@@ -286,19 +345,29 @@ must cooperate without unbounded buffering.
 Resource-budget exhaustion SHALL be reported explicitly and
 must not silently omit intended scan coverage.
 
+Scanning terminology is visit, descend, ignore and inspect.
+Tree shaking removes redundant declarations, not filesystem
+entries. Pruning as a cleanup decision belongs to a future epic.
+
 ### 6.2 Root establishment
 
-The host SHALL validate the requested root using target-native
-path semantics.
+The host SHALL validate the requested base and selected roots using
+target-native path semantics.
 
-The initial scan operation requires an absolute directory path.
+The initial standalone scan accepts an absolute directory or
+regular-file path. A directory is traversed recursively within
+its effective scope; a regular file is inspected directly and
+produces at most one largest-file candidate.
 
-A symbolic link supplied as the final root entry SHALL be
-rejected.
+A symbolic link supplied as the final standalone base entry SHALL
+be rejected. Selected descendant links may be observed without
+following their destinations.
 
 Root establishment must explicitly account for symbolic links
 within ancestor components, path normalization and concurrent
-filesystem changes.
+filesystem changes. Selected descendants must be established
+safely relative to the verified base without following discovered
+symbolic links or crossing the established filesystem boundary.
 
 The requested path and established traversal root SHALL remain
 distinguishable where native resolution requires it.
@@ -310,8 +379,9 @@ Textual path-prefix checks alone do not establish containment.
 Recursive traversal SHALL NOT follow discovered symbolic links.
 
 Symbolic links SHALL NOT expand the established scan scope.
-
-Broken symbolic links are subject to the same exclusion policy.
+A discovered link may be observed as an entry in its own right;
+its destination is not implicitly inspected or traversed.
+Broken symbolic links are subject to the same no-follow policy.
 
 The native inspection boundary must account for directory
 replacement and symbolic-link substitution during traversal.
@@ -327,8 +397,8 @@ guarantees and limitations under concurrent filesystem changes.
 
 ### 6.4 Filesystem boundaries
 
-The initial scanner SHALL remain within the established root
-filesystem identity.
+The initial scanner SHALL remain within the established base
+filesystem identity, including when resolving selected descendants.
 
 Entries belonging to a different filesystem identity SHALL be
 excluded from traversal and analysis.
@@ -354,12 +424,18 @@ Hidden entries and application bundles receive no special
 exclusion solely because of their naming or presentation.
 
 Symbolic links, sockets, devices and other non-regular entries
-are not eligible largest-file candidates.
+may be observed but are not eligible largest-file candidates.
+Traversal does not follow links or descend into non-directories.
+Analytical eligibility does not determine cleanup potential.
 
 ### 6.6 Coverage and inspection issues
 
-Expected policy exclusions SHALL be distinguishable from
-unexpected inspection failures.
+Coverage is measured against the effective scope and traversal
+policy, not all entries under the requested base path.
+
+Expected selection and policy exclusions SHALL be distinguishable
+from unexpected inspection failures. An intentionally ignored
+branch does not by itself make scan coverage partial.
 
 Non-fatal descendant inspection failures SHALL permit traversal
 of unaffected branches.
@@ -517,14 +593,19 @@ prevent native inspection from blocking host communication.
 
 ## 10. Extension Boundaries
 
-The initial scanner SHALL support explicitly composed
-analytical consumers.
+The initial scanner SHALL support explicitly composed traversal
+policies and analytical consumers. Composition is preferred where
+it serves concrete responsibilities; no particular design pattern
+or general-purpose extension framework is prescribed.
 
 Only extension contracts required by actual scanning and
 analysis responsibilities SHALL be introduced.
 
-Dynamic plugin discovery, loading, dependency resolution
-and general-purpose analysis middleware are deferred.
+Intelligent analysis, contextual enrichment, automated candidate
+marking and plugin architecture are deferred. Their contracts and
+interaction with scanning will be decided in a future epic.
+Dynamic plugin discovery, loading, dependency resolution and
+general-purpose analysis middleware are outside Epic 8.
 
 Scanning and analysis initially remain features of the
 existing SDK.
