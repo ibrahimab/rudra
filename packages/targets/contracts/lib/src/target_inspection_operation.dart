@@ -26,4 +26,16 @@ enum TargetInspectionOperation {
 
   /// Read the stored destination of a symbolic link.
   readSymbolicLink,
+
+  /// Establish a verified filesystem traversal root.
+  establishTraversalRoot,
+
+  /// Verify native identity, containment or selection spelling.
+  verifyTraversal,
+
+  /// Open a verified immediate child directory.
+  openTraversalDirectory,
+
+  /// Release an owned native traversal resource.
+  disposeTraversalResource,
 }

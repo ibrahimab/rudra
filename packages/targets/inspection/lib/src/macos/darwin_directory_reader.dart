@@ -240,29 +240,64 @@ final class DarwinDirectoryReader {
         throw _native_failure('open', path, error_number);
       }
 
-      // fdopendir takes ownership only on success.
-      final directory = _native_fdopendir(descriptor);
-
-      if (directory == nullptr) {
-        final error_number = _native_errno().value;
-
-        // Preserve the original fdopendir failure.
-        // The descriptor is still caller-owned here.
+      try {
+        return adopt_descriptor(descriptor, path: path);
+      } catch (_) {
+        // Ownership transfers only after successful fdopendir.
         _native_close(descriptor);
-
-        throw _native_failure('fdopendir', path, error_number);
+        rethrow;
       }
-
-      return DarwinDirectoryCursor._(
-        path: path,
-        directory: directory,
-        read_dir: _native_readdir,
-        close_dir: _native_closedir,
-        errno: _native_errno,
-      );
     } finally {
       calloc.free(native_path);
     }
+  }
+
+  /// Adopts an already established native directory descriptor.
+  ///
+  /// [descriptor] must identify an open directory suitable for
+  /// native enumeration.
+  /// [path] supplies diagnostic context only.
+  ///
+  /// Returns an owned directory cursor.
+  ///
+  /// Ownership of the descriptor transfers to the cursor only
+  /// when fdopendir succeeds.
+  ///
+  /// Throws [FileSystemException] on failure. Descriptor ownership
+  /// then remains with the caller.
+  ///
+  /// Example:
+  /// ```dart
+  /// final cursor = reader.adopt_descriptor(
+  ///   descriptor,
+  ///   path: '/workspace',
+  /// );
+  ///
+  /// try {
+  ///   print(cursor.next_name());
+  /// } finally {
+  ///   cursor.close();
+  /// }
+  /// ```
+  DarwinDirectoryCursor adopt_descriptor(
+    int descriptor, {
+    required String path,
+  }) {
+    final directory = _native_fdopendir(descriptor);
+
+    if (directory == nullptr) {
+      final error_number = _native_errno().value;
+
+      throw _native_failure('fdopendir', path, error_number);
+    }
+
+    return DarwinDirectoryCursor._(
+      path: path,
+      directory: directory,
+      read_dir: _native_readdir,
+      close_dir: _native_closedir,
+      errno: _native_errno,
+    );
   }
 }
 

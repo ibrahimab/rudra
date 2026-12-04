@@ -32,3 +32,10 @@ export 'src/filesystem_entry_kind.dart';
 export 'src/filesystem_metadata.dart';
 export 'src/filesystem_permissions.dart';
 export 'src/filesystem_identity.dart';
+
+export 'src/path/target_path_semantics.dart';
+export 'src/path/posix_target_path_semantics.dart';
+
+export 'src/traversal/target_traversal.dart';
+export 'src/traversal/traversal_root.dart';
+export 'src/traversal/traversal_directory.dart';

@@ -44,6 +44,21 @@ export 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// Filesystem inspection API.
 export 'src/filesystem/filesystem.dart';
 
+/// Authoritative filesystem capability composition.
+export 'src/filesystem/filesystem_capabilities.dart';
+
+/// Filesystem scope composition and immutable scope contracts.
+export 'package:rudra_scope/rudra_scope.dart';
+
+/// Pure filesystem scope resolution.
+export 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
+
+/// Incremental filesystem traversal capabilities.
+export 'package:rudra_traversal/rudra_traversal.dart';
+
+/// Portable filesystem observations.
+export 'package:rudra_target_contracts/rudra_target_observation.dart';
+
 /// Workflow engine and domain API.
 export 'src/workflow/workflow.dart';
 

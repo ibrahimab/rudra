@@ -295,6 +295,28 @@ typedef DarwinSecuritySnapshot = ({
   bool has_extended_acl,
 });
 
+/// Native C ABI for descriptor metadata inspection.
+typedef _FstatNative = Int32 Function(Int32, Pointer<_DarwinStat>);
+
+/// Dart representation of descriptor metadata inspection.
+typedef _FstatDart = int Function(int, Pointer<_DarwinStat>);
+
+/// Native C ABI for descriptor-relative metadata inspection.
+typedef _FstatAtNative = Int32 Function(
+  Int32,
+  Pointer<Utf8>,
+  Pointer<_DarwinStat>,
+  Int32,
+);
+
+/// Dart representation of descriptor-relative metadata inspection.
+typedef _FstatAtDart = int Function(
+  int,
+  Pointer<Utf8>,
+  Pointer<_DarwinStat>,
+  int,
+);
+
 /// Provides read-only native filesystem inspection on macOS.
 ///
 /// Pathname reads preserve the identity and type of symbolic links in the
@@ -353,6 +375,17 @@ final class DarwinLStat {
   /// Native thread-local errno accessor.
   late final _ErrnoDart _errno;
 
+  /// Native metadata inspection of an established descriptor.
+  late final _FstatDart _fstat = DynamicLibrary.process()
+      .lookupFunction<_FstatNative, _FstatDart>(_inode64_symbol('fstat'));
+
+  /// Native metadata inspection relative to a directory descriptor.
+  late final _FstatAtDart _fstatat = DynamicLibrary.process()
+      .lookupFunction<_FstatAtNative, _FstatAtDart>(_inode64_symbol('fstatat'));
+
+  /// Darwin AT_SYMLINK_NOFOLLOW from sys/fcntl.h.
+  static const _at_symbolic_link_no_follow = 0x0020;
+
   /// Inspects one filesystem entry without following its final link.
   ///
   /// [path] must be an absolute macOS path without a NUL character.
@@ -373,6 +406,111 @@ final class DarwinLStat {
   /// ```
   DarwinStatSnapshot inspect(String path) =>
       _inspect_path(path, 'lstat', _lstat);
+
+  /// Inspects the filesystem object referenced by [descriptor].
+  ///
+  /// [path] supplies diagnostic context only.
+  ///
+  /// Returns a Dart-owned metadata snapshot that may outlive
+  /// the descriptor.
+  ///
+  /// The caller retains descriptor ownership and must keep it
+  /// open throughout inspection.
+  ///
+  /// Throws [FileSystemException] when native inspection fails.
+  ///
+  /// Example:
+  /// ```dart
+  /// final snapshot = native.inspect_descriptor(
+  ///   descriptor,
+  ///   path: '/workspace',
+  /// );
+  ///
+  /// print(snapshot.inode);
+  /// ```
+  DarwinStatSnapshot inspect_descriptor(
+    int descriptor, {
+    required String path,
+  }) {
+    return _inspect_stat(path, 'fstat', (stat) => _fstat(descriptor, stat));
+  }
+
+  /// Inspects one immediate child relative to [descriptor].
+  ///
+  /// [name] must identify exactly one filesystem component.
+  /// [path] supplies diagnostic context and is not resolved.
+  ///
+  /// The final symbolic-link component is never followed.
+  ///
+  /// Throws [ArgumentError] for invalid descriptor-relative
+  /// input and [FileSystemException] for native failures.
+  ///
+  /// The caller retains ownership of the supplied descriptor.
+  ///
+  /// Example:
+  /// ```dart
+  /// final snapshot = native.inspect_relative(
+  ///   descriptor,
+  ///   'example.txt',
+  ///   path: '/workspace/example.txt',
+  /// );
+  /// ```
+  DarwinStatSnapshot inspect_relative(
+    int descriptor,
+    String name, {
+    required String path,
+  }) {
+    _validate_relative_input(descriptor, name);
+
+    final native_name = name.toNativeUtf8(allocator: calloc);
+
+    try {
+      return _inspect_stat(
+        path,
+        'fstatat',
+        (stat) => _fstatat(
+          descriptor,
+          native_name,
+          stat,
+          _at_symbolic_link_no_follow,
+        ),
+      );
+    } finally {
+      calloc.free(native_name);
+    }
+  }
+
+  /// Validates one descriptor-relative filesystem component.
+  ///
+  /// Negative descriptors are rejected to prevent accidentally
+  /// using Darwin's process-relative AT_FDCWD descriptor.
+  static void _validate_relative_input(int descriptor, String name) {
+    if (descriptor < 0 ||
+        name.isEmpty ||
+        name == '.' ||
+        name == '..' ||
+        name.contains('/') ||
+        name.contains('\u0000')) {
+      throw ArgumentError(
+        'Expected an open descriptor and one child component.',
+      );
+    }
+  }
+
+  /// Resolves the required 64-bit inode symbol for [operation].
+  ///
+  /// Intel macOS uses the explicitly versioned inode ABI.
+  /// ARM64 macOS uses the native unsuffixed ABI.
+  ///
+  /// Unsupported ABIs fail without falling back to an
+  /// incompatible native stat structure.
+  static String _inode64_symbol(String operation) {
+    return switch (Abi.current()) {
+      Abi.macosArm64 => operation,
+      Abi.macosX64 => '$operation\$INODE64',
+      _ => throw UnsupportedError('Unsupported macOS inode ABI.'),
+    };
+  }
 
   /// Inspects [path] and checks for an extended ACL in the same native read.
   ///

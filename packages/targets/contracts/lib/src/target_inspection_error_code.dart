@@ -64,4 +64,25 @@ enum TargetInspectionErrorCode {
   /// Adapters should prefer a more specific code when the native
   /// failure can be classified reliably.
   ioFailure,
+
+  /// Required native filesystem identity was unavailable.
+  identityUnavailable,
+
+  /// A previously established filesystem identity changed.
+  identityChanged,
+
+  /// A native filesystem boundary was crossed unexpectedly.
+  filesystemBoundaryChanged,
+
+  /// Native path equivalence makes lexical selection ambiguous.
+  ambiguousPath,
+
+  /// The entry kind cannot establish a traversal root.
+  unsupportedRootKind,
+
+  /// Required traversal resources exceed their configured budget.
+  resourceBudgetExceeded,
+
+  /// Release of an owned native resource could not be confirmed.
+  resourceDisposalFailed,
 }

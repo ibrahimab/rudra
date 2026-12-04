@@ -58,3 +58,4 @@ library;
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 export 'src/macos/mac_os_target_inspector.dart';
+export 'src/macos/traversal/mac_os_target_traversal.dart';

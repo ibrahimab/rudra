@@ -5,23 +5,10 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 import 'darwin_directory_reader.dart';
 import 'darwin_readlink.dart';
+import 'mac_os_inspection_mapper.dart';
 
-// Darwin st_blocks counts allocation in 512-byte units,
-// independent of the filesystem's physical block size.
-const int _darwin_allocation_block_bytes = 512;
-
-// Prevent signed 64-bit overflow when converting block counts
-// to byte counts. An unrepresentable observation remains unknown.
-const int _maximum_signed_int64 = 0x7FFFFFFFFFFFFFFF;
-
-// Darwin errno constants from sys/errno.h.
-const int _errno_operation_not_permitted = 1;
-const int _errno_not_found = 2;
-const int _errno_permission_denied = 13;
-const int _errno_not_directory = 20;
 const int _errno_invalid_argument = 22;
 const int _errno_symbolic_link_loop = 62;
-const int _errno_name_too_long = 63;
 
 /// Performs read-only filesystem inspection on macOS.
 ///
@@ -284,47 +271,7 @@ final class MacOsTargetInspector implements TargetInspector {
       );
     }
 
-    final kind = _entry_kind(snapshot.type, path);
-
-    // st_blocks is signed. Negative or unrepresentable values
-    // must not become fabricated allocated-size observations.
-    final allocated_blocks = snapshot.allocated_blocks;
-
-    final allocated_size_bytes =
-        allocated_blocks >= 0 &&
-            allocated_blocks <=
-                _maximum_signed_int64 ~/ _darwin_allocation_block_bytes
-        ? allocated_blocks * _darwin_allocation_block_bytes
-        : null;
-
-    // An inode of zero is treated conservatively as an
-    // unavailable identity. Device numbers are scoped to the
-    // current macOS target and may be reused over time.
-    final identity = snapshot.inode > 0
-        ? FilesystemIdentity(
-            filesystem_id: 'darwin-dev:${snapshot.device_id}',
-            entry_id: snapshot.inode.toString(),
-          )
-        : null;
-
-    // POSIX mode records permission and special bits.
-    // No effective-access checks have been performed.
-    final permissions = FilesystemPermissions(posix_mode: snapshot.permissions);
-
-    return FilesystemEntry(
-      path: path,
-      kind: kind,
-      metadata: FilesystemMetadata(
-        logical_size_bytes: snapshot.logical_size_bytes >= 0
-            ? snapshot.logical_size_bytes
-            : null,
-        allocated_size_bytes: allocated_size_bytes,
-        identity: identity,
-        permissions: permissions,
-        modified_at: snapshot.modification_time.to_utc_datetime(),
-        accessed_at: snapshot.access_time.to_utc_datetime(),
-      ),
-    );
+    return MacOsInspectionMapper.entry(path, snapshot);
   }
 
   /// Lazily enumerates immediate children of a macOS directory.
@@ -577,44 +524,6 @@ final class MacOsTargetInspector implements TargetInspector {
     );
   }
 
-  /// Classifies the native file type without resolving the entry.
-  ///
-  /// Only known Darwin file-type values are accepted.
-  ///
-  /// Special files are represented by [FilesystemEntryKind.other].
-  /// An unrecognized type is an inspection failure, not an
-  /// automatically accepted special entry.
-  ///
-  /// This prevents corrupted or incompatible native metadata
-  /// from being interpreted as a successfully identified entry.
-  static FilesystemEntryKind _entry_kind(DarwinFileType type, TargetPath path) {
-    switch (type) {
-      case DarwinFileType.regular_file:
-        return FilesystemEntryKind.regularFile;
-
-      case DarwinFileType.directory:
-        return FilesystemEntryKind.directory;
-
-      case DarwinFileType.symbolic_link:
-        return FilesystemEntryKind.symbolicLink;
-
-      case DarwinFileType.fifo:
-      case DarwinFileType.character_device:
-      case DarwinFileType.block_device:
-      case DarwinFileType.socket:
-      case DarwinFileType.whiteout:
-        return FilesystemEntryKind.other;
-
-      case DarwinFileType.unknown:
-        throw TargetInspectionException(
-          code: TargetInspectionErrorCode.ioFailure,
-          operation: TargetInspectionOperation.inspect,
-          path: path,
-          message: 'Unrecognized Darwin filesystem entry type.',
-        );
-    }
-  }
-
   /// Translates known Darwin errno values into Rudra error codes.
   ///
   /// This method never parses native exception messages.
@@ -622,26 +531,6 @@ final class MacOsTargetInspector implements TargetInspector {
   /// Unrecognized and unavailable errno values map to ioFailure,
   /// preserving the original exception separately as the cause.
   static TargetInspectionErrorCode _translate_errno(int? error_number) {
-    switch (error_number) {
-      case _errno_not_found:
-        return TargetInspectionErrorCode.notFound;
-
-      case _errno_operation_not_permitted:
-      case _errno_permission_denied:
-        return TargetInspectionErrorCode.permissionDenied;
-
-      case _errno_not_directory:
-        return TargetInspectionErrorCode.notDirectory;
-
-      case _errno_invalid_argument:
-      case _errno_name_too_long:
-        return TargetInspectionErrorCode.invalidPath;
-
-      case _errno_symbolic_link_loop:
-        return TargetInspectionErrorCode.symbolicLinkLoop;
-
-      default:
-        return TargetInspectionErrorCode.ioFailure;
-    }
+    return MacOsInspectionMapper.error_code(error_number);
   }
 }

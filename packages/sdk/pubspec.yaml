@@ -9,6 +9,12 @@ dependencies:
     path: ../targets/contracts
   rudra_communication:
     path: ../communication
+  rudra_scope:
+    path: ../scope
+  rudra_tree_shaking:
+    path: ../tree_shaking
+  rudra_traversal:
+    path: ../traversal
   uuid: ^4.6.0
 dev_dependencies:
   test: ^1.33.0
