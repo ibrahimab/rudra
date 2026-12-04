@@ -1,0 +1,208 @@
+import 'dart:io';
+
+/// Provides reusable terminal presentation for development commands.
+///
+/// Supports ANSI styling, section headings, aligned properties,
+/// human-readable byte sizes and safe filesystem name rendering.
+///
+/// Output destinations may be substituted for testing or redirection.
+///
+/// Example:
+/// ```dart
+/// final output = DevOutput();
+///
+/// output.heading('Verification');
+/// output.field('Status', 'Passed', DevOutput.green);
+/// output.field('Tests', 128);
+///
+/// output.writeln(
+///   output.color('All checks passed.', DevOutput.green),
+/// );
+/// ```
+final class DevOutput {
+  /// Creates a development output renderer.
+  ///
+  /// [sink] optionally supplies an alternative output destination.
+  /// Standard output is used when omitted.
+  ///
+  /// [supports_ansi] optionally overrides ANSI capability detection.
+  /// Non-terminal destinations disable ANSI styling by default.
+  DevOutput({StringSink? sink, bool? supports_ansi})
+    : _sink = sink ?? stdout,
+      _supports_ansi =
+          supports_ansi ??
+          (sink == null
+              ? stdout.supportsAnsiEscapes
+              : sink is Stdout && sink.supportsAnsiEscapes);
+
+  /// Resets active ANSI styling.
+  static const reset = '\x1b[0m';
+
+  /// Enables bold text.
+  static const bold = '\x1b[1m';
+
+  /// Enables dimmed text.
+  static const dim = '\x1b[2m';
+
+  /// Red foreground, typically used for failures.
+  static const red = '\x1b[31m';
+
+  /// Green foreground, typically used for successful outcomes.
+  static const green = '\x1b[32m';
+
+  /// Yellow foreground, typically used for warnings.
+  static const yellow = '\x1b[33m';
+
+  /// Blue foreground.
+  static const blue = '\x1b[34m';
+
+  /// Magenta foreground.
+  static const magenta = '\x1b[35m';
+
+  /// Cyan foreground.
+  static const cyan = '\x1b[36m';
+
+  /// Default alignment width for property labels.
+  static const default_field_width = 24;
+
+  /// Number of bytes represented by one binary size unit.
+  static const _unit_size = 1024;
+
+  /// Supported binary file size units.
+  static const _size_units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'];
+
+  /// Terminal control characters requiring escaped presentation.
+  static final _control_characters = RegExp(r'[\x00-\x1f\x7f-\x9f]');
+
+  /// Borrowed output destination.
+  final StringSink _sink;
+
+  /// Whether the output destination supports ANSI styling.
+  final bool _supports_ansi;
+
+  /// Reports whether ANSI styling is enabled.
+  bool get supports_ansi => _supports_ansi;
+
+  /// Applies [style] to [value] when ANSI styling is enabled.
+  ///
+  /// Returns the original value when styling is disabled or empty.
+  ///
+  /// Multiple styles may be combined.
+  ///
+  /// Example:
+  /// ```dart
+  /// output.color('Success', DevOutput.bold + DevOutput.green);
+  /// ```
+  String color(String value, String style) {
+    if (!_supports_ansi || style.isEmpty) {
+      return value;
+    }
+
+    return '$style$value$reset';
+  }
+
+  /// Escapes terminal control characters contained in [value].
+  ///
+  /// Returns a printable representation of untrusted text.
+  /// Particularly useful for filesystem names and diagnostics.
+  ///
+  /// Example:
+  /// ```dart
+  /// final name = output.safe('example\nfile.txt');
+  /// assert(name == r'example\x0afile.txt');
+  /// ```
+  String safe(String value) {
+    return value.replaceAllMapped(
+      _control_characters,
+      (match) =>
+          r'\x' +
+          match.group(0)!.codeUnitAt(0).toRadixString(16).padLeft(2, '0'),
+    );
+  }
+
+  /// Writes [value] followed by a newline.
+  ///
+  /// An omitted value produces an empty line.
+  ///
+  /// Already formatted ANSI sequences are preserved.
+  /// Untrusted text should first be passed through [safe].
+  void writeln([Object? value = '']) {
+    _sink.writeln(value);
+  }
+
+  /// Writes a visually distinct section heading.
+  ///
+  /// [value] supplies the heading text.
+  /// [style] optionally overrides the default bold cyan styling.
+  ///
+  /// Example:
+  /// ```dart
+  /// output.heading('Traversal result');
+  /// ```
+  void heading(String value, {String style = '$bold$cyan'}) {
+    writeln();
+    writeln(color(safe(value).toUpperCase(), style));
+    writeln();
+  }
+
+  /// Writes an aligned property label and its value.
+  ///
+  /// [name] identifies the property.
+  /// [value] supplies its display value.
+  /// Null values are represented as unknown.
+  ///
+  /// [style] optionally styles the property value.
+  /// [width] controls label alignment.
+  ///
+  /// Example:
+  /// ```dart
+  /// output.field('Observed entries', 128, DevOutput.green);
+  /// ```
+  void field(
+    String name,
+    Object? value, [
+    String style = '',
+    int width = default_field_width,
+  ]) {
+    final label = safe(name).padRight(width);
+    final display = safe(value?.toString() ?? 'unknown');
+
+    writeln('  ${color(label, dim)}${color(display, style)}');
+  }
+
+  /// Converts [bytes] into a human-readable binary file size.
+  ///
+  /// Returns `unknown` when the supplied size is unavailable.
+  /// Negative byte counts throw [ArgumentError].
+  ///
+  /// Example:
+  /// ```dart
+  /// assert(output.format_size(1024) == '1.00 KiB');
+  /// assert(output.format_size(512) == '512 B');
+  /// ```
+  String format_size(int? bytes) {
+    if (bytes == null) {
+      return 'unknown';
+    }
+
+    if (bytes < 0) {
+      throw ArgumentError.value(
+        bytes,
+        'bytes',
+        'File size must not be negative.',
+      );
+    }
+
+    var value = bytes.toDouble();
+    var unit = 0;
+
+    // Scale through binary units until the value is readable.
+    while (value >= _unit_size && unit < _size_units.length - 1) {
+      value /= _unit_size;
+      unit++;
+    }
+
+    return '${value.toStringAsFixed(unit == 0 ? 0 : 2)} '
+        '${_size_units[unit]}';
+  }
+}

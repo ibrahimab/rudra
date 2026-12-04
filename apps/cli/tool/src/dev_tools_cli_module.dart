@@ -9,6 +9,7 @@ import 'dev_tasks.dart';
 import 'flows/flow_command.dart';
 import 'test_command.dart';
 import 'verify_command.dart';
+import 'playground_command.dart';
 
 /// Integrates repository development tools into the Rudra CLI.
 ///
@@ -73,6 +74,7 @@ final class DevToolsCliModule implements RudraCliModule {
         description: 'Build and verify the production executable.',
         action: _tasks.build,
       ),
+      PlaygroundCommand(),
     ];
   }
 }
