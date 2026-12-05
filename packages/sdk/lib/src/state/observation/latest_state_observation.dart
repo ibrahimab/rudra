@@ -10,14 +10,35 @@ import 'latest_state_subscription.dart';
 ///
 /// Example:
 /// ```dart
-/// final observation = LatestStateObservation<int>(0);
+/// import 'package:rudra_sdk/src/state/observation/latest_state_observation.dart';
 ///
-/// observation.publish(10);
+/// Future<void> main() async {
+///   final observation = LatestStateObservation<int>(0);
 ///
-/// print(await observation.observe().first); // prints: 10
+///   observation.publish(10);
 ///
-/// await observation.close();
+///   print(await observation.observe().first); // prints: 10
+///
+///   await observation.close();
+/// }
 /// ```
+///
+/// Each call to [observe] creates a single-subscription stream. Delivery is
+/// asynchronous, so a newer value can replace the initial offer before the
+/// first callback runs. The retained value is shared by reference. Publish
+/// immutable values, or retain exclusive ownership of mutable values.
+///
+/// With an attached listener paused, successive offers use one pending slot.
+///
+/// ```text
+/// offered while paused      10 -> 20 -> 30
+/// pending before resume                   30
+/// first callback on resume                30
+/// ```
+///
+/// Closure discards pending values. Invalidation delivers a terminal error
+/// with the first failure's stack trace. A subscriber that stays paused can
+/// delay closure even though it retains only one pending value.
 final class LatestStateObservation<T extends Object> {
   /// Establishes an observation domain with [initial].
   ///

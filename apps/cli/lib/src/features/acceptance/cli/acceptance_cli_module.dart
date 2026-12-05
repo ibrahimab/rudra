@@ -8,6 +8,11 @@ import '../application/macos_host_installation_flow.dart';
 /// Contributes discovery and execution of development acceptance flows.
 ///
 /// Run `rudra flow list` to see the registered flow names.
+///
+/// Example
+///
+/// In the development profile, register the acceptance module and ask for
+/// acceptance help to discover the available native flows without starting one.
 final class AcceptanceCliModule implements RudraCliModule {
   /// Borrows the checkout tasks and a sink for acceptance summaries.
   const AcceptanceCliModule(this._tasks, this._output);
@@ -15,9 +20,12 @@ final class AcceptanceCliModule implements RudraCliModule {
   final DevTasks _tasks;
   final StringSink _output;
 
+  /// Stable registration identifier for native acceptance commands.
   @override
   String get module_id => 'rudra.development.acceptance';
 
+  /// Development-only native acceptance contributions. Registration builds
+  /// descriptors without provisioning or running a flow.
   @override
   Iterable<CommandContribution> get commands {
     late final flows = <String, _RunAcceptance>{

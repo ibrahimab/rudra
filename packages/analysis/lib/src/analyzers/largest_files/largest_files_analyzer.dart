@@ -21,14 +21,28 @@ import 'ranked_file.dart';
 ///
 /// Example:
 /// ```dart
-/// final analyzer = LargestFilesAnalyzer(limit: 5);
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// analyzer.analyze(observation);
+/// void main() {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
 ///
-/// final artifact = analyzer.finalize();
+///   final observation = FilesystemObservation.success(entry);
 ///
-/// print(artifact.files.length);
-/// print(artifact.is_complete);
+///   final analyzer = LargestFilesAnalyzer(limit: 5);
+///
+///   analyzer.analyze(observation);
+///
+///   final artifact = analyzer.finalize();
+///
+///   print(artifact.files.length);
+///   print(artifact.is_complete);
+/// }
 /// ```
 final class LargestFilesAnalyzer implements Analyzer<LargestFilesArtifact> {
   /// Creates an independent largest-files analytical execution.

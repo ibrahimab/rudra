@@ -17,11 +17,17 @@ import 'state_subscription_messages.dart';
 ///
 /// Example:
 /// ```dart
-/// final codecs = create_application_message_codecs(
-///   modules: [
-///     StateSubscriptionMessagingModule(state_codec: state_codec),
-///   ],
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final state_codec = RudraStateCodec(
+///     codecs: [const TelemetryStateCodec().slice_codec],
+///   );
+///
+///   final codecs = create_application_message_codecs(
+///     modules: [StateSubscriptionMessagingModule(state_codec: state_codec)],
+///   );
+/// }
 /// ```
 final class StateSubscriptionMessagingModule
     implements ApplicationRequestHandlerModule {

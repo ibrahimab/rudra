@@ -10,6 +10,11 @@ import 'application_request_context.dart';
 /// its request handlers.
 ///
 /// Hosts register both capabilities from the same feature contribution.
+///
+/// Example
+///
+/// An application feature registers codecs on both ends and adds its request
+/// handlers only in the trusted host composition.
 abstract interface class ApplicationRequestHandlerModule
     implements ApplicationMessagingModule {
   /// Contributes local request handlers to [registry].

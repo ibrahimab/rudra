@@ -247,12 +247,15 @@ void main() {
 /// This ensures that changes to production module composition
 /// cannot invalidate tests of independent registration contracts.
 ///
-/// Example:
-/// ```dart
-/// final registry = _registry_with_lifecycle();
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// expect(registry.lifecycles, hasLength(2));
-/// expect(registry.outcome_transitions, isEmpty);
+/// ```dart
+/// void exercise_fixture() {
+///   final registry = _registry_with_lifecycle();
+///
+///   expect(registry.lifecycles, hasLength(2));
+///   expect(registry.outcome_transitions, isEmpty);
+/// }
 /// ```
 WorkflowModuleRegistry _registry_with_lifecycle() {
   final registry = WorkflowModuleRegistry();

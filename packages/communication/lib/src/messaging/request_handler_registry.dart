@@ -17,8 +17,24 @@ import 'message_codec_registry.dart';
 ///
 /// Example:
 /// ```dart
-/// final RequestHandler<EchoResponse, EchoRequest> handler =
-///     (request, session) => EchoResponse(request.value);
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
+///
+/// final class EchoRequest implements Request<EchoResponse> {
+///   const EchoRequest(this.value);
+///   final String value;
+/// }
+///
+/// void main() {
+///   final RequestHandler<EchoResponse, EchoRequest> handler = (
+///     request,
+///     session,
+///   ) => EchoResponse(request.value);
+/// }
 /// ```
 typedef RequestHandler<R extends Response, Q extends Request<R>> =
     FutureOr<R> Function(Q request, MessageSession session);
@@ -35,18 +51,61 @@ typedef RequestHandler<R extends Response, Q extends Request<R>> =
 ///
 /// Example:
 /// ```dart
-/// final handlers = RequestHandlerRegistry();
+/// import 'package:rudra_communication/rudra_communication.dart';
 ///
-/// handlers.register<EchoResponse, EchoRequest>(
-///   (request, session) => EchoResponse(request.value),
-/// );
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
 ///
-/// handlers.freeze(codecs: codecs);
+/// final class EchoRequest implements Request<EchoResponse> {
+///   const EchoRequest(this.value);
+///   final String value;
+/// }
 ///
-/// final response = await handlers.dispatch(
-///   const EchoRequest('Hello'),
-///   session,
-/// );
+/// final class EchoResponseCodec implements MessageCodec<EchoResponse> {
+///   @override
+///   String get type_id => 'example.echo.response.v1';
+///
+///   @override
+///   Object? encode(EchoResponse message) => message.value;
+///
+///   @override
+///   EchoResponse decode(Object? payload) {
+///     if (payload is! String) {
+///       throw const FormatException('Invalid echo payload.');
+///     }
+///
+///     return EchoResponse(payload);
+///   }
+/// }
+///
+/// final class EchoRequestCodec implements MessageCodec<EchoRequest> {
+///   @override
+///   String get type_id => 'example.echo.request.v1';
+///
+///   @override
+///   Object? encode(EchoRequest message) => message.value;
+///
+///   @override
+///   EchoRequest decode(Object? payload) {
+///     if (payload is! String) throw const FormatException('Expected text.');
+///     return EchoRequest(payload);
+///   }
+/// }
+///
+/// void main() {
+///   final codecs = MessageCodecRegistry()
+///     ..register_request<EchoResponse, EchoRequest>(EchoRequestCodec())
+///     ..register_response<EchoResponse>(EchoResponseCodec())
+///     ..freeze();
+///
+///   final handlers = RequestHandlerRegistry();
+///   handlers.register<EchoResponse, EchoRequest>(
+///     (request, session) => EchoResponse(request.value),
+///   );
+///   handlers.freeze(codecs: codecs);
+/// }
 /// ```
 final class RequestHandlerRegistry {
   /// Creates an empty, mutable handler registry.

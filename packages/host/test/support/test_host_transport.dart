@@ -7,11 +7,14 @@ import 'package:rudra_communication/rudra_communication.dart';
 /// Records listener creation without binding native endpoints
 /// or accepting real operating-system connections.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final transport = TestHostTransport();
-/// final listener = await transport.listen();
-/// await listener.close();
+/// Future<void> exercise_fixture() async {
+///   final transport = TestHostTransport();
+///   final listener = await transport.listen();
+///   await listener.close();
+/// }
 /// ```
 final class TestHostTransport implements Transport {
   /// Creates an initially inactive transport fixture.
@@ -58,10 +61,13 @@ final class TestHostTransport implements Transport {
 
 /// Represents an idle listener owned by a composition test.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final listener = _TestTransportListener(() {});
-/// await listener.close();
+/// Future<void> exercise_fixture() async {
+///   final listener = _TestTransportListener(() {});
+///   await listener.close();
+/// }
 /// ```
 final class _TestTransportListener implements TransportListener {
   /// Creates a listener with its disposal callback.

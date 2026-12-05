@@ -4,6 +4,8 @@ import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
 
+/// Checks entry classification, unknown sizes and observations with inspection
+/// issues.
 void main() {
   group('TelemetryAccumulator', () {
     test('classifies observations without timing or publication', () {

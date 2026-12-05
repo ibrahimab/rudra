@@ -16,9 +16,26 @@ import 'widgets/telemetry_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final renderer = BareTelemetryRenderer(output: StringBuffer());
-/// renderer.render(terminal_view_model);
-/// renderer.close();
+/// import 'package:rudra_cli/src/features/telemetry/presentation/bare_telemetry_renderer.dart';
+/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   final output = StringBuffer();
+///   final renderer = BareTelemetryRenderer(output: output);
+///   try {
+///     source.begin().finish(ExecutionTelemetryStatus.completed);
+///     final snapshot = source.current.execution!;
+///     renderer.render(
+///       const TelemetryPresenter().present(snapshot, animation_phase: 0),
+///     );
+///     assert(output.toString().contains('COMPLETED'));
+///   } finally {
+///     renderer.close();
+///     await source.close();
+///   }
+/// }
 /// ```
 final class BareTelemetryRenderer implements Renderer<TelemetryViewModel> {
   /// Creates a telemetry renderer borrowing [output].

@@ -2,13 +2,24 @@ import 'host_ownership_lease.dart';
 
 /// Acquires exclusive host ownership for the trusted operating-system user.
 ///
-/// Example:
+/// Supply a platform ownership provider and work whose resources are quiescent
+/// before the lease is released.
+///
 /// ```dart
-/// final lease = await ownership_provider.acquire();
-/// try {
-///   await run_owned_application();
-/// } finally {
-///   await lease.release();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> with_host_lease(
+///     HostOwnershipProvider ownership_provider,
+///     Future<void> Function() run_owned_application,
+///   ) async {
+///     final lease = await ownership_provider.acquire();
+///     try {
+///       await run_owned_application();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 abstract interface class HostOwnershipProvider {
@@ -22,13 +33,20 @@ abstract interface class HostOwnershipProvider {
 
 /// Indicates another Rudra host is running for the same operating-system user.
 ///
-/// Example:
+/// Supply a platform provider for the trusted owner.
+///
 /// ```dart
-/// try {
-///   final lease = await ownership_provider.acquire();
-///   await lease.release();
-/// } on HostAlreadyOwnedException catch (error) {
-///   print(error.os_user_id);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> probe_ownership(HostOwnershipProvider ownership_provider) async {
+///     try {
+///       final lease = await ownership_provider.acquire();
+///       await lease.release();
+///     } on HostAlreadyOwnedException catch (error) {
+///       print(error.os_user_id);
+///     }
+///   }
 /// }
 /// ```
 final class HostAlreadyOwnedException implements Exception {
@@ -38,6 +56,7 @@ final class HostAlreadyOwnedException implements Exception {
   /// Trusted operating-system identity whose host ownership is occupied.
   final String os_user_id;
 
+  /// Identifies the contended OS user for diagnostics.
   @override
   String toString() => 'HostAlreadyOwnedException(user: $os_user_id)';
 }

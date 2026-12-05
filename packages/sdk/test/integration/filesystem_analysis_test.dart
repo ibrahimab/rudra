@@ -1,6 +1,8 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Exercises standalone scanning composition from scope resolution to finalized
+/// analytical artifacts.
 void main() {
   group('Filesystem analysis composition', () {
     test('multiple analyzers consume one traversal', () async {

@@ -5,9 +5,11 @@
 ///
 /// Example:
 /// ```dart
-/// if (sdk.synchronization_status ==
-///     StateSynchronizationStatus.synchronized) {
-///   print('Authoritative observation available');
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final status = StateSynchronizationStatus.synchronized;
+///   assert(status.name == 'synchronized');
 /// }
 /// ```
 enum StateSynchronizationStatus {

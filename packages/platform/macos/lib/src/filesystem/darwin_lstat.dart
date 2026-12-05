@@ -28,14 +28,18 @@ const int _maximum_date_seconds =
 ///
 /// Example:
 /// ```dart
-/// final timestamp = DarwinTimestamp(
-///   seconds: 1700000000,
-///   nanoseconds: 123456789,
-/// );
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// final utc = timestamp.to_utc_datetime();
-/// print(utc?.isUtc);
-/// // true
+/// void main() {
+///   final timestamp = DarwinTimestamp(
+///     seconds: 1700000000,
+///     nanoseconds: 123456789,
+///   );
+///
+///   final utc = timestamp.to_utc_datetime();
+///   print(utc?.isUtc);
+///   // true
+/// }
 /// ```
 final class DarwinTimestamp {
   /// Creates a timestamp from native timespec fields.
@@ -63,14 +67,15 @@ final class DarwinTimestamp {
   ///
   /// Example:
   /// ```dart
-  /// final timestamp = DarwinTimestamp(
-  ///   seconds: 0,
-  ///   nanoseconds: 500000000,
-  /// );
+  /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
   ///
-  /// final utc = timestamp.to_utc_datetime();
-  /// print(utc?.microsecondsSinceEpoch);
-  /// // 500000
+  /// void main() {
+  ///   final timestamp = DarwinTimestamp(seconds: 0, nanoseconds: 500000000);
+  ///
+  ///   final utc = timestamp.to_utc_datetime();
+  ///   print(utc?.microsecondsSinceEpoch);
+  ///   // 500000
+  /// }
   /// ```
   DateTime? to_utc_datetime() {
     if (nanoseconds < 0 || nanoseconds >= _nanoseconds_per_second) {
@@ -109,9 +114,13 @@ final class DarwinTimestamp {
 ///
 /// Example:
 /// ```dart
-/// final metadata = DarwinLStat().inspect('/private/tmp');
-/// print(metadata.uid);
-/// print(metadata.type);
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// void main() {
+///   final metadata = DarwinLStat().inspect('/private/tmp');
+///   print(metadata.uid);
+///   print(metadata.type);
+/// }
 /// ```
 final class DarwinStatSnapshot {
   /// Creates a Dart-owned copy of native metadata.
@@ -290,6 +299,11 @@ typedef _ErrnoNative = Pointer<Int32> Function();
 typedef _ErrnoDart = Pointer<Int32> Function();
 
 /// Filesystem metadata and extended ACL presence from the same native read.
+///
+/// Example
+///
+/// A native lock check can compare regular-file type, link count, ownership,
+/// permissions and ACL presence from the returned snapshot.
 typedef DarwinSecuritySnapshot = ({
   DarwinStatSnapshot metadata,
   bool has_extended_acl,
@@ -339,10 +353,14 @@ typedef _FstatAtDart = int Function(
 ///
 /// Example:
 /// ```dart
-/// final native = DarwinLStat();
-/// final result = native.inspect('/tmp/example.txt');
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// print(result.logical_size_bytes);
+/// void main() {
+///   final native = DarwinLStat();
+///   final result = native.inspect('/tmp/example.txt');
+///
+///   print(result.logical_size_bytes);
+/// }
 /// ```
 final class DarwinLStat {
   /// Initializes the Darwin native function bindings.
@@ -400,9 +418,13 @@ final class DarwinLStat {
   ///
   /// Example:
   /// ```dart
-  /// final result = DarwinLStat().inspect('/tmp');
+  /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
   ///
-  /// print(result.inode);
+  /// void main() {
+  ///   final result = DarwinLStat().inspect('/tmp');
+  ///
+  ///   print(result.inode);
+  /// }
   /// ```
   DarwinStatSnapshot inspect(String path) =>
       _inspect_path(path, 'lstat', _lstat);
@@ -419,14 +441,18 @@ final class DarwinLStat {
   ///
   /// Throws [FileSystemException] when native inspection fails.
   ///
-  /// Example:
-  /// ```dart
-  /// final snapshot = native.inspect_descriptor(
-  ///   descriptor,
-  ///   path: '/workspace',
-  /// );
+  /// Pass an open descriptor on macOS and keep it open until inspection
+  /// completes.
   ///
-  /// print(snapshot.inode);
+  /// ```dart
+  /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+  ///
+  /// void inspect_open_directory(int descriptor) {
+  ///   final native = DarwinLStat();
+  ///   final snapshot = native.inspect_descriptor(descriptor, path: '/workspace');
+  ///
+  ///   print(snapshot.inode);
+  /// }
   /// ```
   DarwinStatSnapshot inspect_descriptor(
     int descriptor, {
@@ -447,13 +473,20 @@ final class DarwinLStat {
   ///
   /// The caller retains ownership of the supplied descriptor.
   ///
-  /// Example:
+  /// Pass an open native parent directory descriptor. The child name is
+  /// interpreted relative to that directory.
+  ///
   /// ```dart
-  /// final snapshot = native.inspect_relative(
-  ///   descriptor,
-  ///   'example.txt',
-  ///   path: '/workspace/example.txt',
-  /// );
+  /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+  ///
+  /// void inspect_child(int descriptor) {
+  ///   final native = DarwinLStat();
+  ///   final snapshot = native.inspect_relative(
+  ///     descriptor,
+  ///     'example.txt',
+  ///     path: '/workspace/example.txt',
+  ///   );
+  /// }
   /// ```
   DarwinStatSnapshot inspect_relative(
     int descriptor,
@@ -533,13 +566,19 @@ final class DarwinLStat {
   /// Throws [FileSystemException] when metadata or ACL presence is unavailable.
   /// The returned snapshot belongs to Dart and can outlive the descriptor.
   ///
-  /// Example:
+  /// Supply an open native descriptor and its diagnostic path. The caller
+  /// retains the descriptor.
+  ///
   /// ```dart
-  /// final security = DarwinLStat().inspect_descriptor_security(
-  ///   descriptor,
-  ///   path: lock_path,
-  /// );
-  /// print(security.metadata.inode);
+  /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+  ///
+  /// void inspect_lock(int descriptor, String lock_path) {
+  ///   final security = DarwinLStat().inspect_descriptor_security(
+  ///     descriptor,
+  ///     path: lock_path,
+  ///   );
+  ///   print(security.metadata.inode);
+  /// }
   /// ```
   DarwinSecuritySnapshot inspect_descriptor_security(
     int descriptor, {

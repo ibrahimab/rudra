@@ -3,6 +3,9 @@ import '../../validation/validation.dart';
 import '../sampling/execution_telemetry_snapshot.dart';
 
 /// Validates monotonic execution and sampling durations.
+///
+/// A 250 ms sample is valid at 1 s elapsed. A sample longer than 1 s would span
+/// time before the execution began.
 final class TelemetryTimingValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless telemetry timing validator.

@@ -23,6 +23,12 @@ import 'playground_command.dart';
 /// ./rudra playground traversal
 /// ./rudra playground largest-files /absolute/path
 /// ```
+///
+/// Example
+///
+/// Register the module in development composition to expose standalone
+/// traversal and largest-files experiments. It acquires nothing during
+/// registration.
 final class PlaygroundCliModule implements RudraCliModule {
   /// Borrows [output] for rendering experiment results.
   ///

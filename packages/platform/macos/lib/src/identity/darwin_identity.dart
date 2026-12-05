@@ -7,8 +7,12 @@ import 'dart:io';
 ///
 /// Example:
 /// ```dart
-/// final uid = macos_effective_uid();
-/// print(macos_user_id(uid));
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// void main() {
+///   final uid = macos_effective_uid();
+///   print(macos_user_id(uid));
+/// }
 /// ```
 int macos_effective_uid() {
   if (!Platform.isMacOS) {

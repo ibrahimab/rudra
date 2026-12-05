@@ -22,13 +22,26 @@ import 'analytical_artifact.dart';
 ///
 /// Example:
 /// ```dart
-/// final analyzer = LargestFilesAnalyzer(limit: 10);
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// await analyzer.analyze(observation);
+/// void main() {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
 ///
-/// final artifact = analyzer.finalize();
+///   final observation = FilesystemObservation.success(entry);
+///   final analyzer = LargestFilesAnalyzer(limit: 10);
 ///
-/// print(artifact.files);
+///   analyzer.analyze(observation);
+///
+///   final artifact = analyzer.finalize();
+///
+///   print(artifact.files);
+/// }
 /// ```
 abstract interface class Analyzer<T extends AnalyticalArtifact> {
   /// Consumes one [observation].

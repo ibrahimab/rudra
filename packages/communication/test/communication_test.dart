@@ -276,10 +276,13 @@ void main() {
 /// Supports controlled binding and listener disposal failures
 /// without acquiring native resources.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final transport = _TestTransport();
-/// final communication = registered_test_communication([transport]);
+/// void exercise_fixture() {
+///   final transport = _TestTransport();
+///   final communication = registered_test_communication([transport]);
+/// }
 /// ```
 final class _TestTransport implements Transport {
   /// Creates a transport with controlled failure behavior.
@@ -325,12 +328,15 @@ final class _TestTransport implements Transport {
 
 /// Supplies an idle listener with observable disposal behavior.
 ///
-/// Example:
-/// ```dart
-/// final listener = _TestListener(fail_disposal: false);
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// await listener.close();
-/// assert(listener.close_calls == 1);
+/// ```dart
+/// Future<void> exercise_fixture() async {
+///   final listener = _TestListener(fail_disposal: false);
+///
+///   await listener.close();
+///   assert(listener.close_calls == 1);
+/// }
 /// ```
 final class _TestListener implements TransportListener {
   /// Creates a listener with the requested [fail_disposal] behavior.

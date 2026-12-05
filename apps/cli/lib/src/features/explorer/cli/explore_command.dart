@@ -33,12 +33,22 @@ import '../application/explorer_runner.dart';
 /// rudra explore /absolute/directory
 /// ```
 ///
-/// Example:
+/// The composition caller provides a factory that assembles a runner for the
+/// directory selected by the command.
+///
 /// ```dart
-/// final command = ExploreCommand(
-///   working_directory: TargetPath('/workspace'),
-///   create_runner: (directory) => create_explorer(directory),
-/// );
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_runner.dart';
+/// import 'package:rudra_cli/src/features/explorer/cli/explore_command.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// ExploreCommand make_explore_command(
+///   ExplorerRunner Function(TargetPath) create_explorer,
+/// ) {
+///   return ExploreCommand(
+///     working_directory: TargetPath('/workspace'),
+///     create_runner: (directory) => create_explorer(directory),
+///   );
+/// }
 /// ```
 final class ExploreCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.

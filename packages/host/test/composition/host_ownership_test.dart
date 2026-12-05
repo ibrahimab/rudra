@@ -229,9 +229,12 @@ void main() {
 
 /// Supplies deterministic identity for ownership composition tests.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final owner = await _TestIdentityProvider().resolve();
+/// Future<void> exercise_fixture() async {
+///   final owner = await _TestIdentityProvider().resolve();
+/// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Creates a deterministic test identity provider.

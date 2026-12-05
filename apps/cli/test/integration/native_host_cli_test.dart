@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:test/test.dart';
 
+/// Exercises two CLI clients against one disposable authenticated host and
+/// shared workflow state.
 void main() {
   test(
     'native host, CLI commands and two Explorers share authoritative state',

@@ -1,6 +1,8 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Verifies registration rejects invalid dependency graphs before executing
+/// steps.
 void main() {
   group('HostInstallRegistry', () {
     test('supports an empty configuration', () {
@@ -123,24 +125,31 @@ void main() {
 ///
 /// Resource operations fail if invoked during registry construction.
 final class RegistryStep implements HostInstallStep {
+  /// Creates an inert step with [id] and optional prerequisite IDs for ordering
+  /// tests.
   RegistryStep(this.id, {this.prerequisites = const {}});
 
+  /// Fixture identifier used to resolve graph edges.
   @override
   final String id;
 
+  /// Fixture edges directed toward required steps.
   @override
   final Set<String> prerequisites;
 
+  /// Returns fixed inspection evidence for [operation] without a native probe.
   @override
   Future<HostInstallInspection> inspect(HostInstallOperation operation) async {
     fail('Registry must not inspect native resources.');
   }
 
+  /// Completes without touching native resources.
   @override
   Future<void> install() async {
     fail('Registry must not install native resources.');
   }
 
+  /// Completes without touching native resources.
   @override
   Future<void> uninstall() async {
     fail('Registry must not uninstall native resources.');

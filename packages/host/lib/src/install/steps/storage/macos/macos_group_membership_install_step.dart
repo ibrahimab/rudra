@@ -15,17 +15,23 @@ import 'macos_authorized_group_install_step.dart';
 ///
 /// Example:
 /// ```dart
-/// final directory_services = DarwinDirectoryServices();
+/// import 'package:rudra_host/src/install/macos/macos_installation_context.dart';
+/// import 'package:rudra_host/src/install/steps/storage/macos/macos_group_membership_install_step.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// final context = await MacOsInstallationContext.resolve(
-///   username: 'alice',
-///   directory_services: directory_services,
-/// );
+/// Future<void> main() async {
+///   final directory_services = DarwinDirectoryServices();
 ///
-/// final step = MacOsGroupMembershipInstallStep(
-///   context: context,
-///   directory_services: directory_services,
-/// );
+///   final context = await MacOsInstallationContext.resolve(
+///     username: 'alice',
+///     directory_services: directory_services,
+///   );
+///
+///   final step = MacOsGroupMembershipInstallStep(
+///     context: context,
+///     directory_services: directory_services,
+///   );
+/// }
 /// ```
 final class MacOsGroupMembershipInstallStep implements HostInstallStep {
   /// Creates an inactive membership installation contribution.
@@ -47,14 +53,22 @@ final class MacOsGroupMembershipInstallStep implements HostInstallStep {
   /// Stable installation responsibility identifier.
   static const step_id = 'storage.group_membership';
 
+  /// Stable installer registry key identifying the intended user’s membership
+  /// in the Rudra authorized group.
   @override
   String get id => step_id;
 
+  /// Step IDs that must be satisfied before this step can be applied.
   @override
   Set<String> get prerequisites => const {
     MacOsAuthorizedGroupInstallStep.step_id,
   };
 
+  /// Reads native evidence for the intended user’s membership in the Rudra
+  /// authorized group.
+  ///
+  /// [operation] selects the installation or removal interpretation of that
+  /// evidence.
   @override
   Future<HostInstallInspection> inspect(HostInstallOperation operation) async {
     if (operation == HostInstallOperation.uninstall) {
@@ -99,6 +113,8 @@ final class MacOsGroupMembershipInstallStep implements HostInstallStep {
     }
   }
 
+  /// Applies the provisioned state for the intended user’s membership in the
+  /// Rudra authorized group under the caller’s installation ownership.
   @override
   Future<void> install() async {
     await _context.validate(_directory_services);
@@ -120,6 +136,8 @@ final class MacOsGroupMembershipInstallStep implements HostInstallStep {
     await _directory_services.add_member(group: group, user: _context.user);
   }
 
+  /// Applies the removal operation for the intended user’s membership in the
+  /// Rudra authorized group under the caller’s installation ownership.
   @override
   Future<void> uninstall() async {
     // Ordinary uninstallation does not revoke authorization

@@ -218,11 +218,14 @@ DefaultMessageSession _open_session(TransportConnection connection) {
 
 /// Supplies controlled connections to the portable coordinator.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final listener = _TestListener();
-/// listener.accept(_TestConnection());
-/// await listener.close();
+/// Future<void> exercise_fixture() async {
+///   final listener = _TestListener();
+///   listener.accept(_TestConnection());
+///   await listener.close();
+/// }
 /// ```
 final class _TestListener implements TransportListener {
   /// Creates an isolated in-memory listener.
@@ -272,10 +275,13 @@ final class _TestListener implements TransportListener {
 
 /// Provides an idle authenticated session for lifecycle tests.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final connection = _TestConnection();
-/// await connection.close();
+/// Future<void> exercise_fixture() async {
+///   final connection = _TestConnection();
+///   await connection.close();
+/// }
 /// ```
 final class _TestConnection implements TransportConnection {
   /// Creates an isolated in-memory connection.

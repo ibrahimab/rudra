@@ -20,10 +20,25 @@ import 'workflow_event.dart';
 ///
 /// Example:
 /// ```dart
-/// final outcome = WorkflowStartedEvent(identity: identity);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(outcome.identity.workflow_id);
-/// // workflow-1
+/// void main() {
+///   final identity = WorkflowIdentity(
+///     workflow_id: 'workflow-1',
+///     os_user_id: 'user-1',
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
+///
+///   print(identity.workflow_id);
+///   // workflow-1
+///
+///   final outcome = WorkflowStartedEvent(identity: identity);
+///
+///   print(outcome.identity.workflow_id);
+///   // workflow-1
+/// }
 /// ```
 final class WorkflowStartedEvent implements WorkflowEstablishmentOutcomeEvent {
   /// Creates a proposed workflow establishment outcome.

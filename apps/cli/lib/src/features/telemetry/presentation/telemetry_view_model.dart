@@ -10,33 +10,33 @@ import '../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
 /// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final snapshot = ExecutionTelemetrySnapshot(
-///   execution_id: 1,
-///   status: ExecutionTelemetryStatus.active,
-///   regular_files: 1,
-///   directories: 0,
-///   other_entries: 0,
-///   inspection_issues: 0,
-///   logical_bytes: 1024,
-///   missing_logical_sizes: 0,
-///   elapsed: const Duration(seconds: 1),
-///   sample_elapsed: const Duration(seconds: 1),
-///   sample_observations: 1,
-///   latest_path: TargetPath('/workspace/example'),
-/// );
+/// void main() {
+///   final snapshot = ExecutionTelemetrySnapshot(
+///     execution_id: 1,
+///     status: ExecutionTelemetryStatus.active,
+///     regular_files: 1,
+///     directories: 0,
+///     other_entries: 0,
+///     inspection_issues: 0,
+///     logical_bytes: 1024,
+///     missing_logical_sizes: 0,
+///     elapsed: const Duration(seconds: 1),
+///     sample_elapsed: const Duration(seconds: 1),
+///     sample_observations: 1,
+///     latest_path: TargetPath('/workspace/example'),
+///   );
 ///
-/// final presenter = TelemetryPresenter();
+///   final presenter = TelemetryPresenter();
 ///
-/// final view_model = presenter.present(
-///   snapshot,
-///   animation_phase: 0,
-/// );
+///   final view_model = presenter.present(snapshot, animation_phase: 0);
 ///
-/// assert(view_model.status == 'ACTIVE');
-/// assert(view_model.is_active);
+///   assert(view_model.status == 'ACTIVE');
+///   assert(view_model.is_active);
+/// }
 /// ```
 final class TelemetryViewModel {
   /// Creates a telemetry presentation model.

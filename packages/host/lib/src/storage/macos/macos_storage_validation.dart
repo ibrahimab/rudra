@@ -9,12 +9,20 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Construction performs no native inspection.
 ///
-/// Example:
-/// ```dart
-/// const validation = MacOsStorageValidation();
+/// Resolve the installed Rudra authorized group on macOS before checking the
+/// production database path.
 ///
-/// if (await validation.has_database(authorized_gid)) {
-///   print(validation.database_path);
+/// ```dart
+/// import 'package:rudra_host/src/storage/macos/macos_storage_validation.dart';
+///
+/// Future<void> main() async {
+///   Future<void> check_database(int authorized_gid) async {
+///     const validation = MacOsStorageValidation();
+///
+///     if (await validation.has_database(authorized_gid)) {
+///       print(validation.database_path);
+///     }
+///   }
 /// }
 /// ```
 final class MacOsStorageValidation {

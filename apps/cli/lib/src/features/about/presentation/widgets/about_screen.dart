@@ -20,10 +20,19 @@ import 'information/about_information.dart';
 ///
 /// Example:
 /// ```dart
-/// final screen = AboutScreen(about_view_model);
+/// import 'package:rudra_cli/src/features/about/presentation/about_presenter.dart';
+/// import 'package:rudra_cli/src/features/about/presentation/widgets/about_screen.dart';
 ///
-/// print(screen.height);
-/// // 1
+/// void main() {
+///   final about_view_model = const AboutPresenter().present(
+///     product_name: 'Rudra',
+///   );
+///
+///   final screen = AboutScreen(about_view_model);
+///
+///   print(screen.height);
+///   // 1
+/// }
 /// ```
 final class AboutScreen implements TerminalWidget {
   /// Builds the current About screen composition.
@@ -35,6 +44,7 @@ final class AboutScreen implements TerminalWidget {
   /// Root vertical composition of About widgets.
   final TerminalColumn _layout;
 
+  /// Display rows reported by the assembled information widget.
   @override
   int get height => _layout.height;
 

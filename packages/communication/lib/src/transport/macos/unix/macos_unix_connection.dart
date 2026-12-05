@@ -13,10 +13,23 @@ import '../../contracts/transport_connection.dart';
 /// Connections may be accepted by an owning listener or established
 /// independently through outbound transport connectivity.
 ///
-/// Example:
+/// Pass an established connection from MacOsUnixTransport. The helper takes
+/// responsibility for closing it.
+///
 /// ```dart
-/// await connection.send(Uint8List.fromList([0x01]));
-/// await connection.close();
+/// import 'dart:typed_data';
+///
+/// import 'package:rudra_communication/src/transport/macos/unix/macos_unix_connection.dart';
+///
+/// Future<void> main() async {
+///   Future<void> write_byte(MacOsUnixConnection connection) async {
+///     try {
+///       await connection.send(Uint8List.fromList([0x01]));
+///     } finally {
+///       await connection.close();
+///     }
+///   }
+/// }
 /// ```
 final class MacOsUnixConnection implements TransportConnection {
   /// Takes ownership of an authenticated [socket].

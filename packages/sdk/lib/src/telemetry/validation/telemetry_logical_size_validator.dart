@@ -3,6 +3,10 @@ import '../../validation/validation.dart';
 import '../sampling/execution_telemetry_snapshot.dart';
 
 /// Validates logical byte measurements and regular-file size coverage.
+///
+/// One file with unknown size and zero logical bytes is valid. The same file
+/// with a positive aggregate yields
+/// telemetry.logical_bytes_without_known_sizes.
 final class TelemetryLogicalSizeValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless logical size validator.

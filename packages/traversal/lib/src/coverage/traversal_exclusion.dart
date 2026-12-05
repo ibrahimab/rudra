@@ -1,6 +1,11 @@
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 /// Expected reasons for omitting filesystem entries.
+///
+/// Example
+///
+/// A traversal encountering another filesystem records an expected exclusion,
+/// leaving target coverage distinct from analytical completeness.
 enum TraversalExclusionReason {
   /// The effective scope excludes the entry.
   selection,
@@ -15,10 +20,15 @@ enum TraversalExclusionReason {
 ///
 /// Example:
 /// ```dart
-/// final exclusion = TraversalExclusion(
-///   path: TargetPath('/workspace/cache'),
-///   reason: TraversalExclusionReason.selection,
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+///
+/// void main() {
+///   final exclusion = TraversalExclusion(
+///     path: TargetPath('/workspace/cache'),
+///     reason: TraversalExclusionReason.selection,
+///   );
+/// }
 /// ```
 final class TraversalExclusion {
   /// Creates an exclusion for [path] with a typed [reason].

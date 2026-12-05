@@ -4,6 +4,11 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 
 /// Observes the exit of one process through Darwin's EVFILT_PROC.
+///
+/// Example
+///
+/// The managed host shutdown path can watch the verified PID through native
+/// process-exit observation while waiting for graceful termination.
 final class DarwinProcessExit {
   DarwinProcessExit._(this._queue);
 

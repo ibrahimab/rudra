@@ -8,6 +8,11 @@ import 'workflow_history_store.dart';
 /// Stable categories of rejected workflow restoration evidence.
 ///
 /// A failed restoration cannot be interpreted as an absent workflow.
+///
+/// Example
+///
+/// A stale or contradictory projection can produce a structured restoration
+/// failure instead of being displayed as an empty workflow list.
 enum WorkflowStateReadErrorCode {
   /// Projected or committed identity belongs to another OS user.
   ownership_mismatch,
@@ -32,6 +37,11 @@ enum WorkflowStateReadErrorCode {
 ///
 /// The snapshot and outcomes originate from consistent persistence evidence.
 /// Reading or constructing the result never authorizes a workflow mutation.
+///
+/// Example
+///
+/// The processing layer can use the validated active snapshot and authoritative
+/// outcome history without sending journal rows to the frontend.
 final class WorkflowUnfinishedHistory {
   /// Freezes an authoritative snapshot and ordered domain outcomes.
   WorkflowUnfinishedHistory({
@@ -57,6 +67,11 @@ final class WorkflowUnfinishedHistory {
 /// Typed failure to restore authoritative workflow state.
 ///
 /// Restoration failures are read-only and never trigger automatic repair.
+///
+/// Example
+///
+/// When replay contradicts stored owner evidence, a host can stop authoritative
+/// publication with the specific restoration failure.
 final class WorkflowStateReadException implements Exception {
   /// Creates an integrity failure, optionally referencing a journal event.
   const WorkflowStateReadException({
@@ -86,6 +101,11 @@ final class WorkflowStateReadException implements Exception {
 /// Committed outcomes reconstruct immutable [WorkflowSnapshot] values.
 /// Corrupt, foreign, stale and orphaned histories fail closed.
 /// The reader performs no writes or command processing.
+///
+/// Example
+///
+/// Construct with the same WorkflowRuntime as the persistence codecs, then
+/// validate the requested owner’s evidence before publishing application state.
 final class WorkflowStateReader {
   /// Creates a reader for an authenticated OS-user identity.
   ///

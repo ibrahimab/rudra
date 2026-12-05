@@ -8,14 +8,22 @@ import '../filesystem/darwin_mode.dart';
 /// Host ownership, communication and installation consume the
 /// same native filesystem security requirements.
 ///
-/// Example:
-/// ```dart
-/// final directory = await MacOsRuntimeValidation.require_directory(
-///   path: runtime_path,
-///   uid: intended_uid,
-/// );
+/// Run on macOS after provisioning the intended user's runtime directory.
 ///
-/// print(directory.inode);
+/// ```dart
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// Future<void> main() async {
+///   final intended_uid = macos_effective_uid();
+///   final runtime_path = MacOsResourceLayout.user_runtime(intended_uid);
+///
+///   final directory = await MacOsRuntimeValidation.require_directory(
+///     path: runtime_path,
+///     uid: intended_uid,
+///   );
+///
+///   print(directory.inode);
+/// }
 /// ```
 abstract final class MacOsRuntimeValidation {
   /// POSIX 0700 for private user-owned runtime directories.

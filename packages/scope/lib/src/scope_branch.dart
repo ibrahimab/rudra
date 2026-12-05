@@ -1,4 +1,13 @@
 /// Effective selection state of a filesystem branch.
+///
+/// ```dart
+/// import 'package:rudra_scope/rudra_scope.dart';
+///
+/// void main() {
+///   final branch = ScopeBranch(included: false);
+///   assert(branch.state == ScopeSelectionState.excluded);
+/// }
+/// ```
 enum ScopeSelectionState {
   /// The entry inherits or declares inclusion.
   included,
@@ -19,17 +28,16 @@ enum ScopeSelectionState {
 ///
 /// Example:
 /// ```dart
-/// final branch = ScopeBranch(
-///   included: false,
-///   children: {
-///     'app': ScopeBranch(
-///       included: true,
-///       explicitly_included: true,
-///     ),
-///   },
-/// );
+/// import 'package:rudra_scope/rudra_scope.dart';
 ///
-/// assert(branch.state == ScopeSelectionState.partiallySelected);
+/// void main() {
+///   final branch = ScopeBranch(
+///     included: false,
+///     children: {'app': ScopeBranch(included: true, explicitly_included: true)},
+///   );
+///
+///   assert(branch.state == ScopeSelectionState.partiallySelected);
+/// }
 /// ```
 final class ScopeBranch {
   /// Creates an immutable effective selection branch.

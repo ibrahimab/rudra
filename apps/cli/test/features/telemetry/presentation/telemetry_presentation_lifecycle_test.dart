@@ -6,6 +6,8 @@ import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_view_mod
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Exercises presentation startup, terminal acknowledgement, failure and
+/// resource release.
 void main() {
   group('TelemetryPresentation resource lifecycle', () {
     test(

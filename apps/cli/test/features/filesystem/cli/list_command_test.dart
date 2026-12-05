@@ -558,5 +558,6 @@ final class _FakeTargetInspector implements TargetInspector {
   }
 }
 
+/// Matches the requested [path] using its target-native value.
 Matcher has_target_path(TargetPath path) =>
     isA<TargetPath>().having((value) => value.value, 'path', path.value);

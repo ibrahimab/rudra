@@ -2,6 +2,20 @@
 ///
 /// Implementations must expose only immutable values and collections. The
 /// owning feature establishes authority before contributing its state.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   assert(state.slice(TelemetryState.key) == telemetry);
+/// }
+/// ```
 abstract base class StateSlice {
   /// Constructs a domain state value.
   const StateSlice();
@@ -14,8 +28,17 @@ abstract base class StateSlice {
 ///
 /// Example:
 /// ```dart
-/// final health_key = StateSliceKey<HealthState>('example.application.health');
-/// final health = state.slice(health_key);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   assert(state.slice(TelemetryState.key) == telemetry);
+/// }
 /// ```
 final class StateSliceKey<T extends StateSlice> {
   /// Creates a key from the feature-owned, dot-separated [id].
@@ -77,7 +100,13 @@ final class StateSliceKey<T extends StateSlice> {
 ///
 /// Example:
 /// ```dart
-/// final binding = StateSliceBinding(key: health_key, value: current_health);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final binding = StateSliceBinding(key: TelemetryState.key, value: telemetry);
+///   assert(binding.value is TelemetryState);
+/// }
 /// ```
 final class StateSliceBinding<T extends StateSlice> {
   /// Binds [key] to [value] after validating their exact concrete types.

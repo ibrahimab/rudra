@@ -12,6 +12,12 @@ import 'macos_host_service_manager.dart';
 import 'ownership/macos_service_operation_ownership.dart';
 
 /// Registers the explicit local host lifecycle for a trusted macOS user.
+///
+/// Example
+///
+/// Register the plugin for the trusted user when assembling the macOS
+/// capability registry. Resolve HostServiceManager to drive explicit lifecycle
+/// commands.
 final class MacOsHostServicePlugin implements HostPlatformPlugin {
   /// Assembles inactive capabilities for [user].
   ///
@@ -68,9 +74,12 @@ final class MacOsHostServicePlugin implements HostPlatformPlugin {
 
   final HostServiceManager _manager;
 
+  /// Stable identifier for the macOS host service contribution.
   @override
   String get id => 'service.macos.launchagent';
 
+  /// Contributes the inactive host service manager to [registration]. Runtime
+  /// acquisition is deferred until the manager is used.
   @override
   void register(HostPlatformRegistration registration) {
     registration.add<HostServiceManager>(_manager);

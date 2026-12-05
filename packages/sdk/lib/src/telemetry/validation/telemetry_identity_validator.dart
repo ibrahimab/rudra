@@ -3,6 +3,9 @@ import '../../validation/validation.dart';
 import '../sampling/execution_telemetry_snapshot.dart';
 
 /// Validates the source-local identity of an execution telemetry snapshot.
+///
+/// An execution ID of 0 yields telemetry.invalid_execution_id. The producer
+/// allocates positive source-local IDs.
 final class TelemetryIdentityValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless execution identity validator.

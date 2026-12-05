@@ -37,8 +37,12 @@ import 'product_sdk_composition.dart';
 ///
 /// Example:
 /// ```dart
-/// final cli = compose_cli();
-/// final status = await cli.run(['about']);
+/// import 'package:rudra_cli/rudra_cli_composition.dart';
+///
+/// Future<void> main() async {
+///   final cli = compose_cli();
+///   final status = await cli.run(['about']);
+/// }
 /// ```
 RudraCli compose_cli({
   StringSink? output,

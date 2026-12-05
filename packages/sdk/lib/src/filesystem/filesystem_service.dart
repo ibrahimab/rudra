@@ -16,14 +16,27 @@ import 'messaging/list/filesystem_list_messages.dart';
 /// Bounded observation batches are assembled into immutable directory
 /// listings independently of frontend presentation.
 ///
-/// Example:
-/// ```dart
-/// final listing = await sdk.filesystem.list(
-///   directory: TargetPath('/workspace'),
-/// );
+/// Run with a reachable Rudra host and a frontend identity permitted to
+/// connect. The example directory must exist on the host’s target.
 ///
-/// print(listing.entries.length);
-/// print(listing.is_complete);
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// Future<void> main() async {
+///   final sdk = RudraSdk();
+///   await sdk.connect();
+///   try {
+///     final listing = await sdk.filesystem.list(
+///       directory: TargetPath('/workspace'),
+///     );
+///
+///     print(listing.entries.length);
+///     print(listing.is_complete);
+///   } finally {
+///     await sdk.close();
+///   }
+/// }
 /// ```
 final class FilesystemService {
   /// Creates a service using the authenticated [connection].

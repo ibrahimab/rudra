@@ -5,6 +5,8 @@ import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
 
+/// Checks cumulative and interval measurements using an injected monotonic
+/// clock.
 void main() {
   group('TelemetrySnapshotSampler', () {
     test('derives interval measurements independently of publication', () {

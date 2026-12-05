@@ -41,14 +41,20 @@ import '../../storage/macos/macos_storage_validation.dart';
 ///
 /// Native account resolution and contribution registration failures propagate.
 ///
-/// Example:
-/// ```dart
-/// final installation = await compose_macos_host_installation(
-///   username: 'alice',
-///   bundle_directory: '/workspace/rudra/build/rudra-cli/bundle',
-/// );
+/// Run on macOS and replace the fixture path with a trusted compiled production
+/// bundle for the selected account.
 ///
-/// final plan = await installation.plan();
+/// ```dart
+/// import 'package:rudra_host/src/composition/macos/macos_host_installer.dart';
+///
+/// Future<void> main() async {
+///   final installation = await compose_macos_host_installation(
+///     username: 'alice',
+///     bundle_directory: '/workspace/rudra/build/rudra-cli/bundle',
+///   );
+///
+///   final plan = await installation.plan();
+/// }
 /// ```
 Future<HostInstallation> compose_macos_host_installation({
   String? username,

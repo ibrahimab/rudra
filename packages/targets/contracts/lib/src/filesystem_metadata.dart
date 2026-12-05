@@ -18,14 +18,18 @@ import 'filesystem_identity.dart';
 ///
 /// Example:
 /// ```dart
-/// final metadata = FilesystemMetadata(
-///   logical_size_bytes: 1024,
-///   allocated_size_bytes: 4096,
-///   modified_at: DateTime.utc(2026, 11, 3),
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(metadata.logical_size_bytes);
-/// // 1024
+/// void main() {
+///   final metadata = FilesystemMetadata(
+///     logical_size_bytes: 1024,
+///     allocated_size_bytes: 4096,
+///     modified_at: DateTime.utc(2026, 11, 3),
+///   );
+///
+///   print(metadata.logical_size_bytes);
+///   // 1024
+/// }
 /// ```
 final class FilesystemMetadata {
   /// Creates immutable filesystem metadata.

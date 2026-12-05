@@ -11,7 +11,11 @@
 ///
 /// Example:
 /// ```dart
-/// const capability = TargetCapability.list_directory;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   const capability = TargetCapability.list_directory;
+/// }
 /// ```
 enum TargetCapability {
   /// Enumerate the immediate children of a directory.
@@ -41,6 +45,11 @@ enum TargetCapability {
 ///
 /// Application policies must rely on [TargetCapability] rather than
 /// assuming functionality from the operating-system family.
+///
+/// Example
+///
+/// An inspector can advertise macos in its descriptor. Capability support still
+/// comes from the descriptor and path-specific facts.
 enum TargetPlatform {
   /// Apple's macOS operating system.
   macos,

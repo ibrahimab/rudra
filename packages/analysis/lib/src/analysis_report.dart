@@ -12,15 +12,31 @@ import 'analytical_artifact.dart';
 ///
 /// Example:
 /// ```dart
-/// final report = orchestrator.finalize();
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// final artifacts = report.artifacts_of<LargestFilesArtifact>();
+/// Future<void> main() async {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
 ///
-/// for (final artifact in artifacts) {
-///   print(artifact.files);
+///   final observation = FilesystemObservation.success(entry);
+///   final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///   await orchestrator.analyze(observation);
+///
+///   final report = orchestrator.finalize();
+///
+///   final artifacts = report.artifacts_of<LargestFilesArtifact>();
+///
+///   for (final artifact in artifacts) {
+///     print(artifact.files);
+///   }
+///
+///   print(report.is_complete);
 /// }
-///
-/// print(report.is_complete);
 /// ```
 final class AnalysisReport {
   /// Creates a report containing the supplied [artifacts].
@@ -51,8 +67,14 @@ final class AnalysisReport {
   ///
   /// Example:
   /// ```dart
-  /// final largest_files =
-  ///     report.artifacts_of<LargestFilesArtifact>();
+  /// import 'package:rudra_analysis/rudra_analysis.dart';
+  ///
+  /// void main() {
+  ///   final report = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)])
+  ///       .finalize();
+  ///
+  ///   final largest_files = report.artifacts_of<LargestFilesArtifact>();
+  /// }
   /// ```
   List<T> artifacts_of<T extends AnalyticalArtifact>() =>
       List<T>.unmodifiable(artifacts.whereType<T>());

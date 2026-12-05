@@ -14,15 +14,17 @@ import 'ansi_sgr.dart';
 ///
 /// Example:
 /// ```dart
-/// final output = TerminalOutput();
+/// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
 ///
-/// output.heading('Verification');
-/// output.field('Status', 'Passed', TerminalOutput.green);
-/// output.field('Tests', 128);
+/// void main() {
+///   final output = TerminalOutput();
 ///
-/// output.writeln(
-///   output.color('All checks passed.', TerminalOutput.green),
-/// );
+///   output.heading('Verification');
+///   output.field('Status', 'Passed', TerminalOutput.green);
+///   output.field('Tests', 128);
+///
+///   output.writeln(output.color('All checks passed.', TerminalOutput.green));
+/// }
 /// ```
 final class TerminalOutput {
   /// Creates a terminal report writer.
@@ -87,7 +89,13 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// output.color('Success', TerminalOutput.bold + TerminalOutput.green);
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  ///
+  /// void main() {
+  ///   final output = TerminalOutput();
+  ///
+  ///   output.color('Success', TerminalOutput.bold + TerminalOutput.green);
+  /// }
   /// ```
   String color(String value, String style) {
     if (!_supports_ansi || style.isEmpty) {
@@ -104,8 +112,14 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// final name = output.safe('example\nfile.txt');
-  /// assert(name == r'example\x0afile.txt');
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  ///
+  /// void main() {
+  ///   final output = TerminalOutput();
+  ///
+  ///   final name = output.safe('example\nfile.txt');
+  ///   assert(name == r'example\x0afile.txt');
+  /// }
   /// ```
   String safe(String value) => TerminalText.escape_controls(value);
 
@@ -126,7 +140,13 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// output.heading('Traversal result');
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  ///
+  /// void main() {
+  ///   final output = TerminalOutput();
+  ///
+  ///   output.heading('Traversal result');
+  /// }
   /// ```
   void heading(String value, {String style = '$bold$cyan'}) {
     writeln();
@@ -145,7 +165,13 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// output.field('Observed entries', 128, TerminalOutput.green);
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  ///
+  /// void main() {
+  ///   final output = TerminalOutput();
+  ///
+  ///   output.field('Observed entries', 128, TerminalOutput.green);
+  /// }
   /// ```
   void field(
     String name,
@@ -166,8 +192,14 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// assert(output.format_size(1024) == '1.00 KiB');
-  /// assert(output.format_size(512) == '512 B');
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  ///
+  /// void main() {
+  ///   final output = TerminalOutput();
+  ///
+  ///   assert(output.format_size(1024) == '1.00 KiB');
+  ///   assert(output.format_size(512) == '512 B');
+  /// }
   /// ```
   String format_size(int? bytes) => ByteSizeFormatter.format(bytes);
 }

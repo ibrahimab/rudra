@@ -10,18 +10,26 @@ import 'traversal_root.dart';
 /// Implementations do not resolve selections, perform recursive
 /// traversal or execute analytical operations.
 ///
-/// Example:
-/// ```dart
-/// final root = await target.establish_root(
-///   TargetPath('/workspace'),
-///   directory_budget: 64,
-/// );
+/// Supply the adapter selected for the target. An opened root owns native
+/// resources and must be released.
 ///
-/// try {
-///   await root.verify();
-///   print(root.entry.metadata.identity);
-/// } finally {
-///   await root.dispose();
+/// ```dart
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// Future<void> main() async {
+///   Future<void> open_root(TargetTraversal target) async {
+///     final root = await target.establish_root(
+///       TargetPath('/workspace'),
+///       directory_budget: 64,
+///     );
+///
+///     try {
+///       await root.verify();
+///       print(root.entry.metadata.identity);
+///     } finally {
+///       await root.dispose();
+///     }
+///   }
 /// }
 /// ```
 abstract interface class TargetTraversal {

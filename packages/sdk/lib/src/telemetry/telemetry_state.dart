@@ -10,11 +10,21 @@ import 'sampling/execution_telemetry_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// final telemetry = state.telemetry;
-/// final execution = telemetry.execution;
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// if (execution != null) {
-///   print(execution.total_observations);
+/// Future<void> main() async {
+///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   try {
+///     final state = RudraState(
+///       required_slices: [TelemetryState.key],
+///       slices: [
+///         StateSliceBinding(key: TelemetryState.key, value: source.current),
+///       ],
+///     );
+///     assert(state.telemetry.execution == null);
+///   } finally {
+///     await source.close();
+///   }
 /// }
 /// ```
 final class TelemetryState extends StateSlice {
@@ -37,6 +47,20 @@ final class TelemetryState extends StateSlice {
 }
 
 /// Feature-owned typed telemetry selectors for composite application state.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   assert(state.telemetry.execution == null);
+/// }
+/// ```
 extension TelemetryStateAccess on RudraState {
   /// Returns the required telemetry contribution.
   ///

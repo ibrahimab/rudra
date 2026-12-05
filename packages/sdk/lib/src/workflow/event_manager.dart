@@ -12,18 +12,27 @@ import 'events/workflow_event.dart';
 /// Processing, outcome generation, and workflow observation
 /// are separate SDK responsibilities.
 ///
-/// Example:
+/// Supply the configured durable submission store. The returned receipt
+/// acknowledges storage and can be used to look up the eventual outcome.
+///
 /// ```dart
-/// final manager = EventManager(store: durable_store);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final receipt = await manager.trigger(
-///   WorkflowStartEvent(
-///     target_id: 'local-macos',
-///     root: TargetPath('/workspace'),
-///   ),
-/// );
+/// Future<void> main() async {
+///   Future<void> submit_workflow(EventSubmissionStore durable_store) async {
+///     final manager = EventManager(store: durable_store);
 ///
-/// print(receipt.event_id);
+///     final receipt = await manager.trigger(
+///       WorkflowStartEvent(
+///         target_id: 'local-macos',
+///         root: TargetPath('/workspace'),
+///       ),
+///     );
+///
+///     print(receipt.event_id);
+///   }
+/// }
 /// ```
 final class EventManager {
   /// Creates an event manager using a durable submission store.

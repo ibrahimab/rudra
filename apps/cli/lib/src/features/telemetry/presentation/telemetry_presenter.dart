@@ -13,10 +13,28 @@ import 'telemetry_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final model = TelemetryPresenter().present(
-///   snapshot,
-///   animation_phase: 12,
-/// );
+/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final snapshot = ExecutionTelemetrySnapshot(
+///     execution_id: 1,
+///     status: ExecutionTelemetryStatus.active,
+///     regular_files: 1,
+///     directories: 0,
+///     other_entries: 0,
+///     inspection_issues: 0,
+///     logical_bytes: 1024,
+///     missing_logical_sizes: 0,
+///     elapsed: const Duration(seconds: 2),
+///     sample_elapsed: const Duration(seconds: 1),
+///     sample_observations: 1,
+///     latest_path: TargetPath('/workspace/example'),
+///   );
+///
+///   final model = TelemetryPresenter().present(snapshot, animation_phase: 12);
+///   assert(model.is_active);
+/// }
 /// ```
 final class TelemetryPresenter {
   /// Creates a stateless telemetry presenter.

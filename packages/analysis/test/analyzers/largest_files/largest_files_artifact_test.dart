@@ -2,6 +2,7 @@ import 'package:rudra_analysis/rudra_analysis.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:test/test.dart';
 
+/// Checks ranked artifact invariants and immutable retention of candidate files.
 void main() {
   group('LargestFilesArtifact', () {
     test('defensively copies ranked files', () {

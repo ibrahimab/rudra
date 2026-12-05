@@ -9,9 +9,20 @@ import 'state_slice_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// final codec = RudraStateCodec(codecs: [health_codec]);
-/// final restored = codec.decode(codec.encode(state));
-/// print(restored.require_slice(health_key));
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///   final state_codec = RudraStateCodec(
+///     codecs: [const TelemetryStateCodec().slice_codec],
+///   );
+///   final restored = state_codec.decode(state_codec.encode(state));
+///   assert(restored.telemetry.execution == null);
+/// }
 /// ```
 final class RudraStateCodec {
   /// Captures the required [codecs] in deterministic wire-field order.

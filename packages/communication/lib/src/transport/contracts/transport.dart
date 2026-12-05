@@ -10,13 +10,23 @@ import 'transport_listener.dart';
 /// configured endpoint. Outbound connectivity establishes an
 /// authenticated connection to an existing endpoint.
 ///
-/// Example:
-/// ```dart
-/// final listener = await transport.listen();
-/// final connection = await transport.connect();
+/// Supply an inactive transport configured for a disposable endpoint with all
+/// prerequisites satisfied.
 ///
-/// await connection.close();
-/// await listener.close();
+/// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// Future<void> main() async {
+///   Future<void> probe_transport(Transport transport) async {
+///     final listener = await transport.listen();
+///     try {
+///       final connection = await transport.connect();
+///       await connection.close();
+///     } finally {
+///       await listener.close();
+///     }
+///   }
+/// }
 /// ```
 abstract interface class Transport {
   /// Opens the configured authenticated listening endpoint.
@@ -58,7 +68,14 @@ abstract interface class Transport {
 ///
 /// Example:
 /// ```dart
-/// throw TransportDisposalException(startup_error, close_error);
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   throw TransportDisposalException(
+///     StateError('Startup failed.'),
+///     StateError('Close failed.'),
+///   );
+/// }
 /// ```
 final class TransportDisposalException implements Exception {
   /// Records both failures from one unsuccessful transport startup.
@@ -73,6 +90,8 @@ final class TransportDisposalException implements Exception {
   /// Error encountered releasing the acquired resources.
   final Object disposal_error;
 
+  /// Formats both failures for diagnostics. Use the exception fields for
+  /// programmatic handling.
   @override
   String toString() =>
       'Transport startup failed ($cause) and disposal failed ($disposal_error).';

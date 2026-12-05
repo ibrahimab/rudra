@@ -6,6 +6,20 @@ import '../workflow_stop_request.dart';
 ///
 /// Preserves the intended workflow identity and durable
 /// idempotency key without normalization.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/stop/codecs/workflow_stop_request_codec.dart';
+///
+/// void main() {
+///   final request = WorkflowStopRequest(
+///     workflow_id: 'workflow-001',
+///     idempotency_key: 'operation-002',
+///   );
+///   const codec = WorkflowStopRequestCodec();
+///   assert(codec.decode(codec.encode(request)).workflow_id == 'workflow-001');
+/// }
+/// ```
 final class WorkflowStopRequestCodec
     implements MessageCodec<WorkflowStopRequest> {
   /// Creates the stateless Stop request codec.

@@ -33,16 +33,20 @@ import 'target_path.dart';
 ///
 /// Example:
 /// ```dart
-/// final issue = InspectionIssue(
-///   code: TargetInspectionErrorCode.permissionDenied,
-///   operation: TargetInspectionOperation.inspect,
-///   path: TargetPath('/Users/example/private'),
-///   message: 'Permission denied.',
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// if (issue.code ==
-///     TargetInspectionErrorCode.permissionDenied) {
-///   print('The requested entry is inaccessible.');
+/// void main() {
+///   final issue = InspectionIssue(
+///     code: TargetInspectionErrorCode.permissionDenied,
+///     operation: TargetInspectionOperation.inspect,
+///     path: TargetPath('/Users/example/private'),
+///     message: 'Permission denied.',
+///   );
+///
+///   if (issue.code == TargetInspectionErrorCode.permissionDenied) {
+///     print('The requested entry is inaccessible.');
+///   }
 /// }
 /// ```
 final class InspectionIssue {
@@ -80,16 +84,19 @@ final class InspectionIssue {
   ///
   /// Example:
   /// ```dart
-  /// final exception = TargetInspectionException(
-  ///   code: TargetInspectionErrorCode.notFound,
-  ///   operation: TargetInspectionOperation.inspect,
-  ///   path: TargetPath('/tmp/missing'),
-  ///   message: 'Entry not found.',
-  /// );
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// import 'package:rudra_target_contracts/rudra_target_observation.dart';
   ///
-  /// final issue = InspectionIssue.from_target_exception(
-  ///   exception,
-  /// );
+  /// void main() {
+  ///   final exception = TargetInspectionException(
+  ///     code: TargetInspectionErrorCode.notFound,
+  ///     operation: TargetInspectionOperation.inspect,
+  ///     path: TargetPath('/tmp/missing'),
+  ///     message: 'Entry not found.',
+  ///   );
+  ///
+  ///   final issue = InspectionIssue.from_target_exception(exception);
+  /// }
   /// ```
   factory InspectionIssue.from_target_exception(
     TargetInspectionException exception,

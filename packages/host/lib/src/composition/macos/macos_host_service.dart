@@ -14,10 +14,16 @@ import 'macos_host_installer.dart';
 /// [prepare_bundle] optionally builds or supplies a production bundle after
 /// the user consents to provisioning. Release builds use their own app bundle.
 ///
-/// Example:
+/// Run in the intended account’s macOS login context after verifying the
+/// installed app and its resources.
+///
 /// ```dart
-/// final service = await compose_macos_host_service();
-/// await service.set_login_enabled(enabled: true, report: print);
+/// import 'package:rudra_host/src/composition/macos/macos_host_service.dart';
+///
+/// Future<void> main() async {
+///   final service = await compose_macos_host_service();
+///   await service.set_login_enabled(enabled: true, report: print);
+/// }
 /// ```
 Future<HostServiceManager> compose_macos_host_service({
   Future<String?> Function()? prepare_bundle,

@@ -11,21 +11,29 @@ import 'message_session_exception.dart';
 ///
 /// Example:
 /// ```dart
-/// final pending = PendingRequests(
-///   on_timeout: handle_timeout,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_communication/src/sessions/pending_requests.dart';
 ///
-/// final request = pending.register<EchoResponse>(
-///   expected_response_type: EchoResponse,
-/// );
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
 ///
-/// pending.mark_transmission_started(request.request_id);
-/// pending.complete_response(
-///   request.request_id,
-///   const EchoResponse('Hello'),
-/// );
+/// Future<void> main() async {
+///   final pending = PendingRequests(
+///     on_timeout: () => throw StateError('Unexpected timeout.'),
+///   );
 ///
-/// final response = await request.response;
+///   final request = pending.register<EchoResponse>(
+///     expected_response_type: EchoResponse,
+///   );
+///
+///   pending.mark_transmission_started(request.request_id);
+///   pending.complete_response(request.request_id, const EchoResponse('Hello'));
+///
+///   final response = await request.response;
+///   assert(response.value == 'Hello');
+/// }
 /// ```
 final class PendingRequests {
   /// Creates an empty pending request coordinator.
@@ -177,6 +185,9 @@ final class PendingRequests {
   void complete_response(String request_id, Response response) {
     final pending = _require_pending(request_id);
 
+    // Check the registered wire contract and the caller’s generic expectation
+    // before removing this request. A mismatch must leave it available for
+    // the session’s common failure path.
     if (response.runtimeType != pending.expected_response_type ||
         response is Request<Response> ||
         !pending.accepts_response(response)) {

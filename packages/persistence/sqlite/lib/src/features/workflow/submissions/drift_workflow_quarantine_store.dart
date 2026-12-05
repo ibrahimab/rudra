@@ -14,6 +14,11 @@ import '../../../database/rudra_database.dart';
 /// failure is precisely why the submission is being quarantined.
 ///
 /// Only an exact matching pending row can be updated.
+///
+/// Example
+///
+/// An unreadable accepted inbox row can be quarantined durably, so it remains
+/// diagnosable without being retried indefinitely as a pending command.
 final class DriftWorkflowQuarantineStore
     implements WorkflowSubmissionQuarantiner {
   /// Creates a scoped quarantine persistence boundary.

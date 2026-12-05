@@ -10,10 +10,15 @@ import '../../inspection_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// final request = FilesystemListOpenRequest(
-///   inspection_id: 'inspection-001',
-///   directory: TargetPath('/workspace'),
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final request = FilesystemListOpenRequest(
+///     inspection_id: 'inspection-001',
+///     directory: TargetPath('/workspace'),
+///   );
+/// }
 /// ```
 final class FilesystemListOpenRequest
     implements Request<FilesystemListOpenResponse> {
@@ -44,10 +49,14 @@ final class FilesystemListOpenRequest
 ///
 /// Example:
 /// ```dart
-/// final response = FilesystemListOpenResponse(
-///   inspection_id: request.inspection_id,
-///   target_id: 'host-filesystem',
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final response = FilesystemListOpenResponse(
+///     inspection_id: 'inspection-001',
+///     target_id: 'host-filesystem',
+///   );
+/// }
 /// ```
 final class FilesystemListOpenResponse implements Response {
   /// Confirms admission of [inspection_id] on the host's [target_id].
@@ -76,10 +85,14 @@ final class FilesystemListOpenResponse implements Response {
 ///
 /// Example:
 /// ```dart
-/// final request = FilesystemListNextRequest(
-///   inspection_id: 'inspection-001',
-///   sequence: 1,
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final request = FilesystemListNextRequest(
+///     inspection_id: 'inspection-001',
+///     sequence: 1,
+///   );
+/// }
 /// ```
 final class FilesystemListNextRequest
     implements Request<FilesystemListBatchResponse> {
@@ -111,8 +124,12 @@ final class FilesystemListNextRequest
 ///
 /// Example:
 /// ```dart
-/// final status = FilesystemListBatchStatus.complete;
-/// assert(status.is_terminal);
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final status = FilesystemListBatchStatus.complete;
+///   assert(status.is_terminal);
+/// }
 /// ```
 enum FilesystemListBatchStatus {
   /// Additional inspection work remains.
@@ -135,13 +152,17 @@ enum FilesystemListBatchStatus {
 ///
 /// Example:
 /// ```dart
-/// final response = FilesystemListBatchResponse(
-///   inspection_id: 'inspection-001',
-///   sequence: 1,
-///   status: FilesystemListBatchStatus.complete,
-///   entries: [],
-///   issues: [],
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final response = FilesystemListBatchResponse(
+///     inspection_id: 'inspection-001',
+///     sequence: 1,
+///     status: FilesystemListBatchStatus.complete,
+///     entries: [],
+///     issues: [],
+///   );
+/// }
 /// ```
 final class FilesystemListBatchResponse implements Response {
   /// Creates an immutable observation batch.
@@ -215,9 +236,11 @@ final class FilesystemListBatchResponse implements Response {
 ///
 /// Example:
 /// ```dart
-/// final request = FilesystemListCancelRequest(
-///   inspection_id: 'inspection-001',
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final request = FilesystemListCancelRequest(inspection_id: 'inspection-001');
+/// }
 /// ```
 final class FilesystemListCancelRequest
     implements Request<FilesystemListCancelResponse> {
@@ -239,9 +262,13 @@ final class FilesystemListCancelRequest
 ///
 /// Example:
 /// ```dart
-/// final response = FilesystemListCancelResponse(
-///   inspection_id: request.inspection_id,
-/// );
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// void main() {
+///   final response = FilesystemListCancelResponse(
+///     inspection_id: 'inspection-001',
+///   );
+/// }
 /// ```
 final class FilesystemListCancelResponse implements Response {
   /// Confirms retirement of [inspection_id].

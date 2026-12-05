@@ -6,6 +6,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// and an optional SDK directory observation.
 ///
 /// This model does not inspect the filesystem or manage sessions.
+///
+/// Example
+///
+/// If target inspection is unavailable, the controller supplies a model without
+/// a starting directory listing and the presenter renders the unavailable
+/// target state.
 final class WelcomeModel {
   /// Creates a validated welcome presentation model.
   ///

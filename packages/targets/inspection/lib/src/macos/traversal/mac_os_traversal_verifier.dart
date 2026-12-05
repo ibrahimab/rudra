@@ -13,18 +13,30 @@ import 'darwin_traversal_resource.dart';
 /// Does not claim atomic containment during concurrent
 /// namespace modification.
 ///
-/// Example:
+/// Supply the established parent anchor and a fresh descriptor-relative
+/// metadata snapshot on macOS.
+///
 /// ```dart
-/// final verifier = MacOsTraversalVerifier();
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_inspection/src/macos/traversal/darwin_traversal_resource.dart';
+/// import 'package:rudra_target_inspection/src/macos/traversal/mac_os_traversal_verifier.dart';
 ///
-/// final directory = verifier.open_verified_directory(
-///   parent: parent,
-///   name: 'projects',
-///   path: TargetPath('/workspace/projects'),
-///   expected: snapshot,
-/// );
+/// void verify_observation(
+///   DarwinTraversalResource parent,
+///   DarwinStatSnapshot snapshot,
+/// ) {
+///   final verifier = MacOsTraversalVerifier();
 ///
-/// directory.close();
+///   final directory = verifier.open_verified_directory(
+///     parent: parent,
+///     name: 'projects',
+///     path: TargetPath('/workspace/projects'),
+///     expected: snapshot,
+///   );
+///
+///   directory.close();
+/// }
 /// ```
 final class MacOsTraversalVerifier {
   /// Creates native filesystem traversal verification.

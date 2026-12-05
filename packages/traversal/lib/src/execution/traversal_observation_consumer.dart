@@ -9,6 +9,26 @@ import 'package:rudra_target_contracts/rudra_target_observation.dart';
 /// asynchronously without requiring an accumulated inventory.
 ///
 /// Consumer failures propagate as execution failures.
+///
+/// ```dart
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+///
+/// Future<void> main() async {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
+///
+///   final observation = FilesystemObservation.success(entry);
+///   TraversalObservationConsumer count_bytes = (observation) {
+///     assert(observation.entry?.metadata.logical_size_bytes == 4096);
+///   };
+///   await count_bytes(observation);
+/// }
+/// ```
 typedef TraversalObservationConsumer = FutureOr<void> Function(
   FilesystemObservation observation,
 );

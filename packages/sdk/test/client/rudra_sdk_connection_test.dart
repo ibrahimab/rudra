@@ -2,6 +2,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:test/test.dart';
 
+/// Exercises explicit connection, replacement and ownership of SDK
+/// communication sessions.
 void main() {
   test('construction and closure never resolve connectivity', () async {
     final sdk = RudraSdk(

@@ -6,6 +6,11 @@ import '../workflow_identity.dart';
 ///
 /// [C] identifies the supported concrete command type. Command validation
 /// and outcome proposal are pure and never perform filesystem or database I/O.
+///
+/// Example
+///
+/// The Start behavior validates a command against the current owner-scoped
+/// workflow and proposes a corresponding outcome for the state machine.
 abstract base class WorkflowCommandBehavior<C extends WorkflowCommandEvent> {
   /// Constructs a stateless command behavior.
   const WorkflowCommandBehavior();

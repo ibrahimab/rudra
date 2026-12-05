@@ -15,27 +15,34 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 /// execution. It does not establish an independent frontend
 /// filesystem execution path.
 ///
-/// Example:
+/// Supply a traversal adapter for the bound target.
+///
 /// ```dart
-/// final sdk = FilesystemCapabilities(target: target);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final scope = sdk.scope.compose(
-///   base: TargetPath('/workspace'),
-/// )
-///   .include(TargetPath('/workspace/projects'))
-///   .exclude(TargetPath('/workspace/projects/cache'))
-///   .build();
+/// Future<void> main() async {
+///   Future<void> resolve_scope(TargetTraversal target) async {
+///     final sdk = FilesystemCapabilities(target: target);
 ///
-/// final effective_scope = sdk.tree_shaking.shake(scope);
+///     final scope = sdk.scope
+///         .compose(base: TargetPath('/workspace'))
+///         .include(TargetPath('/workspace/projects'))
+///         .exclude(TargetPath('/workspace/projects/cache'))
+///         .build();
 ///
-/// final result = await sdk.traversal.traverse(
-///   scope: effective_scope,
-///   on_observation: (observation) {
-///     print(observation.entry?.path.value);
-///   },
-/// );
+///     final effective_scope = sdk.tree_shaking.shake(scope);
 ///
-/// print(result.coverage.is_complete);
+///     final result = await sdk.traversal.traverse(
+///       scope: effective_scope,
+///       on_observation: (observation) {
+///         print(observation.entry?.path.value);
+///       },
+///     );
+///
+///     print(result.coverage.is_complete);
+///   }
+/// }
 /// ```
 final class FilesystemCapabilities {
   /// Creates filesystem capabilities for [target].

@@ -13,13 +13,17 @@ import 'scope_selection.dart';
 /// Original declaration spellings also remain available for
 /// native alias verification.
 ///
-/// Example:
-/// ```dart
-/// final branch = effective_scope.root
-///     .child('projects')
-///     .child('cache');
+/// Use the effective scope returned by TreeShaker.shake after composing the
+/// requested scope.
 ///
-/// assert(branch.state == ScopeSelectionState.excluded);
+/// ```dart
+/// import 'package:rudra_scope/rudra_scope.dart';
+///
+/// void inspect_scope(EffectiveScope effective_scope) {
+///   final branch = effective_scope.root.child('projects').child('cache');
+///
+///   assert(branch.state == ScopeSelectionState.excluded);
+/// }
 /// ```
 final class EffectiveScope {
   /// Creates an immutable resolved scope.

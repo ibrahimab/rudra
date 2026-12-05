@@ -14,25 +14,62 @@ import 'message_type_id.dart';
 ///
 /// Example:
 /// ```dart
-/// final registry = MessageCodecRegistry();
+/// import 'package:rudra_communication/rudra_communication.dart';
 ///
-/// registry.register_request<EchoResponse, EchoRequest>(
-///   EchoRequestCodec(),
-/// );
-/// registry.register_response<EchoResponse>(
-///   EchoResponseCodec(),
-/// );
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
 ///
-/// registry.freeze();
+/// final class EchoRequest implements Request<EchoResponse> {
+///   const EchoRequest(this.value);
+///   final String value;
+/// }
 ///
-/// final encoded = registry.encode(
-///   const EchoRequest('Hello'),
-/// );
+/// final class EchoResponseCodec implements MessageCodec<EchoResponse> {
+///   @override
+///   String get type_id => 'example.echo.response.v1';
 ///
-/// final decoded = registry.decode(
-///   encoded.type_id,
-///   encoded.payload,
-/// );
+///   @override
+///   Object? encode(EchoResponse message) => message.value;
+///
+///   @override
+///   EchoResponse decode(Object? payload) {
+///     if (payload is! String) {
+///       throw const FormatException('Invalid echo payload.');
+///     }
+///
+///     return EchoResponse(payload);
+///   }
+/// }
+///
+/// final class EchoRequestCodec implements MessageCodec<EchoRequest> {
+///   @override
+///   String get type_id => 'example.echo.request.v1';
+///
+///   @override
+///   Object? encode(EchoRequest message) => message.value;
+///
+///   @override
+///   EchoRequest decode(Object? payload) {
+///     if (payload is! String) throw const FormatException('Expected text.');
+///     return EchoRequest(payload);
+///   }
+/// }
+///
+/// void main() {
+///   final registry = MessageCodecRegistry();
+///
+///   registry.register_request<EchoResponse, EchoRequest>(EchoRequestCodec());
+///   registry.register_response<EchoResponse>(EchoResponseCodec());
+///
+///   registry.freeze();
+///
+///   final encoded = registry.encode(const EchoRequest('Hello'));
+///
+///   final decoded = registry.decode(encoded.type_id, encoded.payload);
+///   assert((decoded as EchoRequest).value == 'Hello');
+/// }
 /// ```
 final class MessageCodecRegistry {
   /// Creates an empty, mutable message codec registry.

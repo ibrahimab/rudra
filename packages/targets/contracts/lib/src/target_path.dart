@@ -18,10 +18,14 @@
 ///
 /// Example:
 /// ```dart
-/// final path = TargetPath('/Users/example/Library/Caches');
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(path.value);
-/// // /Users/example/Library/Caches
+/// void main() {
+///   final path = TargetPath('/Users/example/Library/Caches');
+///
+///   print(path.value);
+///   // /Users/example/Library/Caches
+/// }
 /// ```
 final class TargetPath {
   /// Creates a target-native filesystem path.
@@ -35,7 +39,11 @@ final class TargetPath {
   ///
   /// Example:
   /// ```dart
-  /// final path = TargetPath(r'C:\Users\example\AppData');
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  ///
+  /// void main() {
+  ///   final path = TargetPath(r'C:\Users\example\AppData');
+  /// }
   /// ```
   TargetPath(this.value) {
     if (value.isEmpty) {

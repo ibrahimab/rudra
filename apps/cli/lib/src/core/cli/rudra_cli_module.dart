@@ -11,7 +11,14 @@ import 'command_contribution.dart';
 ///
 /// Example:
 /// ```dart
-/// final cli = RudraCli()..register_module(AboutCliModule.product(output: out));
+/// import 'package:rudra_cli/rudra_cli.dart';
+/// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
+///
+/// void main() {
+///   final out = StringBuffer();
+///
+///   final cli = RudraCli()..register_module(AboutCliModule.product(output: out));
+/// }
 /// ```
 abstract interface class RudraCliModule {
   /// Nonblank identifier unique within an invocation.

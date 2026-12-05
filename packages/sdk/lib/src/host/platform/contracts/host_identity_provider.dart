@@ -9,10 +9,12 @@
 ///
 /// Example:
 /// ```dart
-/// Future<String> resolve_owner(
-///   HostIdentityProvider provider,
-/// ) async {
-///   return await provider.resolve();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<String> resolve_owner(HostIdentityProvider provider) async {
+///     return await provider.resolve();
+///   }
 /// }
 /// ```
 abstract interface class HostIdentityProvider {

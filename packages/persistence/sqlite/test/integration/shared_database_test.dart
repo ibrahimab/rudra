@@ -11,6 +11,8 @@ import 'package:test/test.dart';
 
 import 'fixtures/shared_database_worker.dart';
 
+/// Exercises owner-scoped workflow persistence through independent SQLite
+/// contexts.
 void main() {
   late File file;
 

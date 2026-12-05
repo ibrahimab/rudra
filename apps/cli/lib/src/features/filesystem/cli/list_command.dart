@@ -30,13 +30,29 @@ import '../presentation/widgets/directory_listing/directory_listing_view_model.d
 /// - Creates or executes cleanup sessions.
 /// - Modifies filesystem content.
 ///
-/// Example:
+/// The composition is for the local macOS frontend. The caller owns the SDK and
+/// closes it after executing the command.
+///
 /// ```dart
-/// final command = ListCommand(
-///   connect: connect_sdk,
-///   working_directory: TargetPath('/workspace'),
-///   renderer: renderer,
-/// );
+/// import 'package:rudra_cli/rudra_cli_composition.dart';
+/// import 'package:rudra_cli/src/features/filesystem/cli/list_command.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/bare_filesystem_renderer.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final composition = ProductSdkComposition.for_current_host();
+///   final connect_sdk = composition.connect;
+///   final renderer = BareFilesystemRenderer(
+///     output: StringBuffer(),
+///     error_output: StringBuffer(),
+///   );
+///
+///   final command = ListCommand(
+///     connect: connect_sdk,
+///     working_directory: TargetPath('/workspace'),
+///     renderer: renderer,
+///   );
+/// }
 /// ```
 ///
 /// CLI usage:

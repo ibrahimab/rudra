@@ -28,12 +28,16 @@ import 'workflow_module.dart';
 ///
 /// Example:
 /// ```dart
-/// final registry = WorkflowModuleRegistry();
-/// registry.register(const LifecycleWorkflowModule());
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final runtime = WorkflowRuntime.from_registry(registry);
-/// print(runtime.outcome_transitions.length);
-/// // 2
+/// void main() {
+///   final registry = WorkflowModuleRegistry();
+///   registry.register(const LifecycleWorkflowModule());
+///
+///   final runtime = WorkflowRuntime.from_registry(registry);
+///   print(runtime.outcome_transitions.length);
+///   // 2
+/// }
 /// ```
 final class LifecycleWorkflowModule implements WorkflowModule {
   /// Creates the stateless standard lifecycle module.

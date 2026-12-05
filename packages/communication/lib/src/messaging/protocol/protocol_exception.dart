@@ -5,7 +5,11 @@
 ///
 /// Example:
 /// ```dart
-/// final code = ProtocolErrorCode.incomplete_frame;
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   final code = ProtocolErrorCode.incomplete_frame;
+/// }
 /// ```
 enum ProtocolErrorCode {
   /// The declared or outgoing frame length violates configured limits.
@@ -43,10 +47,14 @@ enum ProtocolErrorCode {
 ///
 /// Example:
 /// ```dart
-/// throw const ProtocolException(
-///   ProtocolErrorCode.incomplete_frame,
-///   'Incoming frame ended prematurely.',
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   throw const ProtocolException(
+///     ProtocolErrorCode.incomplete_frame,
+///     'Incoming frame ended prematurely.',
+///   );
+/// }
 /// ```
 final class ProtocolException implements Exception {
   /// Creates a protocol failure with the supplied [code] and [message].

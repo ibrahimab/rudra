@@ -6,6 +6,12 @@ import '../lifecycle/service_operation_lifetime.dart';
 import 'login/macos_login_integration.dart';
 
 /// Coordinates Rudra installation, optional login startup and explicit runtime.
+///
+/// Example
+///
+/// A startup request with missing resources can ask for provisioning. Once
+/// approved provisioning completes, startup rechecks installation and waits for
+/// authenticated readiness under coordination.
 final class MacOsHostServiceManager implements HostServiceManager {
   /// Configures the application lifecycle with inactive native capabilities.
   ///
@@ -83,6 +89,14 @@ final class MacOsHostServiceManager implements HostServiceManager {
   static const _startup_timeout = Duration(seconds: 8);
   static const _registration_grace = Duration(seconds: 2);
 
+  /// Starts or confirms an authenticated managed host on macOS.
+  ///
+  /// [confirm] supplies separate consent for provisioning and login startup.
+  /// [report] receives status and login registration diagnostics.
+  ///
+  /// Returns false if required provisioning is declined. Returns true once
+  /// authenticated readiness is confirmed. An unresponsive lease owner or
+  /// failed readiness check raises [StateError]. Native failures can propagate.
   @override
   Future<bool> start({
     required Future<bool> Function(String) confirm,
@@ -154,6 +168,14 @@ final class MacOsHostServiceManager implements HostServiceManager {
     }
   }
 
+  /// Changes the bundled login registration under machine and service ownership.
+  ///
+  /// [enabled] selects registration or removal.
+  /// [report] receives the confirmed native status or the approval prompt.
+  ///
+  /// Enabling requires a satisfied installation. Unregistering an active
+  /// registration requires exclusive execution ownership. Native failures and
+  /// conflicting ownership can prevent the requested change.
   @override
   Future<void> set_login_enabled({
     required bool enabled,
@@ -248,6 +270,12 @@ final class MacOsHostServiceManager implements HostServiceManager {
     }
   }
 
+  /// Requests graceful exit of the managed host while holding lifecycle
+  /// coordination.
+  ///
+  /// Returns when no host lease remains. Missing installation coordination
+  /// requires evidence that no host currently holds ownership. A failed
+  /// shutdown or unconfirmed exit propagates to the caller.
   @override
   Future<void> stop() async {
     if (!await is_coordinated()) {

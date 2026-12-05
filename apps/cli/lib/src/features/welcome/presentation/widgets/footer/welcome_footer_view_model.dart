@@ -5,9 +5,13 @@
 ///
 /// Example:
 /// ```dart
-/// final model = WelcomeFooterViewModel(
-///   safety_statement: 'Exploration is read-only.',
-/// );
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/footer/welcome_footer_view_model.dart';
+///
+/// void main() {
+///   final model = WelcomeFooterViewModel(
+///     safety_statement: 'Exploration is read-only.',
+///   );
+/// }
 /// ```
 final class WelcomeFooterViewModel {
   /// Creates a footer with a nonblank safety statement.

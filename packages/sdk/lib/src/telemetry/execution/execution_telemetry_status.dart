@@ -2,6 +2,15 @@
 ///
 /// These values describe execution, not filesystem coverage or analytical
 /// completeness.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   assert(!ExecutionTelemetryStatus.active.is_terminal);
+///   assert(ExecutionTelemetryStatus.cancelled.is_terminal);
+/// }
+/// ```
 enum ExecutionTelemetryStatus {
   /// Execution remains active, including periods without observations.
   active,

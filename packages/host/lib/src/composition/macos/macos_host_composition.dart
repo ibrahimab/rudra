@@ -27,9 +27,15 @@ const _target_id = 'local-macos';
 /// Machine-wide shared ownership and exclusive per-user ownership
 /// remain acquired until application resource disposal is confirmed.
 ///
-/// Example:
+/// Run on macOS with provisioned host resources and the intended trusted user.
+/// This runs the host in the foreground.
+///
 /// ```dart
-/// await run_macos_host(on_ready: (owner, workflow) => print(owner));
+/// import 'package:rudra_host/src/composition/macos/macos_host_composition.dart';
+///
+/// Future<void> main() async {
+///   await run_macos_host(on_ready: (owner, workflow) => print(owner));
+/// }
 /// ```
 Future<void> run_macos_host({
   required HostReadyCallback on_ready,

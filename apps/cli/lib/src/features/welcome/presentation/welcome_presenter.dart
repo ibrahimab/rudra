@@ -28,13 +28,20 @@ import 'widgets/target/welcome_target_view_model.dart';
 /// It never performs filesystem or terminal I/O, changes
 /// navigation state, or authorizes cleanup operations.
 ///
-/// Example:
+/// Supply the read-only model built by WelcomeController after connection and
+/// startup probing.
+///
 /// ```dart
-/// const presenter = WelcomePresenter();
+/// import 'package:rudra_cli/src/features/welcome/application/welcome_model.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/welcome_presenter.dart';
 ///
-/// final presentation = presenter.present(welcome_model);
+/// void present_welcome(WelcomeModel welcome_model) {
+///   const presenter = WelcomePresenter();
 ///
-/// print(presentation.header.product_title);
+///   final presentation = presenter.present(welcome_model);
+///
+///   print(presentation.header.product_title);
+/// }
 /// ```
 final class WelcomePresenter {
   /// Creates a stateless presenter with a reusable filesystem presenter.

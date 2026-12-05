@@ -13,11 +13,20 @@ import 'workflow_explorer_operation_exception.dart';
 ///
 /// The application determines whether establishment can be committed.
 ///
-/// Example:
+/// Construction borrows the SDK capability. Register or invoke it only within
+/// the owning CLI invocation, which connects and closes the SDK.
+///
 /// ```dart
-/// final action = WorkflowStartExplorerAction(
-///   start_workflow: sdk.workflows.start,
-/// );
+/// import 'package:rudra_cli/src/features/workflow/explorer/workflow_start_explorer_action.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final sdk = RudraSdk();
+///
+///   final action = WorkflowStartExplorerAction(
+///     start_workflow: sdk.workflows.start,
+///   );
+/// }
 /// ```
 final class WorkflowStartExplorerAction implements ExplorerAction {
   /// Creates a Start action using [start_workflow].
@@ -40,6 +49,8 @@ final class WorkflowStartExplorerAction implements ExplorerAction {
   /// Keyboard shortcut used to request Start.
   static const String key = 's';
 
+  /// Physical character used to resolve the Start action. Registry lookup folds
+  /// case.
   @override
   String get shortcut => key;
 

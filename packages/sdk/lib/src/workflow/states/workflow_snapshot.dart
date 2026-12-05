@@ -22,14 +22,30 @@ import 'workflow_slice.dart';
 ///
 /// Example:
 /// ```dart
-/// final snapshot = WorkflowSnapshot(
-///   identity: identity,
-///   version: 1,
-///   lifecycle: active_lifecycle,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(snapshot.identity.workflow_id);
-/// print(snapshot.version);
+/// void main() {
+///   final identity = WorkflowIdentity(
+///     workflow_id: 'workflow-1',
+///     os_user_id: 'user-1',
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
+///
+///   print(identity.workflow_id);
+///   // workflow-1
+///   final snapshot = WorkflowSnapshot(
+///     identity: identity,
+///     version: 1,
+///     lifecycle: WorkflowLifecycle(
+///       id: 'rudra.workflow.active',
+///       is_terminal: false,
+///     ),
+///   );
+///
+///   assert(snapshot.version == 1);
+/// }
 /// ```
 final class WorkflowSnapshot {
   /// Constructs an immutable established-workflow snapshot.

@@ -13,16 +13,32 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Existing databases are read through [WorkflowHistoryStore], preserving
 /// SDK validation of the committed journal and ownership projection.
 ///
-/// Example:
-/// ```dart
-/// final history_store = NonInitializingWorkflowHistoryStore(
-///   database_file: database_file,
-///   delegate: DriftWorkflowHistoryStore(database: database),
-/// );
+/// Use the file and database handles for the same persistence context. The
+/// supplied OS user identity comes from the host’s trusted identity boundary.
 ///
-/// final evidence = await history_store.load_restoration_evidence(
-///   os_user_id: trusted_os_user_id,
-/// );
+/// ```dart
+/// import 'dart:io';
+///
+/// import 'package:rudra_persistence_sqlite/src/database/rudra_database.dart';
+/// import 'package:rudra_persistence_sqlite/src/features/workflow/history/drift_workflow_history_store.dart';
+/// import 'package:rudra_persistence_sqlite/src/features/workflow/history/non_initializing_workflow_history_store.dart';
+///
+/// Future<void> main() async {
+///   Future<void> inspect_existing_history(
+///     File database_file,
+///     RudraDatabase database,
+///     String trusted_os_user_id,
+///   ) async {
+///     final history_store = NonInitializingWorkflowHistoryStore(
+///       database_file: database_file,
+///       delegate: DriftWorkflowHistoryStore(database: database),
+///     );
+///
+///     final evidence = await history_store.load_restoration_evidence(
+///       os_user_id: trusted_os_user_id,
+///     );
+///   }
+/// }
 /// ```
 final class NonInitializingWorkflowHistoryStore
     implements WorkflowHistoryStore {

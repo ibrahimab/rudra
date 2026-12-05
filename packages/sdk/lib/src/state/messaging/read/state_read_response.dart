@@ -15,9 +15,19 @@ import '../../rudra_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final response = StateReadResponse(state: state);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// print(response.state.workflows.current_workflow?.version);
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   final response = StateReadResponse(state: state);
+///
+///   print(response.state.telemetry.is_active);
+/// }
 /// ```
 final class StateReadResponse implements Response {
   /// Creates a State Read response containing [state].

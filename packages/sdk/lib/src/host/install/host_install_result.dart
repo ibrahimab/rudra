@@ -1,6 +1,11 @@
 import 'host_install_step.dart';
 
 /// Observed execution outcome of an installation step.
+///
+/// Example
+///
+/// A failed step reports its observed outcome. The caller can still see earlier
+/// applied entries in the result.
 enum HostInstallStepStatus {
   /// The requested state was already satisfied.
   unchanged,
@@ -22,6 +27,11 @@ enum HostInstallStepStatus {
 ///
 /// A failed step may have partially modified its managed resources.
 /// Its actual condition must be inspected before subsequent execution.
+///
+/// Example
+///
+/// Record the step identity, execution status and available diagnostic evidence
+/// for a specific attempted installation responsibility.
 final class HostInstallStepResult {
   /// Creates an outcome for [step_id] with the supplied [status].
   ///
@@ -61,12 +71,20 @@ final class HostInstallStepResult {
 /// Contains one outcome for every registered step, including steps
 /// that could not be attempted following an earlier failure.
 ///
-/// Example:
-/// ```dart
-/// final result = await installer.install();
+/// Supply a configured installer inside the authorized native installation
+/// operation.
 ///
-/// for (final entry in result.entries) {
-///   print('${entry.step_id}: ${entry.status.name}');
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> report_installation(HostInstaller installer) async {
+///     final result = await installer.install();
+///
+///     for (final entry in result.entries) {
+///       print('${entry.step_id}: ${entry.status.name}');
+///     }
+///   }
 /// }
 /// ```
 final class HostInstallResult {

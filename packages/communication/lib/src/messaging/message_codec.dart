@@ -12,8 +12,14 @@ import 'message.dart';
 ///
 /// Example:
 /// ```dart
-/// final class EchoResponseCodec
-///     implements MessageCodec<EchoResponse> {
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
+///
+/// final class EchoResponseCodec implements MessageCodec<EchoResponse> {
 ///   @override
 ///   String get type_id => 'example.echo.response.v1';
 ///

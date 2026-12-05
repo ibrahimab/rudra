@@ -415,11 +415,14 @@ void main() {
 /// Communication lifecycle tests substitute actual endpoint
 /// establishment with controlled message session execution.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const transport = _TestTransport(
-///   os_user_id: 'trusted-owner',
-/// );
+/// void exercise_fixture() {
+///   const transport = _TestTransport(
+///     os_user_id: 'trusted-owner',
+///   );
+/// }
 /// ```
 final class _TestTransport implements Transport {
   /// Creates a configured inactive test transport.
@@ -448,16 +451,15 @@ final class _TestTransport implements Transport {
 /// Session termination and admitted-handler draining can complete
 /// independently.
 ///
-/// Example:
-/// ```dart
-/// final communication = _TestCommunication(
-///   transport: const _TestTransport(
-///     os_user_id: 'trusted-owner',
-///   ),
-/// );
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// final barrier = communication.hold_drain();
-/// barrier.complete();
+/// ```dart
+/// void exercise_fixture() {
+///   final communication = _TestCommunication();
+///
+///   final barrier = communication.hold_drain();
+///   barrier.complete();
+/// }
 /// ```
 final class _TestCommunication implements Communication {
   /// Creates a controlled communication lifecycle.
@@ -581,13 +583,16 @@ final class _TestCommunication implements Communication {
 
 /// Supplies controlled authenticated session execution.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final session = _TestSession('trusted-owner');
+/// Future<void> exercise_fixture() async {
+///   final session = _TestSession('trusted-owner');
 ///
-/// await session.close();
+///   await session.close();
 ///
-/// assert(session.is_closed);
+///   assert(session.is_closed);
+/// }
 /// ```
 final class _TestSession implements MessageSession {
   /// Creates a session reporting authenticated [os_user_id].

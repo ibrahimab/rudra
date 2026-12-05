@@ -13,22 +13,28 @@ import 'telemetry_measurements.dart';
 ///
 /// Example:
 /// ```dart
-/// final accumulator = TelemetryAccumulator();
+/// import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// accumulator.consume(
-///   FilesystemObservation.success(
-///     FilesystemEntry(
-///       path: TargetPath('/workspace/example'),
-///       kind: FilesystemEntryKind.regularFile,
-///       metadata: FilesystemMetadata(logical_size_bytes: 1024),
+/// void main() {
+///   final accumulator = TelemetryAccumulator();
+///
+///   accumulator.consume(
+///     FilesystemObservation.success(
+///       FilesystemEntry(
+///         path: TargetPath('/workspace/example'),
+///         kind: FilesystemEntryKind.regularFile,
+///         metadata: FilesystemMetadata(logical_size_bytes: 1024),
+///       ),
 ///     ),
-///   ),
-/// );
+///   );
 ///
-/// final measurements = accumulator.capture();
+///   final measurements = accumulator.capture();
 ///
-/// assert(measurements.regular_files == 1);
-/// assert(measurements.logical_bytes == 1024);
+///   assert(measurements.regular_files == 1);
+///   assert(measurements.logical_bytes == 1024);
+/// }
 /// ```
 final class TelemetryAccumulator {
   /// Creates an empty execution-local measurement accumulator.

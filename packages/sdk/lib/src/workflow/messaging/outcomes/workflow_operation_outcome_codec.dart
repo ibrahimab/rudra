@@ -12,13 +12,16 @@ import '../serialization/workflow_submission_resolution_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// const codec = WorkflowOperationOutcomeCodec();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/outcomes/workflow_operation_outcome_codec.dart';
 ///
-/// final payload = codec.encode(
-///   const WorkflowOperationIdempotencyConflict(),
-/// );
+/// void main() {
+///   const codec = WorkflowOperationOutcomeCodec();
 ///
-/// final outcome = codec.decode(payload);
+///   final payload = codec.encode(const WorkflowOperationIdempotencyConflict());
+///
+///   final outcome = codec.decode(payload);
+/// }
 /// ```
 final class WorkflowOperationOutcomeCodec {
   /// Creates the stateless operation outcome codec.

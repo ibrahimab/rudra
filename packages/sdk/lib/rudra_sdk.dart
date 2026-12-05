@@ -21,19 +21,23 @@
 /// Filesystem observations are read-only and must never
 /// be interpreted as authorization to modify or delete files.
 ///
-/// Example:
+/// Run with a reachable Rudra host and permission to inspect the chosen
+/// directory on that host's target.
+///
 /// ```dart
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final sdk = RudraSdk();
-/// try {
-///   await sdk.connect();
-///   final listing = await sdk.filesystem.list(
-///     directory: TargetPath('/Users/example'),
-///   );
-///   print(listing.is_complete);
-/// } finally {
-///   await sdk.close();
+/// Future<void> main() async {
+///   final sdk = RudraSdk();
+///   try {
+///     await sdk.connect();
+///     final listing = await sdk.filesystem.list(
+///       directory: TargetPath('/Users/example'),
+///     );
+///     print(listing.is_complete);
+///   } finally {
+///     await sdk.close();
+///   }
 /// }
 /// ```
 library;

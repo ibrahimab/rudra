@@ -21,14 +21,11 @@ import 'workflow_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// final workflows = WorkflowsState(
-///   current_workflow: restored_workflow,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final current = workflows.current_workflow;
-///
-/// if (current != null) {
-///   print(current.identity.workflow_id);
+/// void main() {
+///   final workflows = WorkflowsState(current_workflow: null);
+///   assert(workflows.current_workflow == null);
 /// }
 /// ```
 final class WorkflowsState extends StateSlice {
@@ -73,6 +70,19 @@ final class WorkflowsState extends StateSlice {
 }
 
 /// Typed workflow selectors for a composite SDK snapshot.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final workflows = WorkflowsState(current_workflow: null);
+///   final state = RudraState(
+///     required_slices: [WorkflowsState.key],
+///     slices: [StateSliceBinding(key: WorkflowsState.key, value: workflows)],
+///   );
+///   assert(state.workflows.current_workflow == null);
+/// }
+/// ```
 extension WorkflowsStateAccess on RudraState {
   /// Returns the required owner-scoped workflow contribution.
   ///

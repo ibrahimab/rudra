@@ -13,19 +13,31 @@ import 'workflow_commit_channel.dart';
 ///
 /// Observation never processes commands or modifies persistence.
 ///
-/// Example:
+/// Use the application and commit subscriber scoped to the same trusted owner.
+///
 /// ```dart
-/// final observer = WorkflowStateObserver(
-///   read_state: application.read_state,
-///   commits: persistence.workflow_commit_subscriber,
-///   os_user_id: trusted_os_user_id,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/observation/workflow_state_observer.dart';
 ///
-/// final subscription = observer.observe().listen((state) {
-///   print(state.current_workflow?.identity.workflow_id);
-/// });
+/// Future<void> main() async {
+///   Future<void> observe_committed_state(
+///     WorkflowApplication application,
+///     WorkflowApplicationPersistence persistence,
+///     String trusted_os_user_id,
+///   ) async {
+///     final observer = WorkflowStateObserver(
+///       read_state: application.read_state,
+///       commits: persistence.workflow_commit_subscriber,
+///       os_user_id: trusted_os_user_id,
+///     );
 ///
-/// await subscription.cancel();
+///     final subscription = observer.observe().listen((state) {
+///       print(state.current_workflow?.identity.workflow_id);
+///     });
+///
+///     await subscription.cancel();
+///   }
+/// }
 /// ```
 final class WorkflowStateObserver {
   /// Creates an owner-scoped workflow-state observer.
@@ -262,6 +274,11 @@ final class WorkflowStateObserver {
 /// [states] may be listened to once. Subscribe before refreshing and await
 /// cancellation before releasing workflow persistence. Refreshing and listening
 /// use one owner-scoped reconciliation lane.
+///
+/// Example
+///
+/// Host composition can refresh the workflow input before serving a composite
+/// state read, then release the observation at publication shutdown.
 final class WorkflowStateObservation {
   /// Creates an inactive observation from the configured [_observer].
   WorkflowStateObservation._(this._observer);

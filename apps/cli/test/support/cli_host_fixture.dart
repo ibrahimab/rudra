@@ -16,6 +16,9 @@ import '../../../../packages/host/test/support/host_test_transport_registry.dart
 /// Each consumer receives a fresh SDK and the host starts on first connection.
 /// The inspector and SQLite connection reside on the host side of messaging.
 final class CliHostFixture implements Transport {
+  /// Composes a test-owned host. [inspector] supplies synthetic observations,
+  /// [target_id] identifies their target, and [database_file] optionally
+  /// supplies isolated persistence.
   CliHostFixture({
     required this.inspector,
     this.target_id = 'fixture-target',
@@ -24,9 +27,16 @@ final class CliHostFixture implements Transport {
     addTearDown(_dispose);
   }
 
+  /// Trusted synthetic OS user identity shared by this test fixture.
   static const owner = 'test-os-user';
+
+  /// Target inspector borrowed from the test case.
   final TargetInspector inspector;
+
+  /// Target identity that the fixture host reports to connected clients.
   final String target_id;
+
+  /// Optional isolated database file supplied by the test.
   final File? database_file;
 
   final _transport = LoopbackHostTransport(os_user_id: owner);
@@ -36,6 +46,7 @@ final class CliHostFixture implements Transport {
   RudraSqlitePersistence? _persistence;
   Directory? _temporary_directory;
 
+  /// Number of connection attempts observed since construction.
   int connect_count = 0;
 
   /// Creates a new disconnected frontend for one invocation.
@@ -56,6 +67,8 @@ final class CliHostFixture implements Transport {
     }
   }
 
+  /// Reads the current unfinished workflow for the fixture owner, or null when
+  /// absent.
   Future<WorkflowSnapshot?> current() => using_client(
     (sdk) async => (await sdk.read_state()).workflows.current_workflow,
   );
@@ -65,6 +78,8 @@ final class CliHostFixture implements Transport {
     return _transport.next_response_barrier = LoopbackResponseBarrier();
   }
 
+  /// Creates the client side of the fixture transport connection and records
+  /// the attempt.
   @override
   Future<TransportConnection> connect() async {
     connect_count++;
@@ -72,6 +87,7 @@ final class CliHostFixture implements Transport {
     return _transport.connect();
   }
 
+  /// Returns the fixture listener used by the in-process host.
   @override
   Future<TransportListener> listen() => _transport.listen();
 

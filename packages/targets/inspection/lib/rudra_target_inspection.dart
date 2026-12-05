@@ -36,20 +36,19 @@
 /// The SDK remains responsible for recursive traversal,
 /// aggregation, session management, and cleanup safety.
 ///
-/// Example:
+/// Run on macOS against an existing readable directory. This inspects the
+/// entry and its capability evidence without enumerating its children.
+///
 /// ```dart
-/// final TargetInspector inspector = MacOsTargetInspector();
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 ///
-/// final capabilities = await inspector.capabilities_for(
-///   TargetPath('/tmp'),
-/// );
-///
-/// final entry = await inspector.inspect(
-///   TargetPath('/tmp'),
-/// );
-///
-/// print(entry.kind);
-/// print(capabilities.statuses);
+/// Future<void> main() async {
+///   final TargetInspector inspector = MacOsTargetInspector();
+///   final path = TargetPath('/private/tmp');
+///   print((await inspector.inspect(path)).kind);
+///   print((await inspector.capabilities_for(path)).statuses);
+/// }
 /// ```
 ///
 /// No cleanup execution functionality is exposed by this package.

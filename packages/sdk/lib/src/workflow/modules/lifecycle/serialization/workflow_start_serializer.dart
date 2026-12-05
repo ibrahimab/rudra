@@ -7,14 +7,33 @@ import '../../../serialization/workflow_event_serializer.dart';
 ///
 /// Preserves the original target identifier and target-native
 /// filesystem path without normalization.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_start_serializer.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final serializer = WorkflowStartSerializer();
+///   final command = WorkflowStartEvent(
+///     target_id: 'fixture',
+///     root: TargetPath('/workspace'),
+///   );
+///   assert(
+///     serializer.decode(serializer.encode(command)).root.value == '/workspace',
+///   );
+/// }
+/// ```
 final class WorkflowStartSerializer
     extends WorkflowTypedEventSerializer<WorkflowStartEvent> {
   /// Creates the stateless serializer.
   const WorkflowStartSerializer();
 
+  /// Stable event type registered for this workflow payload.
   @override
   String get event_type => WorkflowStartEvent.type_id;
 
+  /// Persisted payload schema version handled by this serializer.
   @override
   int get schema_version => 1;
 

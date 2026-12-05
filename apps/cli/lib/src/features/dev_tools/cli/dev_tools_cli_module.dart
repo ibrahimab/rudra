@@ -8,15 +8,24 @@ import 'test_command.dart';
 import 'verify_command.dart';
 
 /// Contributes workspace quality, source generation and build commands.
+///
+/// Example
+///
+/// A development invocation supplies its checkout’s DevTasks to expose
+/// workspace check, test and build commands. Production registration filters
+/// those contributions.
 final class DevToolsCliModule implements RudraCliModule {
   /// Retains [tasks] for the registered commands.
   const DevToolsCliModule(this._tasks);
 
   final DevTasks _tasks;
 
+  /// Stable registration identifier for workspace tools.
   @override
   String get module_id => 'rudra.development.tools';
 
+  /// Development-only workspace command descriptors built around the borrowed
+  /// task runner.
   @override
   Iterable<CommandContribution> get commands => [
     CommandContribution(

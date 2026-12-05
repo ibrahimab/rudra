@@ -6,6 +6,18 @@ import '../state_read_request.dart';
 ///
 /// The request representation contains no application arguments.
 /// Trusted request scope is established independently by the host.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_request_codec.dart';
+///
+/// void main() {
+///   const codec = StateReadRequestCodec();
+///   assert(
+///     codec.decode(codec.encode(const StateReadRequest())) is StateReadRequest,
+///   );
+/// }
+/// ```
 final class StateReadRequestCodec implements MessageCodec<StateReadRequest> {
   /// Creates the stateless State Read request codec.
   const StateReadRequestCodec();

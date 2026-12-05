@@ -485,17 +485,20 @@ WorkflowSubmissionResolution _completed(WorkflowOperationOutcome outcome) {
 /// Independent SDK clients resolve the current controlled transport
 /// whenever they establish authenticated communication.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final fixture = await _HostFixture.create();
+/// Future<void> exercise_fixture() async {
+///   final fixture = await _HostFixture.create();
 ///
-/// try {
-///   await fixture.start_host();
+///   try {
+///     await fixture.start_host();
 ///
-///   final sdk = await fixture.connect();
-///   final states = fixture.observe(sdk);
-/// } finally {
-///   await fixture.dispose();
+///     final sdk = await fixture.connect();
+///     final states = fixture.observe(sdk);
+///   } finally {
+///     await fixture.dispose();
+///   }
 /// }
 /// ```
 final class _HostFixture {
@@ -687,9 +690,12 @@ final class _HostFixture {
 
 /// Supplies the trusted operating-system identity for integration.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const provider = _IdentityProvider('trusted-owner');
+/// void exercise_fixture() {
+///   const provider = _IdentityProvider('trusted-owner');
+/// }
 /// ```
 final class _IdentityProvider implements HostIdentityProvider {
   /// Retains the trusted [os_user_id].

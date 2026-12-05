@@ -12,9 +12,32 @@ import 'explorer_actions_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final widget = ExplorerActions(actions_view_model);
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions_view_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final lines = widget.build(constraints);
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
+///   final constraints = TerminalConstraints(columns: 40);
+///
+///   final widget = ExplorerActions(actions_view_model);
+///
+///   final lines = widget.build(constraints);
+/// }
 /// ```
 final class ExplorerActions implements TerminalWidget {
   /// Creates the action-instruction widget.

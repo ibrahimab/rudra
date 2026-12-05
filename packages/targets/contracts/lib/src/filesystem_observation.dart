@@ -5,10 +5,17 @@ import 'inspection_issue.dart';
 ///
 /// Contains exactly one successful entry or typed inspection issue.
 ///
-/// Example:
+/// Supply an entry returned by a target inspector, including any optional
+/// metadata it could establish.
+///
 /// ```dart
-/// final observation = FilesystemObservation.success(entry);
-/// print(observation.entry?.path.value);
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+///
+/// void measure(FilesystemEntry entry) {
+///   final observation = FilesystemObservation.success(entry);
+///   print(observation.entry?.path.value);
+/// }
 /// ```
 final class FilesystemObservation {
   /// Creates a successful observation containing [entry].

@@ -3,6 +3,8 @@ import 'package:rudra_communication/src/transport/macos/unix/macos_unix_transpor
     show macos_default_socket_path;
 import 'package:test/test.dart';
 
+/// Verifies inactive transport registration and explicit/default transport
+/// resolution.
 void main() {
   test(
     'standard registration selects the macOS default without resolving it',

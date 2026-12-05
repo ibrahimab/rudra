@@ -7,11 +7,14 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Example:
 /// ```dart
-/// final selection = ScopeSelection.exclude(
-///   TargetPath('/workspace/cache'),
-/// );
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// assert(!selection.included);
+/// void main() {
+///   final selection = ScopeSelection.exclude(TargetPath('/workspace/cache'));
+///
+///   assert(!selection.included);
+/// }
 /// ```
 final class ScopeSelection {
   /// Creates an explicit inclusion of [path].

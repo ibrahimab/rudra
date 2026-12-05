@@ -4,6 +4,8 @@ import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
 import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 import 'package:test/test.dart';
 
+/// Exercises redraw ownership, geometry invalidation and write failures using
+/// captured terminal output.
 void main() {
   group('InlineTerminalRegion ownership', () {
     test('requires a usable column after the reserved column', () {

@@ -34,20 +34,26 @@ import 'widgets/directory_listing/directory_listing_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final observation = DirectoryListing(
-///   target_id: 'local-macos',
-///   directory: TargetPath('/workspace'),
-///   entries: [],
-///   is_complete: true,
-/// );
+/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_listing/directory_listing_view_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final presentation = const DirectoryListingPresenter().present(
-///   observation,
-///   layout: DirectoryListingLayout.detailed,
-/// );
+/// void main() {
+///   final observation = DirectoryListing(
+///     target_id: 'local-macos',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
 ///
-/// print(presentation.listing.observed_count);
-/// // 0
+///   final presentation = const DirectoryListingPresenter().present(
+///     observation,
+///     layout: DirectoryListingLayout.detailed,
+///   );
+///
+///   print(presentation.listing.observed_count);
+///   // 0
+/// }
 /// ```
 final class DirectoryListingPresenter {
   /// Creates a stateless filesystem presenter.

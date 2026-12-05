@@ -6,17 +6,25 @@
 /// Analysis does not own traversal, scan execution, persistence
 /// or filesystem mutation.
 ///
-/// Example:
+/// Example
+///
 /// ```dart
 /// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// final orchestrator = AnalyzerOrchestrator([
-///   LargestFilesAnalyzer(),
-/// ]);
-///
-/// await orchestrator.analyze(observation);
-///
-/// final report = orchestrator.finalize();
+/// Future<void> main() async {
+///   final analysis = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///   await analysis.analyze(FilesystemObservation.success(
+///     FilesystemEntry(
+///       path: TargetPath('/fixture/example.txt'),
+///       kind: FilesystemEntryKind.regularFile,
+///       metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///     ),
+///   ));
+///   final report = analysis.finalize();
+///   assert(report.artifacts_of<LargestFilesArtifact>().single.files.length == 1);
+/// }
 /// ```
 library;
 

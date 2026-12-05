@@ -21,6 +21,11 @@ import '../application/dev_tasks.dart';
 /// ./rudra test --tags integration
 /// ./rudra test --exclude-tags slow
 /// ```
+///
+/// Example
+///
+/// From a Rudra checkout, run ./rudra test --package rudra_sdk to execute the
+/// SDK suite selected from workspace metadata.
 final class TestCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.
   static const command_name = 'test';

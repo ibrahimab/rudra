@@ -1,4 +1,9 @@
 /// Stable reasons why a workflow proposal cannot be committed.
+///
+/// Example
+///
+/// If another transaction has changed the unfinished-owner projection, the
+/// commit error gives the processor a stable category for the conflict.
 enum WorkflowCommitErrorCode {
   /// The accepted submission is no longer pending or has changed.
   stale_submission,
@@ -21,6 +26,11 @@ enum WorkflowCommitErrorCode {
 /// These failures do not imply that a partial transaction
 /// was committed. The persistence adapter must roll back
 /// all writes when commitment fails.
+///
+/// Example
+///
+/// A processing proposal can fail to commit after concurrent state change.
+/// Report the typed failure without treating the proposed outcome as durable.
 final class WorkflowCommitException implements Exception {
   /// Creates a classified commitment failure.
   const WorkflowCommitException({required this.code, required this.message});

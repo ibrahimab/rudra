@@ -10,16 +10,25 @@ import '../messaging/message.dart';
 /// Each session represents one established connection and cannot be
 /// reused after termination.
 ///
-/// Example:
-/// ```dart
-/// try {
-///   final response = await session.request(
-///     const EchoRequest('Hello'),
-///   );
+/// Supply an open session and a request registered at both ends. This helper
+/// takes responsibility for closing that session.
 ///
-///   print(response.value);
-/// } finally {
-///   await session.close();
+/// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// Future<void> main() async {
+///   Future<void> use_session(
+///     MessageSession session,
+///     Request<Response> request,
+///   ) async {
+///     try {
+///       final response = await session.request(request);
+///
+///       print(response);
+///     } finally {
+///       await session.close();
+///     }
+///   }
 /// }
 /// ```
 abstract interface class MessageSession {

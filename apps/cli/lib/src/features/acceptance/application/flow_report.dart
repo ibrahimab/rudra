@@ -4,6 +4,15 @@ import 'dart:io';
 import 'package:rudra_cli/rudra_cli.dart';
 
 /// Outcomes shared by acceptance reports and terminal summaries.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
+///
+/// void main() {
+///   final stage = FlowStage('install');
+///   assert(stage.status == FlowStatus.notAttempted);
+/// }
+/// ```
 enum FlowStatus {
   /// All checks for the stage or scenario succeeded.
   passed,
@@ -28,6 +37,15 @@ enum FlowStatus {
 }
 
 /// Stops a stage because the native environment cannot support the check.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
+///
+/// void main() {
+///   const failure = FlowBlocked('Intended account is unavailable.');
+///   assert(failure.reason.contains('account'));
+/// }
+/// ```
 final class FlowBlocked implements Exception {
   /// Captures [reason] for an environmental or prerequisite blocker.
   const FlowBlocked(this.reason);
@@ -41,6 +59,15 @@ final class FlowBlocked implements Exception {
 }
 
 /// Stops a stage whose safety guard prevents execution.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
+///
+/// void main() {
+///   const skipped = FlowSkipped('No disposable installed bundle was supplied.');
+///   assert(skipped.toString().startsWith('No disposable'));
+/// }
+/// ```
 final class FlowSkipped implements Exception {
   /// Captures [reason] for an intentionally unexecuted required stage.
   const FlowSkipped(this.reason);
@@ -54,6 +81,19 @@ final class FlowSkipped implements Exception {
 }
 
 /// Evidence collected for a single acceptance stage.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
+///
+/// void main() {
+///   final stage = FlowStage(
+///     'login',
+///     not_applicable_reason: 'Excluded by this scenario.',
+///   );
+///   assert(stage.status == FlowStatus.notApplicable);
+///   assert(!stage.is_required);
+/// }
+/// ```
 final class FlowStage {
   /// Creates an inactive stage identified by [name].
   ///
@@ -103,6 +143,12 @@ final class FlowStage {
 }
 
 /// Owns one acceptance run's terminal summary and durable JSON evidence.
+///
+/// Example
+///
+/// A preview with a skipped native installation step writes its evidence and
+/// remains incomplete. An authorized finalized run passes only after its
+/// required checks succeed.
 final class FlowReport {
   /// Creates ordered stages and records the UTC start time.
   ///

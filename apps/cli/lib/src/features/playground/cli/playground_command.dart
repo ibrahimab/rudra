@@ -17,6 +17,11 @@ import '../../../core/rendering/bare/helpers/terminal_output.dart';
 /// ```bash
 /// ./rudra playground traversal
 /// ```
+///
+/// Example
+///
+/// From a development checkout on macOS, ./rudra playground traversal executes
+/// the traversal experiment under the playground group.
 final class PlaygroundCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.
   static const command_name = 'traversal';

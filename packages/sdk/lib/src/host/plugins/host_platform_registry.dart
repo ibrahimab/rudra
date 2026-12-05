@@ -11,8 +11,26 @@ import 'host_platform_plugin.dart';
 ///
 /// Example:
 /// ```dart
-/// final registry = HostPlatformRegistry([ExamplePlugin()]);
-/// final capability = registry.require<ExampleCapability>();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// abstract interface class ExampleCapability {}
+///
+/// final class ExampleImplementation implements ExampleCapability {}
+///
+/// final class ExamplePlugin implements HostPlatformPlugin {
+///   @override
+///   String get id => 'example';
+///
+///   @override
+///   void register(HostPlatformRegistration registration) {
+///     registration.add<ExampleCapability>(ExampleImplementation());
+///   }
+/// }
+///
+/// void main() {
+///   final registry = HostPlatformRegistry([ExamplePlugin()]);
+///   final capability = registry.require<ExampleCapability>();
+/// }
 /// ```
 final class HostPlatformRegistry {
   /// Registers and validates the supplied [plugins].

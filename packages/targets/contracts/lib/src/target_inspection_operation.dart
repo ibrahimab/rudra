@@ -9,10 +9,14 @@
 ///
 /// Example:
 /// ```dart
-/// final operation = TargetInspectionOperation.listDirectory;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(operation.name);
-/// // listDirectory
+/// void main() {
+///   final operation = TargetInspectionOperation.listDirectory;
+///
+///   print(operation.name);
+///   // listDirectory
+/// }
 /// ```
 enum TargetInspectionOperation {
   /// Discover available inspection capabilities for a target path.

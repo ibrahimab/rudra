@@ -12,15 +12,23 @@ import 'macos_installation_ownership.dart';
 /// Acquisition establishes the machine-wide shared lease before acquiring
 /// exclusive per-user ownership.
 ///
-/// Example:
-/// ```dart
-/// const provider = MacOsCoordinatedHostOwnershipProvider();
-/// final lease = await provider.acquire();
+/// Supply the host operation that owns all resources until it returns. Run
+/// against provisioned macOS runtime resources.
 ///
-/// try {
-///   await execute_host();
-/// } finally {
-///   await lease.release();
+/// ```dart
+/// import 'package:rudra_host/src/ownership/macos/macos_coordinated_host_ownership_provider.dart';
+///
+/// Future<void> main() async {
+///   Future<void> with_ownership(Future<void> Function() execute_host) async {
+///     const provider = MacOsCoordinatedHostOwnershipProvider();
+///     final lease = await provider.acquire();
+///
+///     try {
+///       await execute_host();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsCoordinatedHostOwnershipProvider

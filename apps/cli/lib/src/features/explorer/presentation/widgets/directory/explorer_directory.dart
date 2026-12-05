@@ -29,10 +29,30 @@ import 'explorer_directory_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final directory = ExplorerDirectory(view_model);
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/directory/explorer_directory.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/directory/explorer_directory_view_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(directory.height);
-/// // 1 + view_model.visible_row_limit
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final view_model = ExplorerDirectoryViewModel(
+///     explorer: explorer_model,
+///     visible_row_limit: 12,
+///   );
+///   assert(ExplorerDirectory(view_model).height == 13);
+/// }
 /// ```
 final class ExplorerDirectory implements TerminalWidget {
   /// Creates a directory widget from its dedicated viewport model.
@@ -67,6 +87,7 @@ final class ExplorerDirectory implements TerminalWidget {
       (_column_spacing * 2) +
       _minimum_name_columns;
 
+  /// One heading row plus the configured number of visible directory rows.
   @override
   int get height => heading_rows + view_model.visible_row_limit;
 

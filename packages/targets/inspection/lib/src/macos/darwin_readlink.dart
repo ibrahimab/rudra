@@ -42,13 +42,15 @@ const int _maximum_target_capacity_bytes = 65536;
 ///
 /// Example:
 /// ```dart
-/// final reader = DarwinReadLink();
+/// import 'package:rudra_target_inspection/src/macos/darwin_readlink.dart';
 ///
-/// final destination = reader.read_target(
-///   '/tmp/example-link',
-/// );
+/// void main() {
+///   final reader = DarwinReadLink();
 ///
-/// print(destination);
+///   final destination = reader.read_target('/tmp/example-link');
+///
+///   print(destination);
+/// }
 /// ```
 final class DarwinReadLink {
   /// Initializes the native readlink and errno bindings.
@@ -103,11 +105,13 @@ final class DarwinReadLink {
   ///
   /// Example:
   /// ```dart
-  /// final target = DarwinReadLink().read_target(
-  ///   '/tmp/cache-shortcut',
-  /// );
+  /// import 'package:rudra_target_inspection/src/macos/darwin_readlink.dart';
   ///
-  /// print(target);
+  /// void main() {
+  ///   final target = DarwinReadLink().read_target('/tmp/cache-shortcut');
+  ///
+  ///   print(target);
+  /// }
   /// ```
   String read_target(String path) {
     if (path.isEmpty ||

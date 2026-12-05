@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
 
+/// Checks immediate and periodic publication using controlled timer callbacks.
 void main() {
   group('TelemetrySnapshotPublisher', () {
     test('publishes initial, periodic and terminal snapshots', () {

@@ -1,6 +1,7 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Exercises individual and independently reportable snapshot invariants.
 void main() {
   group('Telemetry snapshot validation', () {
     test('aggregates independent invalid measurements', () {

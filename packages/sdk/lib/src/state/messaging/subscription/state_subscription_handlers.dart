@@ -15,23 +15,33 @@ import 'state_subscription_messages.dart';
 /// Authorization is established by the application request-handler
 /// contribution before invoking this adapter.
 ///
-/// Example:
+/// Supply a started publication and a session that already registered the
+/// subscriber for that identifier before requesting subscription.
+///
 /// ```dart
-/// final handlers = StateSubscriptionHandlers(
-///   publication: publication,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/state/messaging/subscription/state_subscription_handlers.dart';
 ///
-/// final accepted = handlers.subscribe(
-///   StateSubscribeRequest(subscription_id: subscription_id),
-///   authorized_session,
-/// );
+/// Future<void> main() async {
+///   Future<void> subscribe_to_publication(
+///     StatePublication publication,
+///     MessageSession authorized_session,
+///     String subscription_id,
+///   ) async {
+///     final handlers = StateSubscriptionHandlers(publication: publication);
 ///
-/// await handlers.unsubscribe(
-///   StateUnsubscribeRequest(
-///     subscription_id: accepted.subscription_id,
-///   ),
-///   authorized_session,
-/// );
+///     final accepted = handlers.subscribe(
+///       StateSubscribeRequest(subscription_id: subscription_id),
+///       authorized_session,
+///     );
+///
+///     await handlers.unsubscribe(
+///       StateUnsubscribeRequest(subscription_id: accepted.subscription_id),
+///       authorized_session,
+///     );
+///   }
+/// }
 /// ```
 final class StateSubscriptionHandlers {
   /// Creates a session adapter borrowing [publication].
@@ -108,17 +118,9 @@ typedef _SubscriptionBinding = ({String id, StateSubscription subscription});
 /// The session remains owned by Communication. This component borrows
 /// its messaging and termination capabilities.
 ///
-/// Example:
-/// ```dart
-/// final binding = _SessionSubscription(session);
-///
-/// binding.subscribe(
-///   subscription_id: subscription_id,
-///   publication: publication,
-/// );
-///
-/// await binding.unsubscribe(subscription_id);
-/// ```
+/// One authenticated session owns the mapping from claimed subscription IDs to
+/// bounded publication registrations. Session teardown drains the registrations
+/// it owns.
 final class _SessionSubscription {
   /// Establishes a coordination lifecycle for [_session].
   ///

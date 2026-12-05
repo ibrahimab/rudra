@@ -6,13 +6,25 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 /// The lease owns its native descriptor until explicitly released
 /// or until the owning process terminates.
 ///
-/// Example:
+/// Run with administrator authorization against the intended installation,
+/// using a registry of native installation steps.
+///
 /// ```dart
-/// final lease = await ownership.acquire_installer();
-/// try {
-///   await installer.install();
-/// } finally {
-///   await lease.release();
+/// import 'package:rudra_host/src/ownership/macos/macos_installation_ownership.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> install_with_lease(
+///     MacOsInstallationOwnership ownership,
+///     HostInstaller installer,
+///   ) async {
+///     final lease = await ownership.acquire_installer();
+///     try {
+///       await installer.install();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsInstallationLease implements HostOwnershipLease {

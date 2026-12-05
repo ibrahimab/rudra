@@ -4,6 +4,8 @@ import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_cli/src/features/playground/cli/playground_cli_module.dart';
 import 'package:test/test.dart';
 
+/// Exercises ranking, cancellation and reporting for the development
+/// largest-files command.
 void main() {
   group('Largest-files playground', () {
     test('ranks native files and renders the analytical report', () async {

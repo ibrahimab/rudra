@@ -8,6 +8,22 @@ import '../workflow_stop_response.dart';
 ///
 /// Delegates operation outcome representation to the shared
 /// workflow operation outcome codec.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/stop/codecs/workflow_stop_response_codec.dart';
+///
+/// void main() {
+///   const codec = WorkflowStopResponseCodec();
+///   const response = WorkflowStopResponse(
+///     outcome: WorkflowOperationIdempotencyConflict(),
+///   );
+///   assert(
+///     codec.decode(codec.encode(response)).outcome
+///         is WorkflowOperationIdempotencyConflict,
+///   );
+/// }
+/// ```
 final class WorkflowStopResponseCodec
     implements MessageCodec<WorkflowStopResponse> {
   /// Creates the stateless Stop response codec.

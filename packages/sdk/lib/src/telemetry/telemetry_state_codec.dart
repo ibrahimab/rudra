@@ -13,9 +13,21 @@ import 'telemetry_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final codec = TelemetryStateCodec();
-/// final restored = codec.decode(codec.encode(telemetry));
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///
+///   final codec = TelemetryStateCodec();
+///   final restored = codec.decode(codec.encode(telemetry));
+///   assert(restored.execution == null);
+/// }
 /// ```
+///
+/// On the wire, durations are integer microseconds and status is the enum
+/// name. Payloads must contain exactly the expected fields. A null execution
+/// represents established empty state. A non-null execution is constructed
+/// through the same validators used by local sampling.
 final class TelemetryStateCodec {
   /// Creates a stateless telemetry serializer.
   const TelemetryStateCodec();
@@ -85,6 +97,8 @@ final class TelemetryStateCodec {
       return const TelemetryState(execution: null);
     }
 
+    // Check the exact field set before interpreting nullable values. A missing
+    // latest_path key must be distinguishable from an explicit null value.
     if (execution is! Map<String, Object?> ||
         execution.length != _execution_fields.length ||
         !_execution_fields.every(execution.containsKey)) {

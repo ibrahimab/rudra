@@ -20,16 +20,27 @@ import 'state_synchronization_status.dart';
 /// The owning SDK supplies authenticated sessions and coordinates their
 /// lifecycle. This observer borrows those sessions.
 ///
-/// Example:
+/// Supply an authenticated session configured for state subscriptions. The
+/// observer borrows the session and owns the subscription.
+///
 /// ```dart
-/// final observer = RemoteStateObserver();
-/// observer.attach_session(authenticated_session);
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_sdk/src/state/observation/remote_state_observer.dart';
 ///
-/// final subscription = observer.observe().listen((state) {
-///   print(state.workflows.current_workflow);
-/// });
+/// Future<void> main() async {
+///   Future<void> observe_connected_state(
+///     MessageSession authenticated_session,
+///   ) async {
+///     final observer = RemoteStateObserver();
+///     observer.attach_session(authenticated_session);
 ///
-/// await subscription.cancel();
+///     final subscription = observer.observe().listen((state) {
+///       print(state);
+///     });
+///
+///     await subscription.cancel();
+///   }
+/// }
 /// ```
 final class RemoteStateObserver {
   /// Creates an inactive remote observation capability.
@@ -545,13 +556,8 @@ final class RemoteStateObserver {
 
 /// Retains protocol state for one admitted remote subscription.
 ///
-/// Example:
-/// ```dart
-/// final binding = _RemoteSubscription(
-///   session: session,
-///   id: 'subscription-1',
-/// );
-/// ```
+/// Each remote subscription fixes its session and identifier before sending the
+/// subscribe request so early delivery can be reconciled.
 final class _RemoteSubscription {
   /// Associates the borrowed [session] with a distinct subscription [id].
   _RemoteSubscription({required this.session, required this.id});
@@ -592,16 +598,9 @@ final class _RemoteSubscription {
 /// Each call to [listen] owns an independent stream controller and
 /// pending-value slot.
 ///
-/// Example:
-/// ```dart
-/// final stream = _LatestStream<RudraState>(
-///   attach: register_listener,
-///   detach: remove_listener,
-/// );
-///
-/// final first = stream.listen(render_header);
-/// final second = stream.listen(render_sidebar);
-/// ```
+/// Each local listener attaches independently and retains at most one
+/// undelivered state, so pausing one view does not buffer history for other
+/// views.
 final class _LatestStream<T extends Object> extends Stream<T> {
   /// Creates a stream using the supplied listener lifecycle callbacks.
   ///
@@ -670,13 +669,8 @@ final class _LatestStream<T extends Object> extends Stream<T> {
 /// Offers replace the pending value rather than queueing historical
 /// values inside a paused Dart stream.
 ///
-/// Example:
-/// ```dart
-/// final listener = _LatestListener<RudraState>(controller);
-///
-/// listener.offer(first_state);
-/// listener.offer(latest_state);
-/// ```
+/// Attaching initializes one pending slot. Subsequent offers replace that slot
+/// until the consumer is able to receive it.
 final class _LatestListener<T extends Object> {
   /// Retains the independently owned [controller].
   _LatestListener(this._controller);

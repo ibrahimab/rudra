@@ -10,6 +10,12 @@ import 'state_publication_snapshot.dart';
 ///
 /// Delivery implementations must eventually settle admitted operations,
 /// including when their underlying resources are terminated.
+///
+/// Example
+///
+/// A delivery adapter completes its future after the remote consumer
+/// acknowledges the matching generation and revision. Until then its
+/// subscription retains one pending publication.
 typedef StateDelivery = Future<void> Function(
   StatePublicationSnapshot publication,
 );
@@ -26,21 +32,39 @@ typedef StateDelivery = Future<void> Function(
 ///
 /// Example:
 /// ```dart
-/// final publication = StatePublication(
-///   generation: generation,
-///   observe_state: observe_composite_state,
-/// );
+/// import 'dart:async';
 ///
-/// final ready = publication.start();
-/// final subscription = publication.subscribe(
-///   deliver: (snapshot) async {
-///     print(snapshot.revision);
-///   },
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// await ready;
-/// await subscription.cancel();
-/// await publication.close();
+/// Future<void> main() async {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   const generation = 'fixture-generation';
+///   final controller = StreamController<RudraState>();
+///   Stream<RudraState> observe_composite_state() => controller.stream;
+///   controller.add(state);
+///
+///   final publication = StatePublication(
+///     generation: generation,
+///     observe_state: observe_composite_state,
+///   );
+///
+///   final ready = publication.start();
+///   final subscription = publication.subscribe(
+///     deliver: (snapshot) async {
+///       print(snapshot.revision);
+///     },
+///   );
+///
+///   await ready;
+///   await subscription.cancel();
+///   await publication.close();
+///   await controller.close();
+/// }
 /// ```
 final class StatePublication {
   /// Creates an inactive application-state publication lifecycle.
@@ -77,7 +101,11 @@ final class StatePublication {
   /// Unique identity of this publication lifecycle.
   final String generation;
 
-  /// Maximum number of active and draining subscriptions.
+  /// Positive capacity for active and draining subscriptions. Defaults to 32.
+  ///
+  /// One slot remains occupied until in-flight delivery settles, even after
+  /// the subscriber requests cancellation. A smaller capacity causes excess
+  /// subscriptions to be rejected earlier.
   final int maximum_subscriptions;
 
   /// Borrowed authoritative application observation capability.
@@ -307,6 +335,12 @@ final class StatePublication {
 ///
 /// Terminating a subscription prevents additional delivery admission
 /// but does not retract an already executing delivery operation.
+///
+/// Example
+///
+/// If revision 1 is in flight and revisions 2 and 3 arrive before
+/// acknowledgment, the pending slot contains revision 3. Cancellation drops
+/// that slot and drains in-flight delivery.
 final class StateSubscription {
   /// Creates a subscription owned by its enclosing publication.
   ///
@@ -375,6 +409,8 @@ final class StateSubscription {
   /// of other subscribers and authoritative observation.
   Future<void> _drain() async {
     try {
+      // Recheck termination after each acknowledgment. A delivery can trigger
+      // cancellation, which must prevent promoting a pending revision.
       while (!_stopped && _in_flight != null) {
         await _deliver(_in_flight!);
 

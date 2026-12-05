@@ -9,11 +9,24 @@ import '../../inspection_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// const codec = InspectionIssueCodec();
-/// final payload = codec.encode(issue);
-/// final restored = codec.decode(payload);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/serialization/inspection_issue_codec.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(restored.code.name);
+/// void main() {
+///   final issue = InspectionIssue(
+///     path: TargetPath('/workspace/private'),
+///     code: TargetInspectionErrorCode.permissionDenied,
+///     operation: TargetInspectionOperation.inspect,
+///     message: 'Fixture inspection was denied.',
+///   );
+///
+///   const codec = InspectionIssueCodec();
+///   final payload = codec.encode(issue);
+///   final restored = codec.decode(payload);
+///
+///   print(restored.code.name);
+/// }
 /// ```
 final class InspectionIssueCodec {
   /// Creates the stateless inspection issue codec.

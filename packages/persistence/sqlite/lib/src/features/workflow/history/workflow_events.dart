@@ -20,6 +20,12 @@ import 'package:drift/drift.dart';
 ///
 /// The SDK remains responsible for validating ownership
 /// against replayed domain events.
+///
+/// Example
+///
+/// Replay reads the committed outcome history in order for the requested
+/// workflow. An accepted but unprocessed Start command is still in the
+/// submissions table.
 @TableIndex.sql('''
 CREATE INDEX workflow_events_owner_idx
 ON workflow_events (os_user_id, workflow_id)
@@ -66,6 +72,7 @@ class WorkflowEvents extends Table {
     {workflow_id, version},
   ];
 
+  /// Requests a SQLite STRICT table for durable journal rows.
   @override
   bool get isStrict => true;
 }

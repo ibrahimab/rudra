@@ -10,10 +10,14 @@ import 'dart:io';
 /// Throws [UnsupportedError] outside macOS or [StateError]
 /// when identity resolution fails.
 ///
-/// Example:
+/// In a macOS native authentication test, pass the independently observed
+/// peer identity to compare it with the effective user.
+///
 /// ```dart
-/// final expected_owner = await resolve_macos_test_identity();
-/// expect(peer.os_user_id, expected_owner);
+/// Future<void> exercise_fixture(String peer_os_user_id) async {
+///   final expected_owner = await resolve_macos_test_identity();
+///   assert(peer_os_user_id == expected_owner);
+/// }
 /// ```
 Future<String> resolve_macos_test_identity() async {
   if (!Platform.isMacOS) {

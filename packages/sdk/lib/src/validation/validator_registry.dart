@@ -13,6 +13,8 @@ import 'validator.dart';
 ///
 /// Example:
 /// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
 /// final class PositiveValidator implements Validator<int> {
 ///   @override
 ///   Iterable<ValidationIssue> validate(int value) sync* {
@@ -25,12 +27,14 @@ import 'validator.dart';
 ///   }
 /// }
 ///
-/// final registry = ValidatorRegistry<int>([PositiveValidator()]);
+/// void main() {
+///   final registry = ValidatorRegistry<int>([PositiveValidator()]);
 ///
-/// final result = registry.evaluate(0);
-/// assert(result.is_invalid);
+///   final result = registry.evaluate(0);
+///   assert(result.is_invalid);
 ///
-/// registry.require_valid(1);
+///   registry.require_valid(1);
+/// }
 /// ```
 final class ValidatorRegistry<T> implements Validator<T> {
   /// Creates an immutable registry from [validators].
@@ -43,12 +47,12 @@ final class ValidatorRegistry<T> implements Validator<T> {
   /// Registered validators in deterministic execution order.
   final List<Validator<T>> validators;
 
-  /// Aggregates all issues returned by the registered validators.
+  /// Returns a lazy sequence of diagnostics in registration order.
   ///
-  /// [value] is supplied independently to each validator.
-  ///
-  /// Ordinary validation failures do not prevent subsequent validators
-  /// from executing. Unexpected validator exceptions propagate unchanged.
+  /// [value] is supplied independently to each validator. Iteration runs the
+  /// validators and propagates unexpected exceptions unchanged. A consumer that
+  /// stops iterating early may leave subsequent validators unexecuted. Use
+  /// [evaluate] or [require_valid] when every validator must run before return.
   @override
   Iterable<ValidationIssue> validate(T value) sync* {
     for (final validator in validators) {

@@ -5,10 +5,14 @@
 ///
 /// Example:
 /// ```dart
-/// assert(ByteSizeFormatter.format(512) == '512 B');
-/// assert(ByteSizeFormatter.format(1024) == '1.00 KiB');
-/// assert(ByteSizeFormatter.format(1048576) == '1.00 MiB');
-/// assert(ByteSizeFormatter.format(null) == 'unknown');
+/// import 'package:rudra_cli/src/core/rendering/helpers/byte_size_formatter.dart';
+///
+/// void main() {
+///   assert(ByteSizeFormatter.format(512) == '512 B');
+///   assert(ByteSizeFormatter.format(1024) == '1.00 KiB');
+///   assert(ByteSizeFormatter.format(1048576) == '1.00 MiB');
+///   assert(ByteSizeFormatter.format(null) == 'unknown');
+/// }
 /// ```
 abstract final class ByteSizeFormatter {
   /// Number of bytes represented by one binary unit step.

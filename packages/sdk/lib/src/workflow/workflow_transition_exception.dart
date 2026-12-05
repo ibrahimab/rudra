@@ -2,6 +2,11 @@ import 'events/workflow_event.dart';
 import 'states/workflow_snapshot.dart';
 
 /// Stable reasons a domain outcome cannot produce the next workflow snapshot.
+///
+/// Example
+///
+/// An unregistered transition or incompatible lifecycle is reported as a typed
+/// outcome rejection.
 enum WorkflowTransitionErrorCode {
   /// No transition accepts the outcome from the current lifecycle.
   invalid_transition,
@@ -26,6 +31,11 @@ enum WorkflowTransitionErrorCode {
 ///
 /// [state] may be null only for initial establishment. A failure cannot
 /// mutate the previous snapshot or authorize persistence.
+///
+/// Example
+///
+/// If an End outcome refers to the wrong workflow, the state machine rejects
+/// the transition and the previous snapshot remains authoritative.
 final class WorkflowTransitionException implements Exception {
   /// Creates a classified transition failure.
   const WorkflowTransitionException({
@@ -58,6 +68,11 @@ final class WorkflowTransitionException implements Exception {
 /// Indicates that a committed journal contains an invalid outcome.
 ///
 /// Replay never returns a partially reconstructed authoritative state.
+///
+/// Example
+///
+/// An invalid committed journal entry prevents restoration. The host can report
+/// its failing version instead of publishing an incomplete workflow.
 final class WorkflowReplayException implements Exception {
   /// Creates a failure at the zero-based [event_index].
   const WorkflowReplayException({

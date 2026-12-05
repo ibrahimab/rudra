@@ -10,6 +10,19 @@ import 'welcome_commands_view_model.dart';
 ///
 /// This component is informational. Actual command availability
 /// and execution belong to the CLI command registry.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/commands/welcome_commands.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/commands/welcome_commands_view_model.dart';
+///
+/// void main() {
+///   final widget = WelcomeCommands(
+///     const WelcomeCommandsViewModel(show_filesystem_commands: false),
+///   );
+///   assert(widget.build(TerminalConstraints()).length == widget.height);
+/// }
+/// ```
 final class WelcomeCommands implements TerminalWidget {
   /// Creates command hints from prepared presentation state.
   const WelcomeCommands(this.view_model);
@@ -23,6 +36,7 @@ final class WelcomeCommands implements TerminalWidget {
   /// Additional rows for filesystem commands.
   static const int filesystem_rows = 2;
 
+  /// Display rows for command hints in the current capability state.
   @override
   int get height =>
       base_rows + (view_model.show_filesystem_commands ? filesystem_rows : 0);

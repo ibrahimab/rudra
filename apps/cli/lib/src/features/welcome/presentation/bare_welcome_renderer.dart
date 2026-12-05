@@ -30,14 +30,20 @@ import 'widgets/welcome_screen.dart';
 /// The renderer does not access SDK services, modify filesystem
 /// state, handle input, or manage terminal lifecycle.
 ///
-/// Example:
-/// ```dart
-/// final renderer = BareWelcomeRenderer(
-///   output: stdout,
-///   error_output: stderr,
-/// );
+/// Supply the result of WelcomePresenter.present for the current welcome
+/// observation. The example writes it to standard output.
 ///
-/// renderer.render(welcome_view_model);
+/// ```dart
+/// import 'dart:io';
+///
+/// import 'package:rudra_cli/src/features/welcome/presentation/bare_welcome_renderer.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/welcome_view_model.dart';
+///
+/// void render_welcome(WelcomeViewModel welcome_view_model) {
+///   final renderer = BareWelcomeRenderer(output: stdout, error_output: stderr);
+///
+///   renderer.render(welcome_view_model);
+/// }
 /// ```
 final class BareWelcomeRenderer implements Renderer<WelcomeViewModel> {
   /// Creates rendering adapters for Welcome and optional diagnostics.

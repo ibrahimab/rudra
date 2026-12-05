@@ -6,11 +6,18 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// The policy does not interpret analytical relevance or
 /// cleanup potential.
 ///
-/// Example:
-/// ```dart
-/// const policy = EntryTraversalPolicy();
+/// Use target metadata and the effective selection for the entry’s branch.
 ///
-/// final descend = policy.may_descend(entry, selected_branch);
+/// ```dart
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+///
+/// void choose_entry(FilesystemEntry entry, ScopeBranch selected_branch) {
+///   const policy = EntryTraversalPolicy();
+///
+///   final descend = policy.may_descend(entry, selected_branch);
+/// }
 /// ```
 final class EntryTraversalPolicy {
   /// Creates the mandatory filesystem entry policy.

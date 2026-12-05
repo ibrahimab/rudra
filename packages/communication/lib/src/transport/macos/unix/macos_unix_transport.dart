@@ -18,10 +18,19 @@ import 'macos_unix_listener.dart';
 /// By default both sides use the effective user's protected runtime endpoint.
 /// An explicit path changes only the socket location.
 ///
+/// On macOS this needs a listening compatible peer and a socket directory
+/// accepted by the transport.
+///
 /// ```dart
-/// final transport = MacOsUnixTransport(socket_path: '/private/tmp/fixture/host.sock');
-/// final connection = await transport.connect();
-/// await connection.close();
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// Future<void> main() async {
+///   final transport = MacOsUnixTransport(
+///     socket_path: '/private/tmp/fixture/host.sock',
+///   );
+///   final connection = await transport.connect();
+///   await connection.close();
+/// }
 /// ```
 final class MacOsUnixTransport implements Transport {
   /// Retains an optional absolute [socket_path] without touching the filesystem.
@@ -308,6 +317,11 @@ TransportConnection authenticate_macos_unix_connection(
 ///
 /// Authentication, timeouts, custom endpoints and unsafe configurations
 /// retain their original errors.
+///
+/// Example
+///
+/// With no listening local host, the frontend can handle this typed absence
+/// separately from an authenticated session failure.
 final class LocalHostUnavailableException extends FileSystemException {
   /// Describes the unavailable default endpoint at [path].
   const LocalHostUnavailableException(String path)

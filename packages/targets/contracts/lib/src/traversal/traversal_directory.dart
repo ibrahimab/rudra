@@ -12,18 +12,22 @@ import '../filesystem_entry.dart';
 /// Operations must verify applicable ancestor relationships
 /// before accepting filesystem observations or further descent.
 ///
-/// Example:
-/// ```dart
-/// final entry = await directory.inspect_child('projects');
-/// final child = await directory.open_directory(
-///   'projects',
-///   expected: entry,
-/// );
+/// Supply an acquired directory handle and finish using it before closing it.
 ///
-/// try {
-///   print(await child.next_name());
-/// } finally {
-///   await child.dispose();
+/// ```dart
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// Future<void> main() async {
+///   Future<void> read_directory(TraversalDirectory directory) async {
+///     final entry = await directory.inspect_child('projects');
+///     final child = await directory.open_directory('projects', expected: entry);
+///
+///     try {
+///       print(await child.next_name());
+///     } finally {
+///       await child.dispose();
+///     }
+///   }
 /// }
 /// ```
 abstract interface class TraversalDirectory {

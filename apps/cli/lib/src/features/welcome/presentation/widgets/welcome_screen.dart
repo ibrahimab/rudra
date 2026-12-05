@@ -28,11 +28,18 @@ import 'target/welcome_target.dart';
 /// The screen never performs filesystem operations, manages
 /// terminal modes, or changes application state.
 ///
-/// Example:
-/// ```dart
-/// final screen = WelcomeScreen(welcome_view_model);
+/// Pass the view model from WelcomePresenter.present to obtain the screen and
+/// its row count.
 ///
-/// print(screen.height);
+/// ```dart
+/// import 'package:rudra_cli/src/features/welcome/presentation/welcome_view_model.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/welcome_screen.dart';
+///
+/// void build_welcome(WelcomeViewModel welcome_view_model) {
+///   final screen = WelcomeScreen(welcome_view_model);
+///
+///   print(screen.height);
+/// }
 /// ```
 final class WelcomeScreen implements TerminalWidget {
   /// Composes the header, target, optional listing, commands,
@@ -53,6 +60,7 @@ final class WelcomeScreen implements TerminalWidget {
   /// Root terminal widget composition.
   final TerminalColumn _layout;
 
+  /// Sum of the display rows reserved by the composed welcome widgets.
   @override
   int get height => _layout.height;
 

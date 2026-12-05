@@ -12,10 +12,37 @@ import 'explorer_footer_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final footer = ExplorerFooter(footer_view_model);
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/footer/explorer_footer.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(footer.height);
-/// // 3
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final view_model = ExplorerViewModel.from_navigation(
+///     explorer: explorer_model,
+///     contributions: [],
+///     visible_row_limit: 12,
+///   );
+///
+///   final footer_view_model = view_model.footer;
+///
+///   final footer = ExplorerFooter(footer_view_model);
+///
+///   print(footer.height);
+///   // 3
+/// }
 /// ```
 final class ExplorerFooter implements TerminalWidget {
   /// Creates a footer from its presentation state.

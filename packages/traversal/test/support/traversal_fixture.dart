@@ -8,19 +8,22 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 /// Allows individual failure conditions to be injected without
 /// depending on an actual operating system.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final fixture = TraversalFixture({
-///   '/workspace': FilesystemEntryKind.directory,
-///   '/workspace/file': FilesystemEntryKind.regularFile,
-/// });
+/// Future<void> exercise_fixture() async {
+///   final fixture = TraversalFixture({
+///     '/workspace': FilesystemEntryKind.directory,
+///     '/workspace/file': FilesystemEntryKind.regularFile,
+///   });
 ///
-/// final root = await fixture.establish_root(
-///   TargetPath('/workspace'),
-///   directory_budget: 8,
-/// );
+///   final root = await fixture.establish_root(
+///     TargetPath('/workspace'),
+///     directory_budget: 8,
+///   );
 ///
-/// await root.dispose();
+///   await root.dispose();
+/// }
 /// ```
 final class TraversalFixture implements TargetTraversal {
   /// Creates a fixture from known filesystem [entries].

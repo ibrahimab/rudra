@@ -13,12 +13,16 @@ import '../sampling/execution_telemetry_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
-/// final execution = source.begin();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// execution.finish(ExecutionTelemetryStatus.completed);
+/// Future<void> main() async {
+///   final source = TelemetrySource();
+///   final execution = source.begin();
 ///
-/// await source.close();
+///   execution.finish(ExecutionTelemetryStatus.completed);
+///
+///   await source.close();
+/// }
 /// ```
 ///
 /// TelemetrySource composes the internal publisher for each execution.

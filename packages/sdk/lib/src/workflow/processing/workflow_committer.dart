@@ -12,6 +12,11 @@ import 'workflow_processing_models.dart';
 /// conflicts, and conflicting workflow ownership.
 ///
 /// Failure must not partially commit a workflow.
+///
+/// Example
+///
+/// The processor passes a validated plan to an adapter that commits the journal
+/// outcome, submission resolution and projection consistently.
 abstract interface class WorkflowCommitter {
   /// Atomically commits a validated processing proposal.
   ///

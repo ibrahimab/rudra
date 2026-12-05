@@ -1,6 +1,8 @@
 import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
 import 'package:test/test.dart';
 
+/// Verifies dimensions, value equality and rejection of invalid terminal
+/// extents.
 void main() {
   group('TerminalGeometry', () {
     test('retains named terminal dimensions', () {

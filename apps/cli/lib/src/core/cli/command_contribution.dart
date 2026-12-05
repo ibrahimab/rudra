@@ -3,6 +3,11 @@ import 'package:args/command_runner.dart';
 import 'cli_build_profile.dart';
 
 /// Availability of a command and the branch rooted at that command.
+///
+/// Example
+///
+/// A product group can declare a development child. In the production profile
+/// the registry leaves that child and its aliases out of help and dispatch.
 enum CommandAvailability {
   /// Available in every build profile.
   all,
@@ -23,18 +28,30 @@ enum CommandAvailability {
 ///
 /// Example:
 /// ```dart
-/// CommandContribution.group(
-///   name: 'workspace',
-///   description: 'Inspect the workspace.',
-///   subcommands: [
-///     CommandContribution(name: 'status', create: StatusCommand.new),
-///     CommandContribution(
-///       name: 'trace',
-///       availability: CommandAvailability.development,
-///       create: TraceCommand.new,
-///     ),
-///   ],
-/// );
+/// import 'package:args/command_runner.dart';
+/// import 'package:rudra_cli/rudra_cli.dart';
+///
+/// final class StatusCommand extends Command<int> {
+///   @override
+///   String get name => 'status';
+///
+///   @override
+///   String get description => 'Show workspace status.';
+///
+///   @override
+///   int run() => 0;
+/// }
+///
+/// void main() {
+///   final group = CommandContribution.group(
+///     name: 'workspace',
+///     description: 'Inspect the workspace.',
+///     subcommands: [
+///       CommandContribution(name: 'status', create: StatusCommand.new),
+///     ],
+///   );
+///   print(group.name); // workspace
+/// }
 /// ```
 final class CommandContribution {
   /// Declares a command factory and, optionally, independently

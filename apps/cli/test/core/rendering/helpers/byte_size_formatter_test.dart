@@ -1,6 +1,7 @@
 import 'package:rudra_cli/src/core/rendering/helpers/byte_size_formatter.dart';
 import 'package:test/test.dart';
 
+/// Verifies binary units and the distinction between absent size and zero bytes.
 void main() {
   group('ByteSizeFormatter', () {
     test('distinguishes unavailable sizes from zero bytes', () {

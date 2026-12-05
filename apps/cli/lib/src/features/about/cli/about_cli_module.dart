@@ -26,12 +26,18 @@ import 'about_command.dart';
 ///
 /// Example:
 /// ```dart
-/// cli.register_module(
-///   AboutCliModule(
-///     product_name: 'Rudra',
-///     renderer: renderer,
-///   ),
-/// );
+/// import 'package:rudra_cli/rudra_cli.dart';
+/// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
+/// import 'package:rudra_cli/src/features/about/presentation/bare_about_renderer.dart';
+///
+/// void main() {
+///   final cli = RudraCli();
+///   final renderer = BareAboutRenderer(output: StringBuffer());
+///
+///   cli.register_module(
+///     AboutCliModule(product_name: 'Rudra', renderer: renderer),
+///   );
+/// }
 /// ```
 final class AboutCliModule implements RudraCliModule {
   /// Assembles About with the product name and its standard [output] renderer.

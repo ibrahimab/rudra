@@ -262,9 +262,12 @@ Uint8List _encode_json(Object? value) => utf8.encode(jsonEncode(value));
 ///
 /// Verifies that encoding cannot bypass explicit message codecs.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final value = _ImplicitJsonValue();
+/// void exercise_fixture() {
+///   final value = _ImplicitJsonValue();
+/// }
 /// ```
 final class _ImplicitJsonValue {
   /// Creates the synthetic application object.

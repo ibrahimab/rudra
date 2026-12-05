@@ -9,10 +9,16 @@ import 'macos/macos_host_service.dart';
 /// [prepare_bundle] optionally supplies production artifacts after the user
 /// consents to provisioning. Unsupported platforms throw [UnsupportedError].
 ///
-/// Example:
+/// An installed managed host and the intended macOS user’s login context are
+/// prerequisites for stopping it.
+///
 /// ```dart
-/// final service = await compose_local_host_service();
-/// await service.stop();
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   final service = await compose_local_host_service();
+///   await service.stop();
+/// }
 /// ```
 Future<HostServiceManager> compose_local_host_service({
   Future<String?> Function()? prepare_bundle,

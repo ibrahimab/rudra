@@ -25,24 +25,33 @@ import 'transport/transport_registry.dart';
 /// Each instance owns one execution lifecycle, either a listening
 /// endpoint or an independently connected client session.
 ///
-/// Example:
+/// Configure matching request and response codecs at both peers before
+/// connecting. The default local transport requires a compatible authenticated
+/// host.
+///
 /// ```dart
-/// final communication = Communication(
-///   codecs: codecs,
-///   handlers: handlers,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
 ///
-/// final session = await communication.connect();
+/// Future<void> main() async {
+///   Future<void> request_response(
+///     MessageCodecRegistry codecs,
+///     RequestHandlerRegistry handlers,
+///     Request<Response> request,
+///   ) async {
+///     final communication = Communication(codecs: codecs, handlers: handlers);
 ///
-/// try {
-///   final response = await session.request(
-///     const EchoRequest('Hello'),
-///   );
-/// } finally {
-///   try {
-///     await session.close();
-///   } finally {
-///     await communication.done;
+///     final session = await communication.connect();
+///
+///     try {
+///       final response = await session.request(request);
+///       print(response);
+///     } finally {
+///       try {
+///         await session.close();
+///       } finally {
+///         await communication.done;
+///       }
+///     }
 ///   }
 /// }
 /// ```
@@ -150,13 +159,8 @@ abstract interface class Communication {
 /// Constructs intrinsic dependencies internally and coordinates
 /// their lifecycles without exposing concrete protocol components.
 ///
-/// Example:
-/// ```dart
-/// final communication = _Communication(
-/// );
-///
-/// assert(communication.resources_released);
-/// ```
+/// Composition creates the session only after transport connection succeeds.
+/// Its owner closes the session and waits for communication disposal.
 final class _Communication implements Communication {
   /// Creates the default communication implementation.
   ///

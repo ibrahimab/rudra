@@ -18,14 +18,18 @@ import '../theme.dart';
 ///
 /// Example:
 /// ```dart
-/// final interactive = TerminalConstraints(columns: 80);
-/// final redirected = TerminalConstraints();
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
 ///
-/// print(interactive.require_bounded_columns());
-/// // 80
+/// void main() {
+///   final interactive = TerminalConstraints(columns: 80);
+///   final redirected = TerminalConstraints();
 ///
-/// print(redirected.columns);
-/// // null
+///   print(interactive.require_bounded_columns());
+///   // 80
+///
+///   print(redirected.columns);
+///   // null
+/// }
 /// ```
 final class TerminalConstraints {
   /// Creates immutable terminal constraints.
@@ -75,6 +79,16 @@ final class TerminalConstraints {
 ///
 /// Text sanitization, width limiting, and styling belong to
 /// the rendering backend.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+///
+/// void main() {
+///   const line = TerminalLine('Ready');
+///   assert(line.role == TerminalRole.text);
+/// }
+/// ```
 final class TerminalLine {
   /// Creates an immutable terminal presentation line.
   const TerminalLine(this.text, {this.role = TerminalRole.text});
@@ -104,13 +118,15 @@ final class TerminalLine {
 ///
 /// Example:
 /// ```dart
-/// final widget = TerminalLabel(
-///   'RUDRA',
-///   role: TerminalRole.title,
-/// );
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
-/// print(widget.height);
-/// // 1
+/// void main() {
+///   final widget = TerminalLabel('RUDRA', role: TerminalRole.title);
+///
+///   print(widget.height);
+///   // 1
+/// }
 /// ```
 abstract interface class TerminalWidget {
   /// Exact number of terminal rows occupied by this widget.

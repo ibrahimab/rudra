@@ -10,6 +10,11 @@ import 'workflow_event.dart';
 ///
 /// Future lifecycle rules will determine whether outstanding
 /// operations permit a workflow to reach a terminal state.
+///
+/// Example
+///
+/// The state machine applies a committed end event to the matching active
+/// workflow, making its lifecycle terminal.
 final class WorkflowEndedEvent implements WorkflowOutcomeEvent {
   /// Creates a confirmed workflow-ended outcome.
   ///
@@ -27,6 +32,7 @@ final class WorkflowEndedEvent implements WorkflowOutcomeEvent {
   /// Stable semantic event type.
   static const String type_id = 'workflow.ended';
 
+  /// Stable event type used by workflow registration and serialization.
   @override
   String get event_type => type_id;
 

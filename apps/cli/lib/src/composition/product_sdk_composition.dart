@@ -4,13 +4,20 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 /// Configures the connected SDK and its starting directory for one invocation.
 ///
+/// Run from the intended frontend working directory on a machine with a
+/// reachable Rudra host and permission to inspect that target.
+///
 /// ```dart
-/// final composition = ProductSdkComposition.for_current_host();
-/// try {
-///   final sdk = await composition.connect();
-///   await sdk.filesystem.list(directory: composition.working_directory);
-/// } finally {
-///   await composition.sdk.close();
+/// import 'package:rudra_cli/rudra_cli_composition.dart';
+///
+/// Future<void> main() async {
+///   final composition = ProductSdkComposition.for_current_host();
+///   try {
+///     final sdk = await composition.connect();
+///     await sdk.filesystem.list(directory: composition.working_directory);
+///   } finally {
+///     await composition.sdk.close();
+///   }
 /// }
 /// ```
 final class ProductSdkComposition {
@@ -54,6 +61,11 @@ final class ProductSdkComposition {
 }
 
 /// Reports that the frontend could not establish an authenticated host session.
+///
+/// Example
+///
+/// A product command can catch this typed connection failure to present host
+/// startup guidance before it requests filesystem or workflow operations.
 final class CliHostUnavailableException implements Exception {
   /// Preserves the underlying connection [cause] for diagnostics.
   const CliHostUnavailableException(this.cause);

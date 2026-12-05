@@ -3,6 +3,7 @@ import 'package:test/test.dart';
 
 import '../fixtures/workflow_state_fixture.dart';
 
+/// Checks generation and revision identity on validated publication snapshots.
 void main() {
   final state = workflow_state(WorkflowsState(current_workflow: null));
 

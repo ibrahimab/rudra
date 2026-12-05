@@ -13,11 +13,17 @@ import 'protocol_exception.dart';
 ///
 /// Example:
 /// ```dart
-/// final framing = LengthPrefixedFraming();
-/// final frame = framing.encode(Uint8List.fromList([1, 2, 3]));
+/// import 'dart:typed_data';
 ///
-/// await for (final payload in framing.decode(Stream.value(frame))) {
-///   assert(payload.length == 3);
+/// import 'package:rudra_communication/src/messaging/protocol/length_prefixed_framing.dart';
+///
+/// Future<void> main() async {
+///   final framing = LengthPrefixedFraming();
+///   final frame = framing.encode(Uint8List.fromList([1, 2, 3]));
+///
+///   await for (final payload in framing.decode(Stream.value(frame))) {
+///     assert(payload.length == 3);
+///   }
 /// }
 /// ```
 final class LengthPrefixedFraming {

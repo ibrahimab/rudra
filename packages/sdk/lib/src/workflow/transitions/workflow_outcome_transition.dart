@@ -12,6 +12,11 @@ import '../states/workflow_snapshot.dart';
 /// The workflow state machine owns lifecycle lookup, terminality,
 /// identity preservation, version advancement, and construction
 /// of the resulting immutable snapshot.
+///
+/// Example
+///
+/// The registry stores the Start transition behind this contract, while its
+/// typed implementation handles the matching concrete outcome.
 sealed class WorkflowOutcomeTransitionDefinition {
   /// Creates an outcome-transition definition.
   const WorkflowOutcomeTransitionDefinition();
@@ -45,15 +50,19 @@ sealed class WorkflowOutcomeTransitionDefinition {
 ///
 /// Example:
 /// ```dart
-/// final transition = WorkflowOutcomeTransition<WorkflowEndedEvent>(
-///   source_lifecycle_id: 'rudra.workflow.active',
-///   destination_lifecycle_id: 'rudra.workflow.ended',
-///   guard: (previous, event) {
-///     if (previous?.identity.workflow_id != event.workflow_id) {
-///       throw StateError('Workflow identity mismatch.');
-///     }
-///   },
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final transition = WorkflowOutcomeTransition<WorkflowEndedEvent>(
+///     source_lifecycle_id: 'rudra.workflow.active',
+///     destination_lifecycle_id: 'rudra.workflow.ended',
+///     guard: (previous, event) {
+///       if (previous?.identity.workflow_id != event.workflow_id) {
+///         throw StateError('Workflow identity mismatch.');
+///       }
+///     },
+///   );
+/// }
 /// ```
 final class WorkflowOutcomeTransition<E extends WorkflowOutcomeEvent>
     extends WorkflowOutcomeTransitionDefinition {
@@ -87,6 +96,7 @@ final class WorkflowOutcomeTransition<E extends WorkflowOutcomeEvent>
   /// The callback must not perform I/O or modify the supplied state.
   final void Function(WorkflowSnapshot? previous, E event)? guard;
 
+  /// Runtime type of the committed outcome that selects this transition.
   @override
   Type get event_type => E;
 

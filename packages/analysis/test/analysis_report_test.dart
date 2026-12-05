@@ -1,6 +1,7 @@
 import 'package:rudra_analysis/rudra_analysis.dart';
 import 'package:test/test.dart';
 
+/// Exercises typed artifact lookup and independent analytical completeness.
 void main() {
   group('AnalysisReport', () {
     test('defensively copies artifacts and preserves composition order', () {

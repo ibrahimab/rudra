@@ -5,6 +5,11 @@
 ///
 /// Identity and request-binding mismatches instead indicate an
 /// invalid processing proposal and must fail closed.
+///
+/// Example
+///
+/// An already-active workflow can reject a Start command with a stable
+/// validation reason suitable for durable status.
 enum WorkflowCommandValidationErrorCode {
   /// A new workflow was requested while one remains unfinished.
   workflow_already_active,
@@ -34,18 +39,9 @@ enum WorkflowCommandValidationErrorCode {
 /// [code] allows the application processor to distinguish
 /// recognized business rejections from integrity failures.
 ///
-/// Example:
-/// ```dart
-/// try {
-///   behavior.validate_submission(
-///     command,
-///     previous: snapshot,
-///     identity: identity,
-///   );
-/// } on WorkflowCommandValidationException catch (error) {
-///   print(error.code);
-/// }
-/// ```
+/// For example, replay a Start command against an already active workflow. The
+/// lifecycle guard rejects the submission before an establishment outcome can
+/// replace the original binding.
 final class WorkflowCommandValidationException implements Exception {
   /// Creates a classified command-validation failure.
   ///

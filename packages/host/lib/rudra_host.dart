@@ -7,13 +7,18 @@
 /// Native platform selection and persistence composition remain
 /// encapsulated within the host subsystem.
 ///
-/// Example:
+/// Run on macOS as the intended host user with the host's runtime and
+/// shared installation resources already provisioned. The call stays
+/// active until the host receives its shutdown signal.
+///
 /// ```dart
 /// import 'package:rudra_host/rudra_host.dart';
 ///
-/// await run_local_host(
-///   on_ready: (owner, workflow) => print('Ready for $owner'),
-/// );
+/// Future<void> main() async {
+///   await run_local_host(
+///     on_ready: (owner, workflow) => print('Ready for $owner'),
+///   );
+/// }
 /// ```
 library;
 

@@ -11,6 +11,18 @@
 /// Two values are equal when their identifiers and terminality
 /// agree. Registration must reject conflicting definitions
 /// sharing the same identifier.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final phase = WorkflowLifecycle(
+///     id: 'example.workflow.finished',
+///     is_terminal: true,
+///   );
+///   assert(phase.is_terminal);
+/// }
+/// ```
 final class WorkflowLifecycle {
   /// Creates a lifecycle value with a stable identifier.
   ///
@@ -37,6 +49,7 @@ final class WorkflowLifecycle {
       other.id == id &&
       other.is_terminal == is_terminal;
 
+  /// Hashes the identifier and terminality used by value equality.
   @override
   int get hashCode => Object.hash(id, is_terminal);
 

@@ -35,13 +35,17 @@ typedef _ErrnoDart = Pointer<Int32> Function();
 ///
 /// Example:
 /// ```dart
-/// final native = DarwinTraversalIo();
-/// final root = native.open_root();
+/// import 'package:rudra_target_inspection/src/macos/traversal/darwin_traversal_io.dart';
 ///
-/// try {
-///   print(root.descriptor);
-/// } finally {
-///   root.close();
+/// void main() {
+///   final native = DarwinTraversalIo();
+///   final root = native.open_root();
+///
+///   try {
+///     print(root.descriptor);
+///   } finally {
+///     root.close();
+///   }
 /// }
 /// ```
 final class DarwinTraversalIo {

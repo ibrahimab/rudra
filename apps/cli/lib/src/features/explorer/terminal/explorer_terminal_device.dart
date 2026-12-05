@@ -4,6 +4,11 @@ import 'dart:io';
 /// Catchable process signals supported by the Explorer terminal host.
 ///
 /// Signals represent process interruption, not filesystem operations.
+///
+/// Example
+///
+/// The Dart device exposes catchable interrupt and termination signals for a
+/// terminal host to translate into its interactive lifecycle.
 enum ExplorerTerminalSignal {
   /// Interrupt requested, normally through Ctrl+C.
   interrupt,
@@ -26,10 +31,14 @@ enum ExplorerTerminalSignal {
 ///
 /// Example:
 /// ```dart
-/// const device = DartExplorerTerminalDevice();
+/// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
 ///
-/// if (device.has_input_terminal && device.has_output_terminal) {
-///   print(device.columns);
+/// void main() {
+///   const device = DartExplorerTerminalDevice();
+///
+///   if (device.has_input_terminal && device.has_output_terminal) {
+///     print(device.columns);
+///   }
 /// }
 /// ```
 abstract interface class ExplorerTerminalDevice {
@@ -48,16 +57,22 @@ abstract interface class ExplorerTerminalDevice {
   /// Current terminal height in display rows.
   int get rows;
 
-  /// Whether terminal input echo is enabled.
-  ///
-  /// Setters may throw if the operating system rejects a change.
+  /// Whether the input device echoes typed characters.
   bool get echo_mode;
+
+  /// Sets input echo to [value] for the current terminal.
+  ///
+  /// The interactive host restores the saved setting on exit. This setter
+  /// may throw if the operating system rejects the change.
   set echo_mode(bool value);
 
-  /// Whether canonical line input processing is enabled.
-  ///
-  /// Disabling this permits individual key input.
+  /// Whether the input device uses canonical line buffering.
   bool get line_mode;
+
+  /// Sets canonical line buffering to [value] for the current terminal.
+  ///
+  /// Disabling it permits individual key input. The interactive host restores
+  /// the saved setting on exit. Native configuration failures propagate.
   set line_mode(bool value);
 
   /// Raw terminal input bytes.
@@ -88,11 +103,16 @@ abstract interface class ExplorerTerminalDevice {
 /// Signal listeners are installed lazily when the returned
 /// signal stream receives a subscription.
 ///
-/// Example:
-/// ```dart
-/// const device = DartExplorerTerminalDevice();
+/// Run in a terminal with interactive input and output available.
 ///
-/// print(device.has_input_terminal);
+/// ```dart
+/// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
+///
+/// void main() {
+///   const device = DartExplorerTerminalDevice();
+///
+///   print(device.has_input_terminal);
+/// }
 /// ```
 final class DartExplorerTerminalDevice implements ExplorerTerminalDevice {
   /// Creates a terminal device without changing process state.

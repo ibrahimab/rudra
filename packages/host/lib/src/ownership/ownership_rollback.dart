@@ -7,14 +7,26 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Nested failures retain earlier operation and disposal evidence when
 /// several acquired ownership scopes fail to release.
 ///
-/// Example:
+/// Supply an acquired lease and the checks required before using it. On failure
+/// this reports both errors if release also fails.
+///
 /// ```dart
-/// try {
-///   await run_with_ownership_rollback(lease, validate_acquired_ownership);
-/// } on OwnershipDisposalException catch (error) {
-///   report_failure(error.operation_error, error.operation_stack);
-///   report_failure(error.disposal_error, error.disposal_stack);
-///   rethrow;
+/// import 'package:rudra_host/src/ownership/ownership_rollback.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> validate_lease(
+///     HostOwnershipLease lease,
+///     Future<void> Function() validate_acquired_ownership,
+///   ) async {
+///     try {
+///       await run_with_ownership_rollback(lease, validate_acquired_ownership);
+///     } on OwnershipDisposalException catch (error) {
+///       print(error.operation_error);
+///       print(error.disposal_error);
+///       rethrow;
+///     }
+///   }
 /// }
 /// ```
 base class OwnershipDisposalException implements Exception {
@@ -52,13 +64,26 @@ base class OwnershipDisposalException implements Exception {
 /// lease once and rethrows the original error with its stack. If release also
 /// fails, [disposal_failure] preserves both errors and their stacks.
 ///
-/// Example:
+/// The returned lease belongs to the caller. Supply acquisition for an
+/// independent ownership boundary and validation for the exact resource
+/// acquired.
+///
 /// ```dart
-/// final lease = await acquire_lease();
-/// return run_with_ownership_rollback(lease, () async {
-///   await validate_acquired_ownership();
-///   return lease;
-/// });
+/// import 'package:rudra_host/src/ownership/ownership_rollback.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<HostOwnershipLease> acquire_validated(
+///     Future<HostOwnershipLease> Function() acquire_lease,
+///     Future<void> Function() validate_acquired_ownership,
+///   ) async {
+///     final lease = await acquire_lease();
+///     return run_with_ownership_rollback(lease, () async {
+///       await validate_acquired_ownership();
+///       return lease;
+///     });
+///   }
+/// }
 /// ```
 Future<T> run_with_ownership_rollback<T>(
   HostOwnershipLease lease,

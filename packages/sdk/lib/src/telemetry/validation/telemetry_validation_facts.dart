@@ -7,8 +7,12 @@ import '../sampling/execution_telemetry_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// assert(TelemetryValidationFacts.nonnegative_sum([2, 3]) == 5);
-/// assert(TelemetryValidationFacts.nonnegative_sum([2, -1]) == null);
+/// import 'package:rudra_sdk/src/telemetry/validation/telemetry_validation_facts.dart';
+///
+/// void main() {
+///   assert(TelemetryValidationFacts.nonnegative_sum([2, 3]) == 5);
+///   assert(TelemetryValidationFacts.nonnegative_sum([2, -1]) == null);
+/// }
 /// ```
 abstract final class TelemetryValidationFacts {
   /// Returns the sum of [values] when all values are nonnegative

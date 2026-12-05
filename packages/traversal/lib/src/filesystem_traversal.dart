@@ -15,18 +15,31 @@ import 'policies/traversal_policy.dart';
 /// This capability is independent of scan jobs, workflows,
 /// analytical operations and frontend state.
 ///
-/// Example:
+/// Supply a traversal adapter for the bound target and an effective scope
+/// produced by running TreeShaker with that target’s path semantics.
+///
 /// ```dart
-/// final traversal = FilesystemTraversal(target: target);
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_traversal/rudra_traversal.dart';
 ///
-/// final result = await traversal.traverse(
-///   scope: effective_scope,
-///   on_observation: (observation) {
-///     print(observation.entry?.path.value);
-///   },
-/// );
+/// Future<void> main() async {
+///   Future<void> run_traversal(
+///     TargetTraversal target,
+///     EffectiveScope effective_scope,
+///   ) async {
+///     final traversal = FilesystemTraversal(target: target);
 ///
-/// print(result.coverage.is_complete);
+///     final result = await traversal.traverse(
+///       scope: effective_scope,
+///       on_observation: (observation) {
+///         print(observation.entry?.path.value);
+///       },
+///     );
+///
+///     print(result.coverage.is_complete);
+///   }
+/// }
 /// ```
 final class FilesystemTraversal {
   /// Creates a filesystem traversal capability.

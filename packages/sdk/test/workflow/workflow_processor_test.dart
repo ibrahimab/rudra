@@ -501,15 +501,18 @@ final class _FakeWorkflowIdentityProvider implements WorkflowIdentityProvider {
   /// [root] allows tests to simulate either a valid identity
   /// or an identity whose root differs from the submitted command.
   ///
-  /// Example:
+  /// Use in this test library with its fixture declarations in scope.
+  ///
   /// ```dart
-  /// final provider = _FakeWorkflowIdentityProvider();
+  /// Future<void> exercise_fixture() async {
+  ///   final provider = _FakeWorkflowIdentityProvider();
   ///
-  /// expect(provider.calls, 0);
+  ///   expect(provider.calls, 0);
   ///
-  /// await provider.propose_identity(_pending());
+  ///   await provider.propose_identity(_pending());
   ///
-  /// expect(provider.calls, 1);
+  ///   expect(provider.calls, 1);
+  /// }
   /// ```
   _FakeWorkflowIdentityProvider({this.root = '/workspace'});
 
@@ -622,38 +625,45 @@ final class _RejectingWorkflowCommitter implements WorkflowCommitter {
 /// command was rejected when its durable processing status may
 /// still be pending.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final rejector = _FakeWorkflowRejector();
+/// Future<void> exercise_fixture() async {
+///   final rejector = _FakeWorkflowRejector();
 ///
-/// await rejector.reject(
-///   submission: _pending(),
-///   code: WorkflowRejectionCode.ownership_conflict,
-/// );
+///   await rejector.reject(
+///     submission: _pending(),
+///     code: WorkflowRejectionCode.ownership_conflict,
+///   );
 ///
-/// expect(rejector.calls, 1);
-/// expect(
-///   rejector.last_code,
-///   WorkflowRejectionCode.ownership_conflict,
-/// );
+///   expect(rejector.calls, 1);
+///   expect(
+///     rejector.last_code,
+///     WorkflowRejectionCode.ownership_conflict,
+///   );
+/// }
 /// ```
 ///
 /// Example simulating a persistence failure:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final rejector = _FakeWorkflowRejector(
-///   fail_rejection: true,
-/// );
+/// Future<void> exercise_fixture() async {
+///   final rejector = _FakeWorkflowRejector(
+///     fail_rejection: true,
+///   );
 ///
-/// await expectLater(
-///   rejector.reject(
-///     submission: _pending(),
-///     code: WorkflowRejectionCode.ownership_conflict,
-///   ),
-///   throwsStateError,
-/// );
+///   await expectLater(
+///     rejector.reject(
+///       submission: _pending(),
+///       code: WorkflowRejectionCode.ownership_conflict,
+///     ),
+///     throwsStateError,
+///   );
 ///
-/// // The attempted rejection is still observable.
-/// expect(rejector.calls, 1);
+///   // The attempted rejection is still observable.
+///   expect(rejector.calls, 1);
+/// }
 /// ```
 final class _FakeWorkflowRejector implements WorkflowSubmissionRejector {
   /// Creates a configurable rejection persistence test double.

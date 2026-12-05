@@ -10,6 +10,11 @@ import 'workflow_command_validation_exception.dart';
 ///
 /// An existing unfinished workflow cannot be replaced, and the original
 /// target and root must match the trusted proposed workflow identity.
+///
+/// Example
+///
+/// A validated Start only proposes establishment. The processor must commit the
+/// resulting lifecycle outcome and projection before readers can observe it.
 final class WorkflowStartBehavior
     extends WorkflowCommandBehavior<WorkflowStartEvent> {
   /// Constructs the stateless Start behavior.

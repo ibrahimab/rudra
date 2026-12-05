@@ -7,6 +7,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// acceptance and idempotency conflict.
 ///
 /// Infrastructure failures are propagated separately.
+///
+/// Example
+///
+/// An unsuccessful workflow Start or Stop action raises this error for Explorer
+/// to present. The next authoritative observation still determines what the
+/// screen shows.
 final class WorkflowExplorerOperationException implements Exception {
   /// Creates an unsuccessful action result containing [outcome].
   ///

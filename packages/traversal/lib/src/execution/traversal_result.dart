@@ -5,6 +5,11 @@ import '../coverage/traversal_coverage.dart';
 import '../policies/traversal_policy.dart';
 
 /// Terminal outcomes of an individual filesystem traversal.
+///
+/// Example
+///
+/// A completed traversal can carry partial coverage. A cancelled traversal
+/// leaves the analyzer owner responsible for discarding unfinished results.
 enum TraversalStatus {
   /// Traversal finished, possibly with partial coverage.
   completed,
@@ -18,10 +23,15 @@ enum TraversalStatus {
 /// Fatal execution and resource disposal failures propagate
 /// as exceptions rather than successful terminal results.
 ///
-/// Example:
+/// Use the result of awaiting a traversal execution through resource release.
+///
 /// ```dart
-/// if (result.status == TraversalStatus.completed) {
-///   print(result.coverage.is_complete);
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+///
+/// void report_result(TraversalResult result) {
+///   if (result.status == TraversalStatus.completed) {
+///     print(result.coverage.is_complete);
+///   }
 /// }
 /// ```
 final class TraversalResult {

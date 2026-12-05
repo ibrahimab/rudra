@@ -39,16 +39,19 @@ import 'ansi_sgr.dart';
 ///
 /// Example:
 /// ```dart
-/// const encoder = AnsiText(enabled: true);
+/// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
-/// final formatted = encoder.format(
-///   'Documents/',
-///   style: TerminalTheme.ansi.style_for(
-///     TerminalRole.directory,
-///   ),
-/// );
+/// void main() {
+///   const encoder = AnsiText(enabled: true);
 ///
-/// print(formatted);
+///   final formatted = encoder.format(
+///     'Documents/',
+///     style: TerminalTheme.ansi.style_for(TerminalRole.directory),
+///   );
+///
+///   print(formatted);
+/// }
 /// ```
 ///
 /// The resulting string includes ANSI formatting and a
@@ -100,15 +103,17 @@ final class AnsiText {
   ///
   /// Example:
   /// ```dart
-  /// const encoder = AnsiText(enabled: true);
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
+  /// import 'package:rudra_cli/src/core/rendering/theme.dart';
   ///
-  /// final result = encoder.format(
-  ///   'Warning',
-  ///   style: const TerminalStyle(
-  ///     foreground: TerminalColor.yellow,
-  ///     bold: true,
-  ///   ),
-  /// );
+  /// void main() {
+  ///   const encoder = AnsiText(enabled: true);
+  ///
+  ///   final result = encoder.format(
+  ///     'Warning',
+  ///     style: const TerminalStyle(foreground: TerminalColor.yellow, bold: true),
+  ///   );
+  /// }
   /// ```
   String format(String value, {required TerminalStyle style}) {
     // Sanitization must precede generation of ANSI codes.

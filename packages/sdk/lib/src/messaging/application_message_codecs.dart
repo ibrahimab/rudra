@@ -24,19 +24,29 @@ import 'standard_messaging_modules.dart';
 ///
 /// Example:
 /// ```dart
-/// final codecs = create_application_message_codecs();
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final communication = Communication(codecs: codecs);
+/// void main() {
+///   final codecs = create_application_message_codecs();
+///
+///   final communication = Communication(codecs: codecs);
+/// }
 /// ```
 ///
 /// Example with additional application messaging capabilities:
+///
+/// Supply the feature-owned module whose message identities are unique among
+/// the standard modules.
+///
 /// ```dart
-/// final codecs = create_application_message_codecs(
-///   modules: [
-///     ...standard_messaging_modules(),
-///     const ExampleMessagingModule(),
-///   ],
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void compose_codecs(ApplicationMessagingModule example_messaging_module) {
+///   final codecs = create_application_message_codecs(
+///     modules: [...standard_messaging_modules(), example_messaging_module],
+///   );
+/// }
 /// ```
 MessageCodecRegistry create_application_message_codecs({
   Iterable<ApplicationMessagingModule>? modules,

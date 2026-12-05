@@ -13,6 +13,12 @@ import 'macos/macos_host_installer.dart';
 ///
 /// Returns the configured installation application without performing
 /// native resource mutation.
+///
+/// Example
+///
+/// An install command supplies the selected username and explicit production
+/// bundle path. The factory composes the platform installation before any step
+/// is applied.
 typedef HostInstallationFactory = Future<HostInstallation> Function({
   String? username,
   HostRemovalScope? removal_scope,
@@ -29,14 +35,18 @@ typedef HostInstallationFactory = Future<HostInstallation> Function({
 /// Throws [UnsupportedError] when the current platform has no native
 /// installation implementation. Native identity resolution failures propagate.
 ///
-/// Example:
-/// ```dart
-/// final installation = await compose_local_host_installation(
-///   username: 'alice',
-/// );
+/// Run on macOS with the local account and installation prerequisites
+/// available. Replace alice with the intended account.
 ///
-/// final verification = await installation.verify();
-/// print(verification.is_satisfied);
+/// ```dart
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   final installation = await compose_local_host_installation(username: 'alice');
+///
+///   final verification = await installation.verify();
+///   print(verification.is_satisfied);
+/// }
 /// ```
 Future<HostInstallation> compose_local_host_installation({
   String? username,

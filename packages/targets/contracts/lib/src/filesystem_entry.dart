@@ -21,16 +21,18 @@ import 'target_path.dart';
 ///
 /// Example:
 /// ```dart
-/// final entry = FilesystemEntry(
-///   path: TargetPath('/Users/example/cache.bin'),
-///   kind: FilesystemEntryKind.regularFile,
-///   metadata: FilesystemMetadata(
-///     logical_size_bytes: 1024,
-///   ),
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(entry.metadata.logical_size_bytes);
-/// // 1024
+/// void main() {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/Users/example/cache.bin'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 1024),
+///   );
+///
+///   print(entry.metadata.logical_size_bytes);
+///   // 1024
+/// }
 /// ```
 final class FilesystemEntry {
   /// Creates an immutable filesystem entry observation.
@@ -49,11 +51,15 @@ final class FilesystemEntry {
   ///
   /// Example:
   /// ```dart
-  /// final entry = FilesystemEntry(
-  ///   path: TargetPath('/tmp'),
-  ///   kind: FilesystemEntryKind.directory,
-  ///   metadata: FilesystemMetadata(),
-  /// );
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  ///
+  /// void main() {
+  ///   final entry = FilesystemEntry(
+  ///     path: TargetPath('/tmp'),
+  ///     kind: FilesystemEntryKind.directory,
+  ///     metadata: FilesystemMetadata(),
+  ///   );
+  /// }
   /// ```
   FilesystemEntry({
     required this.path,

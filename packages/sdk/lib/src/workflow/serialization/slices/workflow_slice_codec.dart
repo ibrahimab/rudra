@@ -14,34 +14,38 @@ import '../../states/workflow_slice.dart';
 ///
 /// Example:
 /// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// final class InspectionSlice extends WorkflowSlice {
+///   const InspectionSlice({required this.count});
+///   static final key = WorkflowSliceKey<InspectionSlice>(
+///     'example.workflow.inspection',
+///   );
+///   final int count;
+/// }
+///
 /// final class InspectionSliceCodec
 ///     implements WorkflowSliceCodec<InspectionSlice> {
 ///   const InspectionSliceCodec();
 ///
 ///   @override
-///   WorkflowSliceKey<InspectionSlice> get key =>
-///       InspectionSlice.key;
+///   WorkflowSliceKey<InspectionSlice> get key => InspectionSlice.key;
 ///
 ///   @override
 ///   int get schema_version => 1;
 ///
 ///   @override
-///   Object? encode(InspectionSlice slice) =>
-///       {'count': slice.count};
+///   Object? encode(InspectionSlice slice) => {'count': slice.count};
 ///
 ///   @override
 ///   InspectionSlice decode(Object? payload) {
 ///     if (payload is! Map<String, Object?> ||
 ///         payload.length != 1 ||
 ///         payload['count'] is! int) {
-///       throw const FormatException(
-///         'Invalid inspection slice payload.',
-///       );
+///       throw const FormatException('Invalid inspection slice payload.');
 ///     }
 ///
-///     return InspectionSlice(
-///       count: payload['count'] as int,
-///     );
+///     return InspectionSlice(count: payload['count'] as int);
 ///   }
 /// }
 /// ```

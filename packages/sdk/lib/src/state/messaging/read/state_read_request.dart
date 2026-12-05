@@ -10,13 +10,19 @@ import 'state_read_response.dart';
 /// The request carries no caller-supplied ownership or
 /// persistence scope information.
 ///
-/// Example:
-/// ```dart
-/// final response = await session.request(
-///   const StateReadRequest(),
-/// );
+/// Supply an authenticated session configured for standard SDK state messages.
 ///
-/// final current = response.state.workflows.current_workflow;
+/// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> read_current_workflow(MessageSession session) async {
+///     final response = await session.request(const StateReadRequest());
+///
+///     final current = response.state.workflows.current_workflow;
+///   }
+/// }
 /// ```
 final class StateReadRequest implements Request<StateReadResponse> {
   /// Creates a request for the current composite application state.

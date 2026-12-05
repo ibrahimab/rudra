@@ -13,13 +13,17 @@ import '../../../../storage/macos/macos_authorized_group.dart';
 ///
 /// Example:
 /// ```dart
-/// final step = MacOsAuthorizedGroupInstallStep(
-///   directory_services: DarwinDirectoryServices(),
-/// );
+/// import 'package:rudra_host/src/install/steps/storage/macos/macos_authorized_group_install_step.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final inspection = await step.inspect(
-///   HostInstallOperation.install,
-/// );
+/// Future<void> main() async {
+///   final step = MacOsAuthorizedGroupInstallStep(
+///     directory_services: DarwinDirectoryServices(),
+///   );
+///
+///   final inspection = await step.inspect(HostInstallOperation.install);
+/// }
 /// ```
 final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
   /// Creates an inactive group installation contribution.
@@ -36,12 +40,19 @@ final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
   /// Stable installation responsibility identifier.
   static const step_id = 'storage.authorized_group';
 
+  /// Stable installer registry key identifying the machine-wide Rudra
+  /// authorized group.
   @override
   String get id => step_id;
 
+  /// Step IDs that must be satisfied before this step can be applied.
   @override
   Set<String> get prerequisites => const {};
 
+  /// Reads native evidence for the machine-wide Rudra authorized group.
+  ///
+  /// [operation] selects the installation or removal interpretation of that
+  /// evidence.
   @override
   Future<HostInstallInspection> inspect(HostInstallOperation operation) async {
     if (operation == HostInstallOperation.uninstall) {
@@ -73,6 +84,8 @@ final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
     }
   }
 
+  /// Applies the provisioned state for the machine-wide Rudra authorized group
+  /// under the caller’s installation ownership.
   @override
   Future<void> install() async {
     final group = await MacOsAuthorizedGroup.resolve(_directory_services);
@@ -87,6 +100,8 @@ final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
     );
   }
 
+  /// Applies the removal operation for the machine-wide Rudra authorized group
+  /// under the caller’s installation ownership.
   @override
   Future<void> uninstall() async {
     // The group protects shared resources and may authorize

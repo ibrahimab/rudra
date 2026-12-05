@@ -10,25 +10,20 @@
 /// Native connectivity is selected by default. Callers supply application
 /// messages and may explicitly configure listening or outbound transports.
 ///
-/// Example:
+/// Example
+///
+/// Set up matching application codecs and handlers at both peers before
+/// opening a session. The default local connection requires a compatible
+/// running host. For a typed request and disposal example, see
+/// `Communication`.
+///
 /// ```dart
-/// final communication = Communication(
-///   codecs: codecs,
-///   handlers: handlers,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
 ///
-/// final session = await communication.connect();
-///
-/// try {
-///   final response = await session.request(
-///     const EchoRequest('Hello'),
-///   );
-/// } finally {
-///   try {
-///     await session.close();
-///   } finally {
-///     await communication.done;
-///   }
+/// void main() {
+///   final registry = TransportRegistry([MacOsUnixTransport.registration]);
+///   final transport = registry.create_default('macos');
+///   assert(transport is MacOsUnixTransport);
 /// }
 /// ```
 library;

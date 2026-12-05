@@ -26,15 +26,35 @@ import 'welcome_model.dart';
 /// Application composition supplies the authenticated SDK and its
 /// corresponding target-native starting directory.
 ///
-/// Example:
-/// ```dart
-/// final controller = WelcomeController(
-///   connect: connect_sdk,
-///   starting_directory: TargetPath('/workspace'),
-///   renderer: renderer,
-/// );
+/// Run on macOS with a readable /workspace directory on the connected target.
+/// The composition owner closes the SDK after presentation.
 ///
-/// final exit_code = await controller.show();
+/// ```dart
+/// import 'package:rudra_cli/rudra_cli_composition.dart';
+/// import 'package:rudra_cli/src/features/welcome/application/welcome_controller.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/bare_welcome_renderer.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final composition = ProductSdkComposition.for_current_host();
+///   final connect_sdk = composition.connect;
+///   final renderer = BareWelcomeRenderer(
+///     output: StringBuffer(),
+///     error_output: StringBuffer(),
+///   );
+///
+///   final controller = WelcomeController(
+///     connect: connect_sdk,
+///     starting_directory: TargetPath('/workspace'),
+///     renderer: renderer,
+///   );
+///
+///   try {
+///     print(await controller.show());
+///   } finally {
+///     await composition.sdk.close();
+///   }
+/// }
 /// ```
 final class WelcomeController {
   /// Creates a welcome controller with explicitly injected dependencies.
@@ -53,15 +73,35 @@ final class WelcomeController {
   /// Construction performs no filesystem inspection, terminal I/O,
   /// session management, or filesystem mutation.
   ///
-  /// Example:
-  /// ```dart
-  /// final controller = WelcomeController(
-  ///   connect: connect_sdk,
-  ///   starting_directory: TargetPath('/workspace'),
-  ///   renderer: renderer,
-  /// );
+  /// Run on macOS with a readable /workspace directory on the connected target.
+  /// The composition owner closes the SDK after presentation.
   ///
-  /// final exit_code = await controller.show();
+  /// ```dart
+  /// import 'package:rudra_cli/rudra_cli_composition.dart';
+  /// import 'package:rudra_cli/src/features/welcome/application/welcome_controller.dart';
+  /// import 'package:rudra_cli/src/features/welcome/presentation/bare_welcome_renderer.dart';
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final composition = ProductSdkComposition.for_current_host();
+  ///   final connect_sdk = composition.connect;
+  ///   final renderer = BareWelcomeRenderer(
+  ///     output: StringBuffer(),
+  ///     error_output: StringBuffer(),
+  ///   );
+  ///
+  ///   final controller = WelcomeController(
+  ///     connect: connect_sdk,
+  ///     starting_directory: TargetPath('/workspace'),
+  ///     renderer: renderer,
+  ///   );
+  ///
+  ///   try {
+  ///     print(await controller.show());
+  ///   } finally {
+  ///     await composition.sdk.close();
+  ///   }
+  /// }
   /// ```
   WelcomeController({
     required Future<RudraSdk> Function() connect,

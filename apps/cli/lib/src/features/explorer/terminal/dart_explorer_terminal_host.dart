@@ -10,6 +10,12 @@ import 'explorer_terminal_host.dart';
 /// normally, allowing terminal restoration to complete.
 ///
 /// This exception does not authorize or perform process exit.
+///
+/// Example
+///
+/// A SIGINT received during a hosted Explorer operation ends the interactive
+/// lifecycle and signals interruption to its caller once restoration is
+/// attempted.
 final class ExplorerTerminalInterrupted implements Exception {
   /// Creates an interruption with its originating signal.
   const ExplorerTerminalInterrupted(this.signal);
@@ -28,6 +34,11 @@ final class ExplorerTerminalInterrupted implements Exception {
 /// diagnostics do not hide the operating-system failure.
 ///
 /// This type reports a failure; it does not suppress it.
+///
+/// Example
+///
+/// A failed echo-mode write records its own restoration operation, so a second
+/// failure restoring line mode can still be diagnosed independently.
 final class ExplorerTerminalRestorationFailure implements Exception {
   /// Creates a failure associated with a restoration operation.
   const ExplorerTerminalRestorationFailure({
@@ -63,6 +74,11 @@ final class ExplorerTerminalRestorationFailure implements Exception {
 ///
 /// Neither the original failure nor restoration failures
 /// are silently converted into successful completion.
+///
+/// Example
+///
+/// If the operation fails and the terminal also fails to restore, report the
+/// restoration evidence alongside the original operation failure.
 final class ExplorerTerminalLifecycleException implements Exception {
   /// Creates a combined terminal lifecycle failure.
   ///
@@ -130,14 +146,18 @@ final class ExplorerTerminalLifecycleException implements Exception {
 ///
 /// Example:
 /// ```dart
-/// final host = DartExplorerTerminalHost();
+/// import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
 ///
-/// final result = await host.run_interactive(() async {
-///   // Consume host.input_bytes through TerminalInput.
-///   return 0;
-/// });
+/// Future<void> main() async {
+///   final host = DartExplorerTerminalHost();
 ///
-/// print(result);
+///   final result = await host.run_interactive(() async {
+///     // Consume host.input_bytes through TerminalInput.
+///     return 0;
+///   });
+///
+///   print(result);
+/// }
 /// ```
 final class DartExplorerTerminalHost implements ExplorerTerminalHost {
   /// Creates a host for the supplied terminal device.

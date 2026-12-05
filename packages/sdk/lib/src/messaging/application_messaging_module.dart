@@ -9,27 +9,10 @@ import 'package:rudra_communication/rudra_communication.dart';
 /// Registration describes message representations without
 /// executing application operations or acquiring resources.
 ///
-/// Example:
-/// ```dart
-/// final class ExampleMessagingModule
-///     implements ApplicationMessagingModule {
-///   const ExampleMessagingModule();
-///
-///   @override
-///   String get module_id => 'example.messaging';
-///
-///   @override
-///   void register_codecs(MessageCodecRegistry registry) {
-///     registry
-///       ..register_request<ExampleResponse, ExampleRequest>(
-///         const ExampleRequestCodec(),
-///       )
-///       ..register_response<ExampleResponse>(
-///         const ExampleResponseCodec(),
-///       );
-///   }
-/// }
-/// ```
+/// For a feature module, register each request with its response type and add a
+/// codec for that response. On the host, register the handler under the same
+/// request type. The codec registry resolves incoming message identifiers
+/// before dispatch.
 abstract interface class ApplicationMessagingModule {
   /// Stable identifier of the contributing messaging module.
   ///

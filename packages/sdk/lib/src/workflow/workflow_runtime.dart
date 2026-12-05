@@ -29,9 +29,13 @@ import 'transitions/workflow_slice_reducer.dart';
 ///
 /// Example:
 /// ```dart
-/// final runtime = WorkflowRuntime.standard();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final machine = WorkflowStateMachine(runtime: runtime);
+/// void main() {
+///   final runtime = WorkflowRuntime.standard();
+///
+///   final machine = WorkflowStateMachine(runtime: runtime);
+/// }
 /// ```
 final class WorkflowRuntime {
   /// Builds a runtime from a completed module registry.

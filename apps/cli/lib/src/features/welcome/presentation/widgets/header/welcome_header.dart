@@ -7,6 +7,19 @@ import 'welcome_header_view_model.dart';
 ///
 /// This widget owns only Welcome's header layout.
 /// It never writes directly to a terminal.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header_view_model.dart';
+///
+/// void main() {
+///   final widget = WelcomeHeader(WelcomeHeaderViewModel(product_title: 'RUDRA'));
+///   final lines = widget.build(TerminalConstraints()).toList();
+///   assert(lines.length == WelcomeHeader.fixed_rows);
+///   assert(lines[1].text == 'RUDRA  |  READ ONLY');
+/// }
+/// ```
 final class WelcomeHeader implements TerminalWidget {
   /// Creates a header from prepared presentation data.
   const WelcomeHeader(this.view_model);
@@ -17,6 +30,7 @@ final class WelcomeHeader implements TerminalWidget {
   /// Number of header rows, including surrounding spacing.
   static const int fixed_rows = 4;
 
+  /// Display rows reserved for the welcome title.
   @override
   int get height => fixed_rows;
 

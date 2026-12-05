@@ -7,6 +7,11 @@ import '../../../../storage/macos/macos_authorized_group.dart';
 import '../../../../storage/macos/macos_storage_validation.dart';
 
 /// Identifies an independently provisioned shared storage resource.
+///
+/// Example
+///
+/// The database and runtime parent can be inspected independently so a plan
+/// reports which provisioned resource actually needs work.
 enum MacOsSharedStorageResource {
   /// Administrator-owned machine-wide storage directory.
   data_directory,
@@ -30,13 +35,18 @@ enum MacOsSharedStorageResource {
 ///
 /// Example:
 /// ```dart
-/// final provisioner = MacOsSharedStorageProvisioner.production(
-///   directory_services: DarwinDirectoryServices(),
-/// );
+/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_provisioner.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// final exists = await provisioner.is_satisfied(
-///   MacOsSharedStorageResource.data_directory,
-/// );
+/// Future<void> main() async {
+///   final provisioner = MacOsSharedStorageProvisioner.production(
+///     directory_services: DarwinDirectoryServices(),
+///   );
+///
+///   final exists = await provisioner.is_satisfied(
+///     MacOsSharedStorageResource.data_directory,
+///   );
+/// }
 /// ```
 final class MacOsSharedStorageProvisioner {
   /// Configures shared storage provisioning.

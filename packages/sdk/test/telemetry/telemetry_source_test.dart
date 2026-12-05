@@ -5,6 +5,8 @@ import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
 
+/// Checks authoritative observation, execution retention, failures and explicit
+/// retirement.
 void main() {
   group('Execution telemetry measurements', () {
     test('classifies observations and accounts for logical sizes', () async {

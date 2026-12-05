@@ -1035,12 +1035,15 @@ Matcher _inspection_error(TargetInspectionErrorCode code, TargetPath path) {
 /// Diagnostic text and native errno are deliberately excluded:
 /// callers must not depend on operating-system error messages.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final matcher = _directory_error(
-///   TargetInspectionErrorCode.notFound,
-///   TargetPath('/tmp/missing'),
-/// );
+/// void exercise_fixture() {
+///   final matcher = _directory_error(
+///     TargetInspectionErrorCode.notFound,
+///     TargetPath('/tmp/missing'),
+///   );
+/// }
 /// ```
 Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
   return isA<TargetInspectionException>()
@@ -1062,12 +1065,15 @@ Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
 /// because applications must not classify failures by parsing
 /// operating-system messages.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final matcher = _symbolic_link_error(
-///   TargetInspectionErrorCode.notSymbolicLink,
-///   TargetPath('/tmp/regular.txt'),
-/// );
+/// void exercise_fixture() {
+///   final matcher = _symbolic_link_error(
+///     TargetInspectionErrorCode.notSymbolicLink,
+///     TargetPath('/tmp/regular.txt'),
+///   );
+/// }
 /// ```
 TypeMatcher<TargetInspectionException> _symbolic_link_error(
   TargetInspectionErrorCode code,
@@ -1092,12 +1098,15 @@ TypeMatcher<TargetInspectionException> _symbolic_link_error(
 /// Returns a TypeMatcher so additional assertions can be chained
 /// with having(), including checks of the preserved native cause.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final matcher = _capability_error(
-///   TargetInspectionErrorCode.notFound,
-///   TargetPath('/tmp/missing'),
-/// );
+/// void exercise_fixture() {
+///   final matcher = _capability_error(
+///     TargetInspectionErrorCode.notFound,
+///     TargetPath('/tmp/missing'),
+///   );
+/// }
 /// ```
 TypeMatcher<TargetInspectionException> _capability_error(
   TargetInspectionErrorCode code,

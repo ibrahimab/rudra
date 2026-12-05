@@ -8,10 +8,14 @@
 ///
 /// Example:
 /// ```dart
-/// final kind = FilesystemEntryKind.symbolicLink;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// if (kind == FilesystemEntryKind.symbolicLink) {
-///   print('Symbolic link detected.');
+/// void main() {
+///   final kind = FilesystemEntryKind.symbolicLink;
+///
+///   if (kind == FilesystemEntryKind.symbolicLink) {
+///     print('Symbolic link detected.');
+///   }
 /// }
 /// ```
 enum FilesystemEntryKind {

@@ -20,14 +20,20 @@ import 'macos/macos_host_composition.dart';
 /// is available for the current operating system. Initialization,
 /// workflow and persistence failures propagate to the caller.
 ///
-/// Example:
+/// Run on macOS with the intended user’s host resources provisioned. The host
+/// runs until its shutdown condition is reached.
+///
 /// ```dart
-/// await run_local_host(
-///   on_ready: (os_user_id, workflow) {
-///     print(os_user_id);
-///     print(workflow?.identity.workflow_id);
-///   },
-/// );
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   await run_local_host(
+///     on_ready: (os_user_id, workflow) {
+///       print(os_user_id);
+///       print(workflow?.identity.workflow_id);
+///     },
+///   );
+/// }
 /// ```
 Future<void> run_local_host({
   required HostReadyCallback on_ready,

@@ -4,6 +4,11 @@ import 'dart:async';
 ///
 /// A publication indicates that authoritative persisted evidence changed.
 /// It does not contain a proposed transition or a workflow snapshot.
+///
+/// Example
+///
+/// After a successful SQLite commit, publish a hint for the same trusted owner
+/// so observation knows to restore fresh evidence.
 abstract interface class WorkflowCommitPublisher {
   /// Publishes a committed change for trusted [os_user_id].
   ///
@@ -20,6 +25,11 @@ abstract interface class WorkflowCommitPublisher {
 ///
 /// A signal is a request to reconcile authoritative persistence, not
 /// authorization to advance a domain state machine directly.
+///
+/// Example
+///
+/// An owner-scoped observer subscribes before restoring state so it can notice
+/// a commit that overtakes the read.
 abstract interface class WorkflowCommitSubscriber {
   /// Watches committed changes for trusted [os_user_id].
   ///
@@ -41,6 +51,11 @@ abstract interface class WorkflowCommitSubscriber {
 ///
 /// Notifications are not durable. Restoring authoritative state remains
 /// the SDK application's responsibility.
+///
+/// Example
+///
+/// An in-process host shares the channel between its committer and observer.
+/// Close it once those consumers have released it.
 final class LocalWorkflowCommitChannel
     implements WorkflowCommitPublisher, WorkflowCommitSubscriber {
   /// Creates a channel without performing persistence operations.

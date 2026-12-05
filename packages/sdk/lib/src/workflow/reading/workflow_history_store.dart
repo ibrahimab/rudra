@@ -8,6 +8,11 @@ import '../workflow_identity.dart';
 ///
 /// The payload remains encoded until the SDK reader decodes
 /// it using its configured WorkflowRuntime.
+///
+/// Example
+///
+/// During restoration, replay an entry at its recorded workflow version and
+/// check that versions form the expected order.
 final class WorkflowJournalEntry {
   /// Creates an immutable committed journal entry.
   const WorkflowJournalEntry({
@@ -48,6 +53,11 @@ final class WorkflowJournalEntry {
 /// one consistent database snapshot.
 ///
 /// Construction performs no validation or persistence I/O.
+///
+/// Example
+///
+/// A restored unfinished projection is compared with the state reconstructed
+/// from that workflow’s committed outcomes.
 final class WorkflowHistorySnapshot {
   /// Creates an immutable history snapshot.
   WorkflowHistorySnapshot({
@@ -71,6 +81,11 @@ final class WorkflowHistorySnapshot {
 /// The journal may represent an active, terminal, or
 /// inconsistent workflow. Its lifecycle is determined only
 /// by replaying events through the SDK state machine.
+///
+/// Example
+///
+/// When restoring one workflow, use its entire committed sequence to establish
+/// the original immutable binding and current phase.
 final class WorkflowHistoryJournal {
   /// Creates an immutable journal snapshot.
   WorkflowHistoryJournal({
@@ -105,6 +120,11 @@ final class WorkflowHistoryJournal {
 /// consumption.
 ///
 /// The store does not reconstruct lifecycle state.
+///
+/// Example
+///
+/// The state reader uses the owner’s unfinished projection and relevant journal
+/// evidence together to distinguish empty state from an invalid projection.
 final class WorkflowRestorationEvidence {
   /// Creates immutable restoration evidence.
   WorkflowRestorationEvidence({
@@ -134,6 +154,11 @@ final class WorkflowRestorationEvidence {
 ///
 /// The identity is supplied by trusted application composition.
 /// Submission scopes are not authenticated OS-user identities.
+///
+/// Example
+///
+/// A persistence adapter returns owner-scoped consistent restoration evidence
+/// so portable SDK replay can validate it.
 abstract interface class WorkflowHistoryStore {
   /// Loads consistent restoration evidence for [os_user_id].
   ///

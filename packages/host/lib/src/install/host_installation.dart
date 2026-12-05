@@ -8,13 +8,17 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// This application boundary retains native exclusive ownership around
 /// installation and uninstallation, including final verification.
 ///
-/// Example:
-/// ```dart
-/// final plan = await installation.plan();
+/// Supply the configured native installation application. This example only
+/// inspects the plan.
 ///
-/// if (plan.can_execute) {
-///   final result = await installation.install();
-///   print(result.is_successful);
+/// ```dart
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   Future<void> inspect_installation(HostInstallation installation) async {
+///     final plan = await installation.plan();
+///     print(plan.is_satisfied);
+///   }
 /// }
 /// ```
 final class HostInstallation {

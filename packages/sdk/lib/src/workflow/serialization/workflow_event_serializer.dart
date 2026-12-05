@@ -10,6 +10,11 @@ import '../events/workflow_event.dart';
 ///
 /// Event-specific payload encoding and decoding are delegated
 /// through [encode_event] and [decode_event].
+///
+/// Example
+///
+/// The registry associates the event identifier and schema version with a codec
+/// for that exact event representation.
 abstract interface class WorkflowEventSerializer {
   /// Concrete Dart event type handled by this serializer.
   Type get dart_type;
@@ -45,9 +50,18 @@ abstract interface class WorkflowEventSerializer {
 ///
 /// Example:
 /// ```dart
-/// final class MySerializer
-///     extends WorkflowTypedEventSerializer<MyEvent> {
-///   // Implement encode(), decode(), and event metadata.
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_start_serializer.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final serializer = WorkflowStartSerializer();
+///   final event = WorkflowStartEvent(
+///     target_id: 'fixture',
+///     root: TargetPath('/workspace'),
+///   );
+///   final restored = serializer.decode(serializer.encode(event));
+///   assert(restored.root.value == '/workspace');
 /// }
 /// ```
 abstract base class WorkflowTypedEventSerializer<E extends WorkflowEvent>

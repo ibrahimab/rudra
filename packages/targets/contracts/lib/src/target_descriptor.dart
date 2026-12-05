@@ -14,17 +14,21 @@ import 'target_capability.dart';
 ///
 /// Example:
 /// ```dart
-/// final target = TargetDescriptor(
-///   target_id: 'local-macos',
-///   display_name: 'Local macOS filesystem',
-///   platform: TargetPlatform.macos,
-///   capabilities: {
-///     TargetCapability.list_directory,
-///     TargetCapability.inspect_metadata,
-///   },
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// assert(target.supports(TargetCapability.list_directory));
+/// void main() {
+///   final target = TargetDescriptor(
+///     target_id: 'local-macos',
+///     display_name: 'Local macOS filesystem',
+///     platform: TargetPlatform.macos,
+///     capabilities: {
+///       TargetCapability.list_directory,
+///       TargetCapability.inspect_metadata,
+///     },
+///   );
+///
+///   assert(target.supports(TargetCapability.list_directory));
+/// }
 /// ```
 final class TargetDescriptor {
   /// Creates an immutable description of a filesystem target.
@@ -74,10 +78,16 @@ final class TargetDescriptor {
   /// A return value of `true` does not guarantee that an individual
   /// filesystem operation will succeed.
   ///
-  /// Example:
+  /// Use the descriptor returned by TargetInspector.descriptor for the
+  /// directory’s target.
+  ///
   /// ```dart
-  /// if (target.supports(TargetCapability.measure_usage)) {
-  ///   // The application may offer the user a disk usage scan.
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  ///
+  /// void inspect_capability(TargetDescriptor target) {
+  ///   if (target.supports(TargetCapability.measure_usage)) {
+  ///     // The application may offer the user a disk usage scan.
+  ///   }
   /// }
   /// ```
   bool supports(TargetCapability capability) {

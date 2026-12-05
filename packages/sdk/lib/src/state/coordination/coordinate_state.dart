@@ -24,13 +24,18 @@ import 'dart:async';
 ///
 /// Example:
 /// ```dart
-/// final snapshots = coordinate_state((inputs) {
-///   final health = inputs.retain(
-///     domain: 'example.health',
-///     observe: application.observe_health,
-///   );
-///   return () => (health: health(),);
-/// });
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final snapshots = coordinate_state<int>((inputs) {
+///     final health = inputs.retain(
+///       domain: 'example.health',
+///       observe: () => Stream<int>.value(1),
+///     );
+///     return health;
+///   });
+///   assert(await snapshots.first == 1);
+/// }
 /// ```
 Stream<S> coordinate_state<S extends Object>(
   S Function() Function(StateInputs inputs) compose,
@@ -120,6 +125,21 @@ Stream<S> coordinate_state<S extends Object>(
 /// Each binding retains a single value and exposes it through a typed
 /// selector. Selectors are captured explicitly by the composite constructor.
 /// The constructor is invoked only when every selector has a value.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final states = coordinate_state<int>((inputs) {
+///     final read = inputs.retain(
+///       domain: 'example.count',
+///       observe: () => Stream.value(2),
+///     );
+///     return read;
+///   });
+///   assert(await states.first == 2);
+/// }
+/// ```
 final class StateInputs {
   /// Creates the initially empty input set owned by [coordinate_state].
   StateInputs._();

@@ -8,14 +8,16 @@
 ///
 /// Example:
 /// ```dart
-/// final geometry = TerminalGeometry(columns: 80, rows: 24);
+/// import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
 ///
-/// assert(geometry.columns == 80);
-/// assert(geometry.rows == 24);
+/// void main() {
+///   final geometry = TerminalGeometry(columns: 80, rows: 24);
 ///
-/// assert(
-///   geometry == TerminalGeometry(columns: 80, rows: 24),
-/// );
+///   assert(geometry.columns == 80);
+///   assert(geometry.rows == 24);
+///
+///   assert(geometry == TerminalGeometry(columns: 80, rows: 24));
+/// }
 /// ```
 final class TerminalGeometry {
   /// Creates immutable terminal dimensions.

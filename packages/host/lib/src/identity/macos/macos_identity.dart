@@ -6,8 +6,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// ### Example
 ///
 /// ```dart
-/// final os_user_id = await const MacOsHostIdentity().resolve();
-/// print(os_user_id); // For example, macos-uid:501.
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   final os_user_id = await const MacOsHostIdentity().resolve();
+///   print(os_user_id); // For example, macos-uid:501.
+/// }
 /// ```
 final class MacOsHostIdentity implements HostIdentityProvider {
   /// Creates a provider without resolving identity until [resolve].

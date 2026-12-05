@@ -18,15 +18,29 @@ import '../messaging/submission/workflow_submission_request.dart';
 /// Authoritative workflow processing, persistence and business
 /// validation remain the responsibility of the connected host.
 ///
-/// Example:
-/// ```dart
-/// final outcome = await sdk.workflows.start(
-///   root: TargetPath('/workspace'),
-///   idempotency_key: operation_id,
-/// );
+/// Run with a reachable Rudra host and a frontend identity permitted to
+/// connect. Submit only for an explicitly selected root. Reuse an operation ID
+/// only when retrying the same logical submission.
 ///
-/// if (outcome is WorkflowOperationResolved) {
-///   print(outcome.resolution.state);
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// Future<void> main() async {
+///   final sdk = RudraSdk();
+///   await sdk.connect();
+///   try {
+///     final outcome = await sdk.workflows.start(
+///       root: TargetPath('/workspace'),
+///       idempotency_key: 'start-example-001',
+///     );
+///
+///     if (outcome is WorkflowOperationResolved) {
+///       print(outcome.resolution.state);
+///     }
+///   } finally {
+///     await sdk.close();
+///   }
 /// }
 /// ```
 final class WorkflowService {
@@ -61,12 +75,26 @@ final class WorkflowService {
   /// committed. Explicit retries within the same durable scope
   /// must preserve the original key and root. The host supplies its target.
   ///
-  /// Example:
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect. Submit only for an explicitly selected root. Reuse an operation
+  /// ID only when retrying the same logical submission.
+  ///
   /// ```dart
-  /// final outcome = await sdk.workflows.start(
-  ///   root: TargetPath('/workspace'),
-  ///   idempotency_key: operation_id,
-  /// );
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final sdk = RudraSdk();
+  ///   await sdk.connect();
+  ///   try {
+  ///     final outcome = await sdk.workflows.start(
+  ///       root: TargetPath('/workspace'),
+  ///       idempotency_key: 'start-example-001',
+  ///     );
+  ///   } finally {
+  ///     await sdk.close();
+  ///   }
+  /// }
   /// ```
   Future<WorkflowOperationOutcome> start({
     required TargetPath root,
@@ -97,12 +125,23 @@ final class WorkflowService {
   /// Explicit retries within the same durable scope must preserve
   /// both the original operation key and workflow identity.
   ///
-  /// Example:
+  /// Use the connected SDK that supplied the displayed authoritative workflow.
+  /// Submit only after the user selects Stop.
+  ///
   /// ```dart
-  /// final outcome = await sdk.workflows.stop(
-  ///   workflow_id: displayed_workflow.identity.workflow_id,
-  ///   idempotency_key: operation_id,
-  /// );
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   Future<void> stop_selected_workflow(
+  ///     RudraSdk sdk,
+  ///     WorkflowSnapshot displayed_workflow,
+  ///   ) async {
+  ///     final outcome = await sdk.workflows.stop(
+  ///       workflow_id: displayed_workflow.identity.workflow_id,
+  ///       idempotency_key: 'stop-example-001',
+  ///     );
+  ///   }
+  /// }
   /// ```
   Future<WorkflowOperationOutcome> stop({
     required String workflow_id,
@@ -128,11 +167,22 @@ final class WorkflowService {
   ///
   /// Querying does not submit or repeat an application operation.
   ///
-  /// Example:
-  /// ```dart
-  /// final resolution = await sdk.workflows.status_for(receipt);
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect. Use the receipt from that owner’s earlier submission.
   ///
-  /// print(resolution?.state);
+  /// ```dart
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   Future<void> read_outcome(
+  ///     RudraSdk sdk,
+  ///     EventSubmissionReceipt receipt,
+  ///   ) async {
+  ///     final resolution = await sdk.workflows.status_for(receipt);
+  ///
+  ///     print(resolution?.state);
+  ///   }
+  /// }
   /// ```
   Future<WorkflowSubmissionResolution?> status_for(
     EventSubmissionReceipt receipt,

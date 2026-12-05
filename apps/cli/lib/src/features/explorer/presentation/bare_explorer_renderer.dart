@@ -23,15 +23,44 @@ import 'widgets/explorer_screen.dart';
 ///
 /// Example:
 /// ```dart
-/// final renderer = BareExplorerRenderer(
-///   output: stdout,
-///   terminal_columns: () => stdout.terminalColumns,
-///   theme: TerminalTheme.ansi,
-///   ansi_text: const AnsiText(enabled: true),
-///   redraw_screen: true,
-/// );
+/// import 'dart:io';
 ///
-/// renderer.render(view_model);
+/// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/bare_explorer_renderer.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final view_model = ExplorerViewModel.from_navigation(
+///     explorer: explorer_model,
+///     contributions: [],
+///     visible_row_limit: 12,
+///   );
+///
+///   final renderer = BareExplorerRenderer(
+///     output: stdout,
+///     terminal_columns: () => stdout.terminalColumns,
+///     theme: TerminalTheme.ansi,
+///     ansi_text: const AnsiText(enabled: true),
+///     redraw_screen: true,
+///   );
+///
+///   renderer.render(view_model);
+/// }
 /// ```
 final class BareExplorerRenderer
     implements ViewportRenderer<ExplorerViewModel> {
@@ -58,6 +87,8 @@ final class BareExplorerRenderer
   /// Shared backend responsible for terminal output encoding.
   final BareWidgetRenderer _backend;
 
+  /// Fixed screen chrome in terminal rows. Reserve these rows before allocating
+  /// a directory viewport.
   @override
   int get fixed_rows => ExplorerScreen.fixed_rows;
 

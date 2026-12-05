@@ -33,16 +33,29 @@ import 'workflow_application_persistence.dart';
 /// This application does not own the supplied persistence connection. Its
 /// caller must keep that connection open for every awaited operation.
 ///
-/// Example:
+/// Supply persistence and the identity provider for the same trusted OS user.
+/// Use matching runtime registrations throughout that composition.
+///
 /// ```dart
-/// final application = WorkflowApplication(
-///   runtime: runtime,
-///   persistence: persistence,
-///   identity_provider: identity_provider,
-///   os_user_id: trusted_os_user_id,
-/// );
-/// final state = await application.read_state();
-/// final current = state.current_workflow;
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> compose_workflow(
+///     WorkflowApplicationPersistence persistence,
+///     WorkflowIdentityProvider identity_provider,
+///     String trusted_os_user_id,
+///   ) async {
+///     final runtime = WorkflowRuntime.standard();
+///     final application = WorkflowApplication(
+///       runtime: runtime,
+///       persistence: persistence,
+///       identity_provider: identity_provider,
+///       os_user_id: trusted_os_user_id,
+///     );
+///     final state = await application.read_state();
+///     final current = state.current_workflow;
+///   }
+/// }
 /// ```
 final class WorkflowApplication {
   /// Binds SDK application services to trusted host dependencies.
@@ -178,14 +191,17 @@ final class WorkflowApplication {
   /// the supplied persistence owner. Cancellation suppresses further
   /// publication and drains outstanding authoritative restoration.
   ///
-  /// Example:
-  /// ```dart
-  /// final subscription = application.observe_state().listen((state) {
-  ///   final current = state.current_workflow;
-  ///   print(current?.identity.workflow_id);
-  /// });
+  /// Supply the restored workflow application for the trusted owner.
   ///
-  /// await subscription.cancel();
+  /// ```dart
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   Future<void> read_current_workflow(WorkflowApplication application) async {
+  ///     final state = await application.observe_state().first;
+  ///     print(state.current_workflow?.identity.workflow_id);
+  ///   }
+  /// }
   /// ```
   Stream<WorkflowsState> observe_state() => _observer.observe();
 
@@ -254,16 +270,27 @@ final class WorkflowApplication {
   /// Throws [ArgumentError] for invalid command arguments or a blank key.
   /// Persistence, processing and integrity failures propagate.
   ///
-  /// Example:
-  /// ```dart
-  /// final outcome = await application.start(
-  ///   target_id: 'local-macos',
-  ///   root: TargetPath('/workspace'),
-  ///   idempotency_key: operation_id,
-  /// );
+  /// Use the trusted owner’s workflow application and a root already validated
+  /// against its bound target.
   ///
-  /// if (outcome is WorkflowOperationResolved) {
-  ///   print(outcome.resolution.state);
+  /// ```dart
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  ///
+  /// Future<void> main() async {
+  ///   Future<void> start_workflow(WorkflowApplication application) async {
+  ///     const operation_id = 'start-example-001';
+  ///
+  ///     final outcome = await application.start(
+  ///       target_id: 'local-macos',
+  ///       root: TargetPath('/workspace'),
+  ///       idempotency_key: operation_id,
+  ///     );
+  ///
+  ///     if (outcome is WorkflowOperationResolved) {
+  ///       print(outcome.resolution.state);
+  ///     }
+  ///   }
   /// }
   /// ```
   Future<WorkflowOperationOutcome> start({
@@ -294,12 +321,23 @@ final class WorkflowApplication {
   /// Throws [ArgumentError] for blank identifiers. Persistence, processing
   /// and integrity failures propagate.
   ///
-  /// Example:
+  /// Supply the workflow the user selected from the current owner-scoped state.
+  ///
   /// ```dart
-  /// final outcome = await application.stop(
-  ///   workflow_id: displayed.identity.workflow_id,
-  ///   idempotency_key: operation_id,
-  /// );
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   Future<void> stop_workflow(
+  ///     WorkflowApplication application,
+  ///     WorkflowSnapshot displayed,
+  ///   ) async {
+  ///     const operation_id = 'stop-example-001';
+  ///     final outcome = await application.stop(
+  ///       workflow_id: displayed.identity.workflow_id,
+  ///       idempotency_key: operation_id,
+  ///     );
+  ///   }
+  /// }
   /// ```
   Future<WorkflowOperationOutcome> stop({
     required String workflow_id,

@@ -4,6 +4,11 @@
 ///
 /// A traversal producing this exception must not be represented
 /// as successfully completed or successfully cancelled.
+///
+/// Example
+///
+/// If traversal fails and release also fails, inspect the disposal exception
+/// for both facts before making another attempt.
 final class TraversalDisposalException implements Exception {
   /// Creates a traversal disposal failure.
   ///

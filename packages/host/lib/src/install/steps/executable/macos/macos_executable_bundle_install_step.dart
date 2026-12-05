@@ -11,15 +11,30 @@ import 'macos_executable_bundle_provisioner.dart';
 /// The executable bundle is shared by all installed Rudra users.
 /// Ordinary per-user uninstallation retains it.
 ///
-/// Example:
-/// ```dart
-/// final step = MacOsExecutableBundleInstallStep(
-///   source: bundle,
-///   provisioner: const MacOsExecutableBundleProvisioner(),
-/// );
+/// Point the fixture path at a previously built and trusted production bundle
+/// before running the plan.
 ///
-/// final installer = HostInstaller(steps: [step]);
-/// final plan = await installer.plan();
+/// ```dart
+/// import 'dart:io';
+///
+/// import 'package:rudra_host/src/install/steps/executable/host_executable_bundle.dart';
+/// import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_install_step.dart';
+/// import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_provisioner.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final bundle = HostExecutableBundle(
+///     directory: Directory('/workspace/build/Rudra.app'),
+///   );
+///
+///   final step = MacOsExecutableBundleInstallStep(
+///     source: bundle,
+///     provisioner: const MacOsExecutableBundleProvisioner(),
+///   );
+///
+///   final installer = HostInstaller(steps: [step]);
+///   final plan = await installer.plan();
+/// }
 /// ```
 final class MacOsExecutableBundleInstallStep implements HostInstallStep {
   /// Creates an inactive executable bundle contribution.

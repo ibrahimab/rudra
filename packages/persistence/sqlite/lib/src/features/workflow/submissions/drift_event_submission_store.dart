@@ -11,6 +11,12 @@ import '../../../database/rudra_database.dart';
 ///
 /// The caller owns the database connection and supplies a trusted
 /// submission scope. This store does not authenticate principals.
+///
+/// Example
+///
+/// Store the Start command and its idempotency key before acknowledging the
+/// receipt. Duplicate logical submission handling stays within the configured
+/// owner scope.
 final class DriftEventSubmissionStore implements EventSubmissionStore {
   /// Creates a durable submission store.
   ///

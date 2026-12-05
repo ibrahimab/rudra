@@ -13,10 +13,15 @@ import 'workflow_event.dart';
 ///
 /// Example:
 /// ```dart
-/// final event = WorkflowStartEvent(
-///   target_id: 'local-macos',
-///   root: TargetPath('/Users/example/Downloads'),
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final event = WorkflowStartEvent(
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
+/// }
 /// ```
 final class WorkflowStartEvent implements WorkflowCommandEvent {
   /// Creates a workflow-start request.
@@ -36,6 +41,7 @@ final class WorkflowStartEvent implements WorkflowCommandEvent {
   /// Stable semantic event type.
   static const String type_id = 'workflow.start';
 
+  /// Stable event type used by workflow registration and serialization.
   @override
   String get event_type => type_id;
 

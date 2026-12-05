@@ -12,15 +12,21 @@ import 'terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final screen = TerminalColumn(
-///   children: [
-///     TerminalLabel('RUDRA', role: TerminalRole.title),
-///     TerminalLabel('Ready'),
-///   ],
-/// );
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
-/// print(screen.height);
-/// // 2
+/// void main() {
+///   final screen = TerminalColumn(
+///     children: [
+///       TerminalLabel('RUDRA', role: TerminalRole.title),
+///       TerminalLabel('Ready'),
+///     ],
+///   );
+///
+///   print(screen.height);
+///   // 2
+/// }
 /// ```
 ///
 /// Child widgets must also fulfill their height contracts.
@@ -33,6 +39,7 @@ final class TerminalColumn implements TerminalWidget {
   /// Child widgets in rendering order.
   final List<TerminalWidget> children;
 
+  /// Number of rows needed by all children in their layout order.
   @override
   int get height {
     var total = 0;

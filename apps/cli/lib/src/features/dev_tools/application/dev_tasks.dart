@@ -11,6 +11,17 @@ import 'package:rudra_cli/rudra_cli.dart';
 ///
 /// This object contains discovery metadata only. It does not indicate
 /// that a package supports a particular target or has runnable tests.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+///
+/// void main() {
+///   final packages = parse_workspace_packages(
+///     'Package  Path\nrudra_cli  apps/cli/\n',
+///   );
+///   assert(packages.single.path == 'apps/cli/');
+/// }
+/// ```
 final class WorkspacePackage {
   /// Creates an immutable workspace package description.
   const WorkspacePackage({required this.name, required this.path});
@@ -35,13 +46,17 @@ final class WorkspacePackage {
 ///
 /// Example:
 /// ```dart
-/// final packages = parse_workspace_packages(
-///   'Package     Path\n'
-///   'rudra_cli   apps/cli/\n',
-/// );
+/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
 ///
-/// assert(packages.first.name == 'rudra_cli');
-/// assert(packages.first.path == 'apps/cli/');
+/// void main() {
+///   final packages = parse_workspace_packages(
+///     'Package     Path\n'
+///     'rudra_cli   apps/cli/\n',
+///   );
+///
+///   assert(packages.first.name == 'rudra_cli');
+///   assert(packages.first.path == 'apps/cli/');
+/// }
 /// ```
 List<WorkspacePackage> parse_workspace_packages(String output) {
   final lines = output.split(RegExp(r'\r?\n'));
@@ -98,12 +113,16 @@ List<String> parse_workspace_paths(String output) {
 ///
 /// Example:
 /// ```dart
-/// final arguments = build_test_arguments(
-///   test_name: 'TargetDescriptor',
-///   exclude_tags: 'slow',
-/// );
+/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
 ///
-/// assert(arguments.first == 'test');
+/// void main() {
+///   final arguments = build_test_arguments(
+///     test_name: 'TargetDescriptor',
+///     exclude_tags: 'slow',
+///   );
+///
+///   assert(arguments.first == 'test');
+/// }
 /// ```
 List<String> build_test_arguments({
   String? test_name,
@@ -137,6 +156,17 @@ List<String> build_test_arguments({
 ///
 /// The development composition owns this service. Construction retains
 /// the checkout and metadata provider without discovering workspace resources.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+///
+/// void main() {
+///   final packages = parse_workspace_packages(
+///     'Package  Path\nrudra_sdk  packages/sdk/\n',
+///   );
+///   assert(packages.single.name == 'rudra_sdk');
+/// }
+/// ```
 final class DevTasks {
   /// Creates an inactive development task service for the repository.
   ///
@@ -219,9 +249,18 @@ final class DevTasks {
   ///
   /// Stops immediately if formatting fails.
   ///
-  /// Example:
+  /// Run from a Rudra checkout with the workspace toolchain available on PATH.
+  ///
   /// ```dart
-  /// await tasks.verify(package_name: 'rudra_persistence_sqlite');
+  /// import 'dart:io';
+  ///
+  /// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
+  ///
+  ///   await tasks.verify(package_name: 'rudra_persistence_sqlite');
+  /// }
   /// ```
   Future<int> verify({String? package_name}) async {
     final format_status = await format(package_name: package_name);
@@ -326,12 +365,21 @@ final class DevTasks {
   /// An unknown package name or a selection with no runnable suites
   /// produces a nonzero status.
   ///
-  /// Example:
+  /// Run from a Rudra checkout with the workspace toolchain available on PATH.
+  ///
   /// ```dart
-  /// final status = await tasks.test(
-  ///   package_name: 'rudra_target_contracts',
-  ///   test_name: 'TargetDescriptor',
-  /// );
+  /// import 'dart:io';
+  ///
+  /// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
+  ///
+  ///   final status = await tasks.test(
+  ///     package_name: 'rudra_target_contracts',
+  ///     test_name: 'TargetDescriptor',
+  ///   );
+  /// }
   /// ```
   Future<int> test({
     String? package_name,

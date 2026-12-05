@@ -8,6 +8,17 @@ import '../workflow_submission_response.dart';
 ///
 /// Distinguishes accessible submission resolutions from the
 /// absence of a matching submission.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/submission/codecs/workflow_submission_response_codec.dart';
+///
+/// void main() {
+///   const codec = WorkflowSubmissionResponseCodec();
+///   const response = WorkflowSubmissionResponse(resolution: null);
+///   assert(codec.decode(codec.encode(response)).resolution == null);
+/// }
+/// ```
 final class WorkflowSubmissionResponseCodec
     implements MessageCodec<WorkflowSubmissionResponse> {
   /// Creates the stateless submission response codec.

@@ -2,8 +2,12 @@
 ///
 /// Example:
 /// ```dart
-/// final runtime = MacOsResourceLayout.user_runtime(macos_effective_uid());
-/// print(runtime);
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// void main() {
+///   final runtime = MacOsResourceLayout.user_runtime(macos_effective_uid());
+///   print(runtime);
+/// }
 /// ```
 abstract final class MacOsResourceLayout {
   /// Administrator-controlled macOS application support location.

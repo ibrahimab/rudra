@@ -19,15 +19,20 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Example:
 /// ```dart
-/// final identity = WorkflowIdentity(
-///   workflow_id: 'workflow-1',
-///   os_user_id: 'user-1',
-///   target_id: 'local-macos',
-///   root: TargetPath('/Users/example/Downloads'),
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(identity.workflow_id);
-/// // workflow-1
+/// void main() {
+///   final identity = WorkflowIdentity(
+///     workflow_id: 'workflow-1',
+///     os_user_id: 'user-1',
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
+///
+///   print(identity.workflow_id);
+///   // workflow-1
+/// }
 /// ```
 final class WorkflowIdentity {
   /// Creates the immutable identity of an established workflow.

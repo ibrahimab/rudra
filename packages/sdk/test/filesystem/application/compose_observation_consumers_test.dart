@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Checks ordered fan-out, synchronous completion and asynchronous failure
+/// propagation.
 void main() {
   group('Observation consumer composition', () {
     test('delivers the same observation synchronously in order', () {

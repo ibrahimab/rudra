@@ -13,14 +13,29 @@ import 'ranked_file.dart';
 ///
 /// Example:
 /// ```dart
-/// final artifact = analyzer.finalize();
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// for (final file in artifact.files) {
-///   print(file.path.value);
-///   print(file.logical_size_bytes);
+/// void main() {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
+///
+///   final observation = FilesystemObservation.success(entry);
+///   final analyzer = LargestFilesAnalyzer(limit: 1)..analyze(observation);
+///
+///   final artifact = analyzer.finalize();
+///
+///   for (final file in artifact.files) {
+///     print(file.path.value);
+///     print(file.logical_size_bytes);
+///   }
+///
+///   print(artifact.is_complete);
 /// }
-///
-/// print(artifact.is_complete);
 /// ```
 final class LargestFilesArtifact implements AnalyticalArtifact {
   /// Creates an immutable largest-files artifact.

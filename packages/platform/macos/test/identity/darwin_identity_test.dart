@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:test/test.dart';
 
+/// Verifies native identity formatting and rejection of invalid inputs.
 void main() {
   test('native effective UID matches the system identity', () async {
     final id = await Process.run('/usr/bin/id', ['-u']);

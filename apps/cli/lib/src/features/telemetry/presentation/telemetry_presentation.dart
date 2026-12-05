@@ -44,41 +44,45 @@ import 'telemetry_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// import 'package:rudra_cli/src/features/telemetry/presentation/bare_telemetry_renderer.dart';
+/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presentation.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final contribution = StateSliceSource(
-///   codec: const TelemetryStateCodec().slice_codec,
-///   observe: source.observe,
-/// );
+/// Future<void> main() async {
+///   final source = TelemetrySource();
 ///
-/// final states = coordinate_state<RudraState>((inputs) {
-///   final retain = contribution.retain(inputs);
-///
-///   return () => RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [retain()],
+///   final contribution = StateSliceSource(
+///     codec: const TelemetryStateCodec().slice_codec,
+///     observe: source.observe,
 ///   );
-/// });
 ///
-/// final renderer = BareTelemetryRenderer(output: StringBuffer());
+///   final states = coordinate_state<RudraState>((inputs) {
+///     final retain = contribution.retain(inputs);
 ///
-/// final presentation = TelemetryPresentation(
-///   renderer: renderer,
-///   release: renderer.close,
-/// );
+///     return () =>
+///         RudraState(required_slices: [TelemetryState.key], slices: [retain()]);
+///   });
 ///
-/// try {
-///   await presentation.start(states);
+///   final renderer = BareTelemetryRenderer(output: StringBuffer());
 ///
-///   final execution = source.begin();
-///   execution.finish(ExecutionTelemetryStatus.completed);
+///   final presentation = TelemetryPresentation(
+///     renderer: renderer,
+///     release: renderer.close,
+///   );
 ///
-///   await presentation.wait_for_terminal();
-/// } finally {
 ///   try {
-///     await presentation.close();
+///     await presentation.start(states);
+///
+///     final execution = source.begin();
+///     execution.finish(ExecutionTelemetryStatus.completed);
+///
+///     await presentation.wait_for_terminal();
 ///   } finally {
-///     await source.close();
+///     try {
+///       await presentation.close();
+///     } finally {
+///       await source.close();
+///     }
 ///   }
 /// }
 /// ```
@@ -120,7 +124,9 @@ final class TelemetryPresentation {
   /// Default rendering interval, equivalent to 12.5 frames per second.
   static const default_frame_interval = Duration(milliseconds: 80);
 
-  /// Independent frontend rendering interval.
+  /// Positive time between animation ticks, 80 ms by default. Faster ticks
+  /// advance animation more often but slow output can skip frames. The first
+  /// active and terminal frame requests bypass the cadence.
   final Duration frame_interval;
 
   /// Rendering backend borrowed for this presentation lifecycle.
@@ -187,10 +193,12 @@ final class TelemetryPresentation {
     return _ready.future;
   }
 
-  /// Waits until a terminal snapshot has been rendered and acknowledged.
+  /// Waits for the terminal snapshot’s frame and optional output flush.
   ///
-  /// Observation or presentation failures propagate independently of the
-  /// execution outcome.
+  /// An observation, render, or flush error completes the pending wait with that
+  /// failure. Closing before terminal output completes ends the pending wait
+  /// with [StateError]. Cancellation and execution failure can themselves be
+  /// terminal values rendered successfully.
   Future<void> wait_for_terminal() => _terminal.future;
 
   /// Releases observation, animation and terminal presentation resources.

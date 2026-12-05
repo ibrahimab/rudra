@@ -6,6 +6,7 @@ import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
 import 'package:test/test.dart';
 
+/// Tests the compiled command-surface check using simulated process output.
 void main() {
   test(
     'checks every unavailable path and alias using declared availability',

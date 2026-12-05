@@ -8,14 +8,18 @@
 ///
 /// Example:
 /// ```dart
-/// final issue = ValidationIssue(
-///   code: 'scan.invalid_limit',
-///   field: 'limit',
-///   message: 'The candidate limit must be positive.',
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// print(issue.field);
-/// // limit
+/// void main() {
+///   final issue = ValidationIssue(
+///     code: 'scan.invalid_limit',
+///     field: 'limit',
+///     message: 'The candidate limit must be positive.',
+///   );
+///
+///   print(issue.field);
+///   // limit
+/// }
 /// ```
 final class ValidationIssue {
   /// Creates an immutable validation diagnostic.

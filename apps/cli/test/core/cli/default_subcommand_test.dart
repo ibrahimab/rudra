@@ -2,6 +2,8 @@ import 'package:args/command_runner.dart';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:test/test.dart';
 
+/// Verifies that default subcommand selection preserves help and build-profile
+/// restrictions.
 void main() {
   group('Default subcommands', () {
     test('bare group invocation selects its default child', () async {

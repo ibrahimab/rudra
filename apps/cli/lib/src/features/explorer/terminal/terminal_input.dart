@@ -30,19 +30,24 @@ import 'terminal_key.dart';
 ///
 /// Example:
 /// ```dart
-/// final input = TerminalInput(
-///   source: Stream<List<int>>.fromIterable([
-///     [0x1B],
-///     [0x5B, 0x41],
-///     [0x73],
-///   ]),
-/// );
+/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
+/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
 ///
-/// final keys = await input.read_keys().toList();
+/// Future<void> main() async {
+///   final input = TerminalInput(
+///     source: Stream<List<int>>.fromIterable([
+///       [0x1B],
+///       [0x5B, 0x41],
+///       [0x73],
+///     ]),
+///   );
 ///
-/// // Up arrow followed by the physical character 's'.
-/// assert(keys.first == TerminalSpecialKey.up);
-/// assert(keys.last == const TerminalCharacterKey('s'));
+///   final keys = await input.read_keys().toList();
+///
+///   // Up arrow followed by the physical character 's'.
+///   assert(keys.first == TerminalSpecialKey.up);
+///   assert(keys.last == const TerminalCharacterKey('s'));
+/// }
 /// ```
 final class TerminalInput {
   /// Creates a decoder using an injected raw byte stream.
@@ -86,13 +91,16 @@ final class TerminalInput {
   ///
   /// Example:
   /// ```dart
-  /// final input = TerminalInput(
-  ///   source: Stream<List<int>>.value([0x70]),
-  /// );
+  /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
+  /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
   ///
-  /// final keys = await input.read_keys().toList();
+  /// Future<void> main() async {
+  ///   final input = TerminalInput(source: Stream<List<int>>.value([0x70]));
   ///
-  /// assert(keys.single == const TerminalCharacterKey('p'));
+  ///   final keys = await input.read_keys().toList();
+  ///
+  ///   assert(keys.single == const TerminalCharacterKey('p'));
+  /// }
   /// ```
   Stream<TerminalKey> read_keys() {
     var state = _EscapeState.idle;

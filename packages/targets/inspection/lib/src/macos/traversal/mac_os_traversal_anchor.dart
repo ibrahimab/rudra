@@ -13,11 +13,17 @@ import 'mac_os_traversal_verifier.dart';
 /// Root paths and descriptor relationships are revalidated
 /// during traversal.
 ///
-/// Example:
+/// Supply an established scope anchor from native traversal for the current
+/// root.
+///
 /// ```dart
-/// anchor.verify();
-/// print(anchor.requested_path.value);
-/// print(anchor.established_path.value);
+/// import 'package:rudra_target_inspection/src/macos/traversal/mac_os_traversal_anchor.dart';
+///
+/// void use_anchor(MacOsTraversalAnchor anchor) {
+///   anchor.verify();
+///   print(anchor.requested_path.value);
+///   print(anchor.established_path.value);
+/// }
 /// ```
 final class MacOsTraversalAnchor {
   /// Creates root verification evidence.

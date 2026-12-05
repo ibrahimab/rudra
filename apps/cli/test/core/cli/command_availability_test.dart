@@ -4,6 +4,8 @@ import 'package:args/command_runner.dart';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:test/test.dart';
 
+/// Exercises command registration, filtering, aliases and collisions without
+/// starting feature operations.
 void main() {
   test('production never creates unavailable parents or children', () async {
     final created = <String>[];

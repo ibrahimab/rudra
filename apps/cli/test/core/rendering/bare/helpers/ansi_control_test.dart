@@ -1,6 +1,8 @@
 import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_control.dart';
 import 'package:test/test.dart';
 
+/// Verifies exact trusted control sequences and zero-distance handling without
+/// writing to a terminal.
 void main() {
   group('AnsiControl', () {
     test('encodes trusted terminal control primitives', () {

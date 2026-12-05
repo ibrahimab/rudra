@@ -15,6 +15,11 @@ import 'workflow_event_serializer.dart';
 /// and selection of the newest serializer for writing.
 ///
 /// Historical serializers remain available for replay.
+///
+/// Example
+///
+/// Use the runtime's registered serializer for a stored event type and payload
+/// version. Unsupported representations fail decoding.
 final class WorkflowEventCodec {
   /// Builds a codec from explicit serializer contributions.
   ///

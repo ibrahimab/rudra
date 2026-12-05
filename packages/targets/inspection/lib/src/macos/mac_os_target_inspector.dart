@@ -29,7 +29,6 @@ const int _errno_symbolic_link_loop = 62;
 /// All four contract operations are implemented. Their behavior
 /// is verified by native and contract-level integration tests.
 ///
-///
 /// No filesystem modifications are performed.
 ///
 /// Important limitations:
@@ -42,13 +41,16 @@ const int _errno_symbolic_link_loop = 62;
 ///
 /// Example:
 /// ```dart
-/// final inspector = MacOsTargetInspector();
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 ///
-/// final entry = await inspector.inspect(
-///   TargetPath('/tmp/example.txt'),
-/// );
+/// Future<void> main() async {
+///   final inspector = MacOsTargetInspector();
 ///
-/// print(entry.kind);
+///   final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
+///
+///   print(entry.kind);
+/// }
 /// ```
 final class MacOsTargetInspector implements TargetInspector {
   /// Creates a macOS filesystem inspector.
@@ -128,7 +130,6 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// The original native exception is preserved as the cause.
   ///
-
   /// Discovers supported inspection capabilities at a macOS path.
   ///
   /// [path] must identify an addressable filesystem entry using
@@ -169,18 +170,19 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// final inspector = MacOsTargetInspector();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
   ///
-  /// final capabilities = await inspector.capabilities_for(
-  ///   TargetPath('/tmp'),
-  /// );
+  /// Future<void> main() async {
+  ///   final inspector = MacOsTargetInspector();
   ///
-  /// final status = capabilities.status_for(
-  ///   TargetInspectionFeature.allocatedSize,
-  /// );
+  ///   final capabilities = await inspector.capabilities_for(TargetPath('/tmp'));
   ///
-  /// print(status);
-  /// // TargetCapabilityStatus.supported
+  ///   final status = capabilities.status_for(TargetInspectionFeature.allocatedSize);
+  ///
+  ///   print(status);
+  ///   // TargetCapabilityStatus.supported
+  /// }
   /// ```
   @override
   Future<TargetCapabilities> capabilities_for(TargetPath path) async {
@@ -239,13 +241,16 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// final inspector = MacOsTargetInspector();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
   ///
-  /// final entry = await inspector.inspect(
-  ///   TargetPath('/tmp/example.txt'),
-  /// );
+  /// Future<void> main() async {
+  ///   final inspector = MacOsTargetInspector();
   ///
-  /// print(entry.metadata.logical_size_bytes);
+  ///   final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
+  ///
+  ///   print(entry.metadata.logical_size_bytes);
+  /// }
   /// ```
   @override
   Future<FilesystemEntry> inspect(TargetPath path) async {
@@ -306,12 +311,15 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// final inspector = MacOsTargetInspector();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
   ///
-  /// await for (final child in inspector.list_directory(
-  ///   TargetPath('/tmp'),
-  /// )) {
-  ///   print(child.value);
+  /// Future<void> main() async {
+  ///   final inspector = MacOsTargetInspector();
+  ///
+  ///   await for (final child in inspector.list_directory(TargetPath('/tmp'))) {
+  ///     print(child.value);
+  ///   }
   /// }
   /// ```
   @override
@@ -425,13 +433,18 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// final inspector = MacOsTargetInspector();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
   ///
-  /// final destination = await inspector.read_symbolic_link(
-  ///   TargetPath('/tmp/cache-link'),
-  /// );
+  /// Future<void> main() async {
+  ///   final inspector = MacOsTargetInspector();
   ///
-  /// print(destination.value);
+  ///   final destination = await inspector.read_symbolic_link(
+  ///     TargetPath('/tmp/cache-link'),
+  ///   );
+  ///
+  ///   print(destination.value);
+  /// }
   /// ```
   @override
   Future<TargetPath> read_symbolic_link(TargetPath path) async {

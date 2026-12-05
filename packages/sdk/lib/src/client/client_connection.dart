@@ -15,6 +15,12 @@ import '../messaging/application_messaging_module.dart';
 /// transfers to the client connection owner.
 ///
 /// The factory must not establish connections or execute handlers.
+///
+/// Example
+///
+/// A connection test may supply a factory for in-memory communication. The
+/// client owns the returned communication instance for one connection
+/// lifecycle.
 typedef ClientCommunicationFactory = Communication Function({
   required MessageCodecRegistry codecs,
   required RequestHandlerRegistry handlers,
@@ -33,15 +39,20 @@ typedef ClientCommunicationFactory = Communication Function({
 ///
 /// Example:
 /// ```dart
-/// final connection = ClientConnection(
-///   messaging_modules: standard_messaging_modules(),
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/client/client_connection.dart';
 ///
-/// try {
-///   await connection.connect();
-///   await connection.reconnect();
-/// } finally {
-///   await connection.close();
+/// Future<void> main() async {
+///   final connection = ClientConnection(
+///     messaging_modules: standard_messaging_modules(),
+///   );
+///
+///   try {
+///     await connection.connect();
+///     await connection.reconnect();
+///   } finally {
+///     await connection.close();
+///   }
 /// }
 /// ```
 final class ClientConnection {
@@ -363,14 +374,8 @@ final class ClientConnection {
 /// The connection owner controls request admission independently
 /// of resource disposal completion.
 ///
-/// Example:
-/// ```dart
-/// final owned = _OwnedConnection(
-///   communication: communication,
-/// );
-///
-/// assert(!owned.available);
-/// ```
+/// The connected client takes responsibility for the communication instance
+/// until disposing it, even when session creation fails.
 final class _OwnedConnection {
   /// Retains the supplied [communication] before session establishment.
   ///

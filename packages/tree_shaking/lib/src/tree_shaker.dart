@@ -11,12 +11,19 @@ import 'declaration_node.dart';
 /// It performs no filesystem I/O and does not construct an
 /// inventory of actual filesystem contents.
 ///
-/// Example:
-/// ```dart
-/// const shaker = TreeShaker();
-/// final effective_scope = shaker.shake(requested_scope);
+/// Use a requested scope built with the lexical path semantics of the chosen
+/// target.
 ///
-/// print(effective_scope.declarations.length);
+/// ```dart
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
+///
+/// void resolve_scope(RequestedScope requested_scope) {
+///   const shaker = TreeShaker();
+///   final effective_scope = shaker.shake(requested_scope);
+///
+///   print(effective_scope.declarations.length);
+/// }
 /// ```
 final class TreeShaker {
   /// Creates a stateless filesystem tree-shaking capability.
@@ -66,6 +73,8 @@ final class TreeShaker {
       for (final entry in node.children.entries) {
         final child = entry.value.effective;
 
+        // Reduce descendants first so an inherited selection still preserves
+        // its branch when a deeper declaration re-includes or excludes a path.
         if (_is_required_branch(node, child)) {
           children[entry.key] = child;
         }

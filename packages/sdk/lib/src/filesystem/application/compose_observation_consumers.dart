@@ -14,15 +14,35 @@ import 'package:rudra_traversal/rudra_traversal.dart';
 ///
 /// Example:
 /// ```dart
-/// final consume = compose_observation_consumers([
-///   telemetry.consume,
-///   orchestrator.analyze,
-/// ]);
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// await traversal.traverse(
-///   scope: effective_scope,
-///   on_observation: consume,
-/// );
+/// Future<void> main() async {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
+///
+///   final observation = FilesystemObservation.success(entry);
+///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   try {
+///     final telemetry = source.begin();
+///     final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///     final consume = compose_observation_consumers([
+///       telemetry.consume,
+///       orchestrator.analyze,
+///     ]);
+///     await consume(observation);
+///     telemetry.finish(ExecutionTelemetryStatus.completed);
+///     assert(source.current.execution!.regular_files == 1);
+///     assert(orchestrator.finalize().artifacts.length == 1);
+///   } finally {
+///     await source.close();
+///   }
+/// }
 /// ```
 TraversalObservationConsumer compose_observation_consumers(
   Iterable<TraversalObservationConsumer> consumers,

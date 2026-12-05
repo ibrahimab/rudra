@@ -18,16 +18,30 @@ import 'analyzer.dart';
 ///
 /// Example:
 /// ```dart
-/// final orchestrator = AnalyzerOrchestrator([
-///   LargestFilesAnalyzer(limit: 10),
-///   LargestFilesAnalyzer(limit: 100),
-/// ]);
+/// import 'package:rudra_analysis/rudra_analysis.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
-/// await orchestrator.analyze(observation);
+/// Future<void> main() async {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
 ///
-/// final report = orchestrator.finalize();
+///   final observation = FilesystemObservation.success(entry);
 ///
-/// print(report.artifacts.length);
+///   final orchestrator = AnalyzerOrchestrator([
+///     LargestFilesAnalyzer(limit: 10),
+///     LargestFilesAnalyzer(limit: 100),
+///   ]);
+///
+///   await orchestrator.analyze(observation);
+///
+///   final report = orchestrator.finalize();
+///
+///   print(report.artifacts.length);
+/// }
 /// ```
 final class AnalyzerOrchestrator {
   /// Takes exclusive ownership of [analyzers] in composition order.

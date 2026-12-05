@@ -6,13 +6,23 @@ import 'macos_host_ownership_lease.dart';
 
 /// Establishes one live host per effective macOS user using a Darwin lock.
 ///
-/// Example:
+/// Supply the host operation that owns all resources until it returns. Run
+/// against provisioned macOS runtime resources.
+///
 /// ```dart
-/// final lease = await const MacOsHostOwnershipProvider().acquire();
-/// try {
-///   await run_owned_application();
-/// } finally {
-///   await lease.release();
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// Future<void> main() async {
+///   Future<void> with_ownership(
+///     Future<void> Function() run_owned_application,
+///   ) async {
+///     final lease = await const MacOsHostOwnershipProvider().acquire();
+///     try {
+///       await run_owned_application();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsHostOwnershipProvider implements HostOwnershipProvider {

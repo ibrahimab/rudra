@@ -11,12 +11,16 @@ import 'traversal_exclusion.dart';
 ///
 /// Example:
 /// ```dart
-/// final accumulator = TraversalCoverageAccumulator(8);
+/// import 'package:rudra_traversal/src/coverage/traversal_coverage_accumulator.dart';
 ///
-/// accumulator.observe();
+/// void main() {
+///   final accumulator = TraversalCoverageAccumulator(8);
 ///
-/// final coverage = accumulator.snapshot(finished: true);
-/// assert(coverage.observed_entries == 1);
+///   accumulator.observe();
+///
+///   final coverage = accumulator.snapshot(finished: true);
+///   assert(coverage.observed_entries == 1);
+/// }
 /// ```
 final class TraversalCoverageAccumulator {
   /// Creates a coverage accumulator.

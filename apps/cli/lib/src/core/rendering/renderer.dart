@@ -31,13 +31,15 @@
 ///
 /// Example:
 /// ```dart
-/// final Renderer<ExplorerViewModel> renderer =
-///     BareExplorerRenderer(
-///       output: stdout,
-///       theme: theme,
-///     );
+/// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
-/// renderer.render(view_model);
+/// void main() {
+///   final output = StringBuffer();
+///   final BareWidgetRenderer renderer = BareWidgetRenderer(output: output);
+///   renderer.render(const TerminalLabel('Ready'));
+///   assert(output.toString() == r'Ready' + '\n');
+/// }
 /// ```
 abstract interface class Renderer<TViewModel extends Object> {
   /// Renders the supplied presentation model.
@@ -80,15 +82,26 @@ abstract interface class Renderer<TViewModel extends Object> {
 /// backend and can be implemented by bare or widget-based
 /// terminal renderers.
 ///
-/// Example:
-/// ```dart
-/// final ViewportRenderer<ExplorerViewModel> renderer =
-///     BareExplorerRenderer(
-///       output: stdout,
-///       terminal_columns: () => stdout.terminalColumns,
-///     );
+/// On a terminal, read the current row count from the output device before
+/// sizing the viewport.
 ///
-/// final available_rows = terminal_rows - renderer.fixed_rows;
+/// ```dart
+/// import 'dart:io';
+///
+/// import 'package:rudra_cli/src/core/rendering/renderer.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/bare_explorer_renderer.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
+///
+/// void main() {
+///   const terminal_rows = 24;
+///
+///   final ViewportRenderer<ExplorerViewModel> renderer = BareExplorerRenderer(
+///     output: stdout,
+///     terminal_columns: () => stdout.terminalColumns,
+///   );
+///
+///   final available_rows = terminal_rows - renderer.fixed_rows;
+/// }
 /// ```
 abstract interface class ViewportRenderer<TViewModel extends Object>
     implements Renderer<TViewModel> {

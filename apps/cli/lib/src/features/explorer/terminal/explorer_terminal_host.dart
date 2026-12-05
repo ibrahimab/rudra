@@ -24,23 +24,31 @@ import 'dart:async';
 /// - Create persistent inspection sessions.
 /// - Authorize or execute cleanup operations.
 ///
-
-/// Example:
+/// Run in an interactive terminal. Press q or Ctrl-C to leave and restore the
+/// terminal modes.
+///
 /// ```dart
-/// final result = await host.run_interactive(() async {
-///   final input = TerminalInput(
-///     source: host.input_bytes,
-///   );
+/// import 'package:rudra_cli/rudra_cli.dart';
+/// import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
+/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
+/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
 ///
-///   await for (final key in input.read_keys()) {
-///     if (key == TerminalSpecialKey.interrupt ||
-///         key == const TerminalCharacterKey('q')) {
-///       break;
+/// Future<void> main() async {
+///   final host = DartExplorerTerminalHost();
+///
+///   final result = await host.run_interactive(() async {
+///     final input = TerminalInput(source: host.input_bytes);
+///
+///     await for (final key in input.read_keys()) {
+///       if (key == TerminalSpecialKey.interrupt ||
+///           key == const TerminalCharacterKey('q')) {
+///         break;
+///       }
 ///     }
-///   }
 ///
-///   return RudraExitCode.success.value;
-/// });
+///     return RudraExitCode.success.value;
+///   });
+/// }
 /// ```
 ///
 /// TerminalInput, terminal key types, and RudraExitCode

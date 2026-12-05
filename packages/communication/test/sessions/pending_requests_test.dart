@@ -448,9 +448,12 @@ void main() {
 
 /// Synthetic application response carrying an arbitrary value.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const response = _EchoResponse('Hello');
+/// void exercise_fixture() {
+///   const response = _EchoResponse('Hello');
+/// }
 /// ```
 final class _EchoResponse implements Response {
   /// Creates a response containing [value].
@@ -462,9 +465,12 @@ final class _EchoResponse implements Response {
 
 /// Independent response used to verify concrete type validation.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const response = _OtherResponse();
+/// void exercise_fixture() {
+///   const response = _OtherResponse();
+/// }
 /// ```
 final class _OtherResponse implements Response {
   /// Creates an empty synthetic response.
@@ -476,10 +482,15 @@ final class _OtherResponse implements Response {
 /// Allows deadline behavior to be verified independently of
 /// wall-clock scheduling.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final timer = _ControlledTimer(handle_expiration);
-/// timer.fire();
+/// void exercise_fixture() {
+///   var expirations = 0;
+///   final timer = _ControlledTimer(() => expirations++);
+///   timer.fire();
+///   assert(expirations == 1);
+/// }
 /// ```
 final class _ControlledTimer implements Timer {
   /// Creates an active timer retaining [callback].

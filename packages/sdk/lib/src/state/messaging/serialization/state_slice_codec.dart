@@ -8,11 +8,16 @@ import '../../slices/state_slice.dart';
 ///
 /// Example:
 /// ```dart
-/// final health_codec = StateSliceCodec(
-///   key: health_key,
-///   encode: encode_health,
-///   decode: decode_health,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final telemetry_codec = StateSliceCodec(
+///     key: TelemetryState.key,
+///     encode: const TelemetryStateCodec().encode,
+///     decode: const TelemetryStateCodec().decode,
+///   );
+///   assert(telemetry_codec.key == TelemetryState.key);
+/// }
 /// ```
 final class StateSliceCodec<T extends StateSlice> {
   /// Registers [encode] and [decode] for [key].

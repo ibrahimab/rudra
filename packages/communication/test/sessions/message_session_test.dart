@@ -1072,9 +1072,12 @@ Matcher _protocol_failure(ProtocolErrorCode code) {
 
 /// Synthetic application request carrying an arbitrary string.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const request = _EchoRequest('Hello');
+/// void exercise_fixture() {
+///   const request = _EchoRequest('Hello');
+/// }
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
   /// Creates a request containing [value].
@@ -1086,9 +1089,12 @@ final class _EchoRequest implements Request<_EchoResponse> {
 
 /// Synthetic application response carrying an arbitrary string.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const response = _EchoResponse('Hello');
+/// void exercise_fixture() {
+///   const response = _EchoResponse('Hello');
+/// }
 /// ```
 final class _EchoResponse implements Response {
   /// Creates a response containing [value].
@@ -1100,9 +1106,12 @@ final class _EchoResponse implements Response {
 
 /// Independent response used for incompatible response testing.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const response = _OtherResponse();
+/// void exercise_fixture() {
+///   const response = _OtherResponse();
+/// }
 /// ```
 final class _OtherResponse implements Response {
   /// Creates an empty synthetic response.
@@ -1111,10 +1120,13 @@ final class _OtherResponse implements Response {
 
 /// Converts synthetic echo requests to and from string payloads.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const codec = _EchoRequestCodec();
-/// final request = codec.decode('Hello');
+/// void exercise_fixture() {
+///   const codec = _EchoRequestCodec();
+///   final request = codec.decode('Hello');
+/// }
 /// ```
 final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
   /// Creates the synthetic request codec.
@@ -1143,10 +1155,13 @@ final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
 
 /// Converts synthetic echo responses to and from string payloads.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const codec = _EchoResponseCodec();
-/// final response = codec.decode('Hello');
+/// void exercise_fixture() {
+///   const codec = _EchoResponseCodec();
+///   final response = codec.decode('Hello');
+/// }
 /// ```
 final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
   /// Creates the synthetic response codec.
@@ -1175,10 +1190,13 @@ final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
 
 /// Converts the independent synthetic response.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const codec = _OtherResponseCodec();
-/// final response = codec.decode(null);
+/// void exercise_fixture() {
+///   const codec = _OtherResponseCodec();
+///   final response = codec.decode(null);
+/// }
 /// ```
 final class _OtherResponseCodec implements MessageCodec<_OtherResponse> {
   /// Creates the independent response codec.
@@ -1210,11 +1228,14 @@ final class _OtherResponseCodec implements MessageCodec<_OtherResponse> {
 /// Supports independently controlled incoming data, outgoing
 /// transmission, peer disconnection and disposal failure.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final connection = _MemoryConnection(os_user_id: 'peer');
-/// connection.inject(Uint8List.fromList([1, 2, 3]));
-/// await connection.close();
+/// Future<void> exercise_fixture() async {
+///   final connection = _MemoryConnection(os_user_id: 'peer');
+///   connection.inject(Uint8List.fromList([1, 2, 3]));
+///   await connection.close();
+/// }
 /// ```
 final class _MemoryConnection implements TransportConnection {
   /// Creates a controlled transport with the supplied [os_user_id].
@@ -1329,10 +1350,15 @@ final class _MemoryConnection implements TransportConnection {
 
 /// Supplies a manually triggered one-shot deadline timer.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final timer = _ControlledTimer(handle_expiration);
-/// timer.fire();
+/// void exercise_fixture() {
+///   var expirations = 0;
+///   final timer = _ControlledTimer(() => expirations++);
+///   timer.fire();
+///   assert(expirations == 1);
+/// }
 /// ```
 final class _ControlledTimer implements Timer {
   /// Creates an active timer retaining [callback].

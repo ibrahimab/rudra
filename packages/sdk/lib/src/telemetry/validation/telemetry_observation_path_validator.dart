@@ -5,6 +5,9 @@ import '../sampling/execution_telemetry_snapshot.dart';
 import 'telemetry_validation_facts.dart';
 
 /// Validates the relationship between observations and their latest path.
+///
+/// An execution that consumed only a permission-denied issue still has a latest
+/// path. An execution with no successes or issues must use null.
 final class TelemetryObservationPathValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless latest-path validator.

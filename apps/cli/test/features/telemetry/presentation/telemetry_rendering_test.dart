@@ -8,6 +8,8 @@ import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Checks active and terminal presentation output for interactive and
+/// redirected destinations.
 void main() {
   group('Indeterminate activity widget', () {
     test('moves a constant-width segment in both directions', () {

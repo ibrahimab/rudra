@@ -18,13 +18,20 @@ import '../../../../ownership/ownership_rollback.dart';
 /// It does not reserve future host execution or guarantee that
 /// subsequent native activation will acquire host ownership.
 ///
+/// Run on macOS with the intended user’s runtime resources provisioned.
 ///
-/// Example:
 /// ```dart
-/// final probe = MacOsHostExecutionProbe(uid: uid);
+/// import 'package:rudra_host/src/plugins/service/macos/ownership/macos_host_execution_probe.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// if (await probe.is_owned()) {
-///   throw StateError('Host execution is already owned.');
+/// Future<void> main() async {
+///   final uid = macos_effective_uid();
+///
+///   final probe = MacOsHostExecutionProbe(uid: uid);
+///
+///   if (await probe.is_owned()) {
+///     throw StateError('Host execution is already owned.');
+///   }
 /// }
 /// ```
 final class MacOsHostExecutionProbe {

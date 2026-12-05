@@ -57,9 +57,11 @@ final class ManualTimer implements Timer {
   /// Number of manually delivered timer ticks.
   int _tick = 0;
 
+  /// Whether the fake timer still accepts manual callback ticks.
   @override
   bool get isActive => _active;
 
+  /// Number of elapsed ticks advanced by the fixture.
   @override
   int get tick => _tick;
 

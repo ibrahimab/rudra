@@ -4,6 +4,11 @@
 /// selection or incremental native enumeration.
 ///
 /// It contains no inspected metadata or native resources.
+///
+/// Example
+///
+/// Validate one observed child against its immediate parent and the effective
+/// selection before opening or consuming it.
 final class TraversalCandidate {
   /// Creates a candidate discovered through explicit selection.
   ///

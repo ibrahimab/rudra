@@ -6,6 +6,8 @@
 ///
 /// Example:
 /// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
 /// final class EchoResponse implements Response {
 ///   const EchoResponse(this.value);
 ///
@@ -21,6 +23,8 @@ abstract interface class Message {}
 ///
 /// Example:
 /// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
 /// final class EchoResponse implements Response {
 ///   const EchoResponse(this.value);
 ///
@@ -39,9 +43,15 @@ abstract interface class Response implements Message {}
 ///
 /// Example:
 /// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// final class EchoResponse implements Response {
+///   const EchoResponse(this.value);
+///   final String value;
+/// }
+///
 /// final class EchoRequest implements Request<EchoResponse> {
 ///   const EchoRequest(this.value);
-///
 ///   final String value;
 /// }
 /// ```

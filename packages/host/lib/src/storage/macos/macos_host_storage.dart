@@ -9,9 +9,13 @@ import 'macos_storage_validation.dart';
 ///
 /// Example:
 /// ```dart
-/// const storage = MacOsHostStorage();
-/// final database = await storage.resolve();
-/// print(database.path);
+/// import 'package:rudra_host/src/storage/macos/macos_host_storage.dart';
+///
+/// Future<void> main() async {
+///   const storage = MacOsHostStorage();
+///   final database = await storage.resolve();
+///   print(database.path);
+/// }
 /// ```
 final class MacOsHostStorage {
   /// Creates an inactive native storage capability.
@@ -82,14 +86,27 @@ final class MacOsHostStorage {
 /// Throws [FileSystemException] for missing or unsafe resources.
 /// Native membership resolution failures propagate.
 ///
-/// Example:
+/// Supply the path of a provisioned data directory and its trusted
+/// administrator and authorized group IDs. The injected group resolver
+/// represents controlled membership evidence.
+///
 /// ```dart
-/// final database = await validate_macos_storage(
-///   data_directory: provisioned_directory,
-///   administrator_uid: uid,
-///   authorized_gid: gid,
-///   resolve_groups: () async => {gid},
-/// );
+/// import 'package:rudra_host/src/storage/macos/macos_host_storage.dart';
+///
+/// Future<void> main() async {
+///   Future<void> validate_storage_fixture(
+///     String provisioned_directory,
+///     int uid,
+///     int gid,
+///   ) async {
+///     final database = await validate_macos_storage(
+///       data_directory: provisioned_directory,
+///       administrator_uid: uid,
+///       authorized_gid: gid,
+///       resolve_groups: () async => {gid},
+///     );
+///   }
+/// }
 /// ```
 Future<File> validate_macos_storage({
   required String data_directory,

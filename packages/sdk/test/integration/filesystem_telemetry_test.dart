@@ -3,6 +3,8 @@ import 'package:test/test.dart';
 
 import '../telemetry/support/telemetry_fixture.dart';
 
+/// Exercises the observation-to-telemetry path independently of persistent
+/// workflow state.
 void main() {
   group('Filesystem telemetry integration', () {
     test('measures traversal without changing analytical results', () async {

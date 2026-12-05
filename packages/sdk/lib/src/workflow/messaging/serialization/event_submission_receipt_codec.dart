@@ -10,12 +10,22 @@ import '../../event_submission_receipt.dart';
 ///
 /// Example:
 /// ```dart
-/// const codec = EventSubmissionReceiptCodec();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/serialization/event_submission_receipt_codec.dart';
 ///
-/// final payload = codec.encode(receipt);
-/// final restored = codec.decode(payload);
+/// void main() {
+///   final receipt = EventSubmissionReceipt(
+///     event_id: 'event-001',
+///     correlation_id: 'correlation-001',
+///   );
 ///
-/// print(restored.event_id);
+///   const codec = EventSubmissionReceiptCodec();
+///
+///   final payload = codec.encode(receipt);
+///   final restored = codec.decode(payload);
+///
+///   print(restored.event_id);
+/// }
 /// ```
 final class EventSubmissionReceiptCodec {
   /// Creates the stateless receipt codec.

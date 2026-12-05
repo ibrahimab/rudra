@@ -10,6 +10,12 @@ import 'package:drift/drift.dart';
 ///
 /// Removing a reservation requires a valid committed
 /// terminal workflow transition.
+///
+/// Example
+///
+/// A successful Start creates one unfinished projection for the trusted OS
+/// user. A committed terminal outcome retires that projection while retaining
+/// the journal.
 class UnfinishedWorkflows extends Table {
   /// Trusted operating-system user identity.
   TextColumn get os_user_id => text()();
@@ -30,6 +36,7 @@ class UnfinishedWorkflows extends Table {
   @override
   Set<Column> get primaryKey => {os_user_id};
 
+  /// Requests a SQLite STRICT table for the unfinished-workflow projection.
   @override
   bool get isStrict => true;
 }

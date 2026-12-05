@@ -17,14 +17,21 @@ import 'macos_launch_agent_configuration_conflict.dart';
 /// Path-based validation does not protect against deliberate
 /// concurrent filesystem manipulation by the managed user.
 ///
-/// Example:
-/// ```dart
-/// final validation = MacOsLaunchAgentDirectoryValidation(
-///   user: user,
-/// );
+/// Use the result of resolving the intended account through
+/// DarwinDirectoryServices on macOS.
 ///
-/// final home = await validation.resolve_home();
-/// print(home);
+/// ```dart
+/// import 'package:rudra_host/src/plugins/service/macos/configuration/macos_launch_agent_directory_validation.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// Future<void> main() async {
+///   Future<void> resolve_user_home(DarwinUserIdentity user) async {
+///     final validation = MacOsLaunchAgentDirectoryValidation(user: user);
+///
+///     final home = await validation.resolve_home();
+///     print(home);
+///   }
+/// }
 /// ```
 final class MacOsLaunchAgentDirectoryValidation {
   /// Creates an inactive directory validation capability.

@@ -13,13 +13,17 @@ import 'dart:io';
 ///
 /// Example:
 /// ```dart
-/// final lifecycle = MacOsHostShutdown();
+/// import 'package:rudra_host/rudra_host.dart';
 ///
-/// await lifecycle.run((shutdown) async {
-///   print('Host ready');
-///   await shutdown;
-///   print('Host shutting down');
-/// });
+/// Future<void> main() async {
+///   final lifecycle = MacOsHostShutdown();
+///
+///   await lifecycle.run((shutdown) async {
+///     print('Host ready');
+///     await shutdown;
+///     print('Host shutting down');
+///   });
+/// }
 /// ```
 final class MacOsHostShutdown {
   /// Creates a macOS process shutdown coordinator.

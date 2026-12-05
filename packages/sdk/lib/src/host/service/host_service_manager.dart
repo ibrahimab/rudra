@@ -2,6 +2,12 @@
 ///
 /// Installation remains a separate operation. Implementations may offer
 /// provisioning during startup and must confirm authenticated readiness.
+///
+/// Example
+///
+/// The CLI delegates a user-confirmed host start with callbacks for decisions
+/// and diagnostics. The platform implementation owns provisioning and
+/// authenticated readiness.
 abstract interface class HostServiceManager {
   /// Starts the host or confirms an existing compatible host is ready.
   ///

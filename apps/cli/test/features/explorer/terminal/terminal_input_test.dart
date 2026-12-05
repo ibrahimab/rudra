@@ -151,14 +151,17 @@ void main() {
 ///
 /// Returns the decoded physical keys in their original order.
 ///
-/// Example:
-/// ```dart
-/// final keys = await _decode([
-///   ascii.encode('\x1B'),
-///   ascii.encode('[A'),
-/// ]);
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// assert(keys.single == TerminalSpecialKey.up);
+/// ```dart
+/// Future<void> exercise_fixture() async {
+///   final keys = await _decode([
+///     ascii.encode('\x1B'),
+///     ascii.encode('[A'),
+///   ]);
+///
+///   assert(keys.single == TerminalSpecialKey.up);
+/// }
 /// ```
 Future<List<TerminalKey>> _decode(List<List<int>> chunks) {
   final input = TerminalInput(source: Stream<List<int>>.fromIterable(chunks));

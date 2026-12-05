@@ -7,12 +7,15 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Example:
 /// ```dart
-/// final group = await MacOsAuthorizedGroup.resolve(
-///   DarwinDirectoryServices(),
-/// );
+/// import 'package:rudra_host/src/storage/macos/macos_authorized_group.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// if (group != null) {
-///   print(group.gid);
+/// Future<void> main() async {
+///   final group = await MacOsAuthorizedGroup.resolve(DarwinDirectoryServices());
+///
+///   if (group != null) {
+///     print(group.gid);
+///   }
 /// }
 /// ```
 abstract final class MacOsAuthorizedGroup {

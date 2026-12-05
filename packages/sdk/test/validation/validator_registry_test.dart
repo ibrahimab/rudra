@@ -1,6 +1,8 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Checks immutable registration, deterministic diagnostic order and
+/// propagation of unexpected failures.
 void main() {
   group('ValidatorRegistry', () {
     test('aggregates all validation issues in registration order', () {

@@ -10,6 +10,11 @@ import 'workflow_command_validation_exception.dart';
 ///
 /// The request must target the established workflow and cannot alter its
 /// trusted owner, configured target or original filesystem root.
+///
+/// Example
+///
+/// A Stop request names the workflow the user selected. If that ID is stale,
+/// the behavior cannot terminate a replacement workflow.
 final class WorkflowStopBehavior
     extends WorkflowCommandBehavior<WorkflowStopEvent> {
   /// Constructs the stateless Stop behavior.

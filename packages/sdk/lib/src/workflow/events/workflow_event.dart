@@ -14,6 +14,11 @@ import '../workflow_identity.dart';
 ///
 /// Implementing this interface does not authorize persistence,
 /// workflow transitions, or filesystem operations.
+///
+/// Example
+///
+/// Commands and outcomes share stable event identity for serialization while
+/// keeping different roles in processing.
 abstract interface class WorkflowEvent {
   /// Stable semantic identifier of the event contract.
   ///
@@ -34,6 +39,11 @@ abstract interface class WorkflowEvent {
 /// submission infrastructure, including processing and rejection.
 ///
 /// A command does not increment the committed workflow version.
+///
+/// Example
+///
+/// A submitted Start is a durable command. It goes to the inbox for processing
+/// before a lifecycle outcome can be recorded.
 abstract interface class WorkflowCommandEvent implements WorkflowEvent {}
 
 /// An established workflow-domain outcome.
@@ -47,6 +57,11 @@ abstract interface class WorkflowCommandEvent implements WorkflowEvent {}
 ///
 /// An outcome object is not authoritative merely because it exists.
 /// Persistence and replay validation establish authoritative state.
+///
+/// Example
+///
+/// A committed Started outcome reconstructs the immutable target and original
+/// root during replay.
 abstract interface class WorkflowOutcomeEvent implements WorkflowEvent {}
 
 /// A domain outcome that establishes a new workflow identity.
@@ -68,10 +83,26 @@ abstract interface class WorkflowOutcomeEvent implements WorkflowEvent {}
 ///
 /// Example:
 /// ```dart
-/// final WorkflowEstablishmentOutcomeEvent outcome =
-///     WorkflowStartedEvent(identity: identity);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(outcome.identity.workflow_id);
+/// void main() {
+///   final identity = WorkflowIdentity(
+///     workflow_id: 'workflow-1',
+///     os_user_id: 'user-1',
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
+///
+///   print(identity.workflow_id);
+///   // workflow-1
+///
+///   final WorkflowEstablishmentOutcomeEvent outcome = WorkflowStartedEvent(
+///     identity: identity,
+///   );
+///
+///   print(outcome.identity.workflow_id);
+/// }
 /// ```
 abstract interface class WorkflowEstablishmentOutcomeEvent
     implements WorkflowOutcomeEvent {

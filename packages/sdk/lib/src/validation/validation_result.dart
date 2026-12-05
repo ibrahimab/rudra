@@ -7,16 +7,20 @@ import 'validation_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// final result = ValidationResult([
-///   const ValidationIssue(
-///     code: 'scan.invalid_limit',
-///     field: 'limit',
-///     message: 'The candidate limit must be positive.',
-///   ),
-/// ]);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// assert(!result.is_valid);
-/// assert(result.issues.length == 1);
+/// void main() {
+///   final result = ValidationResult([
+///     const ValidationIssue(
+///       code: 'scan.invalid_limit',
+///       field: 'limit',
+///       message: 'The candidate limit must be positive.',
+///     ),
+///   ]);
+///
+///   assert(!result.is_valid);
+///   assert(result.issues.length == 1);
+/// }
 /// ```
 final class ValidationResult {
   /// Creates a result from the supplied [issues].

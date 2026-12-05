@@ -9,12 +9,41 @@ import '../directory/explorer_directory_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final footer = ExplorerFooterViewModel(
-///   directory: directory_view_model,
-///   actions: actions_view_model,
-/// );
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions_view_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/footer/explorer_footer_view_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(footer.selected_label);
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final view_model = ExplorerViewModel.from_navigation(
+///     explorer: explorer_model,
+///     contributions: [],
+///     visible_row_limit: 12,
+///   );
+///
+///   final directory_view_model = view_model.directory;
+///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
+///
+///   final footer = ExplorerFooterViewModel(
+///     directory: directory_view_model,
+///     actions: actions_view_model,
+///   );
+///
+///   print(footer.selected_label);
+/// }
 /// ```
 final class ExplorerFooterViewModel {
   /// Creates the footer presentation state.

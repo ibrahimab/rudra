@@ -15,18 +15,26 @@ import 'mac_os_traversal_anchor.dart';
 /// Absolute descendant paths are used only for portable
 /// observations and diagnostics.
 ///
-/// Example:
-/// ```dart
-/// final observed = await directory.inspect_child('projects');
-/// final child = await directory.open_directory(
-///   'projects',
-///   expected: observed,
-/// );
+/// Supply a directory acquired by the macOS traversal adapter. The example uses
+/// its existing native handle.
 ///
-/// try {
-///   print(await child.next_name());
-/// } finally {
-///   await child.dispose();
+/// ```dart
+/// import 'package:rudra_target_inspection/src/macos/traversal/mac_os_traversal_directory.dart';
+///
+/// Future<void> main() async {
+///   Future<void> read_directory(MacOsTraversalDirectory directory) async {
+///     final observed = await directory.inspect_child('projects');
+///     final child = await directory.open_directory(
+///       'projects',
+///       expected: observed,
+///     );
+///
+///     try {
+///       print(await child.next_name());
+///     } finally {
+///       await child.dispose();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsTraversalDirectory implements TraversalDirectory {

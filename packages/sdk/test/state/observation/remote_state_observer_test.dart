@@ -497,14 +497,17 @@ typedef _UnsubscribeCall = ({
 
 /// Owns a remote observation test environment.
 ///
-/// Example:
-/// ```dart
-/// final fixture = _Fixture();
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// try {
-///   final listener = fixture.listen();
-/// } finally {
-///   await fixture.dispose();
+/// ```dart
+/// Future<void> exercise_fixture() async {
+///   final fixture = _Fixture();
+///
+///   try {
+///     final listener = fixture.listen();
+///   } finally {
+///     await fixture.dispose();
+///   }
 /// }
 /// ```
 final class _Fixture {
@@ -603,10 +606,21 @@ final class _Fixture {
 ///
 /// Uses the real request handler registry for incoming state delivery.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final peer = _Peer(observer);
-/// final call = await peer.next_subscribe();
+/// Future<void> exercise_fixture() async {
+///   final observer = RemoteStateObserver();
+///   final peer = _Peer(observer);
+///   try {
+///     observer.attach_session(peer);
+///     assert(observer.status == StateSynchronizationStatus.idle);
+///     assert(peer.os_user_id == 'trusted-owner');
+///   } finally {
+///     observer.close();
+///     await peer.close();
+///   }
+/// }
 /// ```
 final class _Peer implements MessageSession {
   /// Creates a session using the observer's receiving handlers.

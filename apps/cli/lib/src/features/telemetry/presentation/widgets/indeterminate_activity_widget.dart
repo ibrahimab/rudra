@@ -48,13 +48,27 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final widget = IndeterminateActivityWidget(phase: 7);
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// import 'package:rudra_cli/src/features/telemetry/presentation/widgets/indeterminate_activity_widget.dart';
 ///
-/// final constraints = TerminalConstraints(columns: 10);
+/// void main() {
+///   final widget = IndeterminateActivityWidget(phase: 7);
 ///
-/// final line = widget.build(constraints).single;
+///   final constraints = TerminalConstraints(columns: 10);
 ///
-/// assert(line.text == '[-----==-]');
+///   final line = widget.build(constraints).single;
+///
+///   assert(line.text == '[-----==-]');
+/// }
+/// ```
+///
+/// With 10 display columns the 8-column track contains a 2-column segment.
+/// The offset follows a 12-tick cycle, including the return trip.
+///
+/// ```text
+/// phase       0         1         6         7        12
+/// offset      0         1         6         5         0
+/// line       [==------] [-==-----] [------==] [-----==-] [==------]
 /// ```
 final class IndeterminateActivityWidget implements TerminalWidget {
   /// Creates an activity indicator for animation [phase].

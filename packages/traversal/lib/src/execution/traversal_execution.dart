@@ -24,19 +24,33 @@ import 'traversal_result.dart';
 ///
 /// Instances belong to one execution only.
 ///
-/// Example:
-/// ```dart
-/// final execution = TraversalExecution(
-///   target: target,
-///   scope: effective_scope,
-///   policy: TraversalPolicy(),
-///   cancellation: TraversalCancellation(),
-///   on_observation: (observation) {
-///     print(observation.entry?.path.value);
-///   },
-/// );
+/// Supply a traversal adapter for the bound target and an effective scope
+/// produced by running TreeShaker with that target’s path semantics.
 ///
-/// final result = await execution.run();
+/// ```dart
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+/// import 'package:rudra_traversal/src/execution/traversal_execution.dart';
+///
+/// Future<void> main() async {
+///   Future<void> run_traversal(
+///     TargetTraversal target,
+///     EffectiveScope effective_scope,
+///   ) async {
+///     final execution = TraversalExecution(
+///       target: target,
+///       scope: effective_scope,
+///       policy: TraversalPolicy(),
+///       cancellation: TraversalCancellation(),
+///       on_observation: (observation) {
+///         print(observation.entry?.path.value);
+///       },
+///     );
+///
+///     final result = await execution.run();
+///   }
+/// }
 /// ```
 final class TraversalExecution {
   /// Creates an inactive traversal execution.
@@ -341,6 +355,8 @@ final class TraversalExecution {
       return;
     }
 
+    // Use the inspected identity to establish the boundary before sending the
+    // entry to any consumer or deciding whether to open it as a directory.
     if (!await _accept_boundary(entry)) {
       return;
     }

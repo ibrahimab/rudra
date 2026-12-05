@@ -9,6 +9,21 @@ import 'welcome_target_view_model.dart';
 /// target-native paths.
 ///
 /// An unsupported target is represented by an explicit warning.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target.dart';
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target_view_model.dart';
+///
+/// void main() {
+///   final widget = WelcomeTarget(WelcomeTargetViewModel());
+///   assert(widget.height == WelcomeTarget.unsupported_rows);
+///   assert(
+///     widget.build(TerminalConstraints()).first.role == TerminalRole.warning,
+///   );
+/// }
+/// ```
 final class WelcomeTarget implements TerminalWidget {
   /// Creates a target presentation component.
   const WelcomeTarget(this.view_model);
@@ -22,6 +37,8 @@ final class WelcomeTarget implements TerminalWidget {
   /// Rows used when no target is available.
   static const int unsupported_rows = 2;
 
+  /// Three display rows for a configured target or two for the
+  /// unsupported-target message. Both include the trailing blank row.
   @override
   int get height => view_model.can_inspect ? configured_rows : unsupported_rows;
 

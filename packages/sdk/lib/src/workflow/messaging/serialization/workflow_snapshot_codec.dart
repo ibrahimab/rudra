@@ -19,13 +19,35 @@ import 'workflow_identity_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// final codec = WorkflowSnapshotCodec(
-///   runtime: WorkflowRuntime.standard(),
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/serialization/workflow_snapshot_codec.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final restored = codec.decode(codec.encode(snapshot));
+/// void main() {
+///   final identity = WorkflowIdentity(
+///     workflow_id: 'workflow-1',
+///     os_user_id: 'user-1',
+///     target_id: 'local-macos',
+///     root: TargetPath('/Users/example/Downloads'),
+///   );
 ///
-/// print(restored.version);
+///   print(identity.workflow_id);
+///   // workflow-1
+///   final snapshot = WorkflowSnapshot(
+///     identity: identity,
+///     version: 1,
+///     lifecycle: WorkflowLifecycle(
+///       id: 'rudra.workflow.active',
+///       is_terminal: false,
+///     ),
+///   );
+///
+///   final codec = WorkflowSnapshotCodec(runtime: WorkflowRuntime.standard());
+///
+///   final restored = codec.decode(codec.encode(snapshot));
+///
+///   print(restored.version);
+/// }
 /// ```
 final class WorkflowSnapshotCodec {
   /// Creates a snapshot codec using the supplied [runtime].

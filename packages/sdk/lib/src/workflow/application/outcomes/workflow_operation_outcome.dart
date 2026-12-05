@@ -7,6 +7,11 @@ import '../../processing/workflow_submission_resolution.dart';
 ///
 /// Operation outcomes remain independent of communication
 /// delivery and the currently established workflow.
+///
+/// Example
+///
+/// A caller can handle a resolved submission separately from conflicting
+/// idempotency-key reuse. A receipt’s resolution can still be pending.
 sealed class WorkflowOperationOutcome {
   /// Creates a workflow operation outcome.
   const WorkflowOperationOutcome();
@@ -17,13 +22,16 @@ sealed class WorkflowOperationOutcome {
 /// The submission may still be pending or may have reached
 /// a completed, rejected or quarantined processing state.
 ///
-/// Example:
-/// ```dart
-/// final outcome = WorkflowOperationResolved(
-///   resolution: resolution,
-/// );
+/// Use the resolution returned for a durably submitted command.
 ///
-/// print(outcome.resolution.state);
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void describe_outcome(WorkflowSubmissionResolution resolution) {
+///   final outcome = WorkflowOperationResolved(resolution: resolution);
+///
+///   print(outcome.resolution.state);
+/// }
 /// ```
 final class WorkflowOperationResolved extends WorkflowOperationOutcome {
   /// Creates an outcome containing the supplied [resolution].
@@ -41,6 +49,19 @@ final class WorkflowOperationResolved extends WorkflowOperationOutcome {
 /// The supplied key belongs to a different logical operation.
 /// The original submission remains unchanged and no new
 /// submission receipt is established.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/outcomes/workflow_operation_outcome_codec.dart';
+///
+/// void main() {
+///   const outcome = WorkflowOperationIdempotencyConflict();
+///   const codec = WorkflowOperationOutcomeCodec();
+///   assert(
+///     codec.decode(codec.encode(outcome)) is WorkflowOperationIdempotencyConflict,
+///   );
+/// }
+/// ```
 final class WorkflowOperationIdempotencyConflict
     extends WorkflowOperationOutcome {
   /// Creates an idempotency conflict outcome.

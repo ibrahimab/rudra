@@ -489,17 +489,20 @@ void _expect_same_resolution(
 /// SDK instances establish independent connections through the
 /// currently executing host's controlled transport.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final fixture = await _HostFixture.create();
+/// Future<void> exercise_fixture() async {
+///   final fixture = await _HostFixture.create();
 ///
-/// try {
-///   await fixture.start_host();
+///   try {
+///     await fixture.start_host();
 ///
-///   final sdk = await fixture.connect();
-///   final state = await sdk.read_state();
-/// } finally {
-///   await fixture.dispose();
+///     final sdk = await fixture.connect();
+///     final state = await sdk.read_state();
+///   } finally {
+///     await fixture.dispose();
+///   }
 /// }
 /// ```
 final class _HostFixture {
@@ -686,11 +689,14 @@ final class _HostFixture {
 
 /// Supplies deterministic trusted host identity.
 ///
-/// Example:
-/// ```dart
-/// const identity = _TestIdentityProvider('trusted-owner');
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// print(await identity.resolve());
+/// ```dart
+/// Future<void> exercise_fixture() async {
+///   const identity = _TestIdentityProvider('trusted-owner');
+///
+///   print(await identity.resolve());
+/// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Retains the trusted fixture [os_user_id].

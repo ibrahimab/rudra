@@ -17,6 +17,11 @@ import '../filesystem/messaging/list/filesystem_list_handlers.dart';
 ///
 /// Validation must not establish workflow state, submit commands
 /// or perform cleanup operations.
+///
+/// Example
+///
+/// Host composition validates the requested target root before attaching
+/// authoritative target identity to a Start request.
 typedef WorkflowStartValidator = void Function(TargetPath root);
 
 /// Trusted application capabilities available to request handlers.
@@ -26,16 +31,31 @@ typedef WorkflowStartValidator = void Function(TargetPath root);
 ///
 /// The context performs no application execution during construction.
 ///
-/// Example:
+/// The host supplies dependencies for the same authenticated owner, target and
+/// publication generation.
+///
 /// ```dart
-/// final context = ApplicationRequestContext(
-///   application: application,
-///   publication: publication,
-///   read_state: read_composite_state,
-///   target_id: filesystem_application.target_id,
-///   validate_start: validate_root,
-///   filesystem_handlers: filesystem_handlers,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_handlers.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void make_request_context(
+///   WorkflowApplication application,
+///   StatePublication publication,
+///   Future<RudraState> Function() read_composite_state,
+///   FilesystemApplication filesystem_application,
+///   Future<void> Function(TargetPath) validate_root,
+///   FilesystemListHandlers filesystem_handlers,
+/// ) {
+///   final context = ApplicationRequestContext(
+///     application: application,
+///     publication: publication,
+///     read_state: read_composite_state,
+///     target_id: filesystem_application.target_id,
+///     validate_start: validate_root,
+///     filesystem_handlers: filesystem_handlers,
+///   );
+/// }
 /// ```
 final class ApplicationRequestContext {
   /// Binds request handlers to trusted application capabilities.

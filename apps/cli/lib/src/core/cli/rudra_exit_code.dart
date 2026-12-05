@@ -17,7 +17,11 @@
 ///
 /// Example:
 /// ```dart
-/// exitCode = RudraExitCode.success.value;
+/// import 'package:rudra_cli/rudra_cli.dart';
+///
+/// void main() {
+///   assert(RudraExitCode.success.value == 0);
+/// }
 /// ```
 enum RudraExitCode {
   /// The requested command completed successfully.

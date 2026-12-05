@@ -11,6 +11,26 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// followed by case-insensitive path order.
 ///
 /// No filesystem operations occur during construction.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   assert(!explorer_model.can_go_back);
+/// }
+/// ```
 final class ExplorerModel {
   /// Creates interaction state for an inspected directory.
   ///
@@ -27,13 +47,23 @@ final class ExplorerModel {
   ///
   /// Example:
   /// ```dart
-  /// final model = ExplorerModel(
-  ///   root_directory: TargetPath('/workspace'),
-  ///   listing: listing,
-  /// );
+  /// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
   ///
-  /// print(model.can_go_back);
-  /// // false
+  /// void main() {
+  ///   final listing = DirectoryListing(
+  ///     target_id: 'fixture',
+  ///     directory: TargetPath('/workspace'),
+  ///     entries: [],
+  ///     is_complete: true,
+  ///   );
+  ///   final explorer_model = ExplorerModel(
+  ///     root_directory: listing.directory,
+  ///     listing: listing,
+  ///   );
+  ///
+  ///   assert(!explorer_model.can_go_back);
+  /// }
   /// ```
   ExplorerModel({
     required this.root_directory,

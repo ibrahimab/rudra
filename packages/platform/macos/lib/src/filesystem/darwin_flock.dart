@@ -79,6 +79,11 @@ typedef _ErrnoNative = Pointer<Int32> Function();
 typedef _ErrnoDart = Pointer<Int32> Function();
 
 /// Determines the concurrency permitted by a native file lock.
+///
+/// Example
+///
+/// A host can hold shared machine coordination while running. An installer
+/// needs exclusive access before changing the coordinated resources.
 enum DarwinLockMode {
   /// Permits concurrent shared holders but excludes exclusive holders.
   shared,
@@ -88,6 +93,11 @@ enum DarwinLockMode {
 }
 
 /// Determines whether lock acquisition may create a filesystem entry.
+///
+/// Example
+///
+/// Use existing when only opening an already provisioned lock is allowed. Use
+/// create_new when publishing a fresh file requires exclusive creation.
 enum DarwinLockFilePolicy {
   /// Requires an existing lock file without creating one.
   existing,
@@ -112,18 +122,19 @@ enum DarwinLockFilePolicy {
 ///
 /// Example:
 /// ```dart
-/// final native = DarwinFlock();
-/// final descriptor = native.try_acquire(
-///   '/workspace/rudra/rudra.lock',
-///   mode: DarwinLockMode.exclusive,
-///   file_policy: DarwinLockFilePolicy.create_if_missing,
-/// );
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// if (descriptor != null) {
-///   native.release(
-///     descriptor: descriptor,
-///     path: '/workspace/rudra/rudra.lock',
+/// void main() {
+///   final native = DarwinFlock();
+///   final descriptor = native.try_acquire(
+///     '/workspace/rudra/rudra.lock',
+///     mode: DarwinLockMode.exclusive,
+///     file_policy: DarwinLockFilePolicy.create_if_missing,
 ///   );
+///
+///   if (descriptor != null) {
+///     native.release(descriptor: descriptor, path: '/workspace/rudra/rudra.lock');
+///   }
 /// }
 /// ```
 final class DarwinFlock {

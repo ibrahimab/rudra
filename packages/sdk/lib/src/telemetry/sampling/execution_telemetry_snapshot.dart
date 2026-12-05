@@ -14,27 +14,53 @@ import '../validation/telemetry_snapshot_validation.dart';
 ///
 /// Example:
 /// ```dart
-/// print(snapshot.observed_entries);
-/// print(snapshot.observations_per_second);
-/// print(snapshot.status.is_terminal);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final snapshot = ExecutionTelemetrySnapshot(
+///     execution_id: 1,
+///     status: ExecutionTelemetryStatus.active,
+///     regular_files: 1,
+///     directories: 0,
+///     other_entries: 0,
+///     inspection_issues: 0,
+///     logical_bytes: 1024,
+///     missing_logical_sizes: 0,
+///     elapsed: const Duration(seconds: 2),
+///     sample_elapsed: const Duration(seconds: 1),
+///     sample_observations: 1,
+///     latest_path: TargetPath('/workspace/example'),
+///   );
+///
+///   assert(snapshot.observations_per_second == 1);
+///   assert(snapshot.average_observations_per_second == 0.5);
+/// }
 /// ```
 final class ExecutionTelemetrySnapshot {
   /// Creates a validated immutable execution snapshot.
   ///
-  /// [execution_id] identifies an execution within its source lifetime.
-  /// [status] describes its established execution outcome.
-  /// [regular_files], [directories] and [other_entries] classify successful
-  /// entry observations.
-  /// [inspection_issues] counts unsuccessful inspection observations.
-  /// [logical_bytes] sums known regular-file logical sizes.
-  /// [missing_logical_sizes] counts regular files without logical size.
-  /// [elapsed] is the monotonic execution duration.
-  /// [sample_elapsed] and [sample_observations] describe the latest
-  /// measurement interval.
-  /// [latest_path] identifies the last consumed observation, if any.
+  /// [execution_id] is positive and scoped to the source.
+  /// [status] labels the active or terminal execution state.
+  /// [regular_files] counts successful regular-file observations.
+  /// [directories] counts successful directory observations.
+  /// [other_entries] counts other successfully observed entry kinds.
+  /// [inspection_issues] counts consumed issue observations.
+  /// [logical_bytes] sums known regular-file logical sizes in bytes.
+  /// [missing_logical_sizes] counts regular files with unavailable size.
+  /// [elapsed] is the monotonic duration since execution start.
+  /// [sample_elapsed] is the duration since the preceding capture or start.
+  /// [sample_observations] counts observations during that same interval.
+  /// [latest_path] is null exactly when no observation has been consumed.
   ///
-  /// Throws a structured [ValidationException], which is an [ArgumentError],
-  /// containing all independently established validation failures.
+  /// All counts are nonnegative and their combined total must fit in an
+  /// integer. Missing sizes cannot exceed the regular-file count. Positive
+  /// bytes require at least one known size. The sample duration and count
+  /// are bounded by their execution totals. Zero duration is valid and
+  /// yields an unavailable rate.
+  ///
+  /// Throws a structured `ValidationException` (an [ArgumentError]) with the
+  /// issues established by the registered validators.
   ExecutionTelemetrySnapshot({
     required this.execution_id,
     required this.status,
@@ -72,7 +98,9 @@ final class ExecutionTelemetrySnapshot {
   /// Number of consumed unsuccessful inspection observations.
   final int inspection_issues;
 
-  /// Sum of known observed regular-file logical sizes.
+  /// Logical bytes summed across regular-file observations with known size.
+  /// Zero can mean every observed size was missing. Check [known_logical_sizes]
+  /// for coverage.
   final int logical_bytes;
 
   /// Number of regular-file observations without logical size information.
@@ -81,13 +109,16 @@ final class ExecutionTelemetrySnapshot {
   /// Monotonic duration from execution start to snapshot capture.
   final Duration elapsed;
 
-  /// Monotonic duration of the latest measurement interval.
+  /// Nonnegative monotonic duration between captures, bounded by [elapsed].
+  /// Zero makes the interval rate unavailable.
   final Duration sample_elapsed;
 
-  /// Number of observations consumed during the latest interval.
+  /// Count of successes and issues consumed within [sample_elapsed], from zero
+  /// through [total_observations].
   final int sample_observations;
 
-  /// Exact target-native path from the latest consumed observation.
+  /// Exact target-native path of the last consumed success or issue. Null
+  /// represents an execution with zero observations.
   final TargetPath? latest_path;
 
   /// Whether the execution remains active.
@@ -119,10 +150,14 @@ final class ExecutionTelemetrySnapshot {
   /// [count] represents the number of observations consumed.
   /// Returns null when the duration cannot establish a meaningful rate.
   static double? _rate(int count, Duration duration) {
+    // Several observations may share one clock tick. Preserve their count
+    // while leaving the rate unavailable until elapsed time can be measured.
     if (duration.inMicroseconds == 0) {
       return null;
     }
 
+    // Scale the fractional count per microsecond to observations per second.
+    // Dividing first avoids an overflowing integer count-times-scale product.
     return count / duration.inMicroseconds * Duration.microsecondsPerSecond;
   }
 }

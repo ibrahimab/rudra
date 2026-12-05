@@ -8,10 +8,16 @@
 ///
 /// Example:
 /// ```dart
-/// final artifact = analyzer.finalize();
+/// import 'package:rudra_analysis/rudra_analysis.dart';
 ///
-/// if (!artifact.is_complete) {
-///   print('Some required analytical information was unavailable.');
+/// void main() {
+///   final analyzer = LargestFilesAnalyzer(limit: 1);
+///
+///   final artifact = analyzer.finalize();
+///
+///   if (!artifact.is_complete) {
+///     print('Some required analytical information was unavailable.');
+///   }
 /// }
 /// ```
 abstract interface class AnalyticalArtifact {

@@ -13,11 +13,18 @@ import 'workflow_explorer_operation_exception.dart';
 ///
 /// Subsequent presentation changes cannot retarget that operation.
 ///
-/// Example:
+/// Construction borrows the SDK capability. Register or invoke it only within
+/// the owning CLI invocation, which connects and closes the SDK.
+///
 /// ```dart
-/// final action = WorkflowStopExplorerAction(
-///   stop_workflow: sdk.workflows.stop,
-/// );
+/// import 'package:rudra_cli/src/features/workflow/explorer/workflow_stop_explorer_action.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final sdk = RudraSdk();
+///
+///   final action = WorkflowStopExplorerAction(stop_workflow: sdk.workflows.stop);
+/// }
 /// ```
 final class WorkflowStopExplorerAction implements ExplorerAction {
   /// Creates a Stop action using [stop_workflow].
@@ -42,6 +49,8 @@ final class WorkflowStopExplorerAction implements ExplorerAction {
   /// Keyboard shortcut used to request Stop.
   static const String key = 'x';
 
+  /// Physical character used to resolve the Stop action. Registry lookup folds
+  /// case.
   @override
   String get shortcut => key;
 

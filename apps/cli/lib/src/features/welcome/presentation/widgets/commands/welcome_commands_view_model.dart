@@ -10,9 +10,11 @@
 ///
 /// Example:
 /// ```dart
-/// const model = WelcomeCommandsViewModel(
-///   show_filesystem_commands: true,
-/// );
+/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/commands/welcome_commands_view_model.dart';
+///
+/// void main() {
+///   const model = WelcomeCommandsViewModel(show_filesystem_commands: true);
+/// }
 /// ```
 final class WelcomeCommandsViewModel {
   /// Creates a command-hint presentation.

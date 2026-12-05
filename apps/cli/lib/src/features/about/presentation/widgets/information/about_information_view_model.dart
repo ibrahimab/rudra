@@ -6,13 +6,17 @@
 ///
 /// Example:
 /// ```dart
-/// final model = AboutInformationViewModel(
-///   product_name: 'Rudra',
-///   description: 'User-directed filesystem exploration.',
-/// );
+/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information_view_model.dart';
 ///
-/// print(model.product_name);
-/// // Rudra
+/// void main() {
+///   final model = AboutInformationViewModel(
+///     product_name: 'Rudra',
+///     description: 'User-directed filesystem exploration.',
+///   );
+///
+///   print(model.product_name);
+///   // Rudra
+/// }
 /// ```
 final class AboutInformationViewModel {
   /// Creates a validated application-information presentation.

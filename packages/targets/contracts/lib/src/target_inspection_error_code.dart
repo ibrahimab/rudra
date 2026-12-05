@@ -10,10 +10,14 @@
 ///
 /// Example:
 /// ```dart
-/// final code = TargetInspectionErrorCode.permissionDenied;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// if (code == TargetInspectionErrorCode.permissionDenied) {
-///   print('Access to the filesystem entry was denied.');
+/// void main() {
+///   final code = TargetInspectionErrorCode.permissionDenied;
+///
+///   if (code == TargetInspectionErrorCode.permissionDenied) {
+///     print('Access to the filesystem entry was denied.');
+///   }
 /// }
 /// ```
 enum TargetInspectionErrorCode {

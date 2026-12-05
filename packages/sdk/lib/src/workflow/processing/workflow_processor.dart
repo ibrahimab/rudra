@@ -38,6 +38,11 @@ import 'workflow_submission_resolution.dart';
 ///
 /// This class performs no filesystem operations and contains
 /// no SQL or frontend-specific behavior.
+///
+/// Example
+///
+/// A host drains one pending command through decoding, validation, outcome
+/// construction and durable commit or rejection before processing another.
 final class WorkflowProcessor {
   /// Creates a processor sharing one authoritative workflow runtime.
   ///

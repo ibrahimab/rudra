@@ -5,7 +5,11 @@
 ///
 /// Example:
 /// ```dart
-/// final code = MessageSessionErrorCode.request_timeout;
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   final code = MessageSessionErrorCode.request_timeout;
+/// }
 /// ```
 enum MessageSessionErrorCode {
   /// The session has terminated and cannot execute further requests.
@@ -31,9 +35,11 @@ enum MessageSessionErrorCode {
 ///
 /// Example:
 /// ```dart
-/// throw const MessageSessionException(
-///   MessageSessionErrorCode.session_closed,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   throw const MessageSessionException(MessageSessionErrorCode.session_closed);
+/// }
 /// ```
 final class MessageSessionException implements Exception {
   /// Creates a session failure identified by [code].

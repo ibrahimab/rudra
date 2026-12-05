@@ -26,12 +26,29 @@ import 'widgets/directory_listing/directory_listing_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final renderer = BareFilesystemRenderer(
-///   output: stdout,
-///   error_output: stderr,
-/// );
+/// import 'dart:io';
 ///
-/// renderer.render(filesystem_view_model);
+/// import 'package:rudra_cli/src/features/filesystem/presentation/bare_filesystem_renderer.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///
+///   final filesystem_view_model = const DirectoryListingPresenter().present(
+///     listing,
+///   );
+///
+///   final renderer = BareFilesystemRenderer(output: stdout, error_output: stderr);
+///
+///   renderer.render(filesystem_view_model);
+/// }
 /// ```
 final class BareFilesystemRenderer implements Renderer<FilesystemViewModel> {
   /// Creates a directory-listing rendering adapter.

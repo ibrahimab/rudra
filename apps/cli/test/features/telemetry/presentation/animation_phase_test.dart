@@ -4,6 +4,8 @@ import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_view_mod
 import 'package:rudra_cli/src/features/telemetry/presentation/widgets/indeterminate_activity_widget.dart';
 import 'package:test/test.dart';
 
+/// Verifies reflected animation positions and fixed-width layout across
+/// terminal sizes.
 void main() {
   group('Animation phase contract', () {
     test('rejects negative widget phases', () {

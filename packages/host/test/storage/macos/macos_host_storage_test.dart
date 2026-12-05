@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import '../../../lib/src/storage/macos/macos_host_storage.dart';
 
+/// Checks storage ownership and permissions against disposable native layouts.
 void main() {
   late String data;
   late String database;

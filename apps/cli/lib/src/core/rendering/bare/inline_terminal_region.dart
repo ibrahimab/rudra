@@ -69,16 +69,22 @@ import 'helpers/ansi_text.dart';
 ///
 /// Example:
 /// ```dart
-/// final output = StringBuffer();
+/// import 'package:rudra_cli/src/core/rendering/bare/inline_terminal_region.dart';
+/// import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
-/// final region = InlineTerminalRegion(
-///   output: output,
-///   geometry: () => TerminalGeometry(columns: 80, rows: 24),
-/// );
+/// void main() {
+///   final output = StringBuffer();
 ///
-/// region.render(const TerminalLabel('Working...'));
-/// region.render(const TerminalLabel('Still working...'));
-/// region.clear();
+///   final region = InlineTerminalRegion(
+///     output: output,
+///     geometry: () => TerminalGeometry(columns: 80, rows: 24),
+///   );
+///
+///   region.render(const TerminalLabel('Working...'));
+///   region.render(const TerminalLabel('Still working...'));
+///   region.clear();
+/// }
 /// ```
 final class InlineTerminalRegion {
   /// Creates an inline region borrowing [output].
@@ -127,16 +133,22 @@ final class InlineTerminalRegion {
   /// Whether reliable inline rendering has permanently been abandoned.
   bool _disabled = false;
 
-  /// Whether the region remains suitable for inline rendering.
+  /// Whether the region has avoided permanent abandonment so far.
+  ///
+  /// A true result does not probe geometry. The next [render] can still fail
+  /// to acquire a reliable region.
   bool get is_available => !_disabled;
 
   /// Renders [widget] within the replaceable inline region.
   ///
-  /// Returns true when rendering succeeds.
-  /// Returns false when geometry no longer permits reliable redraw.
+  /// Returns true after the frame is written. Returns false when geometry
+  /// is unavailable, has changed since acquisition, or cannot hold the widget
+  /// and cursor. With an owned frame, a changed widget height also abandons
+  /// the region. Clear an owned frame before changing its height.
   ///
   /// Layout and encoding finish before any terminal output is written.
-  /// Output failures abandon cursor-relative ownership and propagate.
+  /// An invalid declared or actual widget height can raise [StateError].
+  /// A sink failure propagates and abandons cursor-relative ownership.
   bool render(TerminalWidget widget) {
     final geometry = _resolve_renderable_geometry(widget.height);
 

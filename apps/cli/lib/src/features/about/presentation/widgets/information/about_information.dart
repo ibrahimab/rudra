@@ -17,15 +17,20 @@ import 'about_information_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final widget = AboutInformation(
-///   AboutInformationViewModel(
-///     product_name: 'Rudra',
-///     description: 'User-directed filesystem exploration.',
-///   ),
-/// );
+/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information.dart';
+/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information_view_model.dart';
 ///
-/// print(widget.height);
-/// // 1
+/// void main() {
+///   final widget = AboutInformation(
+///     AboutInformationViewModel(
+///       product_name: 'Rudra',
+///       description: 'User-directed filesystem exploration.',
+///     ),
+///   );
+///
+///   print(widget.height);
+///   // 1
+/// }
 /// ```
 final class AboutInformation implements TerminalWidget {
   /// Creates a presentation widget from prepared application data.
@@ -37,6 +42,7 @@ final class AboutInformation implements TerminalWidget {
   /// Number of rows occupied by the information component.
   static const int fixed_rows = 1;
 
+  /// Display rows reserved for the product label and description.
   @override
   int get height => fixed_rows;
 

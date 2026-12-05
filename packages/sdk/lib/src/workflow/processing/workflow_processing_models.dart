@@ -15,6 +15,11 @@ import '../states/workflow_snapshot.dart';
 /// not automatically an authenticated operating-system identity.
 ///
 /// This object does not reserve the submission for processing.
+///
+/// Example
+///
+/// The processor receives the original stored command with its receipt and any
+/// associated workflow evidence before deciding an outcome.
 final class PendingWorkflowCommand {
   /// Creates an immutable pending command snapshot.
   ///
@@ -79,6 +84,11 @@ final class PendingWorkflowCommand {
 /// The committer must recheck submission eligibility, trusted
 /// ownership, prior journal state, identity, expected version,
 /// and the proposed outcomes inside its transaction.
+///
+/// Example
+///
+/// A successful Start proposal carries the outcome and resulting snapshot to
+/// the committer. It remains a proposal until that commit succeeds.
 final class WorkflowProcessingPlan {
   /// Creates an immutable workflow processing proposal.
   ///

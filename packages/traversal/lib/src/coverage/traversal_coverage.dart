@@ -11,11 +11,16 @@ import 'traversal_exclusion.dart';
 ///
 /// It does not establish an atomic filesystem snapshot.
 ///
-/// Example:
+/// Use the coverage returned when a traversal execution finishes.
+///
 /// ```dart
-/// print(coverage.is_complete);
-/// print(coverage.issue_count);
-/// print(coverage.exclusion_count);
+/// import 'package:rudra_traversal/rudra_traversal.dart';
+///
+/// void report_coverage(TraversalCoverage coverage) {
+///   print(coverage.is_complete);
+///   print(coverage.issue_count);
+///   print(coverage.exclusion_count);
+/// }
 /// ```
 final class TraversalCoverage {
   /// Creates an immutable coverage snapshot.

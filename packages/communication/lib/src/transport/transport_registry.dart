@@ -11,8 +11,12 @@ import 'transport_registration.dart';
 /// ### Example
 ///
 /// ```dart
-/// final registry = TransportRegistry([MacOsUnixTransport.registration]);
-/// final transport = registry.create_default('macos');
+/// import 'package:rudra_communication/rudra_communication.dart';
+///
+/// void main() {
+///   final registry = TransportRegistry([MacOsUnixTransport.registration]);
+///   final transport = registry.create_default('macos');
+/// }
 /// ```
 final class TransportRegistry {
   /// Validates and retains [registrations] without invoking their factories.

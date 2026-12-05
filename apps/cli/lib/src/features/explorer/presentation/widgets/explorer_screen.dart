@@ -33,10 +33,35 @@ import 'header/explorer_header.dart';
 ///
 /// Example:
 /// ```dart
-/// final screen = ExplorerScreen(view_model);
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
+/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/explorer_screen.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final reserved_rows = ExplorerScreen.fixed_rows;
-/// final total_rows = screen.height;
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///   final explorer_model = ExplorerModel(
+///     root_directory: listing.directory,
+///     listing: listing,
+///   );
+///
+///   final view_model = ExplorerViewModel.from_navigation(
+///     explorer: explorer_model,
+///     contributions: [],
+///     visible_row_limit: 12,
+///   );
+///
+///   final screen = ExplorerScreen(view_model);
+///
+///   final reserved_rows = ExplorerScreen.fixed_rows;
+///   final total_rows = screen.height;
+/// }
 /// ```
 final class ExplorerScreen implements TerminalWidget {
   /// Composes the independently prepared component view models.
@@ -61,6 +86,7 @@ final class ExplorerScreen implements TerminalWidget {
       ExplorerDirectory.heading_rows +
       ExplorerFooter.fixed_rows;
 
+  /// Total frame rows including the fixed chrome and the directory viewport.
   @override
   int get height => _layout.height;
 

@@ -14,13 +14,22 @@ import '../../../core/cli/rudra_exit_code.dart';
 /// graceful termination remain responsibilities of the injected
 /// application operation.
 ///
-/// Example:
+/// This example constructs the command only. Running managed startup requires
+/// the native host runtime.
+///
 /// ```dart
-/// final command = HostStartCommand(
-///   run_host: run_local_host,
-///   output: stdout,
-///   error_output: stderr,
-/// );
+/// import 'dart:io';
+///
+/// import 'package:rudra_cli/src/features/host/cli/host_start_command.dart';
+/// import 'package:rudra_host/rudra_host.dart';
+///
+/// void main() {
+///   final command = HostStartCommand(
+///     run_host: run_local_host,
+///     output: stdout,
+///     error_output: stderr,
+///   );
+/// }
 /// ```
 final class HostStartCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.

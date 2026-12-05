@@ -11,10 +11,14 @@
 ///
 /// Example:
 /// ```dart
-/// final feature = TargetInspectionFeature.allocatedSize;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(feature.name);
-/// // allocatedSize
+/// void main() {
+///   final feature = TargetInspectionFeature.allocatedSize;
+///
+///   print(feature.name);
+///   // allocatedSize
+/// }
 /// ```
 enum TargetInspectionFeature {
   /// Reporting the apparent size of an individual file.

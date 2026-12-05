@@ -4,6 +4,12 @@ import 'package:args/command_runner.dart';
 ///
 /// The returned integer becomes the command's process exit status.
 /// A nonzero result indicates failure.
+///
+/// Example
+///
+/// A fixture callback such as () async => 0 can exercise command dispatch
+/// without invoking a workspace tool. The return value becomes the command’s
+/// exit status.
 typedef DevelopmentAction = Future<int> Function();
 
 /// Adapts a development action to Rudra's CLI command framework.
@@ -16,11 +22,15 @@ typedef DevelopmentAction = Future<int> Function();
 ///
 /// Example:
 /// ```dart
-/// final command = DevCommand(
-///   name: 'verify',
-///   description: 'Execute verification.',
-///   action: () async => 0,
-/// );
+/// import 'package:rudra_cli/src/features/dev_tools/cli/dev_command.dart';
+///
+/// void main() {
+///   final command = DevCommand(
+///     name: 'verify',
+///     description: 'Execute verification.',
+///     action: () async => 0,
+///   );
+/// }
 /// ```
 final class DevCommand extends Command<int> {
   /// Creates a development command.

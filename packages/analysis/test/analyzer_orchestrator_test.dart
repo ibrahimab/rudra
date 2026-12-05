@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 
 import 'support/observations.dart';
 
+/// Verifies ordered consumption, finalization and propagation of analyzer
+/// failures.
 void main() {
   group('AnalyzerOrchestrator', () {
     test('delivers synchronous observations in composition order', () {

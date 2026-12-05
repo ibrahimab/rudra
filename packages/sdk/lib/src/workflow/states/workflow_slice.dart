@@ -8,6 +8,26 @@
 ///
 /// Concrete implementations extend this base class.
 /// They must not expose mutable collections or fields.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// final class InspectionSlice extends WorkflowSlice {
+///   const InspectionSlice({required this.count});
+///   static final key = WorkflowSliceKey<InspectionSlice>(
+///     'example.workflow.inspection',
+///   );
+///   final int count;
+/// }
+///
+/// void main() {
+///   final binding = WorkflowSliceBinding(
+///     key: InspectionSlice.key,
+///     value: const InspectionSlice(count: 2),
+///   );
+///   assert(binding.value.count == 2);
+/// }
+/// ```
 abstract base class WorkflowSlice {
   /// Constructs an immutable domain slice.
   const WorkflowSlice();
@@ -25,10 +45,19 @@ abstract base class WorkflowSlice {
 ///
 /// Example:
 /// ```dart
-/// final inspection_key =
-///     WorkflowSliceKey<InspectionSlice>(
-///       'rudra.workflow.inspection',
-///     );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// final class InspectionSlice extends WorkflowSlice {
+///   const InspectionSlice({required this.count});
+///   static final key = WorkflowSliceKey<InspectionSlice>(
+///     'example.workflow.inspection',
+///   );
+///   final int count;
+/// }
+///
+/// void main() {
+///   assert(InspectionSlice.key.id == 'example.workflow.inspection');
+/// }
 /// ```
 final class WorkflowSliceKey<T extends WorkflowSlice> {
   /// Creates a typed slice key.
@@ -70,6 +99,7 @@ final class WorkflowSliceKey<T extends WorkflowSlice> {
       other.id == id &&
       other.slice_type == slice_type;
 
+  /// Hashes the identifier used to compare workflow slice keys.
   @override
   int get hashCode => Object.hash(id, slice_type);
 
@@ -100,10 +130,23 @@ final class WorkflowSliceKey<T extends WorkflowSlice> {
 ///
 /// Example:
 /// ```dart
-/// final binding = WorkflowSliceBinding<InspectionSlice>(
-///   key: inspection_key,
-///   value: inspection,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// final class InspectionSlice extends WorkflowSlice {
+///   const InspectionSlice({required this.count});
+///   static final key = WorkflowSliceKey<InspectionSlice>(
+///     'example.workflow.inspection',
+///   );
+///   final int count;
+/// }
+///
+/// void main() {
+///   final binding = WorkflowSliceBinding<InspectionSlice>(
+///     key: InspectionSlice.key,
+///     value: const InspectionSlice(count: 2),
+///   );
+///   assert(binding.value.count == 2);
+/// }
 /// ```
 final class WorkflowSliceBinding<T extends WorkflowSlice> {
   /// Creates a typed association between [key] and [value].

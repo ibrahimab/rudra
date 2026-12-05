@@ -6,6 +6,8 @@ import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_view_mod
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Checks paced frames, coalescing during slow output and terminal priority
+/// with injected ticks.
 void main() {
   group('Reactive telemetry presentation', () {
     test('animates independently of authoritative state updates', () async {

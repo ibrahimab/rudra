@@ -14,7 +14,30 @@ import 'macos_installation_context.dart';
 import 'macos_removal_receipt.dart';
 
 /// Composes native removal responsibilities in the installation registry.
+///
+/// Example
+///
+/// For per-user removal, the installer selects step contributions for one
+/// trusted installation context and executes applicable steps in reverse
+/// dependency order under installation coordination.
 final class MacOsHostRemoval {
+  /// Retains inactive collaborators for a native removal registry.
+  ///
+  /// [scope] selects per-user, machine-wide, or data-purge responsibilities.
+  /// [context] identifies the selected user for per-user removal.
+  /// [services] resolves native account and group evidence.
+  /// [validation] checks the trusted storage and runtime boundaries.
+  /// [storage] handles shared storage retirement.
+  /// [bundle] verifies and retires the managed app.
+  /// [receipt] retains confirmation evidence across interrupted removal
+  /// attempts.
+  /// [login] optionally queries or unregisters the bundled agent in user
+  /// context.
+  /// [legacy_agent] detects a legacy definition requiring separate retirement.
+  /// [service_ownership] resolves per-user coordination when it is available.
+  ///
+  /// The composition caller holds the installation ownership appropriate to the
+  /// operation when applying the contributed steps.
   const MacOsHostRemoval({
     required this.scope,
     required this.context,
@@ -28,19 +51,46 @@ final class MacOsHostRemoval {
     required this.service_ownership,
   });
 
+  /// Requested scope used by contributed steps to decide which evidence and
+  /// resources apply.
   final HostRemovalScope scope;
+
+  /// Trusted installation context for the selected user. Machine-wide
+  /// composition can omit it.
   final MacOsInstallationContext? context;
+
+  /// Borrowed Directory Services adapter for authorized-group and account
+  /// lookup.
   final DarwinDirectoryServices services;
+
+  /// Borrowed validator for machine-wide and per-user native resources.
   final MacOsStorageValidation validation;
+
+  /// Borrowed provisioner responsible for inspecting and removing shared
+  /// storage resources.
   final MacOsSharedStorageProvisioner storage;
+
+  /// Borrowed provisioner for the managed executable bundle.
   final MacOsExecutableBundleProvisioner bundle;
+
+  /// Administrator-owned evidence used to verify or resume removal after the
+  /// app has been retired.
   final MacOsRemovalReceipt receipt;
+
+  /// Optional native login operation executed in the explicitly selected user’s
+  /// login context.
   final Future<MacOsLoginStatus> Function(
     MacOsLoginOperation,
     DarwinUserIdentity,
   )?
   login;
+
+  /// Returns a conflicting legacy agent path for a user, or null when no
+  /// conflict was found.
   final Future<String?> Function(DarwinUserIdentity) legacy_agent;
+
+  /// Resolves the per-user service lease respecting the corresponding native
+  /// runtime boundary.
   final MacOsServiceOperationOwnership? Function(DarwinUserIdentity)
   service_ownership;
 

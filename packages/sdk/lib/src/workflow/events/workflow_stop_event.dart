@@ -9,6 +9,15 @@ import 'workflow_event.dart';
 /// This command does not establish a terminal outcome.
 /// Trusted SDK processing must validate and commit that
 /// outcome before the workflow can be considered ended.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final event = WorkflowStopEvent(workflow_id: 'workflow-1');
+///   assert(event.event_type == WorkflowStopEvent.type_id);
+/// }
+/// ```
 final class WorkflowStopEvent implements WorkflowCommandEvent {
   /// Creates a workflow-stop request.
   ///
@@ -26,6 +35,7 @@ final class WorkflowStopEvent implements WorkflowCommandEvent {
   /// Stable semantic event type.
   static const String type_id = 'workflow.stop';
 
+  /// Stable event type used by workflow registration and serialization.
   @override
   String get event_type => type_id;
 

@@ -314,13 +314,16 @@ void main() {
 ///
 /// The exact TargetPath instance must be preserved by the adapter.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final matcher = _contract_error(
-///   TargetInspectionErrorCode.notFound,
-///   TargetInspectionOperation.inspect,
-///   TargetPath('/tmp/missing'),
-/// );
+/// void exercise_fixture() {
+///   final matcher = _contract_error(
+///     TargetInspectionErrorCode.notFound,
+///     TargetInspectionOperation.inspect,
+///     TargetPath('/tmp/missing'),
+///   );
+/// }
 /// ```
 TypeMatcher<TargetInspectionException> _contract_error(
   TargetInspectionErrorCode code,

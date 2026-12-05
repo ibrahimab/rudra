@@ -16,16 +16,20 @@ import 'execution_telemetry_status.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
-/// final execution = source.begin();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// assert(execution.is_active);
+/// Future<void> main() async {
+///   final source = TelemetrySource();
+///   final execution = source.begin();
 ///
-/// execution.finish(ExecutionTelemetryStatus.completed);
+///   assert(execution.is_active);
 ///
-/// assert(!execution.is_active);
+///   execution.finish(ExecutionTelemetryStatus.completed);
 ///
-/// await source.close();
+///   assert(!execution.is_active);
+///
+///   await source.close();
+/// }
 /// ```
 sealed class ExecutionTelemetry {
   /// Source-local execution identifier.
@@ -52,6 +56,12 @@ sealed class ExecutionTelemetry {
 /// owning source's implementation state.
 ///
 /// This type is not exported through the public SDK library.
+///
+/// Example
+///
+/// TelemetrySource creates the execution, starts capture, and lends its
+/// measurement capability. Retiring a terminal execution revokes that
+/// capability and publishes an empty domain.
 final class OwnedExecutionTelemetry extends ExecutionTelemetry {
   /// Creates an execution owned by an authoritative telemetry source.
   ///
@@ -86,6 +96,7 @@ final class OwnedExecutionTelemetry extends ExecutionTelemetry {
     );
   }
 
+  /// Positive identifier allocated by the retaining source for this execution.
   @override
   final int execution_id;
 
@@ -107,6 +118,8 @@ final class OwnedExecutionTelemetry extends ExecutionTelemetry {
   /// Whether the owning source has revoked execution access.
   bool _revoked = false;
 
+  /// Whether no terminal outcome has been established. A revoked execution may
+  /// still report active when closed without an outcome.
   @override
   bool get is_active => _status == ExecutionTelemetryStatus.active;
 
@@ -128,6 +141,8 @@ final class OwnedExecutionTelemetry extends ExecutionTelemetry {
     _publisher.start();
   }
 
+  /// Records [observation] after validating execution ownership. Accumulation
+  /// failures propagate to the execution owner.
   @override
   void consume(FilesystemObservation observation) {
     _require_active();
@@ -135,6 +150,9 @@ final class OwnedExecutionTelemetry extends ExecutionTelemetry {
     _accumulator.consume(observation);
   }
 
+  /// Establishes terminal [status] before capture. A capture or publication
+  /// failure leaves the recorded outcome intact and invalidates observation
+  /// through the owner.
   @override
   void finish(ExecutionTelemetryStatus status) {
     if (!status.is_terminal) {

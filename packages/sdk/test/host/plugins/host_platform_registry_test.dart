@@ -1,6 +1,8 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Verifies typed capability registration stays inert until the capability is
+/// used.
 void main() {
   group('HostPlatformRegistry', () {
     test('supports an empty plugin configuration', () {
@@ -253,13 +255,16 @@ void main() {
 
 /// Synthetic service capability used to verify explicit activation.
 abstract interface class ServiceCapability {
+  /// Activates the fixture capability so tests can detect eager activation.
   void activate();
 }
 
 /// Inactive service implementation recording activation requests.
 final class ServiceImplementation implements ServiceCapability {
+  /// Number of explicit activations recorded by this fixture.
   int activation_count = 0;
 
+  /// Increments the observable activation count.
   @override
   void activate() {
     activation_count++;
@@ -271,18 +276,24 @@ abstract interface class PowerCapability {}
 
 /// Inactive implementation of the synthetic power capability.
 final class PowerImplementation implements PowerCapability {
+  /// Creates the inert power capability used for typed lookup.
   const PowerImplementation();
 }
 
 /// Synthetic plugin delegating registration to a test-owned callback.
 final class TestPlugin implements HostPlatformPlugin {
+  /// Creates a plugin with [id] and a test-supplied [contribute] callback.
   const TestPlugin({required this.id, required this.contribute});
 
+  /// Fixture identifier used by registration.
   @override
   final String id;
 
+  /// Callback declaring the capabilities needed for the current test.
   final void Function(HostPlatformRegistration) contribute;
 
+  /// Delegates declarative registration to [contribute] with the supplied
+  /// [registration].
   @override
   void register(HostPlatformRegistration registration) {
     contribute(registration);

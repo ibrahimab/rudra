@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:rudra_sdk/src/state/observation/latest_state_observation.dart';
 import 'package:test/test.dart';
 
+/// Verifies one pending value per listener, cancellation, invalidation and late
+/// attachment.
 void main() {
   group('LatestStateObservation', () {
     test('new observers receive the latest established value', () async {

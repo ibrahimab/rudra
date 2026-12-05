@@ -24,15 +24,20 @@ import 'directory_inspection_issues_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final model = DirectoryInspectionIssuesViewModel(
-///   is_complete: false,
-///   issues: [],
-/// );
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_view_model.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_widget.dart';
 ///
-/// final widget = DirectoryInspectionIssuesWidget(model);
+/// void main() {
+///   final model = DirectoryInspectionIssuesViewModel(
+///     is_complete: false,
+///     issues: [],
+///   );
 ///
-/// print(widget.height);
-/// // 1
+///   final widget = DirectoryInspectionIssuesWidget(model);
+///
+///   print(widget.height);
+///   // 1
+/// }
 /// ```
 final class DirectoryInspectionIssuesWidget implements TerminalWidget {
   /// Creates a diagnostic widget from its dedicated presentation model.
@@ -45,6 +50,7 @@ final class DirectoryInspectionIssuesWidget implements TerminalWidget {
   /// Directory entries and listing layout are intentionally excluded.
   final DirectoryInspectionIssuesViewModel view_model;
 
+  /// Display rows used by the incompleteness warning and its issue lines.
   @override
   int get height {
     if (view_model.issues.isNotEmpty) {

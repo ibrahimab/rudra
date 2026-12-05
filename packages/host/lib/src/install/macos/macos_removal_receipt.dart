@@ -9,14 +9,34 @@ import '../../storage/macos/macos_storage_validation.dart';
 ///
 /// A missing bundle alone is ambiguous. The receipt allows verification and
 /// retries after the app has been retired, including a later data purge.
+///
+/// Example
+///
+/// A removal retry can read verified account and bundle evidence after the
+/// original bundle has been retired. An existing .tmp sibling instead reports
+/// an interrupted publication.
 final class MacOsRemovalReceipt {
+  /// Configures the receipt without opening or creating a file.
+  ///
+  /// [path] selects the receipt within the administrator-controlled boundary.
+  /// [validation] supplies that boundary and the expected owner.
+  /// The removal coordinator serializes writes and deletion.
   const MacOsRemovalReceipt(this.path, this.validation);
 
+  /// Absolute receipt path. The sibling with a .tmp suffix is reserved for
+  /// publication.
   final String path;
+
+  /// Checks ancestor safety and supplies the expected administrator UID.
   final MacOsStorageValidation validation;
 
   String get _temporary_path => '$path.tmp';
 
+  /// Returns the version-one account set and app manifest, or null if absent.
+  ///
+  /// Checks native ownership, mode, ACL, link count, and file type before
+  /// reading. Throws [FileSystemException] for unsafe or malformed evidence
+  /// or when a staging file indicates interrupted publication.
   Future<({Set<DarwinUserIdentity> users, Map<String, String> manifest})?>
   read() async {
     await validation.validate_ancestor_boundary();
@@ -55,6 +75,14 @@ final class MacOsRemovalReceipt {
     }
   }
 
+  /// Publishes a version-one receipt for a verified native removal operation.
+  ///
+  /// [users] are the accounts with confirmed login retirement.
+  /// [manifest] is the verified bundle evidence that removal will consume.
+  ///
+  /// Requires a safe directory boundary and rejects an unsafe existing receipt
+  /// or staging path. Writes a private staging file and renames it into place.
+  /// Native and I/O failures propagate to the installation coordinator.
   Future<void> write(
     Iterable<DarwinUserIdentity> users,
     Map<String, String> manifest,
@@ -97,6 +125,8 @@ final class MacOsRemovalReceipt {
     }
   }
 
+  /// Revalidates the receipt before deleting it. An absent receipt is already
+  /// satisfied. Inspection and delete failures propagate.
   Future<void> remove() async {
     if (await read() != null) File(path).deleteSync();
   }

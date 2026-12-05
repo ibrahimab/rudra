@@ -7,13 +7,23 @@ import '../rudra_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final publication = StatePublicationSnapshot(
-///   generation: 'host-generation',
-///   revision: 1,
-///   state: verified_state,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// print(publication.state.workflows.current_workflow);
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   final snapshot = StatePublicationSnapshot(
+///     generation: 'fixture-generation',
+///     revision: 1,
+///     state: state,
+///   );
+///
+///   assert(snapshot.revision == 1);
+/// }
 /// ```
 final class StatePublicationSnapshot {
   /// Associates verified [state] with its publication position.

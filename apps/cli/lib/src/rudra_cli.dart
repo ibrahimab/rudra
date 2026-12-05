@@ -20,8 +20,15 @@ import 'core/cli/rudra_exit_code.dart';
 ///
 /// Example:
 /// ```dart
-/// final cli = RudraCli()..register_module(module);
-/// final status = await cli.run(['help']);
+/// import 'package:rudra_cli/rudra_cli.dart';
+/// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
+///
+/// Future<void> main() async {
+///   final module = AboutCliModule.product(output: StringBuffer());
+///
+///   final cli = RudraCli()..register_module(module);
+///   final status = await cli.run(['help']);
+/// }
 /// ```
 final class RudraCli {
   /// Creates a CLI framework.
@@ -357,16 +364,8 @@ final class RudraCli {
   /// This method does not parse command options, invoke factories
   /// or acquire execution resources.
   ///
-  /// Example:
-  /// ```dart
-  /// final contribution = _resolve_contribution([
-  ///   'playground',
-  ///   'largest-files',
-  /// ]);
-  ///
-  /// print(contribution?.name);
-  /// // largest-files
-  /// ```
+  /// For a production invocation, a development-only parent excludes its entire
+  /// subtree before any factory in that branch can run.
   CommandContribution? _resolve_contribution(List<String> arguments) {
     var siblings = _contributions;
 

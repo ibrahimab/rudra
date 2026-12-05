@@ -28,6 +28,11 @@ import 'event_submission_exception.dart';
 /// in Block 5A.3.
 ///
 /// This SDK interface does not access SQLite or filesystem APIs.
+///
+/// Example
+///
+/// A workflow application passes its owner-bound store to EventManager. A
+/// successful trigger returns the durable receipt.
 abstract interface class EventSubmissionStore {
   /// Atomically accepts a typed workflow command.
   ///

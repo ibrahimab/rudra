@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:test/test.dart';
 
+/// Verifies compile-time command visibility and native entrypoint dispatch in
+/// both profiles.
 void main() {
   late Directory repo;
   late String entrypoint;

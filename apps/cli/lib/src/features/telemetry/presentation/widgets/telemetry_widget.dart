@@ -33,42 +33,42 @@ import 'telemetry_measurements_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
 /// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
 /// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
 /// import 'package:rudra_cli/src/features/telemetry/presentation/widgets/telemetry_widget.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final snapshot = ExecutionTelemetrySnapshot(
-///   execution_id: 1,
-///   status: ExecutionTelemetryStatus.active,
-///   regular_files: 120,
-///   directories: 15,
-///   other_entries: 3,
-///   inspection_issues: 2,
-///   logical_bytes: 1048576,
-///   missing_logical_sizes: 4,
-///   elapsed: const Duration(seconds: 2),
-///   sample_elapsed: const Duration(seconds: 1),
-///   sample_observations: 80,
-///   latest_path: TargetPath('/workspace/example.dart'),
-/// );
+/// void main() {
+///   final snapshot = ExecutionTelemetrySnapshot(
+///     execution_id: 1,
+///     status: ExecutionTelemetryStatus.active,
+///     regular_files: 120,
+///     directories: 15,
+///     other_entries: 3,
+///     inspection_issues: 2,
+///     logical_bytes: 1048576,
+///     missing_logical_sizes: 4,
+///     elapsed: const Duration(seconds: 2),
+///     sample_elapsed: const Duration(seconds: 1),
+///     sample_observations: 80,
+///     latest_path: TargetPath('/workspace/example.dart'),
+///   );
 ///
-/// final presenter = TelemetryPresenter();
+///   final presenter = TelemetryPresenter();
 ///
-/// final view_model = presenter.present(
-///   snapshot,
-///   animation_phase: 0,
-/// );
+///   final view_model = presenter.present(snapshot, animation_phase: 0);
 ///
-/// final widget = TelemetryWidget(view_model);
+///   final widget = TelemetryWidget(view_model);
 ///
-/// final output = StringBuffer();
+///   final output = StringBuffer();
 ///
-/// final renderer = BareWidgetRenderer(output: output);
+///   final renderer = BareWidgetRenderer(output: output);
 ///
-/// renderer.render(widget);
+///   renderer.render(widget);
 ///
-/// print(output.toString());
+///   print(output.toString());
+/// }
 /// ```
 ///
 /// Output:

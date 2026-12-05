@@ -14,8 +14,24 @@ import 'protocol_exception.dart';
 ///
 /// Example:
 /// ```dart
-/// final bytes = encoding.encode(envelope);
-/// final decoded = encoding.decode(bytes);
+/// import 'package:rudra_communication/src/messaging/protocol/envelope_encoding.dart';
+/// import 'package:rudra_communication/src/messaging/protocol/json_envelope_encoding.dart';
+/// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
+///
+/// void main() {
+///   final envelope = MessageEnvelope(
+///     kind: MessageKind.request,
+///     request_id: '1',
+///     message_type: 'example.echo.request.v1',
+///     payload: 'Hello',
+///   );
+///
+///   const EnvelopeEncoding encoding = JsonEnvelopeEncoding();
+///
+///   final bytes = encoding.encode(envelope);
+///   final decoded = encoding.decode(bytes);
+///   assert(decoded.request_id == '1');
+/// }
 /// ```
 abstract interface class EnvelopeEncoding {
   /// Serializes the supplied [envelope].

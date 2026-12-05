@@ -7,6 +7,8 @@ import 'package:test/test.dart';
 import '../state/fixtures/synthetic_state_slices.dart';
 import 'support/telemetry_fixture.dart';
 
+/// Exercises the typed telemetry slice, codec payload validation and
+/// independent composite delivery.
 void main() {
   group('Telemetry state contribution', () {
     test('distinguishes an absent slice from established empty telemetry', () {

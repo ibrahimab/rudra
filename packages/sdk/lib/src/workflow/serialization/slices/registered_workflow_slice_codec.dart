@@ -13,11 +13,48 @@ import 'workflow_slice_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// final registered = RegisteredWorkflowSliceCodec(
-///   codec: const InspectionSliceCodec(),
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final binding = registered.decode_binding(payload);
+/// final class InspectionSlice extends WorkflowSlice {
+///   const InspectionSlice({required this.count});
+///   static final key = WorkflowSliceKey<InspectionSlice>(
+///     'example.workflow.inspection',
+///   );
+///   final int count;
+/// }
+///
+/// final class InspectionSliceCodec
+///     implements WorkflowSliceCodec<InspectionSlice> {
+///   const InspectionSliceCodec();
+///
+///   @override
+///   WorkflowSliceKey<InspectionSlice> get key => InspectionSlice.key;
+///
+///   @override
+///   int get schema_version => 1;
+///
+///   @override
+///   Object? encode(InspectionSlice slice) => {'count': slice.count};
+///
+///   @override
+///   InspectionSlice decode(Object? payload) {
+///     if (payload is! Map<String, Object?> ||
+///         payload.length != 1 ||
+///         payload['count'] is! int) {
+///       throw const FormatException('Invalid inspection slice payload.');
+///     }
+///
+///     return InspectionSlice(count: payload['count'] as int);
+///   }
+/// }
+///
+/// void main() {
+///   final codec = const InspectionSliceCodec();
+///   final registered = RegisteredWorkflowSliceCodec(codec: codec);
+///   final payload = codec.encode(const InspectionSlice(count: 2));
+///   final binding = registered.decode_binding(payload);
+///   assert((binding.value as InspectionSlice).count == 2);
+/// }
 /// ```
 final class RegisteredWorkflowSliceCodec<T extends WorkflowSlice> {
   /// Creates a validated registration for [codec].

@@ -44,14 +44,22 @@ const int _invalid_uid = 0xffffffff;
 ///
 /// Socket ownership remains with the caller.
 ///
-/// Example:
+/// Run on macOS with an open Unix-domain socket from the Dart I/O transport.
+/// Its owner remains responsible for closing it.
+///
 /// ```dart
-/// final credentials = DarwinPeerCredentials();
+/// import 'dart:io';
 ///
-/// final os_user_id = credentials.read_os_user_id(socket);
+/// import 'package:rudra_communication/src/transport/macos/unix/darwin_peer_credentials.dart';
 ///
-/// print(os_user_id);
-/// // Example: macos-uid:501
+/// void report_peer(Socket socket) {
+///   final credentials = DarwinPeerCredentials();
+///
+///   final os_user_id = credentials.read_os_user_id(socket);
+///
+///   print(os_user_id);
+///   // Example: macos-uid:501
+/// }
 /// ```
 final class DarwinPeerCredentials {
   /// Creates a Darwin peer credential reader.

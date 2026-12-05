@@ -5,6 +5,9 @@ import '../sampling/execution_telemetry_snapshot.dart';
 import 'telemetry_validation_facts.dart';
 
 /// Validates the observation count attributed to the latest sample interval.
+///
+/// Two successful entries and one issue permit a latest sample count from zero
+/// through three. A larger count contradicts the execution total.
 final class TelemetrySampleValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless sample measurement validator.

@@ -7,12 +7,16 @@
 ///
 /// Example:
 /// ```dart
-/// const issue = DirectoryInspectionIssueViewModel(
-///   operation: 'inspect',
-///   code: 'permissionDenied',
-///   path: '/workspace/private',
-///   message: 'Permission denied.',
-/// );
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_view_model.dart';
+///
+/// void main() {
+///   const issue = DirectoryInspectionIssueViewModel(
+///     operation: 'inspect',
+///     code: 'permissionDenied',
+///     path: '/workspace/private',
+///     message: 'Permission denied.',
+///   );
+/// }
 /// ```
 final class DirectoryInspectionIssueViewModel {
   /// Creates one prepared inspection diagnostic.
@@ -52,13 +56,17 @@ final class DirectoryInspectionIssueViewModel {
 ///
 /// Example:
 /// ```dart
-/// final model = DirectoryInspectionIssuesViewModel(
-///   is_complete: false,
-///   issues: const [],
-/// );
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_view_model.dart';
 ///
-/// print(model.is_incomplete);
-/// // true
+/// void main() {
+///   final model = DirectoryInspectionIssuesViewModel(
+///     is_complete: false,
+///     issues: const [],
+///   );
+///
+///   print(model.is_incomplete);
+///   // true
+/// }
 /// ```
 final class DirectoryInspectionIssuesViewModel {
   /// Creates an immutable diagnostics presentation.

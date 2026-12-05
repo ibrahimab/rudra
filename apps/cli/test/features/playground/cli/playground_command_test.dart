@@ -5,6 +5,7 @@ import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_cli/src/features/playground/cli/playground_cli_module.dart';
 import 'package:test/test.dart';
 
+/// Exercises development subcommand routing and standalone traversal output.
 void main() {
   test('renders the SDK scope and traversal experiment without ANSI on a plain sink', () async {
     final library = await Isolate.resolvePackageUri(

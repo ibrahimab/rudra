@@ -4,6 +4,8 @@ import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_cli/src/features/playground/cli/playground_cli_module.dart';
 import 'package:test/test.dart';
 
+/// Checks that the development experiment reports terminal telemetry with its
+/// analytical result.
 void main() {
   test(
     'largest-files playground presents terminal telemetry before its report',

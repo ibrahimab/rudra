@@ -2,6 +2,11 @@
 ///
 /// These failures concern accepting a request, not the eventual
 /// result of workflow processing.
+///
+/// Example
+///
+/// A durable storage failure is distinguishable from an accepted command whose
+/// processing later yields a business rejection.
 enum EventSubmissionErrorCode {
   /// The request could not be committed to durable storage.
   persistence_failed,
@@ -19,10 +24,14 @@ enum EventSubmissionErrorCode {
 ///
 /// Example:
 /// ```dart
-/// throw EventSubmissionException(
-///   code: EventSubmissionErrorCode.persistence_failed,
-///   message: 'Unable to persist the submitted event.',
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   throw EventSubmissionException(
+///     code: EventSubmissionErrorCode.persistence_failed,
+///     message: 'Unable to persist the submitted event.',
+///   );
+/// }
 /// ```
 final class EventSubmissionException implements Exception {
   /// Creates a typed submission failure.

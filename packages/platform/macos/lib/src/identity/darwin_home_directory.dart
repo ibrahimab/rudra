@@ -15,13 +15,17 @@ import 'darwin_directory_services.dart';
 ///
 /// Example:
 /// ```dart
-/// final services = DarwinDirectoryServices();
-/// final user = await services.resolve_user('alice');
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
-/// final resolver = DarwinHomeDirectory();
-/// final home = await resolver.resolve(user);
+/// Future<void> main() async {
+///   final services = DarwinDirectoryServices();
+///   final user = await services.resolve_user('alice');
 ///
-/// print(home);
+///   final resolver = DarwinHomeDirectory();
+///   final home = await resolver.resolve(user);
+///
+///   print(home);
+/// }
 /// ```
 final class DarwinHomeDirectory {
   /// Creates an inactive native home directory resolver.

@@ -30,29 +30,32 @@ import 'helpers/ansi_text.dart';
 ///
 /// Example:
 /// ```dart
-/// final renderer = BareWidgetRenderer(
-///   output: stdout,
-/// );
+/// import 'dart:io';
 ///
-/// renderer.render(
-///   const TerminalLabel('RUDRA'),
-/// );
+/// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
+///
+/// void main() {
+///   final renderer = BareWidgetRenderer(output: stdout);
+///
+///   renderer.render(const TerminalLabel('RUDRA'));
+/// }
 /// ```
 final class BareWidgetRenderer {
   /// Creates a shared bare terminal rendering backend.
   ///
-  /// [terminal_columns] is optional.
+  /// [output] receives completed frames. The caller retains the sink.
+  /// [terminal_columns] optionally returns the current positive width in display
+  /// columns on each render. Omit it for unbounded non-interactive output.
+  /// [theme] maps semantic roles to styles and defaults to
+  /// [TerminalTheme.plain].
+  /// [ansi_text] encodes trusted styles and is disabled by default.
+  /// [redraw_screen] emits trusted cursor and clear-screen sequences for each
+  /// frame. It defaults to false and requires enabled ANSI encoding and a
+  /// caller-owned screen. Throws [ArgumentError] if redraw is requested with
+  /// ANSI disabled.
   ///
-  /// When supplied, it is evaluated on every render.
-  /// Omitting it enables unbounded non-interactive output.
-  ///
-  /// [theme] maps semantic roles to styles.
-  /// [ansi_text] controls trusted ANSI encoding.
-  ///
-  /// [redraw_screen] requires enabled ANSI output and must
-  /// only be used in a suitable terminal-hosting context.
-  ///
-  /// Construction performs no terminal I/O.
+  /// Construction performs no terminal writes.
   BareWidgetRenderer({
     required StringSink output,
     int Function()? terminal_columns,
@@ -84,20 +87,15 @@ final class BareWidgetRenderer {
   /// Whether a trusted screen redraw precedes each frame.
   final bool _redraw_screen;
 
-  /// Renders one complete composable widget tree.
+  /// Renders one complete [widget] tree to the borrowed output sink.
   ///
-  /// The tree is built before any output is written.
+  /// Each widget must produce exactly its declared height in display rows.
+  /// Incorrect heights fail with [StateError] before any output is written.
+  /// The backend sanitizes each line, truncates to the configured width when
+  /// bounded, and applies trusted style codes last.
   ///
-  /// Each widget must produce exactly its declared height.
-  /// Incorrect heights fail with [StateError].
-  ///
-  /// A bounded output is sanitized and truncated.
-  /// An unbounded output is sanitized without truncation.
-  ///
-  /// Styling is applied after sanitization.
-  ///
-  /// Errors propagate to the caller. Terminal restoration
-  /// remains the hosting application's responsibility.
+  /// Sink and widget failures propagate to the caller. The hosting application
+  /// owns terminal restoration after an unsuccessful write.
   void render(TerminalWidget widget) {
     final constraints = TerminalConstraints(columns: _terminal_columns?.call());
 

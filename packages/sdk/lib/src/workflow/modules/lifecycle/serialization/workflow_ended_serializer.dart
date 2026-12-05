@@ -2,14 +2,29 @@ import '../../../events/workflow_ended_event.dart';
 import '../../../serialization/workflow_event_serializer.dart';
 
 /// Version 1 serializer for terminal workflow outcomes.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_ended_serializer.dart';
+///
+/// void main() {
+///   final serializer = WorkflowEndedSerializer();
+///   final event = WorkflowEndedEvent(workflow_id: 'workflow-1');
+///   assert(
+///     serializer.decode(serializer.encode(event)).workflow_id == 'workflow-1',
+///   );
+/// }
+/// ```
 final class WorkflowEndedSerializer
     extends WorkflowTypedEventSerializer<WorkflowEndedEvent> {
   /// Creates the stateless serializer.
   const WorkflowEndedSerializer();
 
+  /// Stable event type registered for this workflow payload.
   @override
   String get event_type => WorkflowEndedEvent.type_id;
 
+  /// Persisted payload schema version handled by this serializer.
   @override
   int get schema_version => 1;
 

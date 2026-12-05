@@ -44,17 +44,20 @@ final class LoopbackResponseBarrier {
 /// Each connection receives independently owned client and server
 /// endpoints within the configured in-memory communication environment.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final transport = LoopbackHostTransport(
-///   os_user_id: 'trusted-owner',
-/// );
+/// Future<void> exercise_fixture() async {
+///   final transport = LoopbackHostTransport(
+///     os_user_id: 'trusted-owner',
+///   );
 ///
-/// final listener = await transport.listen();
-/// final connection = await transport.connect();
+///   final listener = await transport.listen();
+///   final connection = await transport.connect();
 ///
-/// await connection.close();
-/// await listener.close();
+///   await connection.close();
+///   await listener.close();
+/// }
 /// ```
 final class LoopbackHostTransport implements Transport {
   /// Creates a configured inactive loopback transport.

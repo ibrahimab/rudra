@@ -5,14 +5,29 @@ import '../../../serialization/workflow_event_serializer.dart';
 ///
 /// Preserves the original workflow identifier without
 /// normalization or interpretation.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_stop_serializer.dart';
+///
+/// void main() {
+///   final serializer = WorkflowStopSerializer();
+///   final command = WorkflowStopEvent(workflow_id: 'workflow-1');
+///   assert(
+///     serializer.decode(serializer.encode(command)).workflow_id == 'workflow-1',
+///   );
+/// }
+/// ```
 final class WorkflowStopSerializer
     extends WorkflowTypedEventSerializer<WorkflowStopEvent> {
   /// Creates the stateless serializer.
   const WorkflowStopSerializer();
 
+  /// Stable event type registered for this workflow payload.
   @override
   String get event_type => WorkflowStopEvent.type_id;
 
+  /// Persisted payload schema version handled by this serializer.
   @override
   int get schema_version => 1;
 

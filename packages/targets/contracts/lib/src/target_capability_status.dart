@@ -13,10 +13,14 @@
 ///
 /// Example:
 /// ```dart
-/// final status = TargetCapabilityStatus.unknown;
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// if (status == TargetCapabilityStatus.unknown) {
-///   print('Capability support has not been established.');
+/// void main() {
+///   final status = TargetCapabilityStatus.unknown;
+///
+///   if (status == TargetCapabilityStatus.unknown) {
+///     print('Capability support has not been established.');
+///   }
 /// }
 /// ```
 enum TargetCapabilityStatus {

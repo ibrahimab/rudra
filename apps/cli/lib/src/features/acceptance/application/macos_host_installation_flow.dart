@@ -10,6 +10,12 @@ import 'flow_report.dart';
 import 'macos_acceptance_machine.dart';
 
 /// User-selected native acceptance contract.
+///
+/// Example
+///
+/// A fresh-install run requires an initially absent installation. An
+/// existing-installation run establishes a different baseline and compares
+/// against it.
 enum MacOsAcceptanceScenario {
   /// Provisions, removes and reinstalls a run-created private runtime.
   freshInstallation('fresh-installation'),
@@ -28,6 +34,12 @@ enum MacOsAcceptanceScenario {
 }
 
 /// Runs the installed production CLI on the intended macOS account.
+///
+/// Example
+///
+/// Select the scenario and supply the intended macOS account and isolated
+/// acceptance run directory. Preview stages can gather evidence before any
+/// explicitly authorized system changes.
 final class MacOsHostInstallationFlow {
   /// Creates an inactive runner using the checkout and build tasks in [_tasks].
   ///

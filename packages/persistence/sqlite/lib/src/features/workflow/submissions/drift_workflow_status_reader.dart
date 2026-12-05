@@ -12,16 +12,31 @@ import '../../../database/rudra_database.dart' as sqlite;
 /// and committed historical workflow identities, independently of the
 /// current unfinished-workflow projection.
 ///
-/// Example:
-/// ```dart
-/// final reader = DriftWorkflowStatusReader(
-///   database: database,
-///   scope_id: trusted_scope_id,
-///   os_user_id: trusted_os_user_id,
-///   runtime: runtime,
-/// );
+/// Use the same owner scope and standard workflow runtime as the persistence
+/// composition. The receipt comes from durable submission.
 ///
-/// final resolution = await reader.status_for(receipt);
+/// ```dart
+/// import 'package:rudra_persistence_sqlite/src/database/rudra_database.dart';
+/// import 'package:rudra_persistence_sqlite/src/features/workflow/submissions/drift_workflow_status_reader.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   Future<void> read_submission(
+///     RudraDatabase database,
+///     String trusted_scope_id,
+///     String trusted_os_user_id,
+///     EventSubmissionReceipt receipt,
+///   ) async {
+///     final reader = DriftWorkflowStatusReader(
+///       database: database,
+///       scope_id: trusted_scope_id,
+///       os_user_id: trusted_os_user_id,
+///       runtime: WorkflowRuntime.standard(),
+///     );
+///
+///     final resolution = await reader.status_for(receipt);
+///   }
+/// }
 /// ```
 final class DriftWorkflowStatusReader
     implements WorkflowSubmissionStatusReader {

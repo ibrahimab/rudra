@@ -9,10 +9,20 @@ import 'coordinate_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final health_source = StateSliceSource(
-///   codec: health_codec,
-///   observe: application.observe_health,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// Future<void> main() async {
+///   final source = TelemetrySource();
+///   try {
+///     final contribution = StateSliceSource(
+///       codec: const TelemetryStateCodec().slice_codec,
+///       observe: source.observe,
+///     );
+///     print(contribution.codec.key);
+///   } finally {
+///     await source.close();
+///   }
+/// }
 /// ```
 final class StateSliceSource<T extends StateSlice> {
   /// Pairs [codec] with the authoritative [observe] factory.

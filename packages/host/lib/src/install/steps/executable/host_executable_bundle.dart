@@ -13,13 +13,17 @@ import 'dart:io';
 ///
 /// Example:
 /// ```dart
-/// final bundle = HostExecutableBundle(
-///   directory: Directory(
-///     '/workspace/rudra/build/rudra-cli/bundle',
-///   ),
-/// );
+/// import 'dart:io';
 ///
-/// print(bundle.directory_path);
+/// import 'package:rudra_host/src/install/steps/executable/host_executable_bundle.dart';
+///
+/// void main() {
+///   final bundle = HostExecutableBundle(
+///     directory: Directory('/workspace/rudra/build/rudra-cli/bundle'),
+///   );
+///
+///   print(bundle.directory_path);
+/// }
 /// ```
 final class HostExecutableBundle {
   /// Retains the pathname of the supplied [directory].

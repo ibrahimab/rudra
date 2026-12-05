@@ -2,9 +2,12 @@ import 'package:rudra_communication/rudra_communication.dart';
 
 /// Synthetic request used to verify cross-process messaging.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const request = EchoRequest('Hello');
+/// void exercise_fixture() {
+///   const request = EchoRequest('Hello');
+/// }
 /// ```
 final class EchoRequest implements Request<EchoResponse> {
   /// Creates a request containing [value].
@@ -16,9 +19,12 @@ final class EchoRequest implements Request<EchoResponse> {
 
 /// Synthetic response returned by a remote request handler.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// const response = EchoResponse('Hello');
+/// void exercise_fixture() {
+///   const response = EchoResponse('Hello');
+/// }
 /// ```
 final class EchoResponse implements Response {
   /// Creates a response containing [value].

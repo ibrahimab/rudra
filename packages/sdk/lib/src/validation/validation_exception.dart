@@ -11,18 +11,22 @@ import 'validation_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// final result = ValidationResult([
-///   const ValidationIssue(
-///     code: 'scan.invalid_limit',
-///     field: 'limit',
-///     message: 'The candidate limit must be positive.',
-///   ),
-/// ]);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final exception = ValidationException(result);
+/// void main() {
+///   final result = ValidationResult([
+///     const ValidationIssue(
+///       code: 'scan.invalid_limit',
+///       field: 'limit',
+///       message: 'The candidate limit must be positive.',
+///     ),
+///   ]);
 ///
-/// print(exception.issues.single.code);
-/// // scan.invalid_limit
+///   final exception = ValidationException(result);
+///
+///   print(exception.issues.single.code);
+///   // scan.invalid_limit
+/// }
 /// ```
 final class ValidationException extends ArgumentError {
   /// Creates an exception carrying the invalid [result].

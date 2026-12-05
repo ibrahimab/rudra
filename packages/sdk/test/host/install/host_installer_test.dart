@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Exercises dependency order, fresh inspection, partial failures and removal
+/// with in-memory steps.
 void main() {
   late List<String> mutations;
 
@@ -446,6 +448,8 @@ void main() {
 /// Supports controlled inspection failures, execution failures,
 /// retained resources and delayed execution without native I/O.
 final class InstallStep implements HostInstallStep {
+  /// Builds a configurable fake step sharing the supplied mutation log with the
+  /// test.
   InstallStep(
     this.id,
     this.mutations, {
@@ -458,24 +462,39 @@ final class InstallStep implements HostInstallStep {
     this.on_install,
   });
 
+  /// Fixture key used in the registry and mutation log.
   @override
   final String id;
 
+  /// Other fixture steps that must precede installation.
   @override
   final Set<String> prerequisites;
 
+  /// Shared ordered log of attempted fixture mutations.
   final List<String> mutations;
 
+  /// State reported by subsequent fixture inspection.
   bool installed;
+
+  /// Whether inspection blocks the operation regardless of the installed state.
   bool blocked;
+
+  /// Whether the fake operation changes its installed flag.
   final bool apply_change;
+
+  /// Whether uninstall inspection retains this resource.
   final bool retain_on_removal;
 
+  /// Optional hook for changing fixture evidence during inspection.
   void Function()? on_inspect;
+
+  /// Optional asynchronous hook for delaying or failing installation.
   final Future<void> Function()? on_install;
 
+  /// Number of reads of the fake step, including revalidation.
   int inspection_count = 0;
 
+  /// Reads simulated state for [operation] and records the inspection.
   @override
   Future<HostInstallInspection> inspect(HostInstallOperation operation) async {
     inspection_count++;
@@ -501,6 +520,7 @@ final class InstallStep implements HostInstallStep {
     );
   }
 
+  /// Records the installation attempt and applies the configured fake change.
   @override
   Future<void> install() async {
     mutations.add('install:$id');
@@ -512,6 +532,7 @@ final class InstallStep implements HostInstallStep {
     }
   }
 
+  /// Records the removal attempt and applies the configured fake change.
   @override
   Future<void> uninstall() async {
     mutations.add('uninstall:$id');

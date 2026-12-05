@@ -169,11 +169,14 @@ void main() {
 
 /// Supplies deterministic trusted identity for host integration.
 ///
-/// Example:
-/// ```dart
-/// const provider = _TestIdentityProvider('trusted-owner');
+/// Use in this test library with its fixture declarations in scope.
 ///
-/// expect(await provider.resolve(), 'trusted-owner');
+/// ```dart
+/// Future<void> exercise_fixture() async {
+///   const provider = _TestIdentityProvider('trusted-owner');
+///
+///   expect(await provider.resolve(), 'trusted-owner');
+/// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Retains the trusted fixture [os_user_id].

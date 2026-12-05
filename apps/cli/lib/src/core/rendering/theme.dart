@@ -8,6 +8,18 @@
 ///
 /// New roles should be introduced only when an actual
 /// presentation requirement justifies them.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+///
+/// void main() {
+///   final line = TerminalLine('Listing incomplete', role: TerminalRole.warning);
+///   assert(
+///     TerminalTheme.ansi.style_for(line.role).foreground == TerminalColor.yellow,
+///   );
+/// }
+/// ```
 enum TerminalRole {
   /// Ordinary, unaccented text.
   text,
@@ -55,6 +67,15 @@ enum TerminalRole {
 ///
 /// Additional colors or richer color models can be introduced
 /// when required by an implemented rendering backend.
+///
+/// ```dart
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+///
+/// void main() {
+///   const style = TerminalStyle(foreground: TerminalColor.cyan);
+///   assert(style.foreground == TerminalColor.cyan);
+/// }
+/// ```
 enum TerminalColor {
   /// Blue accent.
   blue,
@@ -93,13 +114,14 @@ enum TerminalColor {
 ///
 /// Example:
 /// ```dart
-/// const style = TerminalStyle(
-///   foreground: TerminalColor.cyan,
-///   bold: true,
-/// );
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
-/// print(style.bold);
-/// // true
+/// void main() {
+///   const style = TerminalStyle(foreground: TerminalColor.cyan, bold: true);
+///
+///   print(style.bold);
+///   // true
+/// }
 /// ```
 final class TerminalStyle {
   /// Creates an immutable terminal presentation style.
@@ -141,14 +163,16 @@ final class TerminalStyle {
 ///
 /// Example:
 /// ```dart
-/// final theme = TerminalTheme.ansi;
+/// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
-/// final style = theme.style_for(
-///   TerminalRole.directory,
-/// );
+/// void main() {
+///   final theme = TerminalTheme.ansi;
 ///
-/// print(style.foreground);
-/// // TerminalColor.blue
+///   final style = theme.style_for(TerminalRole.directory);
+///
+///   print(style.foreground);
+///   // TerminalColor.blue
+/// }
 /// ```
 ///
 /// A rendering backend is responsible for applying the style.

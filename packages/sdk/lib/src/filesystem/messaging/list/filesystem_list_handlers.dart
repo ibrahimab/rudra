@@ -15,21 +15,35 @@ import 'filesystem_list_messages.dart';
 /// Authorization is established by the application's request-handler
 /// contribution before invoking these capabilities.
 ///
-/// Example:
+/// Host composition supplies the bound filesystem application and authenticated
+/// session. Keep the same session through open, batch requests and
+/// cancellation.
+///
 /// ```dart
-/// final handlers = FilesystemListHandlers(
-///   application: application,
-/// );
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_handlers.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
 ///
-/// final accepted = handlers.open(request, authorized_session);
+/// Future<void> main() async {
+///   Future<void> read_first_batch(
+///     FilesystemApplication application,
+///     FilesystemListOpenRequest request,
+///     MessageSession authorized_session,
+///   ) async {
+///     final handlers = FilesystemListHandlers(application: application);
 ///
-/// final batch = await handlers.next(
-///   FilesystemListNextRequest(
-///     inspection_id: accepted.inspection_id,
-///     sequence: 1,
-///   ),
-///   authorized_session,
-/// );
+///     final accepted = handlers.open(request, authorized_session);
+///
+///     final batch = await handlers.next(
+///       FilesystemListNextRequest(
+///         inspection_id: accepted.inspection_id,
+///         sequence: 1,
+///       ),
+///       authorized_session,
+///     );
+///   }
+/// }
 /// ```
 final class FilesystemListHandlers {
   /// Creates a filesystem inspection resource owner.

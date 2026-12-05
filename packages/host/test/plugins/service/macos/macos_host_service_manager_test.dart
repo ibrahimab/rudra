@@ -7,6 +7,8 @@ import 'package:rudra_host/src/plugins/service/macos/macos_host_service_manager.
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+/// Exercises installation, login and managed execution ordering with injected
+/// native operations.
 void main() {
   late _HostFixture fixture;
 

@@ -32,16 +32,31 @@ import 'directory_listing_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final listing_widget = DirectoryListingWidget(
-///   filesystem_view_model.listing,
-/// );
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
+/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_listing/directory_listing_widget.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// final screen = TerminalColumn(
-///   children: [
-///     const TerminalLabel('Filesystem'),
-///     listing_widget,
-///   ],
-/// );
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'fixture',
+///     directory: TargetPath('/workspace'),
+///     entries: [],
+///     is_complete: true,
+///   );
+///
+///   final filesystem_view_model = const DirectoryListingPresenter().present(
+///     listing,
+///   );
+///
+///   final listing_widget = DirectoryListingWidget(filesystem_view_model.listing);
+///
+///   final screen = TerminalColumn(
+///     children: [const TerminalLabel('Filesystem'), listing_widget],
+///   );
+/// }
 /// ```
 final class DirectoryListingWidget implements TerminalWidget {
   /// Creates a directory-listing widget from prepared data.
@@ -74,6 +89,7 @@ final class DirectoryListingWidget implements TerminalWidget {
   /// Spacing between displayed columns.
   static const String _spacing = '  ';
 
+  /// Display rows used by the listing summary, heading and observed entries.
   @override
   int get height {
     return switch (view_model.layout) {

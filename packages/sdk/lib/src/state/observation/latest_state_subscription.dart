@@ -9,12 +9,16 @@ import 'dart:async';
 ///
 /// Example:
 /// ```dart
-/// final subscription = LatestStateSubscription<int>(
-///   attach: (listener) => listener.offer(10),
-///   detach: (_) {},
-/// );
+/// import 'package:rudra_sdk/src/state/observation/latest_state_subscription.dart';
 ///
-/// print(await subscription.stream.first); // prints: 10
+/// Future<void> main() async {
+///   final subscription = LatestStateSubscription<int>(
+///     attach: (listener) => listener.offer(10),
+///     detach: (_) {},
+///   );
+///
+///   print(await subscription.stream.first); // prints: 10
+/// }
 /// ```
 final class LatestStateSubscription<T extends Object> {
   /// Creates a subscription with explicit ownership callbacks.
@@ -74,13 +78,15 @@ final class LatestStateSubscription<T extends Object> {
     _schedule();
   }
 
-  /// Terminates observation, optionally carrying an authoritative [error].
+  /// Stops accepting values and releases the pending slot immediately.
   ///
-  /// [stack_trace] preserves the failure's original diagnostics.
-  /// Pending undelivered values are discarded.
+  /// [error] is delivered before the done event unless the consumer cancels.
+  /// [stack_trace] carries the authoritative failure's original stack trace.
   ///
-  /// Returns when stream termination settles. A paused consumer must
-  /// resume or cancel before its termination can settle.
+  /// The first call chooses the terminal notification. Repeated calls return
+  /// the same future. Awaiting termination requires a listener that consumes
+  /// done or cancels. In particular, ending an unlistened stream can leave the
+  /// future pending until a subscription is attached.
   Future<void> end([Object? error, StackTrace? stack_trace]) {
     _stopped = true;
     _pending = null;

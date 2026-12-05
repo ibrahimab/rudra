@@ -10,6 +10,11 @@ import 'macos_installation_lease.dart';
 /// Indicates that another operation holds an incompatible native lock.
 ///
 /// Contention is reported immediately rather than blocking indefinitely.
+///
+/// Example
+///
+/// A shared host lease and an exclusive installer lease cannot coexist. The
+/// conflicting acquisition reports the lock path for diagnostics.
 final class MacOsInstallationBusyException
     implements HostInstallationBusyException {
   /// Describes contention at [path] for the requested [mode].
@@ -24,6 +29,8 @@ final class MacOsInstallationBusyException
   /// Requested lock mode that could not be acquired.
   final DarwinLockMode mode;
 
+  /// Formats the contested installation ownership boundary for operator
+  /// diagnostics.
   @override
   String toString() =>
       'Rudra installation coordination is busy: '
@@ -41,15 +48,25 @@ final class MacOsInstallationBusyException
 /// Production uses an administrator-controlled lock location.
 /// Alternative locations are intended for trusted isolated composition.
 ///
-/// Example:
-/// ```dart
-/// const ownership = MacOsInstallationOwnership();
-/// final lease = await ownership.acquire_host();
+/// Supply the host operation that owns all resources until it returns. Run
+/// against provisioned macOS runtime resources.
 ///
-/// try {
-///   await run_owned_application();
-/// } finally {
-///   await lease.release();
+/// ```dart
+/// import 'package:rudra_host/src/ownership/macos/macos_installation_ownership.dart';
+///
+/// Future<void> main() async {
+///   Future<void> with_ownership(
+///     Future<void> Function() run_owned_application,
+///   ) async {
+///     const ownership = MacOsInstallationOwnership();
+///     final lease = await ownership.acquire_host();
+///
+///     try {
+///       await run_owned_application();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsInstallationOwnership {

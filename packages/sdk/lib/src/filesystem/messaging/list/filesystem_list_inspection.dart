@@ -16,20 +16,31 @@ import 'filesystem_list_messages.dart';
 /// Session ownership and inspection admission capacity belong to
 /// the surrounding request-handler lifecycle.
 ///
-/// Example:
-/// ```dart
-/// final inspection = FilesystemListInspection(
-///   request: request,
-///   observations: application.observe_directory(
-///     directory: request.directory,
-///   ),
-/// );
+/// Supply the bound filesystem application and an admitted request. Close the
+/// inspection when done consuming batches.
 ///
-/// try {
-///   final batch = await inspection.next(sequence: 1);
-///   print(batch.observation_count);
-/// } finally {
-///   await inspection.close();
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_inspection.dart';
+/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+///
+/// Future<void> main() async {
+///   Future<void> read_first_batch(
+///     FilesystemApplication application,
+///     FilesystemListOpenRequest request,
+///   ) async {
+///     final inspection = FilesystemListInspection(
+///       request: request,
+///       observations: application.observe_directory(directory: request.directory),
+///     );
+///
+///     try {
+///       final batch = await inspection.next(sequence: 1);
+///       print(batch.observation_count);
+///     } finally {
+///       await inspection.close();
+///     }
+///   }
 /// }
 /// ```
 final class FilesystemListInspection {
@@ -110,6 +121,8 @@ final class FilesystemListInspection {
       throw StateError('Filesystem inspection is already advancing.');
     }
 
+    // A stale or skipped request cannot replay a batch from this iterator.
+    // Only the expected sequence can take ownership of its next advancement.
     if (sequence != _next_sequence) {
       throw StateError('Unexpected filesystem batch sequence.');
     }

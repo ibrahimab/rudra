@@ -10,6 +10,11 @@ import '../../../../../core/rendering/theme.dart';
 ///
 /// The detailed layout is used by the welcome screen and
 /// may be reused by other CLI presentation components.
+///
+/// Example
+///
+/// A compact listing can display names in the welcome screen. The list command
+/// can select the detailed layout for entry information.
 enum DirectoryListingLayout {
   /// Compact TYPE, LOGICAL_BYTES, PATH listing.
   compact,
@@ -29,6 +34,12 @@ enum DirectoryListingLayout {
 /// ANSI escape sequences or rendering-backend objects.
 ///
 /// No filesystem operations occur during construction.
+///
+/// Example
+///
+/// The presenter can represent a symbolic-link row with a link label and
+/// unavailable size. Rendering consumes that view data without inspecting the
+/// target.
 final class DirectoryEntryViewModel {
   /// Creates a presentation row for an observed entry.
   ///
@@ -101,16 +112,20 @@ final class DirectoryEntryViewModel {
 ///
 /// Example:
 /// ```dart
-/// final listing = DirectoryListingViewModel(
-///   layout: DirectoryListingLayout.compact,
-///   directory_path: '/workspace',
-///   target_id: 'local-macos',
-///   is_complete: true,
-///   rows: [],
-/// );
+/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_listing/directory_listing_view_model.dart';
 ///
-/// print(listing.observed_count);
-/// // 0
+/// void main() {
+///   final listing = DirectoryListingViewModel(
+///     layout: DirectoryListingLayout.compact,
+///     directory_path: '/workspace',
+///     target_id: 'local-macos',
+///     is_complete: true,
+///     rows: [],
+///   );
+///
+///   print(listing.observed_count);
+///   // 0
+/// }
 /// ```
 final class DirectoryListingViewModel {
   /// Creates an immutable directory listing presentation.

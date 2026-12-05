@@ -8,6 +8,11 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// A database that has never been observed contains no accessible
 /// accepted submissions. Unexpected disappearance of previously
 /// observed storage is treated as an integrity failure.
+///
+/// Example
+///
+/// Before the database exists, a status query can report absence without
+/// creating an empty database during a read-only request.
 final class NonInitializingWorkflowSubmissionStatusReader
     implements WorkflowSubmissionStatusReader {
   /// Creates a non-initializing reader for [database_file].

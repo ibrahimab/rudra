@@ -18,19 +18,39 @@ import 'telemetry_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// final subscription = source.observe().listen(
-///   (state) => print(state.execution?.status),
-/// );
+/// Future<void> main() async {
+///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   try {
+///     final execution = source.begin();
+///     execution.finish(ExecutionTelemetryStatus.completed);
 ///
-/// final execution = source.begin();
+///     final state = await source.observe().first;
+///     print(state.execution!.status.name); // completed
 ///
-/// execution.finish(ExecutionTelemetryStatus.completed);
-///
-/// await subscription.cancel();
-/// await source.close();
+///     source.retire();
+///     assert(source.current.execution == null);
+///   } finally {
+///     await source.close();
+///   }
+/// }
 /// ```
+///
+/// A possible sequence for an attached reader is
+///
+/// ```text
+/// source            reader                 execution
+/// empty      -----> latest state
+/// begin      -----> active                consume observations
+/// timer      -----> sampled active       consume more observations
+/// finish     -----> retained terminal
+/// retire     -----> empty
+/// close      -----> stream done
+/// ```
+///
+/// Delivery may coalesce adjacent states. A late reader still receives the
+/// latest retained state while the source remains available.
 final class TelemetrySource {
   /// Creates an established, initially empty telemetry domain.
   ///
@@ -58,7 +78,9 @@ final class TelemetrySource {
   /// Default publication interval, producing four active snapshots per second.
   static const default_snapshot_interval = Duration(milliseconds: 250);
 
-  /// Interval between ordinary active publications.
+  /// Positive interval between ordinary active snapshots. Defaults to 250 ms. A
+  /// smaller interval requests more captures without changing measurement
+  /// frequency. Startup and terminal capture bypass this interval.
   final Duration snapshot_interval;
 
   /// Optional borrowed monotonic timing capability.
@@ -82,18 +104,23 @@ final class TelemetrySource {
   /// Throws when authoritative observation is unavailable.
   TelemetryState get current => _observation.current;
 
-  /// Creates an independent latest-value observation subscription.
+  /// Creates a single-subscription stream with the latest retained value.
   ///
-  /// Individual execution termination does not close this stream.
+  /// An attached subscriber may skip intermediate values when successive
+  /// publications race delivery or the subscription is paused. Retained
+  /// terminal outcomes remain available until [retire] or [close]. Callers
+  /// cancel their subscriptions before closing the source to avoid waiting on
+  /// a paused consumer. An authoritative failure ends observation with the
+  /// retained error and stack trace.
   Stream<TelemetryState> observe() => _observation.observe();
 
-  /// Begins and retains a new execution.
+  /// Starts a new source-owned execution and captures initial activity.
   ///
-  /// Returns a borrowed measurement and outcome capability.
-  /// Ownership remains with this source.
-  ///
-  /// Throws [StateError] while an execution remains retained or the
-  /// observation domain is unavailable.
+  /// Returns a borrowed capability for measurement and terminal outcome.
+  /// A retained execution, active or terminal, causes [StateError]. A closed
+  /// source also throws [StateError]. A previously invalidated source rethrows
+  /// its retained failure. If startup capture or timer setup fails, the
+  /// failure invalidates observation and propagates to the caller.
   ExecutionTelemetry begin() {
     _observation.require_available();
 

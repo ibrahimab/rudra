@@ -10,21 +10,27 @@ import 'execution_telemetry_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// var now = Duration.zero;
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
+/// import 'package:rudra_sdk/src/telemetry/sampling/telemetry_snapshot_sampler.dart';
 ///
-/// final sampler = TelemetrySnapshotSampler(
-///   execution_id: 1,
-///   accumulator: TelemetryAccumulator(),
-///   monotonic_now: () => now,
-/// );
+/// void main() {
+///   var now = Duration.zero;
 ///
-/// sampler.start();
+///   final sampler = TelemetrySnapshotSampler(
+///     execution_id: 1,
+///     accumulator: TelemetryAccumulator(),
+///     monotonic_now: () => now,
+///   );
 ///
-/// now = const Duration(seconds: 2);
+///   sampler.start();
 ///
-/// final snapshot = sampler.capture(ExecutionTelemetryStatus.active);
+///   now = const Duration(seconds: 2);
 ///
-/// assert(snapshot.elapsed == const Duration(seconds: 2));
+///   final snapshot = sampler.capture(ExecutionTelemetryStatus.active);
+///
+///   assert(snapshot.elapsed == const Duration(seconds: 2));
+/// }
 /// ```
 final class TelemetrySnapshotSampler {
   /// Creates an inactive sampler for [execution_id].

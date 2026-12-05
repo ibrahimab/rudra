@@ -2,8 +2,12 @@
 ///
 /// Example:
 /// ```dart
-/// final directory = DarwinLStat().inspect('/private/tmp');
-/// assert(directory.type == DarwinFileType.directory);
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// void main() {
+///   final directory = DarwinLStat().inspect('/private/tmp');
+///   assert(directory.type == DarwinFileType.directory);
+/// }
 /// ```
 enum DarwinFileType {
   /// Named pipe.
@@ -33,6 +37,7 @@ enum DarwinFileType {
   /// Unrecognized file type.
   unknown(0);
 
+  /// Binds a file kind to the corresponding Darwin type bits.
   const DarwinFileType(this._bits);
 
   /// Native bits for the file type in Darwin's mode field.
@@ -55,8 +60,13 @@ enum DarwinFileType {
 ///
 /// Example:
 /// ```dart
-/// const private_directory = DarwinMode.owner_read_write | DarwinMode.owner_execute;
-/// assert(private_directory.toRadixString(8) == '700');
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// void main() {
+///   const private_directory =
+///       DarwinMode.owner_read_write | DarwinMode.owner_execute;
+///   assert(private_directory.toRadixString(8) == '700');
+/// }
 /// ```
 abstract final class DarwinMode {
   /// Mask for permission and special bits, equivalent to POSIX 07777.

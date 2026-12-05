@@ -5,9 +5,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Used when the configured host is exercising application capabilities
 /// unrelated to filesystem observation.
 ///
-/// Example:
+/// Use in this test library with its fixture declarations in scope.
+///
 /// ```dart
-/// final inspector = UnusedTargetInspector();
+/// void exercise_fixture() {
+///   final inspector = UnusedTargetInspector();
+/// }
 /// ```
 final class UnusedTargetInspector implements TargetInspector {
   /// Creates an inspection fixture that rejects every operation.

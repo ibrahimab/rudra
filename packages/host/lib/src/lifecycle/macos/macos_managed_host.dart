@@ -10,6 +10,11 @@ import 'darwin_process_exit.dart';
 import '../managed_host_messaging.dart';
 
 /// Executes the managed host and observes the application's own lifecycle.
+///
+/// Example
+///
+/// The service manager delegates independent launch to the managed host
+/// capability and waits for authenticated readiness before reporting success.
 final class MacOsManagedHost {
   /// Configures the native ownership probe for the managed [uid].
   MacOsManagedHost(int uid) : _ownership = MacOsHostExecutionProbe(uid: uid);

@@ -6,15 +6,28 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Owns the native descriptor associated with an exclusive
 /// Darwin file lock throughout the host execution lifecycle.
 ///
-/// Example:
-/// ```dart
-/// final lease = MacOsHostOwnershipLease(
-///   native: native,
-///   descriptor: acquired_descriptor,
-///   path: lock_path,
-/// );
+/// Use the native binding, descriptor and diagnostic path from a successful
+/// ownership acquisition. The lease takes ownership of that descriptor.
 ///
-/// await lease.release();
+/// ```dart
+/// import 'package:rudra_host/src/ownership/macos/macos_host_ownership_lease.dart';
+/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+///
+/// Future<void> main() async {
+///   Future<void> release_lease(
+///     DarwinFlock native,
+///     int acquired_descriptor,
+///     String lock_path,
+///   ) async {
+///     final lease = MacOsHostOwnershipLease(
+///       native: native,
+///       descriptor: acquired_descriptor,
+///       path: lock_path,
+///     );
+///
+///     await lease.release();
+///   }
+/// }
 /// ```
 final class MacOsHostOwnershipLease implements HostOwnershipLease {
   /// Takes ownership of an acquired native descriptor.

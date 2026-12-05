@@ -23,6 +23,8 @@ import '../../support/workflow_state_fixture.dart';
 
 const _stop = TerminalCharacterKey('x');
 
+/// Exercises Explorer updates from authoritative SDK state and synchronization
+/// transitions.
 void main() {
   test(
     'waits for verified initial state before listing and cancels observation',

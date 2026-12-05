@@ -7,6 +7,11 @@ import 'contracts/transport.dart';
 /// transport is selected by default, or null for explicit activation.
 /// [create] constructs an inactive transport from endpoint options.
 /// The factory must acquire no resources and validate the options it accepts.
+///
+/// Example
+///
+/// Register MacOsUnixTransport.registration in a TransportRegistry and resolve
+/// its default for macos to obtain an inactive native transport.
 typedef TransportRegistration = ({
   String id,
   String? default_platform,

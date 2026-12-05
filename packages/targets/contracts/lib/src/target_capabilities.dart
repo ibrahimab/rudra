@@ -22,19 +22,18 @@ import 'target_inspection_feature.dart';
 ///
 /// Example:
 /// ```dart
-/// final capabilities = TargetCapabilities(
-///   statuses: {
-///     TargetInspectionFeature.allocatedSize:
-///         TargetCapabilityStatus.supported,
-///   },
-/// );
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(
-///   capabilities.status_for(
-///     TargetInspectionFeature.allocatedSize,
-///   ),
-/// );
-/// // TargetCapabilityStatus.supported
+/// void main() {
+///   final capabilities = TargetCapabilities(
+///     statuses: {
+///       TargetInspectionFeature.allocatedSize: TargetCapabilityStatus.supported,
+///     },
+///   );
+///
+///   print(capabilities.status_for(TargetInspectionFeature.allocatedSize));
+///   // TargetCapabilityStatus.supported
+/// }
 /// ```
 final class TargetCapabilities {
   /// Creates an immutable capability snapshot.
@@ -53,14 +52,14 @@ final class TargetCapabilities {
   ///
   /// Example:
   /// ```dart
-  /// final capabilities = TargetCapabilities();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
-  /// print(
-  ///   capabilities.status_for(
-  ///     TargetInspectionFeature.filesystemIdentity,
-  ///   ),
-  /// );
-  /// // TargetCapabilityStatus.unknown
+  /// void main() {
+  ///   final capabilities = TargetCapabilities();
+  ///
+  ///   print(capabilities.status_for(TargetInspectionFeature.filesystemIdentity));
+  ///   // TargetCapabilityStatus.unknown
+  /// }
   /// ```
   TargetCapabilities({
     Map<TargetInspectionFeature, TargetCapabilityStatus> statuses = const {},
@@ -86,13 +85,15 @@ final class TargetCapabilities {
   ///
   /// Example:
   /// ```dart
-  /// final capabilities = TargetCapabilities();
+  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
-  /// final status = capabilities.status_for(
-  ///   TargetInspectionFeature.posixMode,
-  /// );
+  /// void main() {
+  ///   final capabilities = TargetCapabilities();
   ///
-  /// assert(status == TargetCapabilityStatus.unknown);
+  ///   final status = capabilities.status_for(TargetInspectionFeature.posixMode);
+  ///
+  ///   assert(status == TargetCapabilityStatus.unknown);
+  /// }
   /// ```
   TargetCapabilityStatus status_for(TargetInspectionFeature feature) {
     return statuses[feature] ?? TargetCapabilityStatus.unknown;

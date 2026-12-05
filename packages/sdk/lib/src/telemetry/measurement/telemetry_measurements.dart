@@ -6,17 +6,21 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Example:
 /// ```dart
-/// const measurements = TelemetryMeasurements(
-///   regular_files: 0,
-///   directories: 0,
-///   other_entries: 0,
-///   inspection_issues: 0,
-///   logical_bytes: 0,
-///   missing_logical_sizes: 0,
-///   latest_path: null,
-/// );
+/// import 'package:rudra_sdk/src/telemetry/measurement/telemetry_measurements.dart';
 ///
-/// assert(measurements.total_observations == 0);
+/// void main() {
+///   const measurements = TelemetryMeasurements(
+///     regular_files: 0,
+///     directories: 0,
+///     other_entries: 0,
+///     inspection_issues: 0,
+///     logical_bytes: 0,
+///     missing_logical_sizes: 0,
+///     latest_path: null,
+///   );
+///
+///   assert(measurements.total_observations == 0);
+/// }
 /// ```
 final class TelemetryMeasurements {
   /// Captures accumulated measurement values.

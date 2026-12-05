@@ -13,25 +13,47 @@ import '../observation/workflow_commit_channel.dart';
 /// responsibility for its connection lifetime and submission scope. All
 /// readers, processors and committers must share the same committed history.
 ///
-/// Example:
+/// Supply persistence and the identity provider for the same trusted OS user.
+/// Use matching runtime registrations throughout that composition.
+///
 /// ```dart
-/// final application = WorkflowApplication(
-///   runtime: runtime,
-///   persistence: persistence,
-///   identity_provider: identity_provider,
-///   os_user_id: trusted_os_user_id,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void compose_workflow(
+///   WorkflowApplicationPersistence persistence,
+///   WorkflowIdentityProvider identity_provider,
+///   String trusted_os_user_id,
+/// ) {
+///   final runtime = WorkflowRuntime.standard();
+///   final application = WorkflowApplication(
+///     runtime: runtime,
+///     persistence: persistence,
+///     identity_provider: identity_provider,
+///     os_user_id: trusted_os_user_id,
+///   );
+/// }
 /// ```
 ///
-/// Example:
+/// Supply persistence and the identity provider for the same trusted OS user.
+/// Use matching runtime registrations throughout that composition.
+///
 /// ```dart
-/// final WorkflowApplicationPersistence persistence = configured_persistence;
-/// final application = WorkflowApplication(
-///   runtime: runtime,
-///   persistence: persistence,
-///   identity_provider: identity_provider,
-///   os_user_id: trusted_os_user_id,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void compose_workflow(
+///   WorkflowApplicationPersistence configured_persistence,
+///   WorkflowIdentityProvider identity_provider,
+///   String trusted_os_user_id,
+/// ) {
+///   final runtime = WorkflowRuntime.standard();
+///   final WorkflowApplicationPersistence persistence = configured_persistence;
+///   final application = WorkflowApplication(
+///     runtime: runtime,
+///     persistence: persistence,
+///     identity_provider: identity_provider,
+///     os_user_id: trusted_os_user_id,
+///   );
+/// }
 /// ```
 abstract interface class WorkflowApplicationPersistence {
   /// Store that durably accepts explicit workflow commands.

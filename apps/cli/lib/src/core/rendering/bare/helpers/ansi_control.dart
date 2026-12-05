@@ -9,14 +9,18 @@
 ///
 /// Example:
 /// ```dart
-/// final frame = StringBuffer()
-///   ..write(AnsiControl.carriage_return)
-///   ..write(AnsiControl.move_cursor_up(2))
-///   ..write(AnsiControl.clear_line);
+/// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_control.dart';
 ///
-/// // The encoded frame moves to the start of the row two rows
-/// // above the current cursor and erases that row.
-/// assert(frame.toString() == '\r\x1b[2A\x1b[2K');
+/// void main() {
+///   final frame = StringBuffer()
+///     ..write(AnsiControl.carriage_return)
+///     ..write(AnsiControl.move_cursor_up(2))
+///     ..write(AnsiControl.clear_line);
+///
+///   // The encoded frame moves to the start of the row two rows
+///   // above the current cursor and erases that row.
+///   assert(frame.toString() == '\r\x1b[2A\x1b[2K');
+/// }
 /// ```
 abstract final class AnsiControl {
   /// ANSI Control Sequence Introducer: ESC followed by `[`.
@@ -56,8 +60,12 @@ abstract final class AnsiControl {
   ///
   /// Example:
   /// ```dart
-  /// assert(AnsiControl.move_cursor_up(3) == '\x1b[3A');
-  /// assert(AnsiControl.move_cursor_up(0).isEmpty);
+  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_control.dart';
+  ///
+  /// void main() {
+  ///   assert(AnsiControl.move_cursor_up(3) == '\x1b[3A');
+  ///   assert(AnsiControl.move_cursor_up(0).isEmpty);
+  /// }
   /// ```
   static String move_cursor_up(int rows) {
     if (rows < 0) {

@@ -3,6 +3,11 @@ import '../event_submission_receipt.dart';
 /// Stable reasons for quarantining accepted workflow commands.
 ///
 /// These identifiers are persisted and must remain stable.
+///
+/// Example
+///
+/// An accepted payload with an unreadable persisted event representation can
+/// carry a stable quarantine classification for diagnostics.
 enum WorkflowQuarantineCode {
   /// The current codec cannot decode the stored command.
   ///
@@ -28,6 +33,11 @@ enum WorkflowQuarantineCode {
 ///
 /// The raw payload is untrusted and may contain sensitive data.
 /// It must not be inserted into diagnostic log messages.
+///
+/// Example
+///
+/// The inbox can identify which accepted row failed decoding so the processor
+/// records quarantine for that specific submission.
 final class WorkflowInboxDecodingException extends FormatException {
   /// Creates a classified failure for one persisted inbox entry.
   WorkflowInboxDecodingException({
@@ -66,6 +76,11 @@ final class WorkflowInboxDecodingException extends FormatException {
 ///
 /// An already resolved or modified submission must not be
 /// overwritten. Quarantine must not append workflow events.
+///
+/// Example
+///
+/// Given an unreadable accepted submission, the processor asks persistence to
+/// record the quarantine in the same scoped inbox.
 abstract interface class WorkflowSubmissionQuarantiner {
   /// Durably quarantines an unreadable pending submission.
   Future<void> quarantine(WorkflowInboxDecodingException issue);

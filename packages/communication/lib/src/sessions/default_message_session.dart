@@ -25,23 +25,36 @@ import 'serialized_writer.dart';
 /// frame processing, allowing either peer to initiate requests while
 /// previously received application requests remain outstanding.
 ///
-/// Example:
-/// ```dart
-/// final session = DefaultMessageSession.open(
-///   connection: connection,
-///   codecs: codecs,
-///   handlers: handlers,
-/// );
+/// Supply an established transport connection and frozen registries matching
+/// the peer. The session owns the connection after it opens.
 ///
-/// try {
-///   final response = await session.request(
-///     const EchoRequest('Hello'),
-///   );
-/// } finally {
-///   try {
-///     await session.close();
-///   } finally {
-///     await session.handlers_done;
+/// ```dart
+/// import 'package:rudra_communication/rudra_communication.dart';
+/// import 'package:rudra_communication/src/sessions/default_message_session.dart';
+///
+/// Future<void> main() async {
+///   Future<void> use_session(
+///     TransportConnection connection,
+///     MessageCodecRegistry codecs,
+///     RequestHandlerRegistry handlers,
+///     Request<Response> request,
+///   ) async {
+///     final session = DefaultMessageSession.open(
+///       connection: connection,
+///       codecs: codecs,
+///       handlers: handlers,
+///     );
+///
+///     try {
+///       final response = await session.request(request);
+///       print(response);
+///     } finally {
+///       try {
+///         await session.close();
+///       } finally {
+///         await session.handlers_done;
+///       }
+///     }
 ///   }
 /// }
 /// ```

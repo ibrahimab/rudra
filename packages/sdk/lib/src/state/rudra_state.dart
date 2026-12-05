@@ -11,11 +11,17 @@ import 'slices/state_slice.dart';
 ///
 /// Example:
 /// ```dart
-/// final state = RudraState(
-///   required_slices: [health_key],
-///   slices: [StateSliceBinding(key: health_key, value: current_health)],
-/// );
-/// print(state.require_slice(health_key));
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///
+///   assert(state.telemetry.execution == null);
+/// }
 /// ```
 final class RudraState {
   /// Constructs a snapshot from [slices] for explicitly [required_slices].

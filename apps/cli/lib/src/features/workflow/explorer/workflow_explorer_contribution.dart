@@ -10,11 +10,21 @@ import 'workflow_stop_explorer_action.dart';
 
 /// Registers workflow actions and projects verified workflow state for Explorer.
 ///
-/// Example:
+/// Construction borrows the SDK capability. Register or invoke it only within
+/// the owning CLI invocation, which connects and closes the SDK.
+///
 /// ```dart
-/// final actions = ExplorerActionRegistry([
-///   WorkflowExplorerContribution(sdk.workflows),
-/// ]);
+/// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
+/// import 'package:rudra_cli/src/features/workflow/explorer/workflow_explorer_contribution.dart';
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final sdk = RudraSdk();
+///
+///   final actions = ExplorerActionRegistry([
+///     WorkflowExplorerContribution(sdk.workflows),
+///   ]);
+/// }
 /// ```
 final class WorkflowExplorerContribution extends ExplorerFeatureContribution {
   /// Creates the actions using the SDK's [workflows] service.

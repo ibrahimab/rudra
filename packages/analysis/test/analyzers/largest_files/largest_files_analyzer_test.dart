@@ -7,6 +7,8 @@ import 'package:test/test.dart';
 
 import '../../support/observations.dart';
 
+/// Exercises bounded ranking, observation filtering and unavailable logical
+/// sizes.
 void main() {
   group('LargestFilesAnalyzer', () {
     test('defaults to ten candidates', () {

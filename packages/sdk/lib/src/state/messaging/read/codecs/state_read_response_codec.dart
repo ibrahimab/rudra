@@ -8,6 +8,27 @@ import '../state_read_response.dart';
 ///
 /// Delegates domain-state representation and concrete slice
 /// reconstruction to the owned application state codec.
+///
+/// ```dart
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_response_codec.dart';
+///
+/// void main() {
+///   const telemetry = TelemetryState(execution: null);
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   );
+///   final state_codec = RudraStateCodec(
+///     codecs: [const TelemetryStateCodec().slice_codec],
+///   );
+///   final codec = StateReadResponseCodec(state_codec: state_codec);
+///   final response = StateReadResponse(state: state);
+///   assert(
+///     codec.decode(codec.encode(response)).state.telemetry.execution == null,
+///   );
+/// }
+/// ```
 final class StateReadResponseCodec implements MessageCodec<StateReadResponse> {
   /// Creates a State Read response codec using the configured [state_codec].
   const StateReadResponseCodec({required RudraStateCodec state_codec})

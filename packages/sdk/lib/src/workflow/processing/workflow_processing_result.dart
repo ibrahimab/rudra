@@ -10,18 +10,33 @@ import 'workflow_quarantine.dart';
 ///
 /// This is an immediate operation result, not the durable
 /// submission status queried by frontends after reconnection.
+///
+/// Example
+///
+/// An independent processor invocation can produce idle, committed, rejected or
+/// quarantined evidence according to what it observed and persisted.
 sealed class WorkflowProcessingResult {
   /// Creates a processing result.
   const WorkflowProcessingResult();
 }
 
 /// No pending command was available for processing.
+///
+/// Example
+///
+/// The processing loop can stop draining when there is currently no pending
+/// command to process.
 final class WorkflowProcessingIdle extends WorkflowProcessingResult {
   /// Creates an idle processing result.
   const WorkflowProcessingIdle();
 }
 
 /// A workflow processing plan was successfully committed.
+///
+/// Example
+///
+/// After persistence succeeds, callers can use its outcome evidence to explain
+/// what changed.
 final class WorkflowProcessingCommitted extends WorkflowProcessingResult {
   /// Creates a result after authoritative commitment succeeds.
   const WorkflowProcessingCommitted({required this.plan});
@@ -31,6 +46,11 @@ final class WorkflowProcessingCommitted extends WorkflowProcessingResult {
 }
 
 /// A business rejection was successfully persisted.
+///
+/// Example
+///
+/// A valid submission with a business-rule conflict remains available as a
+/// durable rejection without appending a successful domain outcome.
 final class WorkflowProcessingRejected extends WorkflowProcessingResult {
   /// Creates a result after rejection persistence succeeds.
   const WorkflowProcessingRejected({required this.receipt, required this.code});
@@ -50,6 +70,11 @@ final class WorkflowProcessingRejected extends WorkflowProcessingResult {
 ///
 /// Frontends should query WorkflowSubmissionStatusReader
 /// for authoritative status after reconnecting.
+///
+/// Example
+///
+/// A corrupt accepted inbox row is isolated with diagnostics and cannot
+/// continue through normal command handling.
 final class WorkflowProcessingQuarantined extends WorkflowProcessingResult {
   /// Creates the result of a committed quarantine operation.
   const WorkflowProcessingQuarantined({

@@ -13,12 +13,27 @@ import 'event_submission_receipt_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// const codec = WorkflowSubmissionResolutionCodec();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_sdk/src/workflow/messaging/serialization/workflow_submission_resolution_codec.dart';
 ///
-/// final payload = codec.encode(resolution);
-/// final restored = codec.decode(payload);
+/// void main() {
+///   final receipt = EventSubmissionReceipt(
+///     event_id: 'event-001',
+///     correlation_id: 'correlation-001',
+///   );
+///   final resolution = WorkflowSubmissionResolution(
+///     receipt: receipt,
+///     state: WorkflowSubmissionState.pending,
+///   );
 ///
-/// print(restored.state);
+///   print(resolution.state);
+///   const codec = WorkflowSubmissionResolutionCodec();
+///
+///   final payload = codec.encode(resolution);
+///   final restored = codec.decode(payload);
+///
+///   print(restored.state);
+/// }
 /// ```
 final class WorkflowSubmissionResolutionCodec {
   /// Creates the stateless resolution codec.

@@ -17,12 +17,24 @@ import '../configuration/macos_launch_agent_directory_validation.dart';
 /// The requested operation must not proceed while this ownership
 /// remains unavailable.
 ///
-/// Example:
+/// Supply the configured service operation lifetime and the operation it must
+/// protect.
+///
 /// ```dart
-/// try {
-///   await lifetime.run(execute_service_operation);
-/// } on MacOsServiceOperationBusyException catch (error) {
-///   print(error.path);
+/// import 'package:rudra_host/src/plugins/service/lifecycle/service_operation_lifetime.dart';
+/// import 'package:rudra_host/src/plugins/service/macos/ownership/macos_service_operation_ownership.dart';
+///
+/// Future<void> main() async {
+///   Future<void> report_service_failure(
+///     ServiceOperationLifetime lifetime,
+///     Future<void> Function() execute_service_operation,
+///   ) async {
+///     try {
+///       await lifetime.run(execute_service_operation);
+///     } on MacOsServiceOperationBusyException catch (error) {
+///       print(error.path);
+///     }
+///   }
 /// }
 /// ```
 final class MacOsServiceOperationBusyException
@@ -60,18 +72,28 @@ final class MacOsServiceOperationBusyException
 ///
 /// The managed host does not acquire this resource during execution.
 ///
-/// Example:
+/// Supply validation for the same selected macOS user whose service operation
+/// the lease protects.
+///
 /// ```dart
-/// final ownership = MacOsServiceOperationOwnership(
-///   validation: validation,
-/// );
+/// import 'package:rudra_host/src/plugins/service/macos/configuration/macos_launch_agent_directory_validation.dart';
+/// import 'package:rudra_host/src/plugins/service/macos/ownership/macos_service_operation_ownership.dart';
 ///
-/// final lease = await ownership.acquire();
+/// Future<void> main() async {
+///   Future<void> with_service_lease(
+///     MacOsLaunchAgentDirectoryValidation validation,
+///     Future<void> Function() execute_service_operation,
+///   ) async {
+///     final ownership = MacOsServiceOperationOwnership(validation: validation);
 ///
-/// try {
-///   await execute_service_operation();
-/// } finally {
-///   await lease.release();
+///     final lease = await ownership.acquire();
+///
+///     try {
+///       await execute_service_operation();
+///     } finally {
+///       await lease.release();
+///     }
+///   }
 /// }
 /// ```
 final class MacOsServiceOperationOwnership {

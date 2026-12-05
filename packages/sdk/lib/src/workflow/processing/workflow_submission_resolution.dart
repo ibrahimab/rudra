@@ -3,6 +3,11 @@ import 'workflow_processing_models.dart';
 import 'workflow_quarantine.dart';
 
 /// Durable processing states of an accepted submission.
+///
+/// Example
+///
+/// A client may first see pending and later committed or rejected for the same
+/// receipt. A quarantined row exposes a distinct durable outcome.
 enum WorkflowSubmissionState {
   /// Accepted but not yet resolved.
   pending,
@@ -21,6 +26,11 @@ enum WorkflowSubmissionState {
 /// Stable reasons for refusing an accepted workflow command.
 ///
 /// These identifiers are persisted with submission resolutions.
+///
+/// Example
+///
+/// For a second Start while the owner already has an unfinished workflow, a
+/// stable rejection category lets a frontend avoid parsing the message.
 enum WorkflowRejectionCode {
   /// The trusted OS user already owns an unfinished workflow.
   ownership_conflict,
@@ -41,13 +51,17 @@ enum WorkflowRejectionCode {
 ///
 /// Example:
 /// ```dart
-/// final outcome = WorkflowCommittedOutcome(
-///   workflow_id: 'workflow-1',
-///   event_type: WorkflowStartedEvent.type_id,
-///   version: 1,
-///   sequence: 42,
-/// );
-/// print(outcome.workflow_id);
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+///
+/// void main() {
+///   final outcome = WorkflowCommittedOutcome(
+///     workflow_id: 'workflow-1',
+///     event_type: WorkflowStartedEvent.type_id,
+///     version: 1,
+///     sequence: 42,
+///   );
+///   print(outcome.workflow_id);
+/// }
 /// ```
 final class WorkflowCommittedOutcome {
   /// Creates a validated reference to a committed outcome.
@@ -95,12 +109,21 @@ final class WorkflowCommittedOutcome {
 ///
 /// Example:
 /// ```dart
-/// final resolution = WorkflowSubmissionResolution(
-///   receipt: receipt,
-///   state: WorkflowSubmissionState.pending,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
-/// print(resolution.state);
+/// void main() {
+///   final receipt = EventSubmissionReceipt(
+///     event_id: 'event-001',
+///     correlation_id: 'correlation-001',
+///   );
+///
+///   final resolution = WorkflowSubmissionResolution(
+///     receipt: receipt,
+///     state: WorkflowSubmissionState.pending,
+///   );
+///
+///   print(resolution.state);
+/// }
 /// ```
 final class WorkflowSubmissionResolution {
   /// Creates a validated immutable submission resolution.
@@ -179,6 +202,11 @@ final class WorkflowSubmissionResolution {
 ///
 /// Frontends can query by receipt after reconnecting and
 /// do not need to have observed a transient notification.
+///
+/// Example
+///
+/// Given a receipt, read the durable resolution in the current owner scope.
+/// Absence can be represented without replaying presentation state.
 abstract interface class WorkflowSubmissionStatusReader {
   /// Finds a submission's resolution within the trusted scope.
   ///
@@ -196,6 +224,11 @@ abstract interface class WorkflowSubmissionStatusReader {
 /// Implementations must atomically change an eligible pending
 /// submission into a rejected submission with its reason.
 /// A stale or completed submission must never be overwritten.
+///
+/// Example
+///
+/// When a command fails business validation, persist the typed rejection for
+/// its receipt without appending a successful workflow event.
 abstract interface class WorkflowSubmissionRejector {
   /// Persists the confirmed rejection of a pending [submission].
   ///

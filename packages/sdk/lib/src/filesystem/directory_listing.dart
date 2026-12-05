@@ -35,24 +35,29 @@ import 'inspection_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// final listing = DirectoryListing(
-///   target_id: 'local-macos',
-///   directory: TargetPath('/Users/example'),
-///   entries: [
-///     FilesystemEntry(
-///       path: TargetPath('/Users/example/Documents'),
-///       kind: FilesystemEntryKind.directory,
-///       metadata: FilesystemMetadata(),
-///     ),
-///   ],
-///   is_complete: true,
-/// );
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(listing.entries.length);
-/// // 1
+/// void main() {
+///   final listing = DirectoryListing(
+///     target_id: 'local-macos',
+///     directory: TargetPath('/Users/example'),
+///     entries: [
+///       FilesystemEntry(
+///         path: TargetPath('/Users/example/Documents'),
+///         kind: FilesystemEntryKind.directory,
+///         metadata: FilesystemMetadata(),
+///       ),
+///     ],
+///     is_complete: true,
+///   );
 ///
-/// print(listing.is_complete);
-/// // true
+///   print(listing.entries.length);
+///   // 1
+///
+///   print(listing.is_complete);
+///   // true
+/// }
 /// ```
 final class DirectoryListing {
   /// Creates an immutable directory listing.

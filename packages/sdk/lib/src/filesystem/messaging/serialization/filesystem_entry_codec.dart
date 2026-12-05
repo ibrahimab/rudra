@@ -10,11 +10,22 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Example:
 /// ```dart
-/// const codec = FilesystemEntryCodec();
-/// final payload = codec.encode(entry);
-/// final restored = codec.decode(payload);
+/// import 'package:rudra_sdk/src/filesystem/messaging/serialization/filesystem_entry_codec.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// print(restored.path.value);
+/// void main() {
+///   final entry = FilesystemEntry(
+///     path: TargetPath('/workspace/example.txt'),
+///     kind: FilesystemEntryKind.regularFile,
+///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
+///   );
+///
+///   const codec = FilesystemEntryCodec();
+///   final payload = codec.encode(entry);
+///   final restored = codec.decode(payload);
+///
+///   print(restored.path.value);
+/// }
 /// ```
 final class FilesystemEntryCodec {
   /// Creates the stateless filesystem entry codec.

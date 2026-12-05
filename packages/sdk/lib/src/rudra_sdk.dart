@@ -30,21 +30,26 @@ import 'workflow/workflow_runtime.dart';
 ///
 /// Example:
 /// ```dart
-/// final sdk = RudraSdk();
+/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
-/// try {
-///   await sdk.connect();
+/// Future<void> main() async {
+///   final sdk = RudraSdk();
 ///
-///   final listing = await sdk.filesystem.list(
-///     directory: TargetPath('/workspace'),
-///   );
+///   try {
+///     await sdk.connect();
 ///
-///   final state = await sdk.read_state();
+///     final listing = await sdk.filesystem.list(
+///       directory: TargetPath('/workspace'),
+///     );
 ///
-///   print(listing.is_complete);
-///   print(state.workflows.current_workflow);
-/// } finally {
-///   await sdk.close();
+///     final state = await sdk.read_state();
+///
+///     print(listing.is_complete);
+///     print(state.workflows.current_workflow);
+///   } finally {
+///     await sdk.close();
+///   }
 /// }
 /// ```
 final class RudraSdk {
@@ -121,11 +126,20 @@ final class RudraSdk {
   /// Configuration, authentication and connection failures propagate.
   /// Connecting does not start or install a host service.
   ///
-  /// Example:
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect.
+  ///
   /// ```dart
-  /// await sdk.connect(const ConnectionParams(
-  ///   transport: MacOsUnixTransport(socket_path: '/private/tmp/example/rudra.sock'),
-  /// ));
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final sdk = RudraSdk();
+  ///   try {
+  ///     await sdk.connect();
+  ///   } finally {
+  ///     await sdk.close();
+  ///   }
+  /// }
   /// ```
   Future<void> connect([
     ConnectionParams params = const ConnectionParams(),
@@ -162,10 +176,22 @@ final class RudraSdk {
   ///
   /// Reading does not initialize absent workflow persistence.
   ///
-  /// Example:
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect.
+  ///
   /// ```dart
-  /// final state = await sdk.read_state();
-  /// print(state.workflows.current_workflow);
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final sdk = RudraSdk();
+  ///   await sdk.connect();
+  ///   try {
+  ///     final state = await sdk.read_state();
+  ///     print(state.workflows.current_workflow);
+  ///   } finally {
+  ///     await sdk.close();
+  ///   }
+  /// }
   /// ```
   Future<RudraState> read_state() async {
     final response = await _connection.request(const StateReadRequest());
@@ -190,13 +216,25 @@ final class RudraSdk {
   /// Following reconnection, consumers establish fresh observations.
   /// Cancelling the last listener retires the remote subscription.
   ///
-  /// Example:
-  /// ```dart
-  /// final subscription = sdk.observe_state().listen((state) {
-  ///   print(state.workflows.current_workflow);
-  /// });
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect.
   ///
-  /// await subscription.cancel();
+  /// ```dart
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final sdk = RudraSdk();
+  ///   await sdk.connect();
+  ///   try {
+  ///     final subscription = sdk.observe_state().listen((state) {
+  ///       print(state.workflows.current_workflow);
+  ///     });
+  ///
+  ///     await subscription.cancel();
+  ///   } finally {
+  ///     await sdk.close();
+  ///   }
+  /// }
   /// ```
   Stream<RudraState> observe_state() {
     return _state_observer.observe();
@@ -210,15 +248,25 @@ final class RudraSdk {
   /// Status observation remains available across connection
   /// replacement and terminates upon permanent SDK closure.
   ///
-  /// Example:
+  /// Run with a reachable Rudra host and a frontend identity permitted to
+  /// connect.
+  ///
   /// ```dart
-  /// final subscription = sdk
-  ///     .observe_synchronization_status()
-  ///     .listen((status) {
+  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  ///
+  /// Future<void> main() async {
+  ///   final sdk = RudraSdk();
+  ///   await sdk.connect();
+  ///   try {
+  ///     final subscription = sdk.observe_synchronization_status().listen((status) {
   ///       print(status.name);
   ///     });
   ///
-  /// await subscription.cancel();
+  ///     await subscription.cancel();
+  ///   } finally {
+  ///     await sdk.close();
+  ///   }
+  /// }
   /// ```
   Stream<StateSynchronizationStatus> observe_synchronization_status() {
     return _state_observer.observe_status();

@@ -13,13 +13,19 @@ import 'scope_selection.dart';
 ///
 /// Example:
 /// ```dart
-/// final scope = ScopeBuilder(
-///   base: TargetPath('/workspace'),
-///   path_semantics: const PosixTargetPathSemantics(),
-/// )
-///   .include(TargetPath('/workspace/projects'))
-///   .exclude(TargetPath('/workspace/projects/cache'))
-///   .build();
+/// import 'package:rudra_scope/rudra_scope.dart';
+/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+///
+/// void main() {
+///   final scope =
+///       ScopeBuilder(
+///             base: TargetPath('/workspace'),
+///             path_semantics: const PosixTargetPathSemantics(),
+///           )
+///           .include(TargetPath('/workspace/projects'))
+///           .exclude(TargetPath('/workspace/projects/cache'))
+///           .build();
+/// }
 /// ```
 final class ScopeBuilder {
   /// Creates an empty explicit scope builder.

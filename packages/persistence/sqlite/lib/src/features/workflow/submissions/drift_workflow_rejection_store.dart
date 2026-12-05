@@ -11,6 +11,12 @@ import '../../../database/rudra_database.dart';
 ///
 /// Only pending commands belonging to this trusted scope
 /// can be rejected.
+///
+/// Example
+///
+/// An already active workflow can cause a second Start submission to be
+/// rejected. Persist the rejection for receipt lookup without appending an
+/// establishment outcome.
 final class DriftWorkflowRejectionStore implements WorkflowSubmissionRejector {
   /// Creates a rejection writer using shared persistence.
   ///
