@@ -98,6 +98,13 @@ identify workflow journal versions. Connection replacement retires the
 previous observation. A subsequent subscription synchronizes from the
 host's latest available publication.
 
+State Read and State Delivery share a strict map of fields registered by
+feature-owned application-state codecs. The standard composition retains
+the version 1 message identities and the existing `workflows` payload.
+Peers configured with additional required slices must agree on field names
+and feature representations. Missing or unknown fields fail decoding. No
+capability negotiation is performed.
+
 ### Authentication
 
 The initial local implementation retains native peer credential verification and existing host application authorization.

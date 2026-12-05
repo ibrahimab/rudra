@@ -3,7 +3,7 @@ import 'package:rudra_communication/rudra_communication.dart';
 import '../../../messaging/application_request_context.dart';
 import '../../../messaging/application_request_handler_module.dart';
 
-import '../../../workflow/workflow_runtime.dart';
+import '../serialization/rudra_state_codec.dart';
 
 import 'codecs/state_subscription_codecs.dart';
 import 'state_subscription_handlers.dart';
@@ -19,22 +19,20 @@ import 'state_subscription_messages.dart';
 /// ```dart
 /// final codecs = create_application_message_codecs(
 ///   modules: [
-///     StateSubscriptionMessagingModule(runtime: runtime),
+///     StateSubscriptionMessagingModule(state_codec: state_codec),
 ///   ],
 /// );
 /// ```
 final class StateSubscriptionMessagingModule
     implements ApplicationRequestHandlerModule {
-  /// Creates a subscription messaging contribution using [runtime].
-  ///
-  /// When omitted, the standard workflow runtime is selected.
+  /// Creates a subscription messaging contribution using [state_codec].
   ///
   /// Construction does not begin observation or acquire resources.
-  StateSubscriptionMessagingModule({WorkflowRuntime? runtime})
-    : _runtime = runtime ?? WorkflowRuntime.standard();
+  const StateSubscriptionMessagingModule({required RudraStateCodec state_codec})
+    : _state_codec = state_codec;
 
-  /// Immutable runtime used for composite state serialization.
-  final WorkflowRuntime _runtime;
+  /// Composite state codec used by deliveries.
+  final RudraStateCodec _state_codec;
 
   /// Stable identity of the subscription messaging contribution.
   @override
@@ -42,13 +40,9 @@ final class StateSubscriptionMessagingModule
 
   /// Contributes typed subscription codecs to [registry].
   ///
-  /// Throws [StateError] for missing state serialization capabilities.
   /// Registry validation and registration failures propagate.
   @override
   void register_codecs(MessageCodecRegistry registry) {
-    // Validate domain-state serialization before adding registrations.
-    final delivery_codec = StateDeliveryRequestCodec(runtime: _runtime);
-
     registry
       ..register_request<StateSubscribeResponse, StateSubscribeRequest>(
         const StateSubscribeRequestCodec(),
@@ -57,7 +51,7 @@ final class StateSubscriptionMessagingModule
         const StateSubscribeResponseCodec(),
       )
       ..register_request<StateDeliveryResponse, StateDeliveryRequest>(
-        delivery_codec,
+        StateDeliveryRequestCodec(state_codec: _state_codec),
       )
       ..register_response<StateDeliveryResponse>(
         const StateDeliveryResponseCodec(),

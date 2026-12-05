@@ -6,11 +6,14 @@ import 'package:rudra_communication/rudra_communication.dart'
 import 'client/client_connection.dart';
 
 import 'filesystem/filesystem_service.dart';
+import 'messaging/standard_messaging_modules.dart';
 
 import 'state/messaging/read/state_read_request.dart';
+import 'state/messaging/serialization/state_slice_codec.dart';
 import 'state/observation/remote_state_observer.dart';
 import 'state/observation/state_synchronization_status.dart';
 import 'state/rudra_state.dart';
+import 'state/slices/state_slice.dart';
 
 import 'workflow/services/workflow_service.dart';
 import 'workflow/workflow_runtime.dart';
@@ -51,6 +54,9 @@ final class RudraSdk {
   /// serialization configuration. The standard runtime is selected
   /// when omitted.
   ///
+  /// [additional_state_codecs] declares required feature codecs in addition to
+  /// workflows. The connected host must compose the same wire contracts.
+  ///
   /// [communication_factory] optionally substitutes default
   /// communication construction.
   ///
@@ -59,10 +65,16 @@ final class RudraSdk {
   /// Construction does not acquire external resources.
   RudraSdk({
     WorkflowRuntime? workflow_runtime,
+    Iterable<StateSliceCodec<StateSlice>> additional_state_codecs = const [],
     ClientCommunicationFactory? communication_factory,
   }) {
     _connection = ClientConnection(
-      runtime: workflow_runtime ?? WorkflowRuntime.standard(),
+      messaging_modules: standard_messaging_modules(
+        state_codec: standard_state_codec(
+          workflow_runtime: workflow_runtime,
+          additional_state_codecs: additional_state_codecs,
+        ),
+      ),
       communication_factory: communication_factory,
       register_handlers: _state_observer.register_handlers,
       on_session_available: _state_observer.attach_session,

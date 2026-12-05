@@ -1,67 +1,129 @@
-import '../../../workflow/messaging/serialization/workflows_state_codec.dart';
-import '../../../workflow/workflow_runtime.dart';
-
 import '../../rudra_state.dart';
+import '../../slices/state_slice.dart';
+import 'state_slice_codec.dart';
 
-/// Serializes Rudra's immutable composite application state.
+/// Serializes a fixed composition of required application-state slices.
 ///
-/// Delegates each domain-state representation to its owning
-/// serialization capability.
-///
-/// Reconstructed state retains concrete SDK domain types.
-/// Invalid domain representations fail without returning
-/// partially reconstructed application state.
+/// Feature codecs reconstruct concrete domain values and validate their own
+/// representations. This codec validates exactly which slices are present.
 ///
 /// Example:
 /// ```dart
-/// final codec = RudraStateCodec(
-///   runtime: WorkflowRuntime.standard(),
-/// );
-///
-/// final payload = codec.encode(state);
-/// final restored = codec.decode(payload);
-///
-/// print(restored.workflows.current_workflow?.version);
+/// final codec = RudraStateCodec(codecs: [health_codec]);
+/// final restored = codec.decode(codec.encode(state));
+/// print(restored.require_slice(health_key));
 /// ```
 final class RudraStateCodec {
-  /// Creates an application state codec using [runtime].
+  /// Captures the required [codecs] in deterministic wire-field order.
   ///
-  /// The runtime provides the workflow configuration consumed
-  /// by the owned workflow state serializer.
-  ///
-  /// Throws [StateError] when the supplied configuration lacks
-  /// required workflow slice codecs.
-  RudraStateCodec({required WorkflowRuntime runtime})
-    : _workflows_codec = WorkflowsStateCodec(runtime: runtime);
+  /// Throws [StateError] for empty registration or duplicate wire fields,
+  /// slice identifiers or concrete types.
+  factory RudraStateCodec({
+    required Iterable<StateSliceCodec<StateSlice>> codecs,
+  }) {
+    final by_wire = <String, StateSliceCodec<StateSlice>>{};
+    final ids = <String>{};
+    final types = <Type>{};
 
-  /// Owned serializer for the workflow domain-state collection.
-  final WorkflowsStateCodec _workflows_codec;
+    for (final codec in codecs) {
+      final key = codec.key;
+      if (!ids.add(key.id)) {
+        throw StateError(
+          'Duplicate application state codec identifier: ${key.id}.',
+        );
+      }
+      if (!types.add(key.slice_type)) {
+        throw StateError(
+          'Duplicate application state codec type: ${key.slice_type}.',
+        );
+      }
+      if (by_wire.containsKey(codec.wire_id)) {
+        throw StateError(
+          'Duplicate application state wire field: ${codec.wire_id}.',
+        );
+      }
+      by_wire[codec.wire_id] = codec;
+    }
 
-  /// Converts [state] into its structured application representation.
-  ///
-  /// Returns the serialized domain-state collections.
-  ///
-  /// Domain serialization failures propagate.
-  Map<String, Object?> encode(RudraState state) {
-    return {'workflows': _workflows_codec.encode(state.workflows)};
+    if (by_wire.isEmpty) {
+      throw StateError(
+        'Application state serialization requires at least one codec.',
+      );
+    }
+
+    final wire_ids = by_wire.keys.toList()..sort();
+    return RudraStateCodec._(
+      Map.unmodifiable({for (final id in wire_ids) id: by_wire[id]!}),
+      Set.unmodifiable(ids),
+    );
   }
 
-  /// Reconstructs composite application state from [payload].
+  /// Retains the validated wire registry and supported slice identifiers.
+  RudraStateCodec._(this._by_wire, this._slice_ids);
+
+  /// Required codec registrations indexed and ordered by wire field.
+  final Map<String, StateSliceCodec<StateSlice>> _by_wire;
+
+  /// Stable slice identities accepted for encoding.
+  final Set<String> _slice_ids;
+
+  /// Required typed identities used to construct compatible snapshots.
+  Iterable<StateSliceKey<StateSlice>> get required_slices =>
+      _by_wire.values.map((codec) => codec.key);
+
+  /// Encodes [state] in deterministic wire-field order.
   ///
-  /// Returns an immutable [RudraState] containing its decoded
-  /// domain-state collections.
+  /// Throws [StateError] for unsupported, missing or incompatible slices.
+  /// Feature serialization failures propagate.
+  Map<String, Object?> encode(RudraState state) {
+    final bindings = <String, StateSliceBinding<StateSlice>>{};
+    for (final binding in state.slice_bindings) {
+      final id = binding.key.id;
+      if (!_slice_ids.contains(id)) {
+        throw StateError('Unsupported application state slice: $id.');
+      }
+      bindings[id] = binding;
+    }
+
+    return {
+      for (final codec in _by_wire.values)
+        codec.wire_id: codec.encode_binding(
+          bindings[codec.key.id] ??
+              (throw StateError(
+                'Missing application state slice: ${codec.key.id}.',
+              )),
+        ),
+    };
+  }
+
+  /// Reconstructs immutable, typed application state from [payload].
   ///
-  /// Throws [FormatException] for malformed or unsupported
-  /// application-state representations.
-  ///
-  /// Feature-owned codec contract violations propagate.
+  /// Throws [FormatException] for malformed, missing or unsupported wire
+  /// fields and invalid feature payloads. Feature type violations propagate.
   RudraState decode(Object? payload) {
-    if (payload is! Map<String, Object?> ||
-        payload.length != 1 ||
-        !payload.containsKey('workflows')) {
+    if (payload is! Map<String, Object?>) {
       throw const FormatException('Invalid Rudra application state payload.');
     }
 
-    return RudraState(workflows: _workflows_codec.decode(payload['workflows']));
+    for (final id in payload.keys) {
+      if (!_by_wire.containsKey(id)) {
+        throw FormatException('Unsupported application state wire field: $id.');
+      }
+    }
+
+    for (final id in _by_wire.keys) {
+      // An explicitly present null still belongs to the feature decoder.
+      if (!payload.containsKey(id)) {
+        throw FormatException('Missing application state wire field: $id.');
+      }
+    }
+
+    return RudraState(
+      required_slices: required_slices,
+      slices: [
+        for (final codec in _by_wire.values)
+          codec.decode_binding(payload[codec.wire_id]),
+      ],
+    );
   }
 }

@@ -67,9 +67,11 @@ export 'src/workflow/workflow.dart';
 
 /// Immutable composite SDK application state.
 export 'src/state/rudra_state.dart';
+export 'src/state/slices/state_slice.dart';
 
 /// Portable composition of independently owned authoritative state inputs.
 export 'src/state/coordination/coordinate_state.dart';
+export 'src/state/coordination/state_slice_source.dart';
 
 /// Application-state synchronization availability.
 export 'src/state/observation/state_synchronization_status.dart';
@@ -80,6 +82,8 @@ export 'src/state/publication/state_publication_snapshot.dart';
 
 /// Composite application state messaging contracts.
 export 'src/state/messaging/state_messaging.dart';
+export 'src/state/messaging/serialization/rudra_state_codec.dart';
+export 'src/state/messaging/serialization/state_slice_codec.dart';
 
 /// Application messaging contribution and composition contracts.
 export 'src/messaging/application_messaging_module.dart';

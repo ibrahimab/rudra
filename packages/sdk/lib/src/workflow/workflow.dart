@@ -9,6 +9,7 @@ export 'states/workflow_lifecycle.dart';
 export 'states/workflow_slice.dart';
 export 'states/workflow_snapshot.dart';
 export 'states/workflows_state.dart';
+export 'messaging/serialization/workflows_state_codec.dart';
 
 /// Domain events.
 

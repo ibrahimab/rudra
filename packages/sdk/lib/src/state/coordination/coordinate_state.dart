@@ -25,11 +25,11 @@ import 'dart:async';
 /// Example:
 /// ```dart
 /// final snapshots = coordinate_state((inputs) {
-///   final workflows = inputs.retain(
-///     domain: 'workflows',
-///     observe: application.observe_state,
+///   final health = inputs.retain(
+///     domain: 'example.health',
+///     observe: application.observe_health,
 ///   );
-///   return () => RudraState(workflows: workflows());
+///   return () => (health: health(),);
 /// });
 /// ```
 Stream<S> coordinate_state<S extends Object>(

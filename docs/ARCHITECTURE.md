@@ -468,12 +468,21 @@ coordination.
 #### Composite SDK application state
 
 `RudraState` is the authoritative immutable application snapshot consumed
-through `RudraSdk.observe_state()`. The workflow feature owns `WorkflowsState`,
-including restoration, commit reconciliation and verified absence of an
-unfinished workflow. `RudraHost` explicitly binds its owner-scoped workflow
-observation to `coordinate_state` and constructs the composite. Adding a domain
-requires a typed field, an explicit source binding and composite codec
-composition. Each domain supplies its own immutable snapshots and codec.
+through `RudraSdk.observe_state()`. Each domain owns an immutable `StateSlice`,
+a namespaced `StateSliceKey<T>` and a typed codec. The snapshot retains
+immutable bindings by reference and validates exact types and coverage against
+the explicitly required keys. A typed selector returns null for an absent
+slice. A domain can independently represent established emptiness inside its
+own slice value.
+
+`RudraHost` pairs each owner-scoped source with its codec in a
+`StateSliceSource<T>`. The same contributions define the required slice set
+for snapshot construction and wire serialization. The SDK independently
+registers the matching feature codecs. The workflow feature owns
+`WorkflowsState`, its codec and its `state.workflows` selector, along with
+restoration, commit reconciliation and verified absence of an unfinished
+workflow. Workflow snapshot slices remain nested inside this application
+slice and retain their event-sourced semantics.
 
 The coordinator subscribes to every required input before producing a
 composite. The first snapshot uses the latest value available from each input
@@ -504,9 +513,11 @@ coordination subscription and drains input cancellation before persistence
 is released. An ended execution can be represented as a domain value while
 its owner-level source remains open.
 
-Both State Read and State Delivery use the same composite representation
-and feature-owned codecs. Authenticated session ownership applies before
-read or subscription admission. The connected SDK validates publication
+Both State Read and State Delivery use the same `RudraStateCodec` composition.
+It emits fields in stable wire order and rejects missing and unknown fields.
+The workflow slice retains the existing `workflows` wire field. Host and SDK
+must agree on additional required fields. Authenticated session ownership
+applies before read or subscription admission. The connected SDK validates publication
 ordering, maintains bounded local delivery and establishes a fresh
 observation after reconnection.
 

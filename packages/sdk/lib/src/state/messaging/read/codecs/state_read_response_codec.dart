@@ -1,7 +1,5 @@
 import 'package:rudra_communication/rudra_communication.dart';
 
-import '../../../../workflow/workflow_runtime.dart';
-
 import '../../serialization/rudra_state_codec.dart';
 
 import '../state_read_response.dart';
@@ -11,15 +9,9 @@ import '../state_read_response.dart';
 /// Delegates domain-state representation and concrete slice
 /// reconstruction to the owned application state codec.
 final class StateReadResponseCodec implements MessageCodec<StateReadResponse> {
-  /// Creates a State Read response codec using [runtime].
-  ///
-  /// The runtime provides the immutable workflow configuration
-  /// required to serialize and reconstruct application state.
-  ///
-  /// Throws [StateError] when required slice serialization
-  /// capabilities are missing.
-  StateReadResponseCodec({required WorkflowRuntime runtime})
-    : _state_codec = RudraStateCodec(runtime: runtime);
+  /// Creates a State Read response codec using the configured [state_codec].
+  const StateReadResponseCodec({required RudraStateCodec state_codec})
+    : _state_codec = state_codec;
 
   /// Owned serializer for composite application state.
   final RudraStateCodec _state_codec;

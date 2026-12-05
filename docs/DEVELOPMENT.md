@@ -217,8 +217,9 @@ projection with its own bounded rendering cadence. Retain the terminal
 snapshot until final output has consumed it and drain observation when
 the playground exits. This path requires no connected SDK, workflow
 database or synthetic verified workflow absence. Production integration
-binds the telemetry source at `RudraHost` and uses the existing composite
-state messages and `RudraSdk.observe_state()`.
+binds the telemetry source and codec at `RudraHost` and registers the
+matching codec at `RudraSdk` composition. Consumers use
+`RudraSdk.observe_state()` with the telemetry key.
 
 Verify the analysis package and its consumers using:
 
@@ -228,6 +229,37 @@ Verify the analysis package and its consumers using:
 
 Run full workspace verification for foundational changes and verify
 production exclusion of the playground using `./rudra build`.
+
+### 3.6.2 Application-state contributions
+
+Define a feature-owned immutable `StateSlice` with a stable namespaced
+`StateSliceKey<T>`. Keep source validation, immutable value production and
+strict payload validation in that feature. Pair its typed stream factory
+and `StateSliceCodec<T>` in a `StateSliceSource<T>` at the trusted host
+composition boundary. Register the same codec in the connected SDK
+configuration.
+
+```dart
+final source = StateSliceSource(
+  codec: feature_codec,
+  observe: owner_application.observe_state,
+);
+// Pass [source] in the additional_state_sources constructor argument.
+final sdk = RudraSdk(additional_state_codecs: [feature_codec]);
+try {
+  await sdk.connect();
+  final value = (await sdk.read_state()).require_slice(feature_key);
+  print(value);
+} finally {
+  await sdk.close();
+}
+```
+
+Every registered slice is required. The source must first emit validated
+state, represent established emptiness as a value, and stay open for the
+observation lifetime. Test concrete type round trips, payload rejection,
+independent updates and connected delivery. Workflow-owned API selectors
+such as `state.workflows` can remain available through extensions.
 
 ### 3.7 Production builds
 

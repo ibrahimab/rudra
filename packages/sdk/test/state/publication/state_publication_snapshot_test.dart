@@ -1,8 +1,10 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+import '../fixtures/workflow_state_fixture.dart';
+
 void main() {
-  final state = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final state = workflow_state(WorkflowsState(current_workflow: null));
 
   test('retains publication metadata and immutable application state', () {
     final snapshot = StatePublicationSnapshot(

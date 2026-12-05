@@ -616,8 +616,11 @@ separate architectural decision.
 The connected SDK SHALL expose reactive execution telemetry through
 `RudraSdk.observe_state()`. An owner-scoped telemetry capability will
 contribute immutable state to the authoritative `RudraState` alongside
-workflow state. Connected integration will reuse composite state read and
-delivery, including their authenticated session and revision contracts.
+workflow state. Connected integration will contribute a typed telemetry
+key, an authoritative source and its codec at host composition. The SDK
+will register the matching codec and consumers will select the typed slice.
+Composite state read and delivery retain their authenticated session and
+revision contracts.
 
 The execution-local telemetry capability owns measurement, snapshot
 production and terminal outcomes. It can consume each existing

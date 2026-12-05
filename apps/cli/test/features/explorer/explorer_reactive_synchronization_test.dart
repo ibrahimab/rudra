@@ -19,6 +19,8 @@ import 'package:test/test.dart';
 import '../../../../../packages/host/test/support/host_test_transport_registry.dart';
 import '../../../../../packages/host/test/support/loopback_host_transport.dart';
 
+import '../../support/workflow_state_fixture.dart';
+
 const _stop = TerminalCharacterKey('x');
 
 void main() {
@@ -468,8 +470,8 @@ final class _ControlledHost {
         publication: StatePublicationSnapshot(
           generation: _generation,
           revision: ++_revision,
-          state: RudraState(
-            workflows: WorkflowsState(
+          state: workflow_state(
+            WorkflowsState(
               current_workflow: workflow_id == null
                   ? null
                   : WorkflowSnapshot(

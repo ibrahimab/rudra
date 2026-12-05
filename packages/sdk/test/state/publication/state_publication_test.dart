@@ -3,14 +3,16 @@ import 'dart:async';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+import '../fixtures/workflow_state_fixture.dart';
+
 /// Verifies transport-independent authoritative state publication.
 void main() {
   const generation = 'generation-a';
 
-  final absent = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final absent = workflow_state(WorkflowsState(current_workflow: null));
 
-  final active = RudraState(
-    workflows: WorkflowsState(
+  final active = workflow_state(
+    WorkflowsState(
       current_workflow:
           WorkflowStateMachine(runtime: WorkflowRuntime.standard()).transition(
             state: null,

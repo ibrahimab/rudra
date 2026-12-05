@@ -1,7 +1,5 @@
 import 'package:rudra_communication/rudra_communication.dart';
 
-import '../../../../workflow/workflow_runtime.dart';
-
 import '../../../publication/state_publication_snapshot.dart';
 import '../../serialization/rudra_state_codec.dart';
 
@@ -98,7 +96,7 @@ final class StateSubscribeResponseCodec
 ///
 /// Example:
 /// ```dart
-/// final codec = StateDeliveryRequestCodec(runtime: runtime);
+/// final codec = StateDeliveryRequestCodec(state_codec: state_codec);
 ///
 /// final payload = codec.encode(request);
 /// final restored = codec.decode(payload);
@@ -107,12 +105,9 @@ final class StateSubscribeResponseCodec
 /// ```
 final class StateDeliveryRequestCodec
     implements MessageCodec<StateDeliveryRequest> {
-  /// Creates a delivery codec using the supplied [runtime].
-  ///
-  /// Throws [StateError] when required state serialization capabilities
-  /// are missing from the workflow configuration.
-  StateDeliveryRequestCodec({required WorkflowRuntime runtime})
-    : _state_codec = RudraStateCodec(runtime: runtime);
+  /// Creates a delivery codec using the configured [state_codec].
+  const StateDeliveryRequestCodec({required RudraStateCodec state_codec})
+    : _state_codec = state_codec;
 
   /// Serializer for immutable composite application state.
   final RudraStateCodec _state_codec;

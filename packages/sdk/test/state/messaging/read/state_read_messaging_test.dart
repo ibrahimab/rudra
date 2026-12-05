@@ -8,17 +8,19 @@ import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_response_co
 
 import 'package:test/test.dart';
 
+import '../../fixtures/workflow_state_fixture.dart';
+
 /// Verifies composite application state read messaging contracts.
 void main() {
   const request_codec = StateReadRequestCodec();
 
   final runtime = WorkflowRuntime.standard();
 
-  final response_codec = StateReadResponseCodec(runtime: runtime);
-
-  final absent_state = RudraState(
-    workflows: WorkflowsState(current_workflow: null),
+  final response_codec = StateReadResponseCodec(
+    state_codec: standard_state_codec(workflow_runtime: runtime),
   );
+
+  final absent_state = workflow_state(WorkflowsState(current_workflow: null));
 
   final identity = WorkflowIdentity(
     workflow_id: 'workflow-001',
@@ -33,8 +35,8 @@ void main() {
     version: 1,
   );
 
-  final established_state = RudraState(
-    workflows: WorkflowsState(current_workflow: snapshot),
+  final established_state = workflow_state(
+    WorkflowsState(current_workflow: snapshot),
   );
 
   group('State Read request', () {
@@ -183,8 +185,8 @@ void main() {
       );
 
       final response = StateReadResponse(
-        state: RudraState(
-          workflows: WorkflowsState(current_workflow: invalid_snapshot),
+        state: workflow_state(
+          WorkflowsState(current_workflow: invalid_snapshot),
         ),
       );
 

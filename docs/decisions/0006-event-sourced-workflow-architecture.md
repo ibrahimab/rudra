@@ -385,7 +385,11 @@ The initial snapshot and subsequent updates must form a consistent observation s
 `WorkflowApplication.read_state()` returns validated `WorkflowsState`.
 `WorkflowStateObserver` subscribes to owner-scoped commit hints before
 restoring state and discards results overtaken by observed commits. The
-host binds this domain observation into its composite `RudraState`.
+host binds this domain observation into `RudraState` under the workflow-owned
+`WorkflowsState.key`. A `WorkflowsStateCodec` serializes this owner-scoped
+application slice and delegates nested workflow snapshots to the configured
+workflow codec. Workflow slice lifecycle, journal position and versions
+remain scoped to the individual workflow.
 `RudraSdk.observe_state()` is the frontend observation contract. Changes
 in independently owned domains do not enter the workflow journal or cause
 replay. Application publication revisions and workflow versions are

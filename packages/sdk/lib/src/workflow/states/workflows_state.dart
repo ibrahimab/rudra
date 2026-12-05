@@ -1,3 +1,6 @@
+import '../../state/rudra_state.dart';
+import '../../state/slices/state_slice.dart';
+
 import 'workflow_snapshot.dart';
 
 /// Immutable owner-scoped view of established workflow state.
@@ -28,7 +31,12 @@ import 'workflow_snapshot.dart';
 ///   print(current.identity.workflow_id);
 /// }
 /// ```
-final class WorkflowsState {
+final class WorkflowsState extends StateSlice {
+  /// Stable application-state identity owned by the workflow feature.
+  static final key = StateSliceKey<WorkflowsState>(
+    'rudra.application.workflows',
+  );
+
   /// Constructs an immutable workflow collection state.
   ///
   /// [current_workflow] is the validated unfinished workflow,
@@ -62,4 +70,13 @@ final class WorkflowsState {
   /// A missing value does not represent loading, unavailable
   /// persistence, or failed journal validation.
   final WorkflowSnapshot? current_workflow;
+}
+
+/// Typed workflow selectors for a composite SDK snapshot.
+extension WorkflowsStateAccess on RudraState {
+  /// Returns the required owner-scoped workflow contribution.
+  ///
+  /// Throws [StateError] if the snapshot was composed without workflow state.
+  /// Verified absence of a current workflow remains an established value.
+  WorkflowsState get workflows => require_slice(WorkflowsState.key);
 }

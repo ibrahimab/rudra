@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:rudra_sdk/rudra_sdk.dart';
 
-import 'package:rudra_sdk/src/state/messaging/serialization/rudra_state_codec.dart';
-import 'package:rudra_sdk/src/workflow/messaging/serialization/workflows_state_codec.dart';
-
 import 'package:test/test.dart';
 
 import '../../../workflow/messaging/fixtures/serialization_features.dart';
+
+import '../../fixtures/synthetic_state_slices.dart';
+import '../../fixtures/workflow_state_fixture.dart';
 
 /// Verifies serialization of owner-scoped workflow collections
 /// and complete composite Rudra application state.
@@ -22,9 +22,9 @@ void main() {
 
   final workflows_codec = WorkflowsStateCodec(runtime: host_runtime);
 
-  final host_codec = RudraStateCodec(runtime: host_runtime);
+  final host_codec = standard_state_codec(workflow_runtime: host_runtime);
 
-  final client_codec = RudraStateCodec(runtime: client_runtime);
+  final client_codec = standard_state_codec(workflow_runtime: client_runtime);
 
   final identity = WorkflowIdentity(
     workflow_id: 'workflow-001',
@@ -49,17 +49,147 @@ void main() {
     ],
   );
 
-  final state = RudraState(
-    workflows: WorkflowsState(current_workflow: snapshot),
-  );
+  final state = workflow_state(WorkflowsState(current_workflow: snapshot));
 
-  final absent_state = RudraState(
-    workflows: WorkflowsState(current_workflow: null),
-  );
+  final absent_state = workflow_state(WorkflowsState(current_workflow: null));
 
   const absent_payload = <String, Object?>{
     'workflows': {'current_workflow': null},
   };
+
+  group('independent application slice codecs', () {
+    final count = SampleCount.codec;
+    final selection = SampleSelection.codec;
+    final registrations = <StateSliceCodec<StateSlice>>[
+      selection,
+      workflows_codec.slice_codec,
+      count,
+    ];
+    final sender = RudraStateCodec(codecs: registrations);
+    final receiver = RudraStateCodec(codecs: registrations.reversed);
+
+    final composite = RudraState(
+      required_slices: sender.required_slices,
+      slices: [
+        StateSliceBinding(
+          key: SampleSelection.key,
+          value: const SampleSelection(null),
+        ),
+        StateSliceBinding(key: WorkflowsState.key, value: state.workflows),
+        StateSliceBinding(key: SampleCount.key, value: const SampleCount(7)),
+      ],
+    );
+
+    test('round-trips three concrete domains in deterministic wire order', () {
+      final payload = sender.encode(composite);
+      final restored = receiver.decode(jsonDecode(jsonEncode(payload)));
+      final SampleCount count_state = restored.require_slice(SampleCount.key);
+      final SampleSelection selection_state = restored.require_slice(
+        SampleSelection.key,
+      );
+
+      expect(payload.keys, [count.wire_id, selection.wire_id, 'workflows']);
+      expect(count_state.value, 7);
+      expect(selection_state.value, isNull);
+      expect(restored.workflows.current_workflow?.version, 12);
+      expect(jsonEncode(receiver.encode(restored)), jsonEncode(payload));
+
+      final mutable = [...registrations];
+      final frozen_codec = RudraStateCodec(codecs: mutable);
+      mutable.clear();
+      expect(frozen_codec.encode(composite), payload);
+    });
+
+    test('rejects duplicate identities, types and wire registrations', () {
+      final conflicting_id = StateSliceCodec(
+        key: StateSliceKey<SampleSelection>(SampleCount.key.id),
+        encode: (value) => value.value,
+        decode: (payload) => selection.decode_binding(payload).value,
+      );
+      final duplicate_wire = StateSliceCodec(
+        key: SampleSelection.key,
+        wire_id: count.wire_id,
+        encode: (value) => value.value,
+        decode: (payload) => selection.decode_binding(payload).value,
+      );
+      final duplicate_type = StateSliceCodec(
+        key: StateSliceKey<SampleCount>('test.application.other'),
+        encode: (value) => value.value,
+        decode: (payload) => count.decode_binding(payload).value,
+      );
+
+      for (final codecs in [
+        [count, count],
+        [count, conflicting_id],
+        [count, duplicate_wire],
+        [count, duplicate_type],
+        <StateSliceCodec<StateSlice>>[],
+      ]) {
+        expect(() => RudraStateCodec(codecs: codecs), throwsStateError);
+      }
+    });
+
+    test(
+      'rejects invalid registration and incompatible reconstructed types',
+      () {
+        expect(
+          () => StateSliceCodec<StateSlice>(
+            key: SampleCount.key,
+            encode: (_) => 0,
+            decode: (_) => const SampleSelection(null),
+          ),
+          throwsStateError,
+        );
+        final invalid_decoder = StateSliceCodec(
+          key: SampleCount.key,
+          encode: (value) => value.value,
+          decode: (_) => const DerivedCount(7),
+        );
+        expect(
+          () =>
+              RudraStateCodec(codecs: [invalid_decoder])
+                  .decode({count.wire_id: 7}),
+          throwsStateError,
+        );
+      },
+    );
+
+    test(
+      'rejects missing, unknown and invalid fields before exposing state',
+      () {
+        final valid = sender.encode(composite);
+        for (final payload in [
+          {...valid}..remove(selection.wire_id),
+          {...valid, 'test.application.unknown': true},
+          {...valid, count.wire_id: -1},
+          {...valid, selection.wire_id: 42},
+          {...valid, 'workflows': null},
+        ]) {
+          expect(() => receiver.decode(payload), throwsFormatException);
+        }
+
+        expect(() => receiver.encode(absent_state), throwsStateError);
+        expect(() => client_codec.encode(composite), throwsStateError);
+
+        // Each side can form a valid snapshot for its own composition. The
+        // codec still rejects a colliding key with a different concrete type.
+        final conflict = StateSliceKey<SampleSelection>(SampleCount.key.id);
+        final incompatible = RudraState(
+          required_slices: [conflict],
+          slices: [
+            StateSliceBinding(
+              key: conflict,
+              value: const SampleSelection(null),
+            ),
+          ],
+        );
+        expect(
+          () => RudraStateCodec(codecs: [count]).encode(incompatible),
+          throwsStateError,
+        );
+      },
+    );
+  });
 
   group('workflow collection serialization', () {
     test('round-trips an explicitly absent current workflow', () {
@@ -218,7 +348,9 @@ void main() {
         features: [const CounterFeatureModule()],
       );
 
-      final incomplete_codec = RudraStateCodec(runtime: incomplete_runtime);
+      final incomplete_codec = standard_state_codec(
+        workflow_runtime: incomplete_runtime,
+      );
 
       final payload = host_codec.encode(state);
 
@@ -233,7 +365,10 @@ void main() {
         features: [const DomainOnlyFeatureModule()],
       );
 
-      expect(() => RudraStateCodec(runtime: runtime), throwsStateError);
+      expect(
+        () => standard_state_codec(workflow_runtime: runtime),
+        throwsStateError,
+      );
     });
   });
 }

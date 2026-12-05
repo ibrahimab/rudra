@@ -4,6 +4,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_sdk/src/workflow/observation/workflow_state_observer.dart';
 import 'package:test/test.dart';
 
+import '../fixtures/synthetic_state_slices.dart';
+
 /// Exercises independent state feeds without transport or persistence.
 void main() {
   final absent = WorkflowsState(current_workflow: null);
@@ -55,6 +57,32 @@ void main() {
 
     expect(values, [(workflows: absent, activity: working)]);
   });
+
+  test(
+    'an incompatible initial source value fails before publication',
+    () async {
+      final counts = StreamController<SampleCount>.broadcast();
+      addTearDown(counts.close);
+      final source = StateSliceSource(
+        codec: SampleCount.codec,
+        observe: () => counts.stream,
+      );
+      final snapshots = coordinate_state((inputs) {
+        final count = source.retain(inputs);
+        return () =>
+            RudraState(required_slices: [SampleCount.key], slices: [count()]);
+      });
+
+      final result = expectLater(
+        snapshots,
+        emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
+      );
+      counts.add(const DerivedCount(4));
+
+      await result;
+      expect(counts.hasListener, isFalse);
+    },
+  );
 
   test('preserves both domain references across interleaved updates', () async {
     final values = <_Composite>[];

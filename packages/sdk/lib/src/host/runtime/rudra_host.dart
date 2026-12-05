@@ -5,8 +5,11 @@ import 'package:uuid/uuid.dart';
 import 'package:rudra_communication/rudra_communication.dart';
 
 import '../../state/coordination/coordinate_state.dart';
+import '../../state/coordination/state_slice_source.dart';
+import '../../state/messaging/serialization/rudra_state_codec.dart';
 import '../../state/publication/state_publication.dart';
 import '../../state/rudra_state.dart';
+import '../../state/slices/state_slice.dart';
 
 import '../../messaging/application_message_codecs.dart';
 import '../../messaging/application_request_context.dart';
@@ -14,6 +17,7 @@ import '../../messaging/application_request_handler_module.dart';
 import '../../messaging/standard_messaging_modules.dart';
 
 import '../../workflow/application/workflow_application.dart';
+import '../../workflow/messaging/serialization/workflows_state_codec.dart';
 
 import '../../filesystem/application/filesystem_application.dart';
 import '../../filesystem/messaging/list/filesystem_list_handlers.dart';
@@ -70,6 +74,10 @@ final class RudraHost {
   /// [additional_messaging] contributes application-owned messages to this
   /// host's existing authenticated sessions.
   ///
+  /// [additional_state_sources] explicitly adds required owner-scoped state
+  /// sources and their feature-owned codecs alongside workflows. The caller
+  /// retains source resources until host execution and disposal complete.
+  ///
   /// [filesystem_application] supplies authoritative filesystem
   /// inspection against the configured target environment.
   ///
@@ -88,6 +96,7 @@ final class RudraHost {
     TransportRegistry? transport_registry,
     HostCommunicationFactory? communication_factory,
     Iterable<ApplicationRequestHandlerModule> additional_messaging = const [],
+    Iterable<StateSliceSource<StateSlice>> additional_state_sources = const [],
   }) {
     if (communication_factory != null &&
         (transport_configuration != null || transport_registry != null)) {
@@ -96,25 +105,33 @@ final class RudraHost {
       );
     }
 
-    // Use the same immutable runtime for execution and state codecs.
-    final modules = [
-      ...standard_messaging_modules(workflow_runtime: application.runtime),
-      ...additional_messaging,
+    final workflow_observation = application.create_state_observation();
+    final sources = [
+      StateSliceSource(
+        codec: WorkflowsStateCodec(runtime: application.runtime).slice_codec,
+        observe: () => workflow_observation.states,
+      ),
+      ...additional_state_sources,
     ];
 
+    // The same explicit contributions define readiness and both wire messages.
+    final state_codec = RudraStateCodec(
+      codecs: sources.map((source) => source.codec),
+    );
+    final modules = [
+      ...standard_messaging_modules(state_codec: state_codec),
+      ...additional_messaging,
+    ];
     final codecs = create_application_message_codecs(modules: modules);
 
-    // Bind typed inputs belonging to this host's authenticated owner.
-    // Each input is responsible for validation and restoration.
-    final workflow_observation = application.create_state_observation();
     final publication = StatePublication(
       generation: Uuid().v4(),
       observe_state: () => coordinate_state((inputs) {
-        final workflows = inputs.retain(
-          domain: 'workflows',
-          observe: () => workflow_observation.states,
+        final slices = [for (final source in sources) source.retain(inputs)];
+        return () => RudraState(
+          required_slices: state_codec.required_slices,
+          slices: slices.map((latest) => latest()),
         );
-        return () => RudraState(workflows: workflows());
       }),
     );
 

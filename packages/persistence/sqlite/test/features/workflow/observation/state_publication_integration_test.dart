@@ -53,7 +53,12 @@ void main() {
             domain: 'workflows',
             observe: application.observe_state,
           );
-          return () => RudraState(workflows: workflows());
+          return () => RudraState(
+            required_slices: [WorkflowsState.key],
+            slices: [
+              StateSliceBinding(key: WorkflowsState.key, value: workflows()),
+            ],
+          );
         });
       },
     );
@@ -213,39 +218,38 @@ void main() {
   test(
     'independent input advances publication without touching the journal',
     () async {
-      final activity = StreamController<int>.broadcast();
-      final compositions = <({WorkflowsState workflows, int activity})>[];
+      final activity = StreamController<_ActivityState>.broadcast();
       final composite_publication = StatePublication(
         generation: generation,
-        observe_state: () =>
-            coordinate_state((inputs) {
-              final workflows = inputs.retain(
-                domain: 'workflows',
-                observe: application.observe_state,
-              );
-              final transient = inputs.retain(
-                domain: 'test activity',
-                observe: () => activity.stream,
-              );
-              return () => (workflows: workflows(), activity: transient());
-            }).map((composite) {
-              // The extra field exists in the test composition only. Feed the
-              // production projection to the unchanged publication implementation.
-              compositions.add(composite);
-              return RudraState(workflows: composite.workflows);
-            }),
+        observe_state: () => coordinate_state((inputs) {
+          final workflows = inputs.retain(
+            domain: WorkflowsState.key.id,
+            observe: application.observe_state,
+          );
+          final transient = inputs.retain(
+            domain: _ActivityState.key.id,
+            observe: () => activity.stream,
+          );
+          return () => RudraState(
+            required_slices: [WorkflowsState.key, _ActivityState.key],
+            slices: [
+              StateSliceBinding(key: WorkflowsState.key, value: workflows()),
+              StateSliceBinding(key: _ActivityState.key, value: transient()),
+            ],
+          );
+        }),
       );
       final probe = _PublicationProbe();
 
       try {
         final ready = composite_publication.start();
         composite_publication.subscribe(deliver: probe.deliver);
-        activity.add(0);
+        activity.add(const _ActivityState(0));
         await ready.timeout(observation_timeout);
         final initial = await probe.at(0).timeout(observation_timeout);
         expect(recording.restoration_owners, [owner]);
 
-        activity.add(1);
+        activity.add(const _ActivityState(1));
         final transient_only = await probe.at(1).timeout(observation_timeout);
         expect(transient_only.revision, 2);
         expect(transient_only.state.workflows, same(initial.state.workflows));
@@ -262,16 +266,27 @@ void main() {
         final committed = await probe.at(2).timeout(observation_timeout);
         expect(committed.revision, 3);
         expect(committed.state.workflows.current_workflow?.version, 1);
-        expect(compositions.last.activity, 1);
+        expect(
+          committed.state.require_slice(_ActivityState.key),
+          same(transient_only.state.slice(_ActivityState.key)),
+        );
         expect(recording.restoration_owners, [owner, owner]);
 
-        activity.add(2);
+        activity.add(const _ActivityState(2));
         final updated = await probe.at(3).timeout(observation_timeout);
         expect(updated.revision, 4);
         expect(updated.state.workflows, same(committed.state.workflows));
         expect(updated.state.workflows.current_workflow?.version, 1);
         expect(recording.restoration_owners, [owner, owner]);
-        expect(compositions.map((entry) => entry.activity), [0, 1, 1, 2]);
+        expect(
+          [
+            initial,
+            transient_only,
+            committed,
+            updated,
+          ].map((entry) => entry.state.require_slice(_ActivityState.key).value),
+          [0, 1, 1, 2],
+        );
 
         final evidence = await persistence.workflow_history_store
             .load_restoration_evidence(os_user_id: owner);
@@ -445,4 +460,16 @@ final class _PublicationProbe {
 
     return values[index];
   }
+}
+
+/// Test-only activity supplied independently of the workflow journal.
+final class _ActivityState extends StateSlice {
+  /// Stores the independently observed [value].
+  const _ActivityState(this.value);
+
+  /// Stable identity of the synthetic application state.
+  static final key = StateSliceKey<_ActivityState>('test.application.activity');
+
+  /// Latest accepted activity value.
+  final int value;
 }

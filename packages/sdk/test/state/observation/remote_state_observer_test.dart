@@ -5,6 +5,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_sdk/src/state/observation/remote_state_observer.dart';
 import 'package:test/test.dart';
 
+import '../fixtures/workflow_state_fixture.dart';
+
 /// Verifies remote state acceptance, local fan-out and retirement.
 ///
 /// Controlled sessions permit delivery and acceptance to arrive in
@@ -477,7 +479,7 @@ StatePublicationSnapshot _publication({
   return StatePublicationSnapshot(
     generation: generation,
     revision: revision,
-    state: RudraState(workflows: WorkflowsState(current_workflow: null)),
+    state: workflow_state(WorkflowsState(current_workflow: null)),
   );
 }
 

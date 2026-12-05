@@ -6,13 +6,15 @@ import 'package:test/test.dart';
 
 import '../../workflow/messaging/fixtures/serialization_features.dart';
 
+import '../fixtures/workflow_state_fixture.dart';
+
 /// Verifies application state messaging contribution,
 /// runtime selection and extensible public message composition.
 void main() {
   const request = StateReadRequest();
 
   final absent_response = StateReadResponse(
-    state: RudraState(workflows: WorkflowsState(current_workflow: null)),
+    state: workflow_state(WorkflowsState(current_workflow: null)),
   );
 
   final host_runtime = create_serialization_runtime(
@@ -47,12 +49,12 @@ void main() {
   );
 
   final established_response = StateReadResponse(
-    state: RudraState(workflows: WorkflowsState(current_workflow: snapshot)),
+    state: workflow_state(WorkflowsState(current_workflow: snapshot)),
   );
 
   group('state messaging contribution', () {
     test('contributes codecs without finalizing configuration', () {
-      final module = StateMessagingModule();
+      final module = StateMessagingModule(state_codec: standard_state_codec());
       final registry = MessageCodecRegistry();
 
       expect(module.module_id, 'rudra.state.messaging');
@@ -118,7 +120,7 @@ void main() {
 
     test('supports explicit state-only messaging composition', () {
       final registry = create_application_message_codecs(
-        modules: [StateMessagingModule()],
+        modules: [StateMessagingModule(state_codec: standard_state_codec())],
       );
 
       expect(registry.is_frozen, isTrue);
@@ -265,21 +267,10 @@ void main() {
           features: [const DomainOnlyFeatureModule()],
         );
 
-        final module = StateMessagingModule(runtime: runtime);
-
-        final registry = MessageCodecRegistry();
-
-        expect(() => module.register_codecs(registry), throwsStateError);
-
-        expect(registry.is_frozen, isFalse);
-
-        // Neither State Read codec may have been contributed
-        // when state serialization configuration is invalid.
-        registry.freeze();
-
-        expect(() => registry.encode(request), throwsArgumentError);
-
-        expect(() => registry.encode(absent_response), throwsArgumentError);
+        expect(
+          () => standard_state_codec(workflow_runtime: runtime),
+          throwsStateError,
+        );
 
         expect(
           () => create_application_message_codecs(

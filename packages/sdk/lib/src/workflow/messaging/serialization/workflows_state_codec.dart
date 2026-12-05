@@ -1,3 +1,5 @@
+import '../../../state/messaging/serialization/state_slice_codec.dart';
+
 import '../../states/workflows_state.dart';
 
 import '../../workflow_runtime.dart';
@@ -28,6 +30,17 @@ final class WorkflowsStateCodec {
   /// Throws [StateError] when the runtime lacks required slice codecs.
   WorkflowsStateCodec({required WorkflowRuntime runtime})
     : _snapshot_codec = WorkflowSnapshotCodec(runtime: runtime);
+
+  /// Registers this feature's application-state serializer.
+  ///
+  /// The existing `workflows` field remains the wire identity used by both
+  /// State Read and State Delivery.
+  StateSliceCodec<WorkflowsState> get slice_codec => StateSliceCodec(
+    key: WorkflowsState.key,
+    wire_id: 'workflows',
+    encode: encode,
+    decode: decode,
+  );
 
   /// Owned serializer for established workflow snapshots.
   final WorkflowSnapshotCodec _snapshot_codec;

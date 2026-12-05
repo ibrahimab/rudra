@@ -107,6 +107,108 @@ void main() {
     );
   });
 
+  test(
+    'publishes multiple application slices through a connected SDK',
+    () async {
+      final counts = StreamController<_CounterState>()
+        ..add(const _CounterState(0));
+      final switches = StreamController<_SwitchState>()
+        ..add(const _SwitchState(false));
+      addTearDown(counts.close);
+      addTearDown(switches.close);
+      final fixture = await _HostFixture.create(
+        additional_state_sources: [
+          StateSliceSource(
+            codec: _CounterState.codec,
+            observe: () => counts.stream,
+          ),
+          StateSliceSource(
+            codec: _SwitchState.codec,
+            observe: () => switches.stream,
+          ),
+        ],
+      );
+      final sdk = RudraSdk(
+        additional_state_codecs: [_SwitchState.codec, _CounterState.codec],
+        communication_factory: ({required codecs, required handlers}) =>
+            Communication(
+              codecs: codecs,
+              handlers: handlers,
+              options: const MessageSessionOptions(
+                request_timeout: _HostFixture.timeout,
+              ),
+            ),
+      );
+      addTearDown(sdk.close);
+      await sdk.connect(ConnectionParams(transport: fixture.transport));
+      final observed = StreamIterator(sdk.observe_state());
+      addTearDown(observed.cancel);
+
+      Future<RudraState> next() async {
+        expect(await observed.moveNext().timeout(_HostFixture.timeout), isTrue);
+        return observed.current;
+      }
+
+      final initial = await next();
+      expect(initial.workflows.current_workflow, isNull);
+      expect(initial.require_slice(_CounterState.key).value, 0);
+      expect(initial.require_slice(_SwitchState.key).enabled, isFalse);
+
+      counts.add(const _CounterState(1));
+      final counted = await next();
+      expect(counted.require_slice(_CounterState.key).value, 1);
+      expect(counted.require_slice(_SwitchState.key).enabled, isFalse);
+      expect(counted.workflows.current_workflow, isNull);
+
+      switches.add(const _SwitchState(true));
+      final switched = await next();
+      expect(switched.require_slice(_CounterState.key).value, 1);
+      expect(switched.require_slice(_SwitchState.key).enabled, isTrue);
+
+      final read = await sdk.read_state();
+      expect(read.workflows.current_workflow, isNull);
+      expect(read.require_slice(_CounterState.key).value, 1);
+      expect(read.require_slice(_SwitchState.key).enabled, isTrue);
+      expect(await fixture.database_file.exists(), isFalse);
+
+      final started = _require_committed(
+        await sdk.workflows.start(
+          root: TargetPath(fixture.directory.path),
+          idempotency_key: 'start-with-independent-slices',
+        ),
+      );
+      final committed = await next();
+      final workflow = committed.workflows.current_workflow!;
+      expect(workflow.identity.workflow_id, started.workflow_id);
+      expect(workflow.identity.os_user_id, _HostFixture.owner);
+      expect(workflow.version, 1);
+      expect(committed.require_slice(_CounterState.key).value, 1);
+      expect(committed.require_slice(_SwitchState.key).enabled, isTrue);
+
+      // Completing a required source invalidates the entire generation even
+      // though its last value and the other domains remain valid.
+      fixture.expect_observation_failure = true;
+      final interrupted = expectLater(
+        observed.moveNext().timeout(_HostFixture.timeout),
+        throwsA(anyOf(isA<StateError>(), isA<MessageSessionException>())),
+      );
+      await switches.close();
+      await expectLater(
+        fixture.running.timeout(_HostFixture.timeout),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains(_SwitchState.key.id),
+          ),
+        ),
+      );
+      await interrupted;
+      expect(fixture.host.resources_released, isTrue);
+      expect(counts.hasListener, isFalse);
+    },
+  );
+
   test('slow delivery does not block another subscriber or commands', () async {
     final fixture = await _HostFixture.create();
 
@@ -452,7 +554,10 @@ final class _HostFixture {
   ///
   /// Returns after authoritative initial publication is available.
   /// Startup and readiness failures propagate.
-  static Future<_HostFixture> create({String? server_peer_override}) async {
+  static Future<_HostFixture> create({
+    String? server_peer_override,
+    Iterable<StateSliceSource<StateSlice>> additional_state_sources = const [],
+  }) async {
     final directory = await Directory.systemTemp.createTemp(
       'rudra-host-state-subscription-',
     );
@@ -480,6 +585,7 @@ final class _HostFixture {
 
     final host = RudraHost(
       application: application,
+      additional_state_sources: additional_state_sources,
       validate_start: (root) {},
       filesystem_application: FilesystemApplication(
         target_id: 'local-macos',
@@ -676,4 +782,48 @@ final class _IdentityProvider implements WorkflowIdentityProvider {
       root: command.root,
     );
   }
+}
+
+/// Test-only domain that contributes an independently observed integer.
+final class _CounterState extends StateSlice {
+  /// Stores the last accepted [value].
+  const _CounterState(this.value);
+
+  /// Stable identity of the synthetic counter domain.
+  static final key = StateSliceKey<_CounterState>('test.host.counter');
+
+  /// Serializes and validates the feature-owned count.
+  static final codec = StateSliceCodec(
+    key: key,
+    encode: (state) => state.value,
+    decode: (payload) {
+      if (payload is! int) throw const FormatException('Expected an integer.');
+      return _CounterState(payload);
+    },
+  );
+
+  /// Latest accepted integer value.
+  final int value;
+}
+
+/// Test-only domain that contributes an independently observed switch.
+final class _SwitchState extends StateSlice {
+  /// Stores the last accepted [enabled] value.
+  const _SwitchState(this.enabled);
+
+  /// Stable identity of the synthetic switch domain.
+  static final key = StateSliceKey<_SwitchState>('test.host.switch');
+
+  /// Serializes and validates the feature-owned switch state.
+  static final codec = StateSliceCodec(
+    key: key,
+    encode: (state) => state.enabled,
+    decode: (payload) {
+      if (payload is! bool) throw const FormatException('Expected a boolean.');
+      return _SwitchState(payload);
+    },
+  );
+
+  /// Whether the switch is enabled.
+  final bool enabled;
 }

@@ -84,11 +84,17 @@ Neither change should require modification of unrelated infrastructure.
 
 In application-state composition, each domain owns validation, restoration,
 snapshot production and serialization for its typed state. The portable
-host runtime explicitly selects the inputs for its owner. Composite
-coordination owns their observation subscriptions for one publication
-lifecycle and drains them before the host's caller releases resources.
-Publication and communication continue to own their respective delivery
-and session lifecycles.
+host runtime explicitly selects typed source and codec pairs for its owner.
+Each pair contributes one required slice identified by its namespaced key.
+The SDK registers matching codecs independently. This follows the workflow
+architecture's validated bindings and feature-owned codec contributions.
+Application slices carry domain snapshots across an observation lifetime.
+Workflow slices carry state within a single versioned workflow snapshot.
+
+Composite coordination owns the observation subscriptions for one
+publication lifecycle and drains them before the host's caller releases
+resources. Publication and communication continue to own their respective
+delivery and session lifecycles.
 
 ## 3. Consequences
 

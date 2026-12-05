@@ -7,12 +7,14 @@ import 'package:rudra_cli/src/features/workflow/explorer/workflow_explorer_opera
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+import '../../../support/workflow_state_fixture.dart';
+
 /// Tests the Explorer adapter for workflow creation.
 ///
 /// Application operations are injected; persistence and event
 /// processing are covered by integration tests.
 void main() {
-  final state = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final state = workflow_state(WorkflowsState(current_workflow: null));
   group('WorkflowStartExplorerAction', () {
     test('has a stable identity and keyboard shortcut', () {
       final action = WorkflowStartExplorerAction(

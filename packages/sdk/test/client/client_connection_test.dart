@@ -5,6 +5,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_sdk/src/client/client_connection.dart';
 import 'package:test/test.dart';
 
+import '../state/fixtures/workflow_state_fixture.dart';
+
 /// Verifies connection ownership across independent communication lifecycles.
 ///
 /// Uses actual SDK messaging configuration and controlled communication
@@ -29,7 +31,7 @@ void main() {
     next_connection_error = null;
 
     connection = ClientConnection(
-      runtime: WorkflowRuntime.standard(),
+      messaging_modules: standard_messaging_modules(),
       communication_factory: ({required codecs, required handlers}) {
         resolution_count++;
 
@@ -636,7 +638,7 @@ final class _TestSession implements MessageSession {
 
     if (request is StateReadRequest) {
       return StateReadResponse(
-        state: RudraState(workflows: WorkflowsState(current_workflow: null)),
+        state: workflow_state(WorkflowsState(current_workflow: null)),
       ) as R;
     }
 

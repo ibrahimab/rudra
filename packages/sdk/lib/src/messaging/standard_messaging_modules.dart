@@ -2,19 +2,21 @@ import 'application_messaging_module.dart';
 
 import '../filesystem/messaging/filesystem_messaging_module.dart';
 
+import '../state/messaging/serialization/rudra_state_codec.dart';
+import '../state/messaging/serialization/state_slice_codec.dart';
 import '../state/messaging/state_messaging_module.dart';
 import '../state/messaging/subscription/state_subscription_messaging_module.dart';
+import '../state/slices/state_slice.dart';
 
+import '../workflow/messaging/serialization/workflows_state_codec.dart';
 import '../workflow/messaging/workflow_messaging_module.dart';
 import '../workflow/workflow_runtime.dart';
 
 /// Returns the messaging modules enabled in standard Rudra.
 ///
-/// [workflow_runtime] optionally supplies the immutable workflow
-/// configuration used for application state serialization.
-///
-/// When omitted, the state messaging modules select the
-/// standard workflow runtime.
+/// [state_codec] optionally supplies an explicit state composition shared by
+/// reads and deliveries. The default comes from [standard_state_codec] with
+/// the supplied [workflow_runtime] or the standard workflow runtime.
 ///
 /// Feature composition is explicit and deterministic.
 ///
@@ -34,11 +36,33 @@ import '../workflow/workflow_runtime.dart';
 /// ```
 List<ApplicationMessagingModule> standard_messaging_modules({
   WorkflowRuntime? workflow_runtime,
+  RudraStateCodec? state_codec,
 }) {
+  final codec =
+      state_codec ?? standard_state_codec(workflow_runtime: workflow_runtime);
   return [
     const FilesystemMessagingModule(),
     const WorkflowMessagingModule(),
-    StateMessagingModule(runtime: workflow_runtime),
-    StateSubscriptionMessagingModule(runtime: workflow_runtime),
+    StateMessagingModule(state_codec: codec),
+    StateSubscriptionMessagingModule(state_codec: codec),
   ];
 }
+
+/// Composes the standard workflow codec with [additional_state_codecs].
+///
+/// [workflow_runtime] supplies workflow snapshot configuration and defaults
+/// to the standard workflow runtime. Every registered slice is required on
+/// both sides of connected state exchange.
+///
+/// Throws [StateError] for conflicting registrations or incomplete workflow
+/// snapshot serialization. Composition acquires no resources.
+RudraStateCodec standard_state_codec({
+  WorkflowRuntime? workflow_runtime,
+  Iterable<StateSliceCodec<StateSlice>> additional_state_codecs = const [],
+}) => RudraStateCodec(
+  codecs: [
+    WorkflowsStateCodec(runtime: workflow_runtime ?? WorkflowRuntime.standard())
+        .slice_codec,
+    ...additional_state_codecs,
+  ],
+);

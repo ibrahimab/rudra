@@ -6,12 +6,14 @@ import 'package:test/test.dart';
 
 import '../../../workflow/messaging/fixtures/serialization_features.dart';
 
+import '../../fixtures/workflow_state_fixture.dart';
+
 /// Verifies subscription messaging and feature-owned state serialization.
 void main() {
   const subscription_id = 'subscription-1';
   const generation = 'generation-1';
 
-  final state = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final state = workflow_state(WorkflowsState(current_workflow: null));
 
   final publication = StatePublicationSnapshot(
     generation: generation,
@@ -20,7 +22,9 @@ void main() {
   );
 
   test('contributes codecs without freezing the registry', () {
-    final module = StateSubscriptionMessagingModule();
+    final module = StateSubscriptionMessagingModule(
+      state_codec: standard_state_codec(),
+    );
     final registry = MessageCodecRegistry();
 
     expect(module.module_id, 'rudra.state.subscription.messaging');
@@ -206,9 +210,7 @@ void main() {
         publication: StatePublicationSnapshot(
           generation: generation,
           revision: 7,
-          state: RudraState(
-            workflows: WorkflowsState(current_workflow: workflow),
-          ),
+          state: workflow_state(WorkflowsState(current_workflow: workflow)),
         ),
       ),
     );
@@ -244,7 +246,11 @@ void main() {
 
     expect(
       () => create_application_message_codecs(
-        modules: [StateSubscriptionMessagingModule(runtime: runtime)],
+        modules: [
+          StateSubscriptionMessagingModule(
+            state_codec: standard_state_codec(workflow_runtime: runtime),
+          ),
+        ],
       ),
       throwsStateError,
     );

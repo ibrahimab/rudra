@@ -75,7 +75,11 @@ The SDK exposes owner-scoped `RudraState` through one reactive
 `RudraSdk.observe_state()` contract. The host explicitly composes validated,
 typed snapshots from independently owned domains. Frontends derive their
 presentation from this composite, while domain restoration, snapshot
-production and serialization stay within SDK capabilities.
+production and serialization stay within SDK capabilities. Each capability
+owns a namespaced typed key for its immutable state and contributes its
+source and codec through explicit composition. Generic typed selectors
+serve independently configured consumers. Feature extensions can expose
+domain-specific selectors such as `state.workflows`.
 
 ### 2.3 Frontend Responsibilities
 

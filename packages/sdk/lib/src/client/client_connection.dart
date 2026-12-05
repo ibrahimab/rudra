@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:rudra_communication/rudra_communication.dart';
 
 import '../messaging/application_message_codecs.dart';
-import '../messaging/standard_messaging_modules.dart';
-import '../workflow/workflow_runtime.dart';
+import '../messaging/application_messaging_module.dart';
 
 /// Constructs an independent communication subsystem.
 ///
@@ -35,7 +34,7 @@ typedef ClientCommunicationFactory = Communication Function({
 /// Example:
 /// ```dart
 /// final connection = ClientConnection(
-///   runtime: WorkflowRuntime.standard(),
+///   messaging_modules: standard_messaging_modules(),
 /// );
 ///
 /// try {
@@ -48,7 +47,7 @@ typedef ClientCommunicationFactory = Communication Function({
 final class ClientConnection {
   /// Creates an inactive connection lifecycle owner.
   ///
-  /// [runtime] supplies the immutable application serialization configuration.
+  /// [messaging_modules] supplies the application serialization configuration.
   /// [communication_factory] optionally replaces default Communication
   /// construction while preserving SDK-owned messaging configuration.
   ///
@@ -67,7 +66,7 @@ final class ClientConnection {
   /// Messaging configuration failures propagate.
   /// Construction performs no endpoint resolution or resource acquisition.
   ClientConnection({
-    required WorkflowRuntime runtime,
+    required Iterable<ApplicationMessagingModule> messaging_modules,
     ClientCommunicationFactory? communication_factory,
     void Function(RequestHandlerRegistry)? register_handlers,
     void Function(MessageSession)? on_session_available,
@@ -76,9 +75,7 @@ final class ClientConnection {
        _register_handlers = register_handlers,
        _on_session_available = on_session_available,
        _on_session_unavailable = on_session_unavailable,
-       _codecs = create_application_message_codecs(
-         modules: standard_messaging_modules(workflow_runtime: runtime),
-       );
+       _codecs = create_application_message_codecs(modules: messaging_modules);
 
   /// Parameters last selected for an attempt after confirmed disposal.
   ConnectionParams _params = const ConnectionParams();

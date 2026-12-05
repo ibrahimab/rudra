@@ -5,6 +5,8 @@ import 'package:rudra_cli/src/features/workflow/explorer/workflow_explorer_opera
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
+import '../../../support/workflow_state_fixture.dart';
+
 /// Tests the Explorer adapter for workflow termination.
 ///
 /// The application operation is injected to verify identity
@@ -166,8 +168,8 @@ void main() {
 }
 
 /// Creates the SDK state supplied with a rendered frame.
-RudraState _state([String? workflow_id]) => RudraState(
-  workflows: WorkflowsState(
+RudraState _state([String? workflow_id]) => workflow_state(
+  WorkflowsState(
     current_workflow: workflow_id == null ? null : _active(workflow_id),
   ),
 );

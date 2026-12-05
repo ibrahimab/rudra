@@ -637,7 +637,13 @@ and silence following real transactional rollback.
 Expose authoritative state publication through the existing bidirectional typed communication protocol.
 
 - `StateSubscriptionMessagingModule` contributes independent subscription establishment, delivery acknowledgment and cancellation message contracts.
-- Subscription serialization reuses the configured composite application-state codec and registered workflow slice serialization.
+- Subscription serialization reuses the same registered application-state
+  codecs as State Read. The version 1 read response carries the composite
+  map directly. The version 1 delivery request uses the same map in
+  `state` alongside `subscription_id`, `generation` and `revision`.
+  The workflow-only map remains `{"workflows":{"current_workflow":null}}`
+  for verified absence, with the existing snapshot representation used
+  for an unfinished workflow. Peers must compose the same required fields.
 - `StateSubscriptionHandlers` binds publication subscriptions to authenticated communication sessions.
 - Each session retains at most one active or draining subscription.
 - Subscription identifiers are client-assigned and scoped to the authenticated session.

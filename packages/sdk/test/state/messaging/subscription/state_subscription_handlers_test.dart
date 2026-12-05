@@ -5,10 +5,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_sdk/src/state/messaging/subscription/state_subscription_handlers.dart';
 import 'package:test/test.dart';
 
+import '../../fixtures/workflow_state_fixture.dart';
+
 /// Verifies session-bound subscription ownership independently
 /// of transport implementation.
 void main() {
-  final absent = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final absent = workflow_state(WorkflowsState(current_workflow: null));
 
   late StreamController<RudraState> source;
   late StatePublication publication;

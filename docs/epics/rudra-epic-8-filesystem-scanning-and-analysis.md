@@ -410,12 +410,13 @@ Verification:
 Introduce execution-local telemetry and a live CLI activity display in the
 largest-files development playground before implementing composite scanning.
 
-The composite SDK state refactor is an architectural prerequisite. The
-SDK now coordinates independently owned immutable state through
-`coordinate_state`, `RudraState` and the existing publication pipeline.
-The workflow source restores and reconciles only workflow state.
-Synthetic independent inputs verify composition and publication without
-workflow replay, journal growth or version changes.
+Extensible composite SDK state is an architectural prerequisite. The SDK
+coordinates independently owned immutable slices through `coordinate_state`,
+`RudraState` and the existing publication pipeline. An explicit host
+composition binds each required source and shares its registered codec with
+state messaging. Tests exercise two synthetic domains alongside workflows
+through connected observation and fresh reads. Independent publication
+leaves workflow replay, journals and versions under workflow ownership.
 
 Requirements:
 
@@ -440,9 +441,10 @@ Requirements:
 Verify telemetry semantics, rendering, lifecycle, bounded state,
 unchanged analytical outcomes and development-only integration with isolated
 unit and integration tests. In host-connected scanning, bind the owner-scoped
-telemetry snapshots explicitly alongside workflows, add their concrete
-value to `RudraState` and compose the domain codec into the existing
-composite codec. Consumers continue to use `RudraSdk.observe_state()`.
+telemetry snapshots and their typed codec through `StateSliceSource`. Register
+the corresponding `StateSliceCodec` at SDK composition and export the
+telemetry state and key. Consumers select the telemetry slice from
+`RudraSdk.observe_state()`.
 
 Scan identity, admission, persistence, host messaging, production scan
 commands and execution optimization remain outside this slice.
@@ -543,8 +545,9 @@ Implement:
 - Host shutdown coordination.
 
 Reuse existing communication and application messaging infrastructure.
-Bind the telemetry source alongside workflows and extend composite
-serialization. Reuse bounded state publication and subscriber coalescing.
+Register the owner-scoped telemetry source and codec at host composition
+and its matching codec at SDK composition. Reuse bounded state publication
+and subscriber coalescing.
 Define terminal outcome visibility using the owning scan lifecycle.
 
 Determine the required execution isolation through
