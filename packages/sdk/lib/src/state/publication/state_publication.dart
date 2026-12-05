@@ -28,7 +28,7 @@ typedef StateDelivery = Future<void> Function(
 /// ```dart
 /// final publication = StatePublication(
 ///   generation: generation,
-///   observe_state: application.observe_state,
+///   observe_state: observe_composite_state,
 /// );
 ///
 /// final ready = publication.start();

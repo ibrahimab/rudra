@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_host/rudra_host.dart';
+import 'package:rudra_host/src/composition/host_workflow_identity_provider.dart';
+import 'package:rudra_persistence_sqlite/rudra_persistence_sqlite.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
@@ -102,6 +104,61 @@ void main() {
     expect(first.is_connected, isTrue);
     expect(second.is_connected, isTrue);
   });
+
+  test(
+    'a fresh SDK read reconciles evidence into shared observation',
+    () async {
+      final sdk = await fixture.connect();
+      final observer = await fixture.connect();
+      final states = fixture.observe(observer);
+
+      expect(await states.moveNext(), isTrue);
+      expect(states.current.workflows.current_workflow, isNull);
+
+      // A separate persistence context has no host notification channel.
+      // Only the explicit read can discover its commit in this fixture.
+      const owner = _HostFixture.owner;
+      final runtime = WorkflowRuntime.standard();
+      final external = RudraSqlitePersistence(
+        database_file: fixture.database_file,
+        scope_id: owner,
+        runtime: runtime,
+      );
+      addTearDown(external.close);
+      final application = WorkflowApplication(
+        runtime: runtime,
+        persistence: external,
+        identity_provider: HostWorkflowIdentityProvider(os_user_id: owner),
+        os_user_id: owner,
+      );
+      final started = _completed(
+        await application.start(
+          target_id: _HostFixture.target_id,
+          root: fixture.root,
+          idempotency_key: 'external-commit',
+        ),
+      );
+
+      final update = states.moveNext();
+      final read = await sdk.read_state();
+      final current = read.workflows.current_workflow!;
+      expect(
+        current.identity.workflow_id,
+        started.committed_outcome!.workflow_id,
+      );
+      expect(current.identity.os_user_id, owner);
+      expect(current.version, 1);
+      expect(await update.timeout(_HostFixture.timeout), isTrue);
+      expect(
+        states.current.workflows.current_workflow?.identity.workflow_id,
+        current.identity.workflow_id,
+      );
+      expect(
+        states.current.workflows.current_workflow?.version,
+        current.version,
+      );
+    },
+  );
 
   test(
     'one SDK shares observation across independent local listeners',

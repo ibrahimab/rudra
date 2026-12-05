@@ -69,7 +69,7 @@ final class StateMessagingModule implements ApplicationRequestHandlerModule {
 
   /// Contributes the authoritative state-read handler to [registry].
   ///
-  /// [context] supplies the retained application and authenticated owner.
+  /// [context] supplies the composite state query and authenticated owner.
   ///
   /// Returns verified composite state through the existing response
   /// contract. Restoration and integrity failures propagate rather
@@ -87,7 +87,7 @@ final class StateMessagingModule implements ApplicationRequestHandlerModule {
     ) async {
       context.require_authorized_peer(session);
 
-      final state = await context.application.read_state();
+      final state = await context.read_state();
 
       return StateReadResponse(state: state);
     });

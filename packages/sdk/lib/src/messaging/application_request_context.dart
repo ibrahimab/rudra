@@ -4,6 +4,7 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import '../workflow/application/workflow_application.dart';
 
 import '../state/publication/state_publication.dart';
+import '../state/rudra_state.dart';
 
 import '../filesystem/messaging/list/filesystem_list_handlers.dart';
 
@@ -30,6 +31,7 @@ typedef WorkflowStartValidator = void Function(TargetPath root);
 /// final context = ApplicationRequestContext(
 ///   application: application,
 ///   publication: publication,
+///   read_state: read_composite_state,
 ///   target_id: filesystem_application.target_id,
 ///   validate_start: validate_root,
 ///   filesystem_handlers: filesystem_handlers,
@@ -40,7 +42,9 @@ final class ApplicationRequestContext {
   ///
   /// [application] supplies authoritative application execution.
   /// [publication] supplies verified composite state subscriptions
-  /// backed by the same application.
+  /// composed for the same owner.
+  /// [read_state] obtains a fresh authoritative composite through the same
+  /// publication lifecycle.
   /// [target_id] supplies the host's configured filesystem identity.
   /// [validate_start] supplies trusted target-specific validation
   /// before an explicit workflow establishment is accepted.
@@ -49,6 +53,7 @@ final class ApplicationRequestContext {
   const ApplicationRequestContext({
     required this.application,
     required this.publication,
+    required this.read_state,
     required this.target_id,
     required this.validate_start,
     required this.filesystem_handlers,
@@ -59,8 +64,13 @@ final class ApplicationRequestContext {
 
   /// Host-owned publication of verified composite application state.
   ///
-  /// Shares the retained application's observation and owner scope.
+  /// Shares the retained workflow application's owner scope.
   final StatePublication publication;
+
+  /// Reads a fresh authoritative composite state for the authenticated owner.
+  ///
+  /// Restoration or publication availability failures propagate.
+  final Future<RudraState> Function() read_state;
 
   /// Authoritative target identifier used for workflow establishment.
   final String target_id;

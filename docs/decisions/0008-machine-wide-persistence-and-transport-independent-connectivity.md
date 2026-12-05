@@ -90,6 +90,14 @@ Disconnected SDK instances reject application operations.
 
 Connection replacement requires confirmed disposal of previously owned communication resources. Previously submitted application operations are never implicitly repeated.
 
+The authenticated host serves composite state reads and subscriptions from
+the same owner-scoped publication lifecycle. A fresh SDK read revalidates
+workflow evidence before reading the current composite. Publication
+revisions identify accepted snapshots within a host generation and do not
+identify workflow journal versions. Connection replacement retires the
+previous observation. A subsequent subscription synchronizes from the
+host's latest available publication.
+
 ### Authentication
 
 The initial local implementation retains native peer credential verification and existing host application authorization.

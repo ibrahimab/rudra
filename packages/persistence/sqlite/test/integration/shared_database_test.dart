@@ -81,11 +81,8 @@ void main() {
         final id = worker.lines.current;
         final app = application_for(worker.owner);
         final state = await app.read_state();
-        expect(state.workflows.current_workflow!.identity.workflow_id, id);
-        expect(
-          state.workflows.current_workflow!.identity.os_user_id,
-          worker.owner,
-        );
+        expect(state.current_workflow!.identity.workflow_id, id);
+        expect(state.current_workflow!.identity.os_user_id, worker.owner);
         return id;
       }),
     );
@@ -108,8 +105,8 @@ void main() {
     () async {
       final first = application_for('first');
       final second = application_for('second');
-      expect((await first.read_state()).workflows.current_workflow, isNull);
-      expect((await second.read_state()).workflows.current_workflow, isNull);
+      expect((await first.read_state()).current_workflow, isNull);
+      expect((await second.read_state()).current_workflow, isNull);
       expect(await file.exists(), isFalse);
 
       final command = WorkflowStartEvent(
@@ -135,16 +132,10 @@ void main() {
         second.process_next(),
       ]);
       expect(results, everyElement(isA<WorkflowProcessingCommitted>()));
-      final first_id = (await first.read_state())
-          .workflows
-          .current_workflow!
-          .identity
-          .workflow_id;
-      final second_id = (await second.read_state())
-          .workflows
-          .current_workflow!
-          .identity
-          .workflow_id;
+      final first_id =
+          (await first.read_state()).current_workflow!.identity.workflow_id;
+      final second_id =
+          (await second.read_state()).current_workflow!.identity.workflow_id;
       expect(first_id, isNot(second_id));
 
       final conflict = await first.submit_command(
@@ -178,19 +169,11 @@ void main() {
       expect(await first.status_for(foreign_stop), isNull);
       expect(await second.status_for(conflict), isNull);
       expect(
-        (await first.read_state())
-            .workflows
-            .current_workflow!
-            .identity
-            .workflow_id,
+        (await first.read_state()).current_workflow!.identity.workflow_id,
         first_id,
       );
       expect(
-        (await second.read_state())
-            .workflows
-            .current_workflow!
-            .identity
-            .workflow_id,
+        (await second.read_state()).current_workflow!.identity.workflow_id,
         second_id,
       );
 

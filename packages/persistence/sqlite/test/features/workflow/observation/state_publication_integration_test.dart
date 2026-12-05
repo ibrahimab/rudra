@@ -14,6 +14,7 @@ void main() {
   late Directory directory;
   late File database_file;
   late RudraSqlitePersistence persistence;
+  late _RecordingPersistence recording;
   late WorkflowApplication application;
   late StatePublication publication;
   late int observation_count;
@@ -33,9 +34,10 @@ void main() {
       runtime: runtime,
     );
 
+    recording = _RecordingPersistence(persistence);
     application = WorkflowApplication(
       runtime: runtime,
-      persistence: persistence,
+      persistence: recording,
       identity_provider: _IdentityProvider(owner),
       os_user_id: owner,
     );
@@ -46,7 +48,13 @@ void main() {
       generation: generation,
       observe_state: () {
         observation_count++;
-        return application.observe_state();
+        return coordinate_state((inputs) {
+          final workflows = inputs.retain(
+            domain: 'workflows',
+            observe: application.observe_state,
+          );
+          return () => RudraState(workflows: workflows());
+        });
       },
     );
   });
@@ -201,6 +209,166 @@ void main() {
       expect(observation_count, 1);
     },
   );
+
+  test(
+    'independent input advances publication without touching the journal',
+    () async {
+      final activity = StreamController<int>.broadcast();
+      final compositions = <({WorkflowsState workflows, int activity})>[];
+      final composite_publication = StatePublication(
+        generation: generation,
+        observe_state: () =>
+            coordinate_state((inputs) {
+              final workflows = inputs.retain(
+                domain: 'workflows',
+                observe: application.observe_state,
+              );
+              final transient = inputs.retain(
+                domain: 'test activity',
+                observe: () => activity.stream,
+              );
+              return () => (workflows: workflows(), activity: transient());
+            }).map((composite) {
+              // The extra field exists in the test composition only. Feed the
+              // production projection to the unchanged publication implementation.
+              compositions.add(composite);
+              return RudraState(workflows: composite.workflows);
+            }),
+      );
+      final probe = _PublicationProbe();
+
+      try {
+        final ready = composite_publication.start();
+        composite_publication.subscribe(deliver: probe.deliver);
+        activity.add(0);
+        await ready.timeout(observation_timeout);
+        final initial = await probe.at(0).timeout(observation_timeout);
+        expect(recording.restoration_owners, [owner]);
+
+        activity.add(1);
+        final transient_only = await probe.at(1).timeout(observation_timeout);
+        expect(transient_only.revision, 2);
+        expect(transient_only.state.workflows, same(initial.state.workflows));
+        expect(recording.restoration_owners, [owner]);
+        expect(await database_file.exists(), isFalse);
+
+        final started = _require_committed(
+          await application.start(
+            target_id: 'local-macos',
+            root: TargetPath('/workspace'),
+            idempotency_key: 'start-with-independent-activity',
+          ),
+        );
+        final committed = await probe.at(2).timeout(observation_timeout);
+        expect(committed.revision, 3);
+        expect(committed.state.workflows.current_workflow?.version, 1);
+        expect(compositions.last.activity, 1);
+        expect(recording.restoration_owners, [owner, owner]);
+
+        activity.add(2);
+        final updated = await probe.at(3).timeout(observation_timeout);
+        expect(updated.revision, 4);
+        expect(updated.state.workflows, same(committed.state.workflows));
+        expect(updated.state.workflows.current_workflow?.version, 1);
+        expect(recording.restoration_owners, [owner, owner]);
+        expect(compositions.map((entry) => entry.activity), [0, 1, 1, 2]);
+
+        final evidence = await persistence.workflow_history_store
+            .load_restoration_evidence(os_user_id: owner);
+        final entry = evidence.projected!.journal.single;
+        expect(entry.workflow_id, started.workflow_id);
+        expect(entry.version, 1);
+        expect(entry.event_type, WorkflowStartedEvent.type_id);
+        expect(evidence.other_histories, isEmpty);
+
+        final late_probe = _PublicationProbe();
+        composite_publication.subscribe(deliver: late_probe.deliver);
+        expect(
+          await late_probe.at(0).timeout(observation_timeout),
+          same(updated),
+        );
+
+        final failure = StateError('Test activity feed became unavailable.');
+        final invalidated = expectLater(
+          composite_publication.done,
+          throwsA(same(failure)),
+        );
+        activity.addError(failure);
+        await invalidated;
+        expect(composite_publication.latest, isNull);
+        await composite_publication.close();
+        expect(activity.hasListener, isFalse);
+        expect(probe.values, hasLength(4));
+      } finally {
+        await composite_publication.close();
+        await activity.close();
+      }
+    },
+  );
+}
+
+/// Delegates to real persistence and counts owner-scoped restoration reads.
+final class _RecordingPersistence
+    implements WorkflowApplicationPersistence, WorkflowHistoryStore {
+  /// Wraps [delegate] without changing its commit or storage behavior.
+  _RecordingPersistence(this.delegate);
+
+  /// Underlying SQLite persistence for all operations.
+  final RudraSqlitePersistence delegate;
+
+  /// Trusted owner supplied for each restoration read.
+  final List<String> restoration_owners = [];
+
+  /// Counts and forwards restoration for [os_user_id].
+  @override
+  Future<WorkflowRestorationEvidence> load_restoration_evidence({
+    required String os_user_id,
+  }) {
+    restoration_owners.add(os_user_id);
+    return delegate.workflow_history_store.load_restoration_evidence(
+      os_user_id: os_user_id,
+    );
+  }
+
+  /// Supplies the instrumented workflow restoration store.
+  @override
+  WorkflowHistoryStore get workflow_history_store => this;
+
+  /// Supplies durable submission acceptance.
+  @override
+  EventSubmissionStore get event_submission_store =>
+      delegate.event_submission_store;
+
+  /// Supplies the SQLite adapter's owner-scoped commit source.
+  @override
+  WorkflowCommitSubscriber get workflow_commit_subscriber =>
+      delegate.workflow_commit_subscriber;
+
+  /// Supplies the authoritative status reader for [os_user_id].
+  @override
+  WorkflowSubmissionStatusReader workflow_status_reader_for({
+    required String os_user_id,
+  }) => delegate.workflow_status_reader_for(os_user_id: os_user_id);
+
+  /// Supplies durable rejection handling.
+  @override
+  WorkflowSubmissionRejector get workflow_rejector =>
+      delegate.workflow_rejector;
+
+  /// Supplies durable submission quarantine.
+  @override
+  WorkflowSubmissionQuarantiner get workflow_quarantiner =>
+      delegate.workflow_quarantiner;
+
+  /// Supplies the authoritative inbox for [os_user_id].
+  @override
+  WorkflowInbox workflow_inbox_for({required String os_user_id}) =>
+      delegate.workflow_inbox_for(os_user_id: os_user_id);
+
+  /// Supplies the authoritative committer for [os_user_id].
+  @override
+  WorkflowCommitter workflow_committer_for({required String os_user_id}) =>
+      delegate.workflow_committer_for(os_user_id: os_user_id);
 }
 
 /// Extracts the original committed reference from an application [outcome].

@@ -47,7 +47,9 @@ void main() {
   ///
   /// Returns the next immutable application state. Throws [StateError] if
   /// the stream ends unexpectedly; timeout and stream errors propagate.
-  Future<RudraState> next_state(StreamIterator<RudraState> iterator) async {
+  Future<WorkflowsState> next_state(
+    StreamIterator<WorkflowsState> iterator,
+  ) async {
     final has_value = await iterator.moveNext().timeout(observation_timeout);
 
     if (!has_value) {
@@ -62,13 +64,15 @@ void main() {
 
     expect(await database_file.exists(), isFalse);
 
-    final iterator = StreamIterator<RudraState>(application.observe_state());
+    final iterator = StreamIterator<WorkflowsState>(
+      application.observe_state(),
+    );
 
     try {
       // Initial observation restores absence without opening SQLite.
       final initial = await next_state(iterator);
 
-      expect(initial.workflows.current_workflow, isNull);
+      expect(initial.current_workflow, isNull);
       expect(await database_file.exists(), isFalse);
 
       // An explicit Start submission may initialize durable storage.
@@ -86,10 +90,10 @@ void main() {
       final active = await next_state(iterator);
 
       expect(
-        active.workflows.current_workflow?.identity.workflow_id,
+        active.current_workflow?.identity.workflow_id,
         started.workflow_id,
       );
-      expect(active.workflows.current_workflow?.version, 1);
+      expect(active.current_workflow?.version, 1);
     } finally {
       await iterator.cancel();
     }
@@ -115,11 +119,13 @@ void main() {
 
     expect(seed_stop.workflow_id, seeded.workflow_id);
 
-    final iterator = StreamIterator<RudraState>(application.observe_state());
+    final iterator = StreamIterator<WorkflowsState>(
+      application.observe_state(),
+    );
 
     try {
       final initial = await next_state(iterator);
-      expect(initial.workflows.current_workflow, isNull);
+      expect(initial.current_workflow, isNull);
 
       final started = _committed(
         await application.start(
@@ -132,14 +138,11 @@ void main() {
       final active = await next_state(iterator);
 
       expect(
-        active.workflows.current_workflow?.identity.workflow_id,
+        active.current_workflow?.identity.workflow_id,
         started.workflow_id,
       );
-      expect(active.workflows.current_workflow?.version, 1);
-      expect(
-        active.workflows.current_workflow?.identity.root.value,
-        '/workspace',
-      );
+      expect(active.current_workflow?.version, 1);
+      expect(active.current_workflow?.identity.root.value, '/workspace');
 
       final stopped = _committed(
         await application.stop(
@@ -151,7 +154,7 @@ void main() {
       expect(stopped.workflow_id, started.workflow_id);
 
       final ended = await next_state(iterator);
-      expect(ended.workflows.current_workflow, isNull);
+      expect(ended.current_workflow, isNull);
     } finally {
       await iterator.cancel();
     }
@@ -166,21 +169,21 @@ void main() {
       ),
     );
 
-    final first = StreamIterator<RudraState>(application.observe_state());
+    final first = StreamIterator<WorkflowsState>(application.observe_state());
 
-    final second = StreamIterator<RudraState>(application.observe_state());
+    final second = StreamIterator<WorkflowsState>(application.observe_state());
 
     try {
       final first_initial = await next_state(first);
       final second_initial = await next_state(second);
 
       expect(
-        first_initial.workflows.current_workflow?.identity.workflow_id,
+        first_initial.current_workflow?.identity.workflow_id,
         started.workflow_id,
       );
 
       expect(
-        second_initial.workflows.current_workflow?.identity.workflow_id,
+        second_initial.current_workflow?.identity.workflow_id,
         started.workflow_id,
       );
 
@@ -196,8 +199,8 @@ void main() {
       final first_ended = await next_state(first);
       final second_ended = await next_state(second);
 
-      expect(first_ended.workflows.current_workflow, isNull);
-      expect(second_ended.workflows.current_workflow, isNull);
+      expect(first_ended.current_workflow, isNull);
+      expect(second_ended.current_workflow, isNull);
     } finally {
       await first.cancel();
       await second.cancel();

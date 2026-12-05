@@ -910,7 +910,7 @@ final class _ExecutionFixture {
   Future<WorkflowSnapshot?> current() async {
     final state = await application.read_state();
 
-    return state.workflows.current_workflow;
+    return state.current_workflow;
   }
 
   /// Overlaps two identified Start operations.

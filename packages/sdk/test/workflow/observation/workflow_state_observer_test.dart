@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 void main() {
   const owner = 'trusted-owner';
 
-  final absent = RudraState(workflows: WorkflowsState(current_workflow: null));
+  final absent = WorkflowsState(current_workflow: null);
 
   final runtime = WorkflowRuntime.standard();
 
@@ -19,13 +19,10 @@ void main() {
     root: TargetPath('/workspace'),
   );
 
-  final active = RudraState(
-    workflows: WorkflowsState(
-      current_workflow: WorkflowStateMachine(runtime: runtime).transition(
-        state: null,
-        event: WorkflowStartedEvent(identity: identity),
-      ),
-    ),
+  final active = WorkflowsState(
+    current_workflow: WorkflowStateMachine(
+      runtime: runtime,
+    ).transition(state: null, event: WorkflowStartedEvent(identity: identity)),
   );
 
   Future<void> flush() => Future<void>.delayed(Duration.zero);
@@ -39,13 +36,13 @@ void main() {
       os_user_id: owner,
     );
 
-    final values = <RudraState>[];
+    final values = <WorkflowsState>[];
     final subscription = observer.observe().listen(values.add);
 
     await flush();
 
     expect(values, hasLength(1));
-    expect(values.single.workflows.current_workflow, isNull);
+    expect(values.single.current_workflow, isNull);
 
     await subscription.cancel();
     await commits.close();
@@ -61,7 +58,7 @@ void main() {
       os_user_id: owner,
     );
 
-    final values = <RudraState>[];
+    final values = <WorkflowsState>[];
     final subscription = observer.observe().listen(values.add);
 
     await flush();
@@ -72,10 +69,7 @@ void main() {
     await flush();
 
     expect(values, hasLength(2));
-    expect(
-      values.last.workflows.current_workflow?.identity.workflow_id,
-      'workflow-1',
-    );
+    expect(values.last.current_workflow?.identity.workflow_id, 'workflow-1');
 
     current = absent;
     commits.publish(os_user_id: owner);
@@ -83,7 +77,7 @@ void main() {
     await flush();
 
     expect(values, hasLength(3));
-    expect(values.last.workflows.current_workflow, isNull);
+    expect(values.last.current_workflow, isNull);
 
     await subscription.cancel();
     await commits.close();
@@ -113,7 +107,7 @@ void main() {
       os_user_id: owner,
     );
 
-    final values = <RudraState>[];
+    final values = <WorkflowsState>[];
     final subscription = observer.observe().listen(values.add);
 
     await read_started.future;
@@ -127,7 +121,7 @@ void main() {
 
     expect(read_count, 2);
     expect(values, hasLength(1));
-    expect(values.single.workflows.current_workflow, isNotNull);
+    expect(values.single.current_workflow, isNotNull);
 
     await subscription.cancel();
     await commits.close();
@@ -183,12 +177,10 @@ void main() {
       root: TargetPath('/replacement'),
     );
 
-    final replacement = RudraState(
-      workflows: WorkflowsState(
-        current_workflow: WorkflowStateMachine(runtime: runtime).transition(
-          state: null,
-          event: WorkflowStartedEvent(identity: replacement_identity),
-        ),
+    final replacement = WorkflowsState(
+      current_workflow: WorkflowStateMachine(runtime: runtime).transition(
+        state: null,
+        event: WorkflowStartedEvent(identity: replacement_identity),
       ),
     );
 
@@ -216,7 +208,7 @@ void main() {
       os_user_id: owner,
     );
 
-    final values = <RudraState>[];
+    final values = <WorkflowsState>[];
 
     final subscription = observer.observe().listen((state) {
       values.add(state);
@@ -225,8 +217,7 @@ void main() {
         initial_seen.complete();
       }
 
-      if (state.workflows.current_workflow?.identity.workflow_id ==
-              'workflow-2' &&
+      if (state.current_workflow?.identity.workflow_id == 'workflow-2' &&
           !replacement_seen.isCompleted) {
         replacement_seen.complete();
       }
@@ -256,10 +247,7 @@ void main() {
       // Intermediate states may be coalesced.
       expect(read_count, 3);
       expect(values, hasLength(2));
-      expect(
-        values.last.workflows.current_workflow?.identity.workflow_id,
-        'workflow-2',
-      );
+      expect(values.last.current_workflow?.identity.workflow_id, 'workflow-2');
     } finally {
       if (!release_second_read.isCompleted) {
         release_second_read.complete();
@@ -354,6 +342,114 @@ void main() {
     }
   });
 
+  test('refresh validates fresh evidence on the observed lane', () async {
+    final commits = LocalWorkflowCommitChannel();
+    var stored = absent;
+    var reads = 0;
+    final observation = WorkflowStateObserver(
+      read_state: () async {
+        reads++;
+        return stored;
+      },
+      commits: commits,
+      os_user_id: owner,
+    ).create_observation();
+
+    await expectLater(observation.refresh(), throwsStateError);
+    final values = <WorkflowsState>[];
+    final subscription = observation.states.listen(values.add);
+
+    try {
+      await flush();
+      expect(values, [absent]);
+
+      // Revalidating the same durable selection leaves publication alone.
+      await observation.refresh();
+      expect(reads, 2);
+      expect(values, [absent]);
+
+      // Explicit reads also discover changes from outside the local channel.
+      stored = active;
+      await observation.refresh();
+      expect(reads, 3);
+      expect(values, [absent, active]);
+    } finally {
+      await subscription.cancel();
+      await commits.close();
+    }
+
+    await expectLater(observation.refresh(), throwsStateError);
+  });
+
+  test(
+    'fresh query waits for a new read and reconciles overlapping commits',
+    () async {
+      final commits = LocalWorkflowCommitChannel();
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      var stored = absent;
+      var reads = 0;
+      final observation = WorkflowStateObserver(
+        read_state: () async {
+          final sampled = stored;
+          if (++reads == 1) {
+            entered.complete();
+            await release.future;
+          }
+          return sampled;
+        },
+        commits: commits,
+        os_user_id: owner,
+      ).create_observation();
+      final values = <WorkflowsState>[];
+      final subscription = observation.states.listen(values.add);
+
+      try {
+        await entered.future;
+        final first_query = observation.refresh();
+        final second_query = observation.refresh();
+        stored = active;
+        commits.publish(os_user_id: owner);
+        await flush();
+        expect(values, isEmpty);
+
+        release.complete();
+        await Future.wait([first_query, second_query]);
+        expect(reads, 2);
+        expect(values, [active]);
+      } finally {
+        if (!release.isCompleted) release.complete();
+        await subscription.cancel();
+        await commits.close();
+      }
+    },
+  );
+
+  test('refresh failure invalidates observation and pending reads', () async {
+    final commits = LocalWorkflowCommitChannel();
+    final failure = StateError('Workflow evidence cannot be validated.');
+    var reads = 0;
+    final observation = WorkflowStateObserver(
+      read_state: () async {
+        if (++reads == 1) return absent;
+        throw failure;
+      },
+      commits: commits,
+      os_user_id: owner,
+    ).create_observation();
+    final result = expectLater(
+      observation.states,
+      emitsInOrder([absent, emitsError(same(failure)), emitsDone]),
+    );
+    try {
+      await flush();
+      await expectLater(observation.refresh(), throwsA(same(failure)));
+      await result;
+    } finally {
+      await commits.close();
+    }
+  });
+
   test(
     'cancellation drains restoration and suppresses the pending state',
     () async {
@@ -363,7 +459,7 @@ void main() {
       final release_read = Completer<void>();
       final read_finished = Completer<void>();
 
-      final values = <RudraState>[];
+      final values = <WorkflowsState>[];
       var read_count = 0;
 
       final observer = WorkflowStateObserver(

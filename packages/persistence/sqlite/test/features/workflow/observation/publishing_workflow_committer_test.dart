@@ -83,7 +83,7 @@ void main() {
       expect(signal_count, 1);
 
       final active = await application.read_state();
-      expect(active.workflows.current_workflow?.version, 1);
+      expect(active.current_workflow?.version, 1);
 
       final stopped_outcome = await application.stop(
         workflow_id: started.workflow_id,
@@ -107,7 +107,7 @@ void main() {
       expect(foreign_signal_count, 0);
 
       final ended = await application.read_state();
-      expect(ended.workflows.current_workflow, isNull);
+      expect(ended.current_workflow, isNull);
     } finally {
       await subscription.cancel();
       await foreign_subscription.cancel();

@@ -120,8 +120,9 @@ directory. Feature commands and controllers receive the capabilities they use.
 The host supplies filesystem target identity and selects native target inspection.
 
 Explorer assembles its controller, terminal runner and renderer. Its controller
-owns navigation, registered action dispatch and explicit SDK state refresh.
-Workflow owns its Explorer actions and projects verified state into presentation.
+owns navigation, registered action dispatch and consumption of the connected
+SDK's authoritative composite state feed. Workflow owns its Explorer actions
+and projects the typed workflow value into presentation.
 `RudraCli` provides generic registration and dispatch under ADR 0001. Each
 feature composes the components its interaction requires.
 

@@ -71,6 +71,12 @@ Global mutable singleton state is not required or assumed.
 
 Services should support dependency injection and isolated testing.
 
+The SDK exposes owner-scoped `RudraState` through one reactive
+`RudraSdk.observe_state()` contract. The host explicitly composes validated,
+typed snapshots from independently owned domains. Frontends derive their
+presentation from this composite, while domain restoration, snapshot
+production and serialization stay within SDK capabilities.
+
 ### 2.3 Frontend Responsibilities
 
 Frontends own:

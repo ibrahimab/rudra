@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
-import '../../state/rudra_state.dart';
 import '../event_manager.dart';
 import '../event_submission_receipt.dart';
 import '../events/workflow_event.dart';
@@ -43,7 +42,7 @@ import 'workflow_application_persistence.dart';
 ///   os_user_id: trusted_os_user_id,
 /// );
 /// final state = await application.read_state();
-/// final current = state.workflows.current_workflow;
+/// final current = state.current_workflow;
 /// ```
 final class WorkflowApplication {
   /// Binds SDK application services to trusted host dependencies.
@@ -154,16 +153,16 @@ final class WorkflowApplication {
   /// Frontend request payloads cannot supply or replace it.
   String get os_user_id => _os_user_id;
 
-  /// SDK coordinator for authoritative state subscriptions.
+  /// Workflow-owned restoration and commit observation.
   late final WorkflowStateObserver _observer = WorkflowStateObserver(
     read_state: read_state,
     commits: _commits,
     os_user_id: _os_user_id,
   );
 
-  /// Observes verified application state for the trusted workflow owner.
+  /// Observes verified workflow state for the trusted owner.
   ///
-  /// Returns a stream beginning with an authoritative [RudraState], followed
+  /// Returns a stream beginning with an authoritative [WorkflowsState], followed
   /// by reconciled state after committed local workflow changes.
   ///
   /// Each subscription owns its reconciliation and cancellation lifecycle.
@@ -182,24 +181,29 @@ final class WorkflowApplication {
   /// Example:
   /// ```dart
   /// final subscription = application.observe_state().listen((state) {
-  ///   final current = state.workflows.current_workflow;
+  ///   final current = state.current_workflow;
   ///   print(current?.identity.workflow_id);
   /// });
   ///
   /// await subscription.cancel();
   /// ```
-  Stream<RudraState> observe_state() => _observer.observe();
+  Stream<WorkflowsState> observe_state() => _observer.observe();
 
-  /// Reads the latest verified, coherent SDK application state.
+  /// Creates a refreshable workflow state input for trusted composition.
   ///
-  /// Returns a non-null [RudraState]; a null current-workflow selector means
+  /// The consumer owns the returned observation lifecycle and must drain
+  /// it before releasing persistence. Construction performs no restoration.
+  WorkflowStateObservation create_state_observation() =>
+      _observer.create_observation();
+
+  /// Reads the latest verified workflow collection.
+  ///
+  /// Returns a non-null [WorkflowsState]; a null current-workflow selector means
   /// verified absence. Invalid journal or ownership evidence propagates as a
   /// restoration failure. Reading never submits or processes a command.
-  Future<RudraState> read_state() async {
+  Future<WorkflowsState> read_state() async {
     final restored = await _reader.current();
-    return RudraState(
-      workflows: WorkflowsState(current_workflow: restored?.state),
-    );
+    return WorkflowsState(current_workflow: restored?.state);
   }
 
   /// Durably accepts an explicit typed [command] for processing.

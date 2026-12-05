@@ -106,7 +106,7 @@ void main() {
 
       final state = await application.read_state();
 
-      expect(state.workflows.current_workflow, isNull);
+      expect(state.current_workflow, isNull);
       expect(persistence.submissions.accepted.length, 0);
     });
 
@@ -114,11 +114,8 @@ void main() {
       final persistence = _FakePersistence((_) => established(identity));
       final state = await create_application(persistence).read_state();
 
-      expect(
-        state.workflows.current_workflow?.identity.workflow_id,
-        'workflow-1',
-      );
-      expect(state.workflows.current_workflow?.version, 1);
+      expect(state.current_workflow?.identity.workflow_id, 'workflow-1');
+      expect(state.current_workflow?.version, 1);
       expect(persistence.submissions.accepted, isEmpty);
     });
 

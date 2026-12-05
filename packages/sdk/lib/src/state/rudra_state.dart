@@ -9,13 +9,14 @@ import '../workflow/states/workflows_state.dart';
 /// Frontends consume this composite state rather than maintaining
 /// separate authoritative domain-state representations.
 ///
-/// An instance represents a coherent application state only when
-/// its constituent values have been obtained from validated SDK
-/// state restoration or committed state processing.
+/// An authoritative snapshot contains the latest validated value accepted
+/// from each required source at a single composition step. Domain values
+/// may refer to different points in time. Composition provides no
+/// transaction across their independently owned evidence.
 ///
 /// Construction does not load persistence, replay events, or
-/// subscribe to state changes. Those operations belong to the
-/// SDK application and observation contracts.
+/// subscribe to state changes. The coordinator combines values supplied
+/// by the domain observation contracts.
 ///
 /// Example:
 /// ```dart

@@ -183,28 +183,42 @@ void main() {
     }
   });
 
-  test('rejects subscription access from an unauthorized peer', () async {
-    final fixture = await _HostFixture.create(
-      server_peer_override: 'untrusted-owner',
-    );
+  test(
+    'rejects state reads and subscriptions from an unauthorized peer',
+    () async {
+      final fixture = await _HostFixture.create(
+        server_peer_override: 'untrusted-owner',
+      );
 
-    final probe = _DeliveryProbe();
-    final session = await fixture.connect(deliver: probe.deliver);
+      final probe = _DeliveryProbe();
+      final session = await fixture.connect(deliver: probe.deliver);
 
-    await expectLater(
-      session.request(StateSubscribeRequest(subscription_id: 'unauthorized')),
-      throwsA(
-        isA<MessageSessionException>().having(
-          (error) => error.code,
-          'code',
-          MessageSessionErrorCode.handler_failed,
+      await expectLater(
+        session.request(const StateReadRequest()),
+        throwsA(
+          isA<MessageSessionException>().having(
+            (error) => error.code,
+            'code',
+            MessageSessionErrorCode.handler_failed,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(probe.values, isEmpty);
-    expect(await fixture.database_file.exists(), isFalse);
-  });
+      await expectLater(
+        session.request(StateSubscribeRequest(subscription_id: 'unauthorized')),
+        throwsA(
+          isA<MessageSessionException>().having(
+            (error) => error.code,
+            'code',
+            MessageSessionErrorCode.handler_failed,
+          ),
+        ),
+      );
+
+      expect(probe.values, isEmpty);
+      expect(await fixture.database_file.exists(), isFalse);
+    },
+  );
 
   test('invalid acknowledgment terminates only its own session', () async {
     final fixture = await _HostFixture.create();

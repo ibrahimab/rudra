@@ -4,7 +4,8 @@
 **Date:** 3 December 2026
 **Related:** ADR 0002, ADR 0003, ADR 0004, ADR 0006, ADR 0007, ADR 0008
 **Implementation:** In progress — Epic 8A and 8B completed and locally
-verified; Epic 8C progress design pending.
+verified. Composite SDK state coordination is in place. Epic 8C
+execution telemetry and presentation remains planned.
 
 ## 1. Context
 
@@ -610,32 +611,42 @@ The initial implementation SHALL document this limitation.
 Stronger per-user persistence confidentiality requires a
 separate architectural decision.
 
-## 9. Reactive Scan Observation
+## 9. Execution Telemetry and Presentation
 
-The SDK SHALL expose authoritative scan status and reactive
-progress observation through the connected host.
+The connected SDK SHALL expose reactive execution telemetry through
+`RudraSdk.observe_state()`. An owner-scoped telemetry capability will
+contribute immutable state to the authoritative `RudraState` alongside
+workflow state. Connected integration will reuse composite state read and
+delivery, including their authenticated session and revision contracts.
 
-Progress snapshots are transient, replaceable representations
-of current execution state.
+The execution-local telemetry capability owns measurement, snapshot
+production and terminal outcomes. It can consume each existing
+`FilesystemObservation` while emitting immutable telemetry snapshots at
+a separately controlled cadence. The host can publish those snapshots
+without consulting workflow persistence. Frontends control their
+rendering cadence independently.
 
-Progress publication SHALL be bounded and coalescible.
+State publication SHALL be bounded and coalescible.
 
-Progress observation and terminal presentation SHALL remain distinct.
-When total work is unknown, presentation SHALL NOT invent a completion
-percentage. A preliminary traversal solely to manufacture a percentage
-is not permitted.
+When total work is unknown, presentation SHALL report activity and
+observed measurements. A preliminary traversal solely to manufacture a
+completion percentage is outside this design.
 
-Epic 8C will establish the progress design and demonstrate it in the
-development playground; connected publication remains a later slice.
+Epic 8C will implement the portable execution-local capability and
+demonstrate it in the largest-files development playground. The playground
+can coordinate a local typed projection from the sources it owns.
+Production composition of telemetry and its codec is a later integration.
 
 Slow or disconnected observers SHALL NOT introduce unbounded
 memory consumption or prevent scan execution from progressing.
 
 A newly attached observer SHALL be able to obtain current scan
-state without having received previous progress notifications.
+state without having received previous telemetry snapshots.
 
 Terminal outcomes SHALL remain discoverable independently
-of transient progress delivery.
+of intermediate telemetry delivery. Source lifecycle and execution
+lifecycle are independent. Completion, cancellation and execution failure
+are values in a healthy telemetry source until its owner retires them.
 
 Scan observation SHALL NOT require replaying workflow events.
 

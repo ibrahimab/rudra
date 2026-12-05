@@ -74,6 +74,7 @@ export 'services/workflow_service.dart';
 
 /// Committed-change publication and observation contracts.
 export 'observation/workflow_commit_channel.dart';
+export 'observation/workflow_state_observer.dart' show WorkflowStateObservation;
 
 /// Read-only workflow history and restoration.
 export 'reading/workflow_history_store.dart';

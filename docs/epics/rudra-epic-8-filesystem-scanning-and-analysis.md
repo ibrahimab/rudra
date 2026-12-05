@@ -113,8 +113,8 @@ The four foundational capabilities are scope composition, tree
 shaking, traversal and analysis. Each is independently reusable.
 Scanning is the composite SDK application feature consuming them.
 The initial analytical implementation provides one largest-files
-analyzer. Progress observation and presentation will be designed
-in 8C without coupling these capabilities to a frontend.
+analyzer. Epic 8C adds execution telemetry and presentation without
+coupling these capabilities to a frontend.
 
 Subsequent analyzers should consume the same observation
 stream where their requirements permit it.
@@ -122,8 +122,8 @@ stream where their requirements permit it.
 Individual filesystem observations remain within the host's
 execution boundary.
 
-Frontends receive bounded progress information and finalized
-analytical reports.
+Frontends receive bounded execution telemetry and finalized analytical
+reports through the SDK.
 
 ## 4. Scope
 
@@ -403,39 +403,46 @@ Verification:
 - Independent full-sort reference tests and large incremental inputs.
 - Public SDK exports and development-only CLI dispatch.
 
-### 8C — Progress observation and presentation
+### 8C — Execution Telemetry and Presentation
 
-**Status:** Planned — architecture to be agreed
+**Status:** Planned
 
-Introduce progress observation and a live CLI progress indicator in the
+Introduce execution-local telemetry and a live CLI activity display in the
 largest-files development playground before implementing composite scanning.
-Use this requirement as a change-impact test of the existing architecture.
 
-Design the ownership boundary, progress semantics, observation and
-publication contracts, and terminal lifecycle against the existing code.
-Evaluate composition and reuse before introducing new abstractions or
-modifying public contracts. No specific package or observer design is
-prescribed at this stage.
+The composite SDK state refactor is an architectural prerequisite. The
+SDK now coordinates independently owned immutable state through
+`coordinate_state`, `RudraState` and the existing publication pipeline.
+The workflow source restores and reconciles only workflow state.
+Synthetic independent inputs verify composition and publication without
+workflow replay, journal growth or version changes.
 
 Requirements:
 
-- Keep progress observation independent of terminal presentation and
-  individual analytical algorithms.
-- Use meaningful activity indicators when the total workload is unknown;
-  never invent a completion percentage or pre-traverse solely to obtain one.
-- Keep state and publication bounded; avoid unbounded history or excessive
-  redraws, and define the effect of slow presentation consumers.
+- Accumulate from existing `FilesystemObservation` values independently
+  of analytical algorithms and terminal presentation. Track successfully
+  consumed entries, regular files, directories, inspection issues, known
+  logical sizes, missing logical sizes, elapsed time, observation
+  throughput, the latest observed path, activity and terminal outcome.
+- Report activity and observed measurements when total work is unknown.
+- Control measurement, immutable snapshot publication and rendering at
+  separate frequencies. Keep retained state and pending delivery bounded.
 - Preserve traversal safety, incremental processing, deterministic analytical
   results and existing resource ownership.
-- Handle completion, cancellation and failure truthfully, including terminal
-  restoration and non-interactive output.
+- Represent completion, cancellation and execution failure as terminal values
+  in the telemetry capability. Keep the final outcome available according
+  to the owning execution lifecycle even when intermediate updates coalesce.
 - Retain the existing finalized traversal and analysis report presentation.
-- Record justified changes to established contracts and implementations.
-  Predominantly additive changes are desirable, not a mandatory metric.
+- Exercise portable coordination locally with a typed projection of the
+  playground's inputs and a bounded renderer. The playground uses a
+  development-only entry point and has no workflow state or host lifecycle.
 
-Verify the agreed progress semantics, rendering, lifecycle, bounded state,
+Verify telemetry semantics, rendering, lifecycle, bounded state,
 unchanged analytical outcomes and development-only integration with isolated
-unit and integration tests. Assess reuse for later host-connected scanning.
+unit and integration tests. In host-connected scanning, bind the owner-scoped
+telemetry snapshots explicitly alongside workflows, add their concrete
+value to `RudraState` and compose the domain codec into the existing
+composite codec. Consumers continue to use `RudraSdk.observe_state()`.
 
 Scan identity, admission, persistence, host messaging, production scan
 commands and execution optimization remain outside this slice.
@@ -535,14 +542,10 @@ Implement:
 - Reconnection behavior.
 - Host shutdown coordination.
 
-Reuse existing communication and application messaging
-infrastructure.
-
-Scan progress remains independent of workflow commit
-publication.
-
-Establish bounded progress publication, subscriber
-coalescing and terminal outcome visibility.
+Reuse existing communication and application messaging infrastructure.
+Bind the telemetry source alongside workflows and extend composite
+serialization. Reuse bounded state publication and subscriber coalescing.
+Define terminal outcome visibility using the owning scan lifecycle.
 
 Determine the required execution isolation through
 host responsiveness verification.
@@ -765,13 +768,12 @@ established in `docs/DEVELOPMENT.md`.
 The following decisions remain scoped to their respective
 implementation slices:
 
-- 8C: Progress ownership, observation and publication contracts,
-  truthful progress semantics and terminal presentation lifecycle.
+- 8C: Measurement and snapshot cadence, execution-local terminal outcome
+  retention and terminal presentation lifecycle.
 - 8D: Exact lifecycle transitions and cancellation
   arbitration.
 - 8E: Storage schema and versioned artifact representation.
-- 8F: Progress publication frequency, execution isolation
-  and subscription implementation reuse.
+- 8F: Connected telemetry publication cadence and execution isolation.
 - 8G: Cancellation and conflict exit codes.
 - 8H: Measured performance and resource thresholds.
 

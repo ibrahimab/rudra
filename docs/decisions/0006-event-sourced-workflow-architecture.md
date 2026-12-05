@@ -370,20 +370,26 @@ It should not maintain its own authoritative workflow status by manually process
 
 ### 7.2 Current state and subsequent changes
 
-Reactive state interfaces SHALL provide:
+Reactive workflow state SHALL provide:
 
 - An authoritative current snapshot.
 - Subsequent committed changes.
 - Consistent ordering or version information.
 - Explicit loading and failure states where appropriate.
 - Recovery after temporary disconnection.
-- Visibility of changes committed by other processes.
+- Visibility of changes committed by other processes on explicit
+  revalidation or restoration.
 
 The initial snapshot and subsequent updates must form a consistent observation sequence without an unreported gap.
 
-Implementations may use versioned snapshots, change streams, or equivalent mechanisms.
-
-The precise Dart API will be established when this functionality is implemented.
+`WorkflowApplication.read_state()` returns validated `WorkflowsState`.
+`WorkflowStateObserver` subscribes to owner-scoped commit hints before
+restoring state and discards results overtaken by observed commits. The
+host binds this domain observation into its composite `RudraState`.
+`RudraSdk.observe_state()` is the frontend observation contract. Changes
+in independently owned domains do not enter the workflow journal or cause
+replay. Application publication revisions and workflow versions are
+independent.
 
 ### 7.3 Frontend integration
 

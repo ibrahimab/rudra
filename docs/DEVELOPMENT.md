@@ -2,7 +2,7 @@
 # Rudra — Development Standards
 
 **Version:** 1.1  
-**Last updated:** 2026-11-27
+**Last updated:** 2026-12-05
 **Status:** Active development standard
 
 ## 1. Purpose
@@ -207,6 +207,18 @@ coverage and analytical completeness are displayed separately.
 Logical and allocated sizes are historical observations, not reclaimable
 storage. Cancelled traversal does not finalize an analysis report.
 The experiment does not persist observations or change workflow state.
+
+For Epic 8C, compose the portable execution telemetry source next to
+traversal and analysis in the development command. An execution owns
+measurement and emits paced immutable snapshots, including its terminal
+outcome. The playground can use `coordinate_state` with a local typed
+projection containing only inputs it actually owns, then render from that
+projection with its own bounded rendering cadence. Retain the terminal
+snapshot until final output has consumed it and drain observation when
+the playground exits. This path requires no connected SDK, workflow
+database or synthetic verified workflow absence. Production integration
+binds the telemetry source at `RudraHost` and uses the existing composite
+state messages and `RudraSdk.observe_state()`.
 
 Verify the analysis package and its consumers using:
 
@@ -881,6 +893,14 @@ Filesystem target identity comes from the connected host. A directory listing
 reports `listing.target_id`, and workflow identity retains the target selected
 by the host at Start. Neither connection establishment nor application
 requests require supplying a client-side target identifier.
+
+Use `sdk.observe_state()` for reactive application views over one
+authoritative composite. Use `sdk.read_state()` for an explicit fresh query.
+The host revalidates workflow state on the same reconciliation lane and
+reads the accepted composite from publication. A frontend listener may
+skip intermediate revisions when paused or slow and resumes at the
+latest available snapshot. Reconnect before creating a fresh observation
+after a connectivity failure.
 
 Trusted host composition can enable a registered endpoint while preserving the
 machine-wide database and effective-user ownership.

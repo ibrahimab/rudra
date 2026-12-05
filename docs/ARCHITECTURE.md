@@ -1,8 +1,8 @@
 
 # Rudra — Software Architecture
 
-Version: 1.6
-Last updated: 2026-12-03
+Version: 1.7
+Last updated: 2026-12-05
 **Status:** Architectural baseline
 
 ## 1. Purpose
@@ -464,6 +464,51 @@ commits within its own context. The SQLite adapter owns schema and transaction
 coordination.
 
 [ADR 0008](decisions/0008-machine-wide-persistence-and-transport-independent-connectivity.md) records the architecture. [Host provisioning and usage](DEVELOPMENT.md#running-the-macos-host) describes the native paths and operating requirements.
+
+#### Composite SDK application state
+
+`RudraState` is the authoritative immutable application snapshot consumed
+through `RudraSdk.observe_state()`. The workflow feature owns `WorkflowsState`,
+including restoration, commit reconciliation and verified absence of an
+unfinished workflow. `RudraHost` explicitly binds its owner-scoped workflow
+observation to `coordinate_state` and constructs the composite. Adding a domain
+requires a typed field, an explicit source binding and composite codec
+composition. Each domain supplies its own immutable snapshots and codec.
+
+The coordinator subscribes to every required input before producing a
+composite. The first snapshot uses the latest value available from each input
+when all inputs are ready. Each subsequent accepted update replaces only
+its own domain value. A coherent composite is the set of latest accepted,
+independently validated values at one step in source callback order. The
+values can refer to different points in time, and their assembly carries
+no cross-domain transactional guarantee.
+
+Every source owns initial restoration and the ordering of its snapshots.
+The workflow observer watches commits before starting replay, serializes
+reads and retries any result overtaken by an observed commit. Between
+accepting a new commit hint and finishing reconciliation, other domains can
+publish using the last accepted workflow value. Their changes do not
+replay workflow history. Explicit SDK reads revalidate workflow evidence on
+the same lane and return the latest composite after reconciliation. An
+explicit revalidation of the same immutable workflow version or the same
+verified absence retains the prior workflow value without a new revision.
+Out-of-process changes are discovered on a fresh read or restoration.
+
+`StatePublication` owns the coordination subscription. It assigns a
+generation and revision independent of domain counters and retains the
+latest composite. Each subscriber admits one delivery and retains one
+replaceable pending publication, with capacity covering active and draining
+subscriptions. A required source error or unexpected completion invalidates
+the generation and terminates host observation. Host shutdown cancels the
+coordination subscription and drains input cancellation before persistence
+is released. An ended execution can be represented as a domain value while
+its owner-level source remains open.
+
+Both State Read and State Delivery use the same composite representation
+and feature-owned codecs. Authenticated session ownership applies before
+read or subscription admission. The connected SDK validates publication
+ordering, maintains bounded local delivery and establishes a fresh
+observation after reconnection.
 
 ### 4.7 rudra_scope
 
@@ -1701,11 +1746,12 @@ stream.
 Production scanning and its composed analysis execute through the
 authoritative host.
 
-Connected frontends consume scan operations, progress snapshots
-and finalized reports through the SDK. Progress presentation is
-independent of traversal and analytical algorithms. Its design will
-be established in 8C; unknown total workloads must not be presented
-with fabricated completion percentages.
+Connected frontends will consume scan operations and finalized reports
+through the SDK and receive transient execution telemetry in composite
+state. Epic 8C will define the execution-local measurements and playground
+presentation. Telemetry capture, authoritative publication and rendering
+have independent cadences. With an unknown total workload, presentation
+reports activity and observed measurements.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.
@@ -1713,8 +1759,8 @@ workflow identity and lifecycle.
 Scan metadata and finalized analytical artifacts are persisted
 independently of workflow history.
 
-Individual filesystem observations and high-frequency progress
-updates do not enter the workflow event journal.
+Individual filesystem observations and transient telemetry stay outside
+the workflow event journal.
 
 Analytical artifacts describe historical observations and do
 not constitute cleanup authorization.

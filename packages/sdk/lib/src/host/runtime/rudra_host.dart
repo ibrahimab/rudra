@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:rudra_communication/rudra_communication.dart';
 
+import '../../state/coordination/coordinate_state.dart';
 import '../../state/publication/state_publication.dart';
 import '../../state/rudra_state.dart';
 
@@ -35,8 +36,8 @@ typedef HostCommunicationFactory = Communication Function({
 
 /// Coordinates one authoritative Rudra host execution lifecycle.
 ///
-/// Retains one workflow application, authoritative state publication
-/// and communication subsystem.
+/// Retains one workflow application, composite state coordination,
+/// authoritative state publication and a communication subsystem.
 ///
 /// The application supplies authoritative operations, trusted ownership
 /// and workflow runtime configuration. Feature-owned messaging modules
@@ -103,9 +104,18 @@ final class RudraHost {
 
     final codecs = create_application_message_codecs(modules: modules);
 
+    // Bind typed inputs belonging to this host's authenticated owner.
+    // Each input is responsible for validation and restoration.
+    final workflow_observation = application.create_state_observation();
     final publication = StatePublication(
       generation: Uuid().v4(),
-      observe_state: application.observe_state,
+      observe_state: () => coordinate_state((inputs) {
+        final workflows = inputs.retain(
+          domain: 'workflows',
+          observe: () => workflow_observation.states,
+        );
+        return () => RudraState(workflows: workflows());
+      }),
     );
 
     final filesystem_handlers = FilesystemListHandlers(
@@ -115,6 +125,16 @@ final class RudraHost {
     final context = ApplicationRequestContext(
       application: application,
       publication: publication,
+      read_state: () async {
+        // Explicit queries revalidate workflow evidence on its existing
+        // lane, then read the composite accepted by shared publication.
+        await workflow_observation.refresh();
+        final latest = publication.latest;
+        if (latest == null) {
+          throw StateError('Authoritative application state is unavailable.');
+        }
+        return latest.state;
+      },
       target_id: filesystem_application.target_id,
       validate_start: validate_start,
       filesystem_handlers: filesystem_handlers,
