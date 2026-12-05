@@ -1099,6 +1099,19 @@ Validation that must hold in production must not rely solely on Dart assertions.
 
 Invalid input should produce a clearly documented failure.
 
+For domains with multiple independent validation rules, use explicit immutable
+validator composition. Each rule returns structured validation issues rather
+than throwing for ordinary invalid input. Aggregate issues in registration
+order and enforce mandatory validation at the domain boundary. Do not make
+mandatory rules replaceable by arbitrary callers. Validators must tolerate
+invalid candidate values without assuming another validator has executed.
+Checks with invalid or unavailable prerequisites must avoid misleading
+secondary diagnostics. Unexpected validator execution failures propagate.
+
+The SDK `ValidatorRegistry<T>`, `ValidationIssue`, `ValidationResult` and
+`ValidationException` provide this capability. Presentation, localization
+and user remediation are independent responsibilities.
+
 ### 5.5 Nullable values
 
 Use nullable types when information may genuinely be unavailable.
@@ -1152,6 +1165,14 @@ Prefer comments explaining invariants, assumptions, consequences, and non-obviou
 
 Avoid comments that merely restate simple expressions.
 
+Extract cohesive, semantically named private methods and side-effect-free
+predicates when compound conditions or orchestration obscure behavior.
+Use pure functions for calculations and independent decisions when their
+inputs can be supplied explicitly. Explain why non-obvious conditions exist,
+their assumptions and the consequences of ignoring them. For asynchronous
+scheduling, explain admission, coalescing, lifecycle rechecks and disposal
+ordering.
+
 ## 6. Documentation Standards
 
 Thorough documentation is mandatory for generated and manually written Rudra code.
@@ -1169,6 +1190,51 @@ Every public type must include DartDoc describing:
 - Usage examples.
 
 Public constructors, methods, fields, and functions must be documented.
+
+Examples should be self-contained wherever reasonably practical. Include
+necessary imports, initialization, dependencies and composition steps.
+Use a small deterministic fixture or explain explicit external prerequisites
+and ownership boundaries when complete setup would obscure intended usage.
+
+Annotate meaningful example calls with their expected observable results:
+
+- Output-producing calls: `// prints: <result>`.
+- Calls returning primitive values or small collections:
+  `// returns: <value>`.
+- Calls returning complex objects: `// returns: <ClassName>`, using the actual
+  result type. Show significant property values where useful.
+- Assertions: `// expected: true`, referring to the assertion condition,
+  not a return value from `assert`.
+- Demonstrations of thrown exceptions: `// throws: <ExceptionType>`.
+
+For awaited calls, annotate the resolved value or type. For unawaited calls,
+describe the actual returned future or stream, not an eventual result.
+Do not invent deterministic results for environment-dependent examples.
+Use a preceding or following comment block for multiline output or when an
+inline annotation would make the example difficult to read. A void call
+without meaningful observable output does not require a return annotation.
+
+For example:
+
+```dart
+final result = int.tryParse('42'); // returns: 42
+print(result); // prints: 42
+assert(result == 42); // expected: true
+```
+
+Use DartDoc symbol references such as `[ValidationException]` and
+`[ArgumentError]` for resolvable types, members and exception contracts.
+Import referenced symbols when necessary, including documentation-only
+imports that are recognized by static analysis. Do not add unnecessary
+imports for symbols already in scope or invent references that cannot resolve.
+
+Property documentation must explain applicable units, supported values or
+ranges, default semantics, the consequences of changing values and relevant
+relationships to other properties. Document rejected values and error
+contracts. Use annotated ASCII diagrams, variable comparisons or sequence
+diagrams when non-obvious calculations, layout, state transitions or
+asynchronous behavior benefit from a visual explanation. Diagrams and
+expected results must agree with the implementation.
 
 ### 6.2 Constructor documentation
 

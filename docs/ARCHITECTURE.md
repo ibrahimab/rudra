@@ -239,12 +239,19 @@ apps/cli/lib/
         rudra_exit_code.dart
       rendering/
         renderer.dart
-        terminal_output.dart
-        terminal_text.dart
         theme.dart
+        helpers/
+          byte_size_formatter.dart
+          terminal_geometry.dart
+          terminal_text.dart
         bare/
-          ansi_text.dart
           bare_widget_renderer.dart
+          inline_terminal_region.dart
+          helpers/
+            ansi_control.dart
+            ansi_sgr.dart
+            ansi_text.dart
+            terminal_output.dart
         widgets/
           terminal_column.dart
           terminal_label.dart
@@ -1858,7 +1865,7 @@ An architectural rule must not be silently changed through a local implementatio
 
 ## 16. Current Implementation Status
 
-**Status date:** 2026-11-27
+**Status date:** 2026-12-05
 
 ### 16.1 Implemented foundations
 
@@ -1866,7 +1873,7 @@ The repository contains:
 
 - Dart Pub Workspaces monorepo.
 - Modular CLI framework and explicit module registration.
-- Separate production and development CLI entry points.
+- Shared CLI entry point with typed production and development availability.
 - Typed application exit codes.
 - Workspace formatting, analysis, testing, and build commands.
 - Platform-independent target contracts.
@@ -1875,6 +1882,14 @@ The repository contains:
 - SDK-backed directory listing.
 - Connected production SDK and authoritative host-side target inspection.
 - Per-user host exclusivity and owner-scoped SQLite workflow persistence.
+- Managed macOS host installation, explicit runtime lifecycle and optional
+  login startup.
+- Extensible composite SDK state and independent state contributions.
+- Scope-guided filesystem traversal and incremental largest-file analysis.
+- Execution-local telemetry and independent CLI activity presentation in
+  the development playground.
+- Structured validation, bounded latest-value observation and reusable
+  terminal geometry and ANSI control encoding.
 - Read-only `rudra ls` command.
 - SDK-backed welcome workflow.
 - Feature-specific presenters and immutable view models.
@@ -1901,24 +1916,18 @@ Start and Stop actions submit durable workflow intentions through the host.
 
 ### 16.3 Verification
 
-The feature-first restructuring requires verification against
-the full repository test and analysis workflow.
+The 2026-12-05 documentation alignment report records passing formatting,
+static analysis, diff checks and all 12 package suites (2,168 tests passed,
+two unsupported-platform tests skipped on macOS).
 
-The final migration baseline is established only after:
-
-    ./rudra format
-    ./rudra check --package rudra_cli
-    ./rudra check
-    git diff --check
-
-Previous test results do not establish that the restructuring
-passes verification.
+The standalone production bundle build and privileged installation acceptance
+flows were not run as part of that documentation pass. Automated test
+results do not substitute for those platform-specific acceptance checks.
 
 ### 16.4 Not yet implemented
 
 The following remain future development work:
 
-- Managed macOS host installation and service lifecycle.
 - Persistent cleanup planning and execution audit beyond workflow lifecycle events.
 - Persistent dry-run cleanup candidate selection.
 - Cleanup-plan orchestration.

@@ -634,6 +634,19 @@ not terminate domain observation. The host can publish those snapshots
 without consulting workflow persistence. Frontends control their
 rendering cadence independently.
 
+Measurement accumulation, monotonic snapshot sampling and publication
+scheduling have separate implementation responsibilities. The telemetry source
+owns and retains execution capabilities and delegates authoritative latest-value
+observation to reusable SDK infrastructure. Publication failure invalidates
+observation without fabricating a terminal execution outcome. The borrowed
+execution capability has no knowledge of the source's private implementation.
+
+Snapshot invariants are enforced by an immutable registry of feature-owned
+validators. Independent validation issues are aggregated before rejection;
+mandatory construction cannot bypass the registry. Strict wire decoding
+continues to reject malformed snapshots. Validation diagnostics do not imply
+that a failure is user-correctable.
+
 State publication SHALL be bounded and coalescible.
 
 When total work is unknown, presentation SHALL report activity and
