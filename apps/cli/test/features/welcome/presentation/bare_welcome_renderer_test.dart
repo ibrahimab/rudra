@@ -1,4 +1,4 @@
-import 'package:rudra_cli/src/core/rendering/bare/ansi_text.dart';
+import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
 import 'package:rudra_cli/src/core/rendering/renderer.dart';
 import 'package:rudra_cli/src/core/rendering/theme.dart';
 import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';

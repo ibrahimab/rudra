@@ -622,10 +622,15 @@ will register the matching codec and consumers will select the typed slice.
 Composite state read and delivery retain their authenticated session and
 revision contracts.
 
-The execution-local telemetry capability owns measurement, snapshot
-production and terminal outcomes. It can consume each existing
-`FilesystemObservation` while emitting immutable telemetry snapshots at
-a separately controlled cadence. The host can publish those snapshots
+The execution-local telemetry capability owns measurement and immutable
+snapshot production. The examination owner establishes terminal outcomes
+after relevant finalization and resource disposal. Telemetry consumes each
+existing `FilesystemObservation` independently of analysis. It counts
+successful entry observations, inspection issues and regular-file logical
+sizes, not unique objects, fully enumerated directories or physical
+storage. The owning domain supplies established empty state and retains a
+terminal execution until explicit retirement. A terminal execution does
+not terminate domain observation. The host can publish those snapshots
 without consulting workflow persistence. Frontends control their
 rendering cadence independently.
 

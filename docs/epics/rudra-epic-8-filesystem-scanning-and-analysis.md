@@ -405,10 +405,20 @@ Verification:
 
 ### 8C — Execution Telemetry and Presentation
 
-**Status:** Planned
+**Status:** Implementation pending verification
 
 Introduce execution-local telemetry and a live CLI activity display in the
 largest-files development playground before implementing composite scanning.
+
+The SDK telemetry feature owns its source, execution-local accumulator,
+immutable snapshot, typed application-state contribution and strict codec.
+The local playground coordinates the telemetry-only composition and reuses
+independent observation consumers. Ordinary snapshots are paced at 250 ms;
+the CLI renders independently at 80 ms. The execution owner establishes
+terminal outcomes after traversal disposal and analytical finalization.
+The CLI uses reusable terminal widgets and a bounded inline redraw region,
+with noninteractive summary output. Live throughput uses the latest
+measurement interval; terminal throughput uses the execution-wide average.
 
 Extensible composite SDK state is an architectural prerequisite. The SDK
 coordinates independently owned immutable slices through `coordinate_state`,

@@ -1,7 +1,8 @@
-import '../terminal_text.dart';
+import '../helpers/terminal_text.dart';
 import '../theme.dart';
 import '../widgets/terminal_widget.dart';
-import 'ansi_text.dart';
+import 'helpers/ansi_control.dart';
+import 'helpers/ansi_text.dart';
 
 /// Renders composable terminal widgets using plain or ANSI text.
 ///
@@ -109,8 +110,10 @@ final class BareWidgetRenderer {
     final frame = StringBuffer();
 
     if (_redraw_screen) {
-      // Trusted renderer-owned terminal control sequence.
-      frame.write('\x1B[H\x1B[2J');
+      // Full-screen redraw is explicitly enabled by the hosting
+      // application. Reposition the cursor before clearing its display.
+      frame.write(AnsiControl.cursor_home);
+      frame.write(AnsiControl.clear_screen);
     }
 
     var actual_height = 0;

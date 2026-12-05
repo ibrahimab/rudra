@@ -1,5 +1,5 @@
 import '../../../composition/product_sdk_composition.dart';
-import '../../../core/rendering/bare/ansi_text.dart';
+import '../../../core/rendering/bare/helpers/ansi_text.dart';
 import '../../../core/rendering/theme.dart';
 
 import '../application/explorer_action_registry.dart';

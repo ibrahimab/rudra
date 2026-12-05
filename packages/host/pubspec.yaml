@@ -23,4 +23,5 @@ dependencies:
   uuid: ^4.6.0
 
 dev_dependencies:
+  drift: ^2.35.4
   test: ^1.33.0

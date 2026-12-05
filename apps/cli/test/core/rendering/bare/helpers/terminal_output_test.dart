@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 
-import 'package:rudra_cli/src/core/rendering/terminal_output.dart';
+import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
 
 /// Verifies reusable development terminal presentation.
 void main() {

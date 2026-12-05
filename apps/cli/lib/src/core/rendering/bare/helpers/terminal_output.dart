@@ -1,7 +1,9 @@
 import 'dart:io';
 
-import 'bare/ansi_sgr.dart';
-import 'terminal_text.dart';
+import '../../helpers/byte_size_formatter.dart';
+import '../../helpers/terminal_text.dart';
+
+import 'ansi_sgr.dart';
 
 /// Provides reusable terminal presentation for line-oriented CLI reports.
 ///
@@ -67,12 +69,6 @@ final class TerminalOutput {
 
   /// Default alignment width for property labels.
   static const default_field_width = 24;
-
-  /// Number of bytes represented by one binary size unit.
-  static const _unit_size = 1024;
-
-  /// Supported binary file size units.
-  static const _size_units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'];
 
   /// Borrowed output destination.
   final StringSink _sink;
@@ -173,29 +169,5 @@ final class TerminalOutput {
   /// assert(output.format_size(1024) == '1.00 KiB');
   /// assert(output.format_size(512) == '512 B');
   /// ```
-  String format_size(int? bytes) {
-    if (bytes == null) {
-      return 'unknown';
-    }
-
-    if (bytes < 0) {
-      throw ArgumentError.value(
-        bytes,
-        'bytes',
-        'File size must not be negative.',
-      );
-    }
-
-    var value = bytes.toDouble();
-    var unit = 0;
-
-    // Scale through binary units until the value is readable.
-    while (value >= _unit_size && unit < _size_units.length - 1) {
-      value /= _unit_size;
-      unit++;
-    }
-
-    return '${value.toStringAsFixed(unit == 0 ? 0 : 2)} '
-        '${_size_units[unit]}';
-  }
+  String format_size(int? bytes) => ByteSizeFormatter.format(bytes);
 }

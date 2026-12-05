@@ -1,4 +1,4 @@
-import '../../../../../core/rendering/terminal_text.dart';
+import '../../../../../core/rendering/helpers/terminal_text.dart';
 import '../../../../../core/rendering/theme.dart';
 import '../../../../../core/rendering/widgets/terminal_widget.dart';
 

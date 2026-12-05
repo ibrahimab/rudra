@@ -208,17 +208,33 @@ Logical and allocated sizes are historical observations, not reclaimable
 storage. Cancelled traversal does not finalize an analysis report.
 The experiment does not persist observations or change workflow state.
 
-For Epic 8C, compose the portable execution telemetry source next to
-traversal and analysis in the development command. An execution owns
-measurement and emits paced immutable snapshots, including its terminal
-outcome. The playground can use `coordinate_state` with a local typed
-projection containing only inputs it actually owns, then render from that
-projection with its own bounded rendering cadence. Retain the terminal
-snapshot until final output has consumed it and drain observation when
-the playground exits. This path requires no connected SDK, workflow
-database or synthetic verified workflow absence. Production integration
-binds the telemetry source and codec at `RudraHost` and registers the
-matching codec at `RudraSdk` composition. Consumers use
+The largest-files playground composes the SDK `TelemetrySource` next to
+traversal and analysis using `compose_observation_consumers`. Telemetry
+consumes observations before analysis and counts its own successful
+consumption, including an observation followed by an analyzer failure.
+The local `coordinate_state` composition contains only the telemetry
+slice, using `StateSliceSource`, `RudraState` and the feature-owned codec.
+No connected SDK, workflow database or synthetic workflow state is needed.
+
+The execution measures every observation and produces immutable snapshots
+at 250 ms intervals, with immediate initial and terminal snapshots.
+Live throughput is the interval observation rate; the terminal summary
+uses the execution-wide average. Zero-duration rates are unavailable.
+The CLI feature renders at 80 ms intervals independently of observations.
+Its indeterminate activity indicator describes an active execution, not
+completion percentage. Synchronous native calls can delay both timers.
+A live inline region is used only when terminal geometry and capabilities
+permit it; resized or unsuitable terminals fall back to a line-oriented summary.
+Redirected output receives a terminal summary without animation sequences.
+The latest observed path appears only in the live view so the permanent
+analytical report remains a report of ranked candidates.
+
+On macOS, Ctrl-C during a terminal invocation requests cooperative traversal
+cancellation. Terminal cancellation is established after resource release.
+The playground retains terminal telemetry through final presentation and
+cancels observation before closing its source. Production integration
+will bind the telemetry source and codec at `RudraHost` and register the
+matching codec at `RudraSdk` composition. Consumers will use
 `RudraSdk.observe_state()` with the telemetry key.
 
 Verify the analysis package and its consumers using:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -5,7 +6,9 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 
 import '../../../core/cli/rudra_exit_code.dart';
-import '../../../core/rendering/terminal_output.dart';
+import '../../../core/rendering/bare/helpers/terminal_output.dart';
+
+import '../../telemetry/presentation/telemetry_presentation.dart';
 
 /// Demonstrates observation-driven largest-files analysis.
 ///
@@ -28,10 +31,16 @@ final class LargestFilesCommand extends Command<int> {
 
   /// Creates the experiment using [sink] for formatted output.
   ///
-  /// Configures the optional positive candidate limit.
+  /// [create_telemetry] supplies an independently owned frontend
+  /// presentation lifecycle for each invocation.
   ///
+  /// Configures the optional positive candidate limit.
   /// Construction performs no filesystem operations.
-  LargestFilesCommand(StringSink sink) : _sink = sink {
+  LargestFilesCommand(
+    StringSink sink, {
+    required TelemetryPresentation Function() create_telemetry,
+  }) : _sink = sink,
+       _create_telemetry = create_telemetry {
     argParser.addOption(
       'limit',
       defaultsTo: LargestFilesAnalyzer.default_limit.toString(),
@@ -41,6 +50,9 @@ final class LargestFilesCommand extends Command<int> {
 
   /// Borrowed output destination.
   final StringSink _sink;
+
+  /// Factory supplying an invocation-local telemetry presentation.
+  final TelemetryPresentation Function() _create_telemetry;
 
   /// Command invocation identifier.
   @override
@@ -121,34 +133,152 @@ final class LargestFilesCommand extends Command<int> {
       LargestFilesAnalyzer(limit: limit),
     ]);
 
-    final stopwatch = Stopwatch()..start();
+    final telemetry = TelemetrySource();
 
-    // Traversal delivers observations directly to the composed
-    // analyzers without retaining a filesystem inventory.
-    final traversal = await filesystem.traversal.traverse(
-      scope: effective_scope,
-      on_observation: orchestrator.analyze,
+    final contribution = StateSliceSource(
+      codec: const TelemetryStateCodec().slice_codec,
+      observe: telemetry.observe,
     );
+
+    final presentation = _create_telemetry();
+
+    final cancellation = TraversalCancellation();
+
+    StreamSubscription<ProcessSignal>? interrupts;
+
+    late TraversalResult traversal;
+    late Duration elapsed;
+
+    AnalysisReport? report;
+
+    Object? failure;
+    StackTrace? failure_stack;
+
+    final secondary_failures = <Object>[];
+
+    // Preserve the original execution failure when presentation or
+    // resource disposal also fails during termination.
+    void retain_failure(Object error, StackTrace stack_trace) {
+      if (failure == null) {
+        failure = error;
+        failure_stack = stack_trace;
+      } else {
+        secondary_failures.add(error);
+      }
+    }
+
+    try {
+      // The playground owns only telemetry state. No synthetic workflow
+      // state, persistence or disconnected SDK instance is required.
+      final states = coordinate_state<RudraState>((inputs) {
+        final retain_telemetry = contribution.retain(inputs);
+
+        return () => RudraState(
+          required_slices: [TelemetryState.key],
+          slices: [retain_telemetry()],
+        );
+      });
+
+      await presentation.start(states);
+
+      final execution = telemetry.begin();
+
+      try {
+        final destination = _sink;
+
+        if (destination is Stdout && destination.hasTerminal) {
+          // Translate terminal interrupts into cooperative traversal
+          // cancellation without taking ownership of raw keyboard input.
+          interrupts = ProcessSignal.sigint.watch().listen((_) {
+            cancellation.request();
+          });
+        }
+
+        traversal = await filesystem.traversal.traverse(
+          scope: effective_scope,
+          cancellation: cancellation,
+          on_observation: compose_observation_consumers([
+            execution.consume,
+            orchestrator.analyze,
+          ]),
+        );
+
+        if (traversal.status == TraversalStatus.completed) {
+          // Traversal has already confirmed resource release.
+          // Successful examination additionally requires finalized analysis.
+          report = orchestrator.finalize();
+
+          execution.finish(ExecutionTelemetryStatus.completed);
+        } else {
+          execution.finish(ExecutionTelemetryStatus.cancelled);
+        }
+      } catch (error, stack_trace) {
+        retain_failure(error, stack_trace);
+
+        if (execution.is_active) {
+          execution.finish(ExecutionTelemetryStatus.failed);
+        }
+      } finally {
+        try {
+          await interrupts?.cancel();
+        } catch (error, stack_trace) {
+          retain_failure(error, stack_trace);
+        }
+      }
+
+      // Terminal state remains available until the frontend has rendered
+      // and acknowledged its final telemetry summary.
+      await presentation.wait_for_terminal();
+
+      elapsed = telemetry.current.execution!.elapsed;
+    } catch (error, stack_trace) {
+      retain_failure(error, stack_trace);
+    } finally {
+      // Observation and rendering must be drained before releasing their
+      // authoritative source.
+      try {
+        await presentation.close();
+      } catch (error, stack_trace) {
+        retain_failure(error, stack_trace);
+      }
+
+      try {
+        await telemetry.close();
+      } catch (error, stack_trace) {
+        retain_failure(error, stack_trace);
+      }
+    }
+
+    final primary_failure = failure;
+
+    if (primary_failure != null) {
+      for (final secondary in secondary_failures) {
+        try {
+          output.writeln(
+            'Additional failure: ${output.safe(secondary.toString())}',
+          );
+        } catch (_) {
+          // Diagnostic output itself may be unavailable. Never replace
+          // the original execution failure with a secondary write failure.
+        }
+      }
+
+      Error.throwWithStackTrace(primary_failure, failure_stack!);
+    }
 
     _print_coverage(output, traversal);
 
-    // A cancelled or fatally failed examination must never
-    // be represented as successfully finalized analysis.
-    if (traversal.status != TraversalStatus.completed) {
-      stopwatch.stop();
+    final finalized_report = report;
 
+    if (finalized_report == null) {
       output.writeln('Traversal cancelled; no analysis report finalized.');
 
       return RudraExitCode.inspection_incomplete.value;
     }
 
-    final report = orchestrator.finalize();
+    _print_report(output, finalized_report, elapsed);
 
-    stopwatch.stop();
-
-    _print_report(output, report, stopwatch.elapsed);
-
-    return traversal.coverage.is_complete && report.is_complete
+    return traversal.coverage.is_complete && finalized_report.is_complete
         ? RudraExitCode.success.value
         : RudraExitCode.inspection_incomplete.value;
   }

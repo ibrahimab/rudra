@@ -1,0 +1,145 @@
+import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+import 'package:rudra_target_contracts/rudra_target_observation.dart';
+
+import 'telemetry_measurements.dart';
+
+/// Accumulates bounded filesystem observation measurements.
+///
+/// Repeated observations are counted independently. No filesystem
+/// inventory, identity set or observation history is retained.
+///
+/// This capability performs no timing, snapshot publication, filesystem
+/// I/O or execution lifecycle management.
+///
+/// Example:
+/// ```dart
+/// final accumulator = TelemetryAccumulator();
+///
+/// accumulator.consume(
+///   FilesystemObservation.success(
+///     FilesystemEntry(
+///       path: TargetPath('/workspace/example'),
+///       kind: FilesystemEntryKind.regularFile,
+///       metadata: FilesystemMetadata(logical_size_bytes: 1024),
+///     ),
+///   ),
+/// );
+///
+/// final measurements = accumulator.capture();
+///
+/// assert(measurements.regular_files == 1);
+/// assert(measurements.logical_bytes == 1024);
+/// ```
+final class TelemetryAccumulator {
+  /// Creates an empty execution-local measurement accumulator.
+  TelemetryAccumulator();
+
+  /// Number of successfully consumed regular-file observations.
+  int _regular_files = 0;
+
+  /// Number of successfully consumed directory observations.
+  int _directories = 0;
+
+  /// Number of successfully consumed observations of other entry kinds.
+  int _other_entries = 0;
+
+  /// Number of consumed unsuccessful inspection observations.
+  int _inspection_issues = 0;
+
+  /// Sum of known observed regular-file logical sizes.
+  int _logical_bytes = 0;
+
+  /// Number of regular files without observed logical size information.
+  int _missing_logical_sizes = 0;
+
+  /// Exact target-native path of the latest successfully consumed observation.
+  TargetPath? _latest_path;
+
+  /// Consumes [observation] and updates bounded measurement state.
+  ///
+  /// Successful entry observations and inspection failures are measured
+  /// separately.
+  ///
+  /// Throws [RangeError] when logical byte aggregation exceeds the native
+  /// integer representation. The rejected observation is not counted.
+  void consume(FilesystemObservation observation) {
+    final entry = observation.entry;
+
+    // An unsuccessful inspection has no established entry classification
+    // or size. Retain its issue count and path without inventing metadata.
+    if (entry == null) {
+      _inspection_issues++;
+      _latest_path = observation.issue!.path;
+
+      return;
+    }
+
+    _consume_entry(entry);
+
+    // Advance the latest path only after successful measurement.
+    // Failed accumulation must not imply that an entry was consumed.
+    _latest_path = entry.path;
+  }
+
+  /// Returns an immutable capture of the current accumulated measurements.
+  ///
+  /// Subsequent consumption cannot mutate a previously captured value.
+  TelemetryMeasurements capture() {
+    return TelemetryMeasurements(
+      regular_files: _regular_files,
+      directories: _directories,
+      other_entries: _other_entries,
+      inspection_issues: _inspection_issues,
+      logical_bytes: _logical_bytes,
+      missing_logical_sizes: _missing_logical_sizes,
+      latest_path: _latest_path,
+    );
+  }
+
+  /// Classifies and measures a successfully inspected [entry].
+  void _consume_entry(FilesystemEntry entry) {
+    switch (entry.kind) {
+      case FilesystemEntryKind.regularFile:
+        _consume_regular_file(entry);
+
+      case FilesystemEntryKind.directory:
+        _directories++;
+
+      default:
+        // Symbolic links and other entries are counted, but their
+        // metadata must not contribute to regular-file logical bytes.
+        _other_entries++;
+    }
+  }
+
+  /// Accounts for one regular-file [entry] and its observed logical size.
+  void _consume_regular_file(FilesystemEntry entry) {
+    final size = entry.metadata.logical_size_bytes;
+
+    if (size == null) {
+      // Unavailable size is distinct from an observed zero-byte file.
+      _missing_logical_sizes++;
+    } else {
+      _logical_bytes = _add_logical_bytes(size);
+    }
+
+    // Count the file only after its size measurement has been accepted.
+    _regular_files++;
+  }
+
+  /// Adds a known nonnegative logical [size] to the accumulated byte total.
+  ///
+  /// Returns the new aggregate without mutating the accumulator.
+  /// Throws [RangeError] if native integer arithmetic wraps.
+  int _add_logical_bytes(int size) {
+    final next = _logical_bytes + size;
+
+    // Adding nonnegative bytes cannot reduce the mathematical total.
+    // A decrease means the aggregate cannot be represented.
+    if (next < _logical_bytes) {
+      throw RangeError('Observed logical byte total overflowed.');
+    }
+
+    return next;
+  }
+}

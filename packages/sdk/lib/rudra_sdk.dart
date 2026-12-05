@@ -62,6 +62,15 @@ export 'package:rudra_analysis/rudra_analysis.dart';
 /// Portable filesystem observations.
 export 'package:rudra_target_contracts/rudra_target_observation.dart';
 
+/// Composition of independent filesystem observation consumers.
+export 'src/filesystem/application/compose_observation_consumers.dart';
+
+/// Execution-local measurement and authoritative telemetry state.
+export 'src/telemetry/telemetry.dart';
+
+/// Structured validation and independently composed validation rules.
+export 'src/validation/validation.dart';
+
 /// Workflow engine and domain API.
 export 'src/workflow/workflow.dart';
 

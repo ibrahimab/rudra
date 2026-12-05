@@ -1759,10 +1759,17 @@ authoritative host.
 
 Connected frontends will consume scan operations and finalized reports
 through the SDK and receive transient execution telemetry in composite
-state. Epic 8C will define the execution-local measurements and playground
-presentation. Telemetry capture, authoritative publication and rendering
-have independent cadences. With an unknown total workload, presentation
-reports activity and observed measurements.
+state. The SDK telemetry feature contributes immutable `TelemetryState`
+through its feature-owned key, accessor, source and codec. Its domain
+retains one current or terminal execution until explicit retirement.
+Execution telemetry consumes observations independently of analyzers.
+Measurement occurs for every consumed observation; ordinary snapshots
+are paced at 250 ms, and start and terminal transitions bypass that cadence.
+CLI rendering is independently paced at 80 ms. With an unknown total
+workload, presentation reports actual measurements and indeterminate
+activity, not an estimated completion percentage. The development
+playground composes only the telemetry slice through the existing state
+coordinator. Connected host registration remains a later integration.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.

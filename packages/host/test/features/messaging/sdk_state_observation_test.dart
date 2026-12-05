@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_host/rudra_host.dart';
 import 'package:rudra_host/src/composition/host_workflow_identity_provider.dart';
@@ -119,12 +121,36 @@ void main() {
       // Only the explicit read can discover its commit in this fixture.
       const owner = _HostFixture.owner;
       final runtime = WorkflowRuntime.standard();
-      final external = RudraSqlitePersistence(
-        database_file: fixture.database_file,
-        scope_id: owner,
-        runtime: runtime,
-      );
+
+      // This test deliberately opens a second persistence context over
+      // the same SQLite file to simulate an external commit.
+      //
+      // Each context constructs an independent query executor. They do
+      // not share executor ownership or a local commit notification channel.
+      // Suppress Drift's conservative multiple-instance warning only
+      // for this intentional construction.
+      final previous_warning_setting =
+          driftRuntimeOptions.dontWarnAboutMultipleDatabases;
+
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+      final RudraSqlitePersistence external;
+
+      try {
+        external = RudraSqlitePersistence(
+          database_file: fixture.database_file,
+          scope_id: owner,
+          runtime: runtime,
+        );
+      } finally {
+        // Restore the warning immediately after construction so
+        // unrelated database instances remain subject to diagnostics.
+        driftRuntimeOptions.dontWarnAboutMultipleDatabases =
+            previous_warning_setting;
+      }
+
       addTearDown(external.close);
+
       final application = WorkflowApplication(
         runtime: runtime,
         persistence: external,

@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
+import '../../../core/rendering/helpers/terminal_geometry.dart';
+
+import '../../telemetry/presentation/bare_telemetry_renderer.dart';
+import '../../telemetry/presentation/telemetry_presentation.dart';
 
 import 'largest_files_command.dart';
 import 'playground_command.dart';
@@ -48,9 +54,55 @@ final class PlaygroundCliModule implements RudraCliModule {
         ),
         CommandContribution(
           name: LargestFilesCommand.command_name,
-          create: () => LargestFilesCommand(output),
+          create: () =>
+              LargestFilesCommand(output, create_telemetry: _create_telemetry),
         ),
       ],
     ),
   ];
+
+  /// Composes an independent telemetry presentation lifecycle.
+  ///
+  /// Detects terminal capabilities at the frontend composition boundary.
+  /// Redirected output and substituted sinks receive permanent summaries.
+  ///
+  /// Returns a presentation owning its renderer and observation resources.
+  TelemetryPresentation _create_telemetry() {
+    final destination = output;
+
+    TerminalGeometry? Function()? geometry;
+    Future<void> Function()? flush;
+
+    if (destination is Stdout) {
+      flush = () async {
+        await destination.flush();
+      };
+
+      if (destination.hasTerminal && destination.supportsAnsiEscapes) {
+        geometry = () {
+          try {
+            return TerminalGeometry(
+              columns: destination.terminalColumns,
+              rows: destination.terminalLines,
+            );
+          } catch (_) {
+            // Terminal dimensions may become unavailable after startup.
+            // Treat this as loss of inline rendering capability.
+            return null;
+          }
+        };
+      }
+    }
+
+    final renderer = BareTelemetryRenderer(
+      output: destination,
+      terminal_geometry: geometry,
+    );
+
+    return TelemetryPresentation(
+      renderer: renderer,
+      flush: flush,
+      release: renderer.close,
+    );
+  }
 }

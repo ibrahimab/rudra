@@ -1,5 +1,5 @@
-import '../terminal_text.dart';
-import '../theme.dart';
+import '../../helpers/terminal_text.dart';
+import '../../theme.dart';
 import 'ansi_sgr.dart';
 
 /// Encodes safely sanitized text with ANSI terminal styling.

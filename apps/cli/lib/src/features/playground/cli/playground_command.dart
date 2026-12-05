@@ -4,7 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 
-import '../../../core/rendering/terminal_output.dart';
+import '../../../core/rendering/bare/helpers/terminal_output.dart';
 
 /// Provides a development playground for experimenting with Rudra APIs.
 ///

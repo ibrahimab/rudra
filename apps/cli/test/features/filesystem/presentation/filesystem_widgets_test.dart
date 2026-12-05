@@ -1,10 +1,10 @@
-import 'package:rudra_cli/src/core/rendering/bare/ansi_text.dart';
+import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
 import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
 import 'package:rudra_cli/src/core/rendering/theme.dart';
 import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
 import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-import 'package:rudra_cli/src/core/rendering/terminal_text.dart';
+import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
 
 import 'package:rudra_cli/src/features/filesystem/presentation/bare_filesystem_renderer.dart';
 import 'package:rudra_cli/src/features/filesystem/presentation/filesystem_view_model.dart';
