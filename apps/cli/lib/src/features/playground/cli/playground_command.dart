@@ -15,11 +15,11 @@ import '../../../core/rendering/terminal_output.dart';
 ///
 /// Example:
 /// ```bash
-/// ./rudra playground
+/// ./rudra playground traversal
 /// ```
 final class PlaygroundCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.
-  static const command_name = 'playground';
+  static const command_name = 'traversal';
 
   /// Borrows [sink] for the experiment's report.
   PlaygroundCommand(StringSink sink) : _sink = sink;
@@ -32,7 +32,8 @@ final class PlaygroundCommand extends Command<int> {
 
   /// Description displayed in the development CLI help.
   @override
-  String get description => 'Experiment with Rudra SDK capabilities.';
+  String get description =>
+      'Experiment with scope composition and filesystem traversal.';
 
   /// Executes the current playground experiment.
   ///

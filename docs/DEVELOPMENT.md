@@ -185,6 +185,38 @@ Select tests based on the change and its affected consumers, in
 accordance with section 3.5. Run full verification at epic closure
 or when the change warrants it.
 
+### 3.6.1 SDK playground
+
+The development-only playground permits direct experimentation with
+portable SDK capabilities without host connectivity. It does not
+establish an alternative production execution path.
+
+The original traversal experiment remains available:
+
+    ./rudra playground
+    ./rudra playground traversal
+
+The largest-files experiment composes scope, tree shaking, traversal
+and analysis using a directory or regular-file root on macOS:
+
+    ./rudra playground largest-files /absolute/path
+    ./rudra playground largest-files --limit 20 /absolute/path
+
+The candidate limit defaults to ten and must be positive. Traversal
+coverage and analytical completeness are displayed separately.
+Logical and allocated sizes are historical observations, not reclaimable
+storage. Cancelled traversal does not finalize an analysis report.
+The experiment does not persist observations or change workflow state.
+
+Verify the analysis package and its consumers using:
+
+    ./rudra verify rudra_analysis
+    ./rudra verify sdk
+    ./rudra verify cli
+
+Run full workspace verification for foundational changes and verify
+production exclusion of the playground using `./rudra build`.
+
 ### 3.7 Production builds
 
 The production build command is:

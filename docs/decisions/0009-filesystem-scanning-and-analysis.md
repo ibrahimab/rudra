@@ -3,7 +3,8 @@
 **Status:** Accepted
 **Date:** 3 December 2026
 **Related:** ADR 0002, ADR 0003, ADR 0004, ADR 0006, ADR 0007, ADR 0008
-**Implementation:** Pending — Epic 8
+**Implementation:** In progress — Epic 8A and 8B completed and locally
+verified; Epic 8C progress design pending.
 
 ## 1. Context
 
@@ -34,12 +35,14 @@ Scope resolution, filesystem traversal, inspection, observation,
 scan execution, analysis, analytical artifacts, reporting and
 frontend presentation SHALL remain distinct responsibilities.
 
-Scanning and analysis are read-only application capabilities.
+Scanning and analysis are read-only capabilities. Scanning is a composite
+SDK application feature; analysis is an independent foundational capability.
 
 Neither scanning nor analysis grants filesystem mutation or cleanup
 authorization.
 
-The SDK owns portable scanning and analysis behavior.
+The SDK owns portable scanning behavior and exposes the independent
+foundational capabilities through its public API.
 
 The authoritative host executes that behavior using the configured
 target inspection capability.
@@ -47,7 +50,9 @@ target inspection capability.
 Connected frontends consume scan operations, progress snapshots and
 analysis reports through the SDK.
 
-Frontends SHALL NOT perform independent scanning or analysis.
+Production frontends SHALL NOT perform independent scanning or analysis.
+Development-only playground experiments may directly compose foundational
+capabilities without creating an alternative production execution path.
 
 ## 3. Architectural Responsibilities
 
@@ -92,8 +97,8 @@ filesystem facts independently of traversal orchestration.
 The scanning application owns the coordination of filesystem
 scope resolution, traversal and analytical operations.
 
-Filesystem scope composition, tree shaking and filesystem
-traversal SHALL be independently reusable capabilities.
+Filesystem scope composition, tree shaking, traversal and analysis
+SHALL be independently reusable capabilities.
 
 Their implementation responsibilities belong to:
 
@@ -104,9 +109,12 @@ Their implementation responsibilities belong to:
 - `rudra_traversal`: incremental scope-guided filesystem traversal,
   traversal policies, resource budgeting, cancellation cooperation,
   exclusions and coverage accounting.
+- `rudra_analysis`: incremental observation-driven analysis and
+  immutable analytical artifact composition.
 
 These capabilities SHALL remain independent of scan jobs,
-workflow state, frontend state and analytical operations.
+workflow state and frontend state. Scope composition, tree shaking and
+traversal SHALL remain independent of analytical operations.
 
 The SDK exposes and composes these capabilities for authoritative
 application execution.
@@ -125,46 +133,69 @@ into a directory.
 
 ### 3.4 Filesystem analysis
 
-An analyzer consumes filesystem observations to answer a defined
-analytical question.
+Analysis is an independently reusable foundational capability
+implemented by `rudra_analysis`.
 
-Analyzers SHALL NOT independently repeat filesystem traversal
-when their required observations are available through the
-configured scanning pipeline.
+The analysis package depends on portable filesystem observation
+contracts. It does not depend on scope composition, tree shaking,
+traversal, scanning, persistence, the SDK or frontend applications.
 
-Multiple analyzers may consume observations from one scan.
+An analyzer owns its configuration, analytical behavior,
+intermediate execution state and artifact creation.
 
-Analyzer instances own their operation-local analytical state.
+Analyzer instances belong to a single analytical execution.
+They SHALL NOT be shared between independent executions.
 
-Analyzer state SHALL NOT be shared between independent scans.
+Analyzers may consume observations synchronously or
+asynchronously.
 
-Each analyzer produces an immutable, typed analytical artifact.
+`AnalyzerOrchestrator` accepts explicitly composed analyzer
+instances, delegates observation consumption, respects
+asynchronous completion and delegates finalization.
+
+The orchestrator SHALL NOT implement analyzer-specific
+algorithms or application-specific execution behavior.
+
+Observation consumption is initially sequential.
+
+Finalization is terminal. Analytical execution failures
+propagate and SHALL NOT produce a successfully finalized report.
 
 ### 3.5 Analytical artifacts
 
-An analytical artifact represents the finalized result of a
-particular analytical operation.
+An analytical artifact is the immutable finalized outcome of
+an individual analyzer.
 
-Artifacts SHALL have explicit type and serialization semantics.
+Artifacts describe the analytical interpretation of supplied
+observations.
 
-Artifacts SHALL be immutable after successful finalization.
+Each analyzer determines whether the supplied successful observations
+contained sufficient information to answer its analytical question.
+Its artifact exposes that outcome.
 
-Internal analyzer data structures SHALL NOT form part of the
-public artifact contract.
+Analytical completeness is distinct from traversal coverage.
 
 ### 3.6 Analysis reports
 
-An analysis report associates finalized analytical artifacts with
-their scan identity, effective scope, observation interval and
-coverage information.
+An analysis report is the collective immutable outcome of
+the composed analyzers.
 
-Reports SHALL distinguish complete coverage from partial coverage.
+A report may contain multiple artifacts of the same type,
+including artifacts produced using different analytical
+configurations.
 
-Reports SHALL NOT imply that historical observations remain
-current.
+Collective analytical completeness is derived from the
+constituent artifacts.
 
-Reports are portable domain objects, independent of persistence
-encoding and frontend presentation.
+An analysis report SHALL NOT own scan identities, workflow
+identities, scopes, traversal policies, observation intervals
+or persistence information.
+
+These responsibilities belong to the composite scanning
+application feature consuming the report.
+
+Scanning combines traversal coverage and analytical
+completeness when presenting the outcome of an examination.
 
 ### 3.7 Frontend presentation
 
@@ -222,9 +253,11 @@ The scan lifecycle SHALL distinguish:
 Exact state representations and transition contracts shall be
 established during implementation.
 
-A completed scan has a durably committed analysis report.
+A completed scan has durably committed scan execution information,
+traversal coverage and finalized analytical artifacts.
 
-Report coverage is independent of execution lifecycle.
+Traversal coverage and analytical completeness are independent of
+execution lifecycle.
 
 A completed scan may produce a partial report when non-fatal
 inspection issues prevent complete coverage.
@@ -416,8 +449,8 @@ filesystem identity, including when resolving selected descendants.
 Entries belonging to a different filesystem identity SHALL be
 excluded from traversal and analysis.
 
-The effective filesystem-boundary policy SHALL be included in
-the resulting report.
+The effective filesystem-boundary policy SHALL be retained in
+the scan-specific execution information, outside `AnalysisReport`.
 
 Unavailable identity information SHALL NOT be interpreted as
 proof that a boundary has been satisfied.
@@ -468,24 +501,24 @@ recorded observation interval.
 
 ## 7. Largest-Files Analysis
 
-The initial analyzer identifies up to ten regular file entries
-ranked by logical file size.
+The initial analyzer ranks regular file entries by logical file size.
+Its candidate limit SHALL be positive and configurable, defaulting to ten.
+The analyzer SHALL NOT perform additional filesystem inspection or I/O.
 
 Allocated file size SHALL be retained when available.
 
-An unavailable logical file size excludes the affected file
-from ranking and reduces analytical coverage.
+An unavailable logical file size excludes the affected file from ranking
+and reduces analytical completeness. Inspection failure observations
+belong to traversal coverage. Unavailable allocated size or identity does
+not independently reduce logical-size ranking completeness.
 
-Unavailable allocated size does not prevent logical-size
-ranking.
+The analyzer SHALL retain at most k candidates in a bounded min-heap,
+using O(k) candidate storage and O(n log(k + 1)) worst-case ranking work
+for n eligible observations.
 
-The analyzer SHALL maintain a bounded set of candidates rather
-than retaining and sorting every encountered file.
-
-The initial implementation uses a min-heap.
-
-Equal-sized candidates SHALL have deterministic ordering
-independent of native directory enumeration order.
+Equal logical sizes SHALL be resolved by ascending exact path spelling.
+Repeated observations with equal logical size and path use optional
+metadata as deterministic secondary tie-breakers.
 
 The initial analysis ranks directory entries by path.
 
@@ -587,6 +620,14 @@ of current execution state.
 
 Progress publication SHALL be bounded and coalescible.
 
+Progress observation and terminal presentation SHALL remain distinct.
+When total work is unknown, presentation SHALL NOT invent a completion
+percentage. A preliminary traversal solely to manufacture a percentage
+is not permitted.
+
+Epic 8C will establish the progress design and demonstrate it in the
+development playground; connected publication remains a later slice.
+
 Slow or disconnected observers SHALL NOT introduce unbounded
 memory consumption or prevent scan execution from progressing.
 
@@ -620,11 +661,11 @@ interaction with scanning will be decided in a future epic.
 Dynamic plugin discovery, loading, dependency resolution and
 general-purpose analysis middleware are outside Epic 8.
 
-Scanning and analysis initially remain features of the
-existing SDK.
-
-Independent packages may be introduced when a concrete
-dependency or reuse requirement justifies their extraction.
+Scope composition, tree shaking, traversal and analysis are independent
+foundational packages. Scanning is a composite SDK application feature.
+The SDK exposes these public contracts without redundant capability
+wrappers. Further package boundaries require concrete responsibility
+or reuse requirements.
 
 ## 11. Alternatives Considered
 
@@ -681,7 +722,8 @@ the necessary extension boundaries.
 
 Accepted architectural direction.
 
-Implementation is pending and governed by:
+Epic 8A and 8B are completed and locally verified. Subsequent
+implementation is governed by:
 
 [Epic 8 — Filesystem Scanning and Analysis](../epics/rudra-epic-8-filesystem-scanning-and-analysis.md).
 

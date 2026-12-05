@@ -56,6 +56,9 @@ export 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 /// Incremental filesystem traversal capabilities.
 export 'package:rudra_traversal/rudra_traversal.dart';
 
+/// Independent observation-driven analytical capabilities.
+export 'package:rudra_analysis/rudra_analysis.dart';
+
 /// Portable filesystem observations.
 export 'package:rudra_target_contracts/rudra_target_observation.dart';
 

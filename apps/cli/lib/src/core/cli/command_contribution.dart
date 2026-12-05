@@ -37,31 +37,63 @@ enum CommandAvailability {
 /// );
 /// ```
 final class CommandContribution {
-  /// Declares a command factory and, optionally, independently supplied children.
+  /// Declares a command factory and, optionally, independently
+  /// supplied children.
+  ///
+  /// [default_subcommand] optionally identifies a direct leaf
+  /// subcommand selected when the parent is invoked without
+  /// additional arguments.
+  ///
+  /// Throws [ArgumentError] when the default does not identify
+  /// a declared leaf subcommand.
   CommandContribution({
     required this.name,
     required this.create,
     this.availability = CommandAvailability.all,
     Iterable<String> aliases = const [],
     Iterable<CommandContribution> subcommands = const [],
+    this.default_subcommand,
   }) : aliases = List.unmodifiable(aliases),
-       subcommands = List.unmodifiable(subcommands);
+       subcommands = List.unmodifiable(subcommands) {
+    final default_name = default_subcommand;
 
-  /// Declares a group whose executable operations belong to its children.
+    if (default_name != null &&
+        !this.subcommands.any(
+          (child) => child.name == default_name && child.subcommands.isEmpty,
+        )) {
+      throw ArgumentError.value(
+        default_name,
+        'default_subcommand',
+        'Expected a declared leaf subcommand.',
+      );
+    }
+  }
+
+  /// Declares a group whose executable operations belong
+  /// to its children.
+  ///
+  /// [default_subcommand] optionally identifies the leaf operation
+  /// selected by a bare invocation of this group.
+  ///
+  /// Availability restrictions continue to apply to the entire
+  /// command branch and its individual children.
   factory CommandContribution.group({
     required String name,
     required String description,
     required Iterable<CommandContribution> subcommands,
     CommandAvailability availability = CommandAvailability.all,
     List<String> aliases = const [],
+    String? default_subcommand,
   }) {
     final names = List<String>.unmodifiable(aliases);
+
     return CommandContribution(
       name: name,
       create: () => _CommandGroup(name, description, names),
       availability: availability,
       aliases: names,
       subcommands: subcommands,
+      default_subcommand: default_subcommand,
     );
   }
 
@@ -79,6 +111,14 @@ final class CommandContribution {
 
   /// Child contributions in registration order.
   final List<CommandContribution> subcommands;
+
+  /// Optional canonical leaf subcommand selected by a bare
+  /// invocation of this command.
+  ///
+  /// The child must be available in the active build profile.
+  /// Explicit subcommands, options and help invocations are
+  /// unaffected.
+  final String? default_subcommand;
 }
 
 /// Provides usage for a group even when the profile excludes all its children.

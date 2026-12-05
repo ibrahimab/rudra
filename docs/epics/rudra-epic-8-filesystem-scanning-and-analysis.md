@@ -1,8 +1,8 @@
 # Rudra — Epic 8: Filesystem Scanning and Analysis
 
-**Status:** Planned
+**Status:** In progress
 **Created:** 3 December 2026
-**Updated:** 4 December 2026
+**Updated:** 5 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
 **Planning baseline:** `0acdf0a93482695f0a589ed523a71771b8a50ceb`
 **Predecessor:** [Epic 7 — Centralized Host and Frontend Synchronization](rudra-epic-7-centralized-host-and-frontend-synchronization.md)
@@ -21,9 +21,10 @@ The provisional CLI interface is:
 
     ./rudra scan /absolute/path
 
-Scanning and analysis execute through the authoritative host
+Production scanning executes through the authoritative host
 using portable SDK application behavior and the configured
-native target inspection capability.
+native target inspection capability. Analysis is an independent
+capability composed by scanning.
 
 The resulting report is persisted and presented through the
 connected frontend.
@@ -96,7 +97,7 @@ Establish the following application pipeline:
         |
     Immutable analytical artifacts
         |
-    Analysis report
+    Analysis report + traversal coverage + scan execution metadata
         |
     Connected frontend presentation
 
@@ -108,7 +109,12 @@ A scan supplies observations to explicitly composed analytical
 consumers. The job and scope do not depend on workflow or frontend
 selection state.
 
-The initial implementation provides one largest-files analyzer.
+The four foundational capabilities are scope composition, tree
+shaking, traversal and analysis. Each is independently reusable.
+Scanning is the composite SDK application feature consuming them.
+The initial analytical implementation provides one largest-files
+analyzer. Progress observation and presentation will be designed
+in 8C without coupling these capabilities to a frontend.
 
 Subsequent analyzers should consume the same observation
 stream where their requirements permit it.
@@ -183,16 +189,20 @@ boundaries rather than an exhaustive file inventory.
         observation/
         persistence/
         messaging/
-      analysis/
-        analyzers/
-          largest_files/
-        artifacts/
-        reports/
-        persistence/
 
     packages/scope/
     packages/tree_shaking/
     packages/traversal/
+    packages/analysis/
+      lib/
+        rudra_analysis.dart
+        src/
+          analyzer.dart
+          analyzer_orchestrator.dart
+          analytical_artifact.dart
+          analysis_report.dart
+          analyzers/
+            largest_files/
 
     packages/targets/contracts/
     packages/targets/inspection/
@@ -215,8 +225,8 @@ boundaries rather than an exhaustive file inventory.
 Concrete directories and types SHALL be introduced only
 when required by an implementation slice.
 
-The scope, tree-shaking and traversal packages independently
-own their respective filesystem capabilities.
+The scope, tree-shaking, traversal and analysis packages
+independently own their respective foundational capabilities.
 
 The SDK exposes these capabilities and owns their composition
 within application behavior.
@@ -250,7 +260,7 @@ verification.
 
 ### 8A — Scope-guided filesystem traversal
 
-**Status:** In progress — implementation pending verification
+**Status:** Completed and locally verified
 
 Deliver scope resolution, portable traversal contracts, native macOS
 mechanics and incremental traversal as one cohesive implementation
@@ -338,25 +348,39 @@ Verification:
 - Cancellation and resource disposal.
 - Directory resource-budget enforcement.
 
-### 8B — Analysis contracts and largest-files analyzer
+### 8B — Independent analytical capability
 
-**Status:** Pending
+**Status:** Completed and locally verified
 
-Establish minimal analytical consumer contracts and
-operation-local analyzer ownership.
+`rudra_analysis` consumes portable filesystem observations without
+depending on scope, tree shaking, traversal, scanning, SDK, host,
+persistence or CLI implementation.
 
-Implement:
+Implemented:
 
-- Observation consumption.
-- Bounded min-heap candidate retention.
-- Deterministic ranking and tie-breaking.
-- Immutable largest-files artifacts.
-- Portable report representation.
-- Multiple explicitly composed analytical consumers.
+- Operation-local analyzers with synchronous or asynchronous consumption.
+- Explicit composition and sequential delegation by `AnalyzerOrchestrator`.
+- Terminal finalization and failure propagation without a successful report.
+- Immutable analytical artifacts and `AnalysisReport`, with typed retrieval
+  and multiple artifacts of the same type.
+- Analytical completeness independent of traversal coverage.
+- Configurable positive candidate limit (default ten) and bounded min-heap.
+- Deterministic logical-size ranking and exact path tie-breaking.
+- Public SDK exports and development-only largest-files playground.
 
-The default ranking metric is logical file size.
+Allocated size and filesystem identity are retained when available.
+Missing logical sizes reduce analytical completeness; inspection
+failures belong to traversal coverage. Missing allocated size or
+identity does not independently make logical-size ranking incomplete.
 
-Allocated size is retained when available.
+The report contains artifacts only, not scan identity, scope, policy,
+observation interval or persistence information. A completed traversal
+with partial coverage may produce a report; cancellation or fatal
+failure must not be presented as a successfully finalized examination.
+
+The development playground composes the four capabilities directly:
+
+    ./rudra playground largest-files /absolute/path
 
 Verification:
 
@@ -373,9 +397,50 @@ Verification:
 - Immutable results.
 - Bounded candidate retention.
 - Multiple consumers sharing one traversal.
-- Independent analyzer state across scans.
+- Independent analyzer state across executions.
+- Synchronous and asynchronous consumption and failure propagation.
+- Lifecycle enforcement, immutable reports and typed artifact retrieval.
+- Independent full-sort reference tests and large incremental inputs.
+- Public SDK exports and development-only CLI dispatch.
 
-### 8C — Scan lifecycle and application orchestration
+### 8C — Progress observation and presentation
+
+**Status:** Planned — architecture to be agreed
+
+Introduce progress observation and a live CLI progress indicator in the
+largest-files development playground before implementing composite scanning.
+Use this requirement as a change-impact test of the existing architecture.
+
+Design the ownership boundary, progress semantics, observation and
+publication contracts, and terminal lifecycle against the existing code.
+Evaluate composition and reuse before introducing new abstractions or
+modifying public contracts. No specific package or observer design is
+prescribed at this stage.
+
+Requirements:
+
+- Keep progress observation independent of terminal presentation and
+  individual analytical algorithms.
+- Use meaningful activity indicators when the total workload is unknown;
+  never invent a completion percentage or pre-traverse solely to obtain one.
+- Keep state and publication bounded; avoid unbounded history or excessive
+  redraws, and define the effect of slow presentation consumers.
+- Preserve traversal safety, incremental processing, deterministic analytical
+  results and existing resource ownership.
+- Handle completion, cancellation and failure truthfully, including terminal
+  restoration and non-interactive output.
+- Retain the existing finalized traversal and analysis report presentation.
+- Record justified changes to established contracts and implementations.
+  Predominantly additive changes are desirable, not a mandatory metric.
+
+Verify the agreed progress semantics, rendering, lifecycle, bounded state,
+unchanged analytical outcomes and development-only integration with isolated
+unit and integration tests. Assess reuse for later host-connected scanning.
+
+Scan identity, admission, persistence, host messaging, production scan
+commands and execution optimization remain outside this slice.
+
+### 8D — Scan lifecycle and application orchestration
 
 **Status:** Pending
 
@@ -413,7 +478,7 @@ Verification:
 - Execution resource disposal.
 - No workflow lifecycle or version changes.
 
-### 8D — Durable scan and artifact persistence
+### 8E — Durable scan and artifact persistence
 
 **Status:** Pending
 
@@ -451,7 +516,7 @@ Verification:
 - No per-observation journal or database growth.
 - No implicit storage initialization from status reads.
 
-### 8E — Host execution and connected SDK integration
+### 8F — Host execution and connected SDK integration
 
 **Status:** Pending
 
@@ -497,7 +562,7 @@ Verification:
 - Native execution responsiveness.
 - Complete resource disposal before ownership release.
 
-### 8F — Standalone CLI scan command
+### 8G — Standalone CLI scan command
 
 **Status:** Pending
 
@@ -541,7 +606,7 @@ Verification:
 - Non-interactive output.
 - Resource and terminal restoration.
 
-### 8G — Native acceptance and performance verification
+### 8H — Native acceptance and performance verification
 
 **Status:** Pending
 
@@ -700,22 +765,37 @@ established in `docs/DEVELOPMENT.md`.
 The following decisions remain scoped to their respective
 implementation slices:
 
-- 8A: Concrete scope representation and composition contracts,
-  target-native path semantics, portable native traversal resource
-  contracts, descriptor-relative mechanics, root resolution and
-  exact containment guarantees.
-- 8A: Directory resource limits and exhaustion behavior.
-- 8B: Analyzer interfaces and typed artifact composition.
-- 8C: Exact lifecycle transitions and cancellation
+- 8C: Progress ownership, observation and publication contracts,
+  truthful progress semantics and terminal presentation lifecycle.
+- 8D: Exact lifecycle transitions and cancellation
   arbitration.
-- 8D: Storage schema and versioned artifact representation.
-- 8E: Progress publication frequency, execution isolation
+- 8E: Storage schema and versioned artifact representation.
+- 8F: Progress publication frequency, execution isolation
   and subscription implementation reuse.
-- 8F: Cancellation and conflict exit codes.
-- 8G: Measured performance and resource thresholds.
+- 8G: Cancellation and conflict exit codes.
+- 8H: Measured performance and resource thresholds.
 
 These are implementation checkpoints, not permission to
 reverse ADR 0009's architectural decisions.
+
+### Deferred execution optimization
+
+Defer throughput optimization until representative workloads can be
+measured. Preserve bounded memory, incremental observations, independent
+execution state, shared traversal, determinism and ownership boundaries.
+
+Potential work includes batched observation delivery, native macOS bulk
+metadata acquisition (`getattrlistbulk`), safe amortization of ancestor-chain
+verification, parallel traversal, worker isolates and native threads,
+bounded asynchronous producer-consumer queues, parallel analytical reduction
+and merging, and workload-specific throughput benchmarking.
+
+Repeated ancestor-chain verification during native enumeration and
+individual inspection may be a significant cost; this is an unmeasured
+engineering hypothesis. Preserve existing traversal safety guarantees.
+8B did not change the traversal execution model or native inspection
+strategy. 8C does not introduce execution optimizations merely to animate
+progress.
 
 ## 11. Acceptance Criteria
 
@@ -730,7 +810,9 @@ Epic 8 is complete when:
   ranked by logical size.
 - Allocated size is distinguished where available.
 - Analysis does not retain the complete observation stream.
-- Complete and partial coverage are clearly represented.
+- Traversal coverage and analytical completeness are represented separately.
+- Live progress is truthful for unknown workloads and leaves the final
+  analytical result unchanged.
 - Progress is observable through the connected SDK.
 - Cancellation and interruption have truthful outcomes.
 - Finalized reports survive host termination and restart.

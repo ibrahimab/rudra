@@ -179,6 +179,7 @@ The established package organization is:
         scope/
         tree_shaking/
         traversal/
+        analysis/
         communication/
         host/
           lib/src/
@@ -522,7 +523,24 @@ jobs, workflows, analytical operations or frontend state.
 Native filesystem access remains behind portable target
 contracts.
 
-### 4.10 Filesystem capability composition
+### 4.10 rudra_analysis
+
+Provides independent, observation-driven filesystem analysis.
+
+The analysis package owns analyzer contracts, explicit orchestration,
+concrete analytical algorithms and immutable artifacts and reports.
+Analyzers own operation-local configuration and state. The orchestrator
+sequentially delegates synchronous or asynchronous consumption and
+terminal finalization without implementing individual algorithms.
+
+Analytical completeness measures the sufficiency of successfully
+observed information for an analytical question, not traversal coverage.
+
+The package depends on portable filesystem observation contracts,
+not scope, tree shaking, traversal, scanning, SDK, host, persistence
+or frontend implementation. The SDK directly exports its public API.
+
+### 4.11 Filesystem capability composition
 
 The SDK exposes filesystem scope composition, tree shaking
 and traversal through `FilesystemCapabilities`.
@@ -539,6 +557,10 @@ application execution.
 It does not establish an independent frontend filesystem
 execution path or replace the authenticated host connection.
 
+Scanning is a composite SDK application feature consuming scope
+composition, tree shaking, traversal and analysis. Analysis is not
+a target-bound wrapper within `FilesystemCapabilities`.
+
 ## 5. CLI Architecture
 
 Rudra uses a modular `RudraCli` framework.
@@ -554,6 +576,11 @@ an individual command or an entire branch.
 Modules declare metadata without acquiring execution resources. The registry
 filters the command tree before invoking factories. The filtered tree supplies
 the `args` parser, generated help, aliases, and dispatch.
+
+A contribution may declare a direct leaf as its default subcommand.
+A bare command path selects that child only when both parent and child
+are available. Explicit subcommands, options and help remain subject to
+normal argument parsing.
 
 ### 5.2 Entrypoint and build profiles
 
@@ -585,6 +612,8 @@ The root `./rudra` development launcher supports:
 - `./rudra build`
 - `./rudra flow list`
 - `./rudra playground`
+- `./rudra playground traversal`
+- `./rudra playground largest-files /absolute/path`
 
 `./rudra test` supports selective testing through the existing development command implementation.
 
@@ -592,8 +621,10 @@ The root `./rudra` development launcher supports:
 
 `./rudra build` verifies compiled help and dispatch against development
 paths from contribution metadata, including aliases and nested commands.
-The playground runs direct scope, tree-shaking and traversal experiments
-with authoritative SDK capabilities in development.
+The playground runs direct scope, tree-shaking, traversal and analysis
+experiments with authoritative SDK capabilities in development. The bare
+playground invocation retains the original traversal experiment as its
+default subcommand.
 
 ### 5.5 CLI Presentation and Rendering Architecture
 
@@ -1547,7 +1578,7 @@ Workflow-associated scanning must additionally respect the
 workflow's established scope.
 
 The SDK composes independently reusable filesystem scope,
-tree-shaking and traversal capabilities.
+tree-shaking, traversal and analysis capabilities for scanning.
 
 Scope resolution tree shakes selection declarations without
 filesystem I/O. Directory selections inherit to descendants
@@ -1622,8 +1653,8 @@ excluded from traversal and analysis.
 Unavailable identity information must not be interpreted
 as proof that a filesystem boundary has been satisfied.
 
-The effective traversal policy and relevant exclusions are
-included in the analysis report.
+The effective traversal policy and relevant exclusions belong to
+scan execution and traversal coverage, outside `AnalysisReport`.
 
 Cross-filesystem traversal configuration is deferred.
 
@@ -1635,7 +1666,8 @@ Filesystem identity comparisons and cleanup authorization remain scoped to the s
 
 ### 13.5 Scanning and analysis
 
-Scanning and analysis are distinct SDK application capabilities.
+Analysis is an independently reusable foundational capability.
+Scanning is a composite SDK application feature.
 
 An immutable scan job describes the requested scope, traversal
 policy and analytical operations independently of its origin.
@@ -1657,17 +1689,23 @@ Analytical consumers interpret those observations and produce
 typed, immutable analytical artifacts. Intelligent analysis and
 plugin design are deferred to a future epic.
 
-An analysis report associates finalized artifacts with scan
-identity, traversal policy, observation interval and coverage
-information.
+An `AnalysisReport` contains only immutable finalized analytical
+artifacts. Scanning combines the report with scan identity, scope,
+traversal policy, observation interval and traversal coverage.
+Analytical completeness and traversal coverage remain independently
+meaningful.
 
 Multiple analyzers may consume one filesystem observation
 stream.
 
-Scanning and analysis execute through the authoritative host.
+Production scanning and its composed analysis execute through the
+authoritative host.
 
 Connected frontends consume scan operations, progress snapshots
-and finalized reports through the SDK.
+and finalized reports through the SDK. Progress presentation is
+independent of traversal and analytical algorithms. Its design will
+be established in 8C; unknown total workloads must not be presented
+with fabricated completion percentages.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.
