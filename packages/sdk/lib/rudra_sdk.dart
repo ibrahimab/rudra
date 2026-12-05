@@ -28,13 +28,13 @@
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///   try {
 ///     await sdk.connect();
 ///     final listing = await sdk.filesystem.list(
 ///       directory: TargetPath('/Users/example'),
-///     );
-///     print(listing.is_complete);
+///     ); // returns: DirectoryListing
+///     print(listing.is_complete); // prints: whether all immediate children were inspected
 ///   } finally {
 ///     await sdk.close();
 ///   }

@@ -30,11 +30,12 @@ final class HostInstallPlanEntry {
 ///
 /// Future<void> main() async {
 ///   Future<void> print_plan(HostInstaller installer) async {
-///     final plan = await installer.plan();
+///     final plan = await installer.plan(); // returns: HostInstallPlan
 ///
 ///     if (plan.can_execute) {
 ///       for (final entry in plan.entries) {
 ///         print(entry.inspection.description);
+///         // prints: each applicable step’s inspection description
 ///       }
 ///     }
 ///   }

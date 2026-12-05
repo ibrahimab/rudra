@@ -15,6 +15,7 @@
 ///
 /// Future<void> main() async {
 ///   final analysis = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///   // returns: AnalyzerOrchestrator
 ///   await analysis.analyze(FilesystemObservation.success(
 ///     FilesystemEntry(
 ///       path: TargetPath('/fixture/example.txt'),
@@ -22,8 +23,9 @@
 ///       metadata: FilesystemMetadata(logical_size_bytes: 4096),
 ///     ),
 ///   ));
-///   final report = analysis.finalize();
+///   final report = analysis.finalize(); // returns: AnalysisReport
 ///   assert(report.artifacts_of<LargestFilesArtifact>().single.files.length == 1);
+///   // expected: true
 /// }
 /// ```
 library;

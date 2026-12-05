@@ -32,7 +32,7 @@ import '../configuration/macos_launch_agent_directory_validation.dart';
 ///     try {
 ///       await lifetime.run(execute_service_operation);
 ///     } on MacOsServiceOperationBusyException catch (error) {
-///       print(error.path);
+///       print(error.path); // prints: the path of the contested service lock
 ///     }
 ///   }
 /// }
@@ -85,8 +85,9 @@ final class MacOsServiceOperationBusyException
 ///     Future<void> Function() execute_service_operation,
 ///   ) async {
 ///     final ownership = MacOsServiceOperationOwnership(validation: validation);
+///     // returns: MacOsServiceOperationOwnership
 ///
-///     final lease = await ownership.acquire();
+///     final lease = await ownership.acquire(); // returns: HostOwnershipLease
 ///
 ///     try {
 ///       await execute_service_operation();

@@ -11,11 +11,12 @@ import '../../../serialization/workflow_event_serializer.dart';
 /// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_stop_serializer.dart';
 ///
 /// void main() {
-///   final serializer = WorkflowStopSerializer();
+///   final serializer = WorkflowStopSerializer(); // returns: WorkflowStopSerializer
 ///   final command = WorkflowStopEvent(workflow_id: 'workflow-1');
+///   // returns: WorkflowStopEvent
 ///   assert(
 ///     serializer.decode(serializer.encode(command)).workflow_id == 'workflow-1',
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WorkflowStopSerializer

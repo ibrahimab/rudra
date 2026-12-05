@@ -15,8 +15,8 @@ import '../../slices/state_slice.dart';
 ///     key: TelemetryState.key,
 ///     encode: const TelemetryStateCodec().encode,
 ///     decode: const TelemetryStateCodec().decode,
-///   );
-///   assert(telemetry_codec.key == TelemetryState.key);
+///   ); // returns: StateSliceCodec<TelemetryState>
+///   assert(telemetry_codec.key == TelemetryState.key); // expected: true
 /// }
 /// ```
 final class StateSliceCodec<T extends StateSlice> {

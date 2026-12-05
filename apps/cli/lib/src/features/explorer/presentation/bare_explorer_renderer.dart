@@ -39,17 +39,17 @@ import 'widgets/explorer_screen.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerViewModel.from_navigation(
 ///     explorer: explorer_model,
 ///     contributions: [],
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerViewModel
 ///
 ///   final renderer = BareExplorerRenderer(
 ///     output: stdout,
@@ -57,7 +57,7 @@ import 'widgets/explorer_screen.dart';
 ///     theme: TerminalTheme.ansi,
 ///     ansi_text: const AnsiText(enabled: true),
 ///     redraw_screen: true,
-///   );
+///   ); // returns: BareExplorerRenderer
 ///
 ///   renderer.render(view_model);
 /// }

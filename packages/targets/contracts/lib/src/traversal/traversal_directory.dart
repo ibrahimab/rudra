@@ -19,11 +19,12 @@ import '../filesystem_entry.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> read_directory(TraversalDirectory directory) async {
-///     final entry = await directory.inspect_child('projects');
+///     final entry = await directory.inspect_child('projects'); // returns: FilesystemEntry
 ///     final child = await directory.open_directory('projects', expected: entry);
+///     // returns: TraversalDirectory
 ///
 ///     try {
-///       print(await child.next_name());
+///       print(await child.next_name()); // prints: the next child name or null at exhaustion
 ///     } finally {
 ///       await child.dispose();
 ///     }

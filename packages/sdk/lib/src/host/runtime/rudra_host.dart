@@ -73,7 +73,7 @@ typedef HostCommunicationFactory = Communication Function({
 ///       application: application,
 ///       filesystem_application: filesystem_application,
 ///       validate_start: validate_target_root,
-///     );
+///     ); // returns: RudraHost
 ///
 ///     await host.run(shutdown: shutdown);
 ///   }
@@ -250,7 +250,7 @@ final class RudraHost {
   /// Configured communication subsystem owned by this host.
   ///
   /// Exposes lifecycle information to trusted application composition.
-  /// Communication execution and disposal remain host responsibilities.
+  /// [Communication] execution and disposal remain host responsibilities.
   final Communication communication;
 
   /// Whether all host-owned resources have been successfully released.

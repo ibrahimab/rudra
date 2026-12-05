@@ -4,7 +4,7 @@ import 'inspection_issue.dart';
 
 /// An immutable result of a directory listing operation.
 ///
-/// DirectoryListing represents a filesystem observation produced
+/// [DirectoryListing] represents a filesystem observation produced
 /// by Rudra's SDK.
 ///
 /// The model is independent of operating-system implementations,
@@ -50,13 +50,11 @@ import 'inspection_issue.dart';
 ///       ),
 ///     ],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///
-///   print(listing.entries.length);
-///   // 1
+///   print(listing.entries.length); // prints: 1
 ///
-///   print(listing.is_complete);
-///   // true
+///   print(listing.is_complete); // prints: true
 /// }
 /// ```
 final class DirectoryListing {

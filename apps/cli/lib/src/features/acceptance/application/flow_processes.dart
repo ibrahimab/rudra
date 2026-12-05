@@ -58,7 +58,7 @@ final class FlowInvocation {
 /// Example
 ///
 /// The foreground-host acceptance stage supplies an invocation and its own
-/// FlowStage so the launcher can attach the supervised child's diagnostics to
+/// [FlowStage] so the launcher can attach the supervised child's diagnostics to
 /// that stage.
 typedef StartFlowChild = Future<FlowChild> Function(
   FlowInvocation invocation,

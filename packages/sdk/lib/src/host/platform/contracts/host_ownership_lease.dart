@@ -18,7 +18,7 @@
 ///     HostOwnershipProvider provider,
 ///     Future<void> Function() run_application,
 ///   ) async {
-///     final lease = await provider.acquire();
+///     final lease = await provider.acquire(); // returns: HostOwnershipLease
 ///
 ///     try {
 ///       await run_application();

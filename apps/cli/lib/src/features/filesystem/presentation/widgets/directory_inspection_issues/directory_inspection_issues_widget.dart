@@ -31,12 +31,12 @@ import 'directory_inspection_issues_view_model.dart';
 ///   final model = DirectoryInspectionIssuesViewModel(
 ///     is_complete: false,
 ///     issues: [],
-///   );
+///   ); // returns: DirectoryInspectionIssuesViewModel
 ///
 ///   final widget = DirectoryInspectionIssuesWidget(model);
+///   // returns: DirectoryInspectionIssuesWidget
 ///
-///   print(widget.height);
-///   // 1
+///   print(widget.height); // prints: 1
 /// }
 /// ```
 final class DirectoryInspectionIssuesWidget implements TerminalWidget {

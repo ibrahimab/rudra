@@ -10,8 +10,8 @@ import '../sampling/execution_telemetry_snapshot.dart';
 /// import 'package:rudra_sdk/src/telemetry/validation/telemetry_validation_facts.dart';
 ///
 /// void main() {
-///   assert(TelemetryValidationFacts.nonnegative_sum([2, 3]) == 5);
-///   assert(TelemetryValidationFacts.nonnegative_sum([2, -1]) == null);
+///   assert(TelemetryValidationFacts.nonnegative_sum([2, 3]) == 5); // expected: true
+///   assert(TelemetryValidationFacts.nonnegative_sum([2, -1]) == null); // expected: true
 /// }
 /// ```
 abstract final class TelemetryValidationFacts {

@@ -23,24 +23,25 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> resolve_scope(TargetTraversal target) async {
-///     final sdk = FilesystemCapabilities(target: target);
+///     final sdk = FilesystemCapabilities(target: target); // returns: FilesystemCapabilities
 ///
 ///     final scope = sdk.scope
 ///         .compose(base: TargetPath('/workspace'))
 ///         .include(TargetPath('/workspace/projects'))
 ///         .exclude(TargetPath('/workspace/projects/cache'))
-///         .build();
+///         .build(); // returns: RequestedScope
 ///
-///     final effective_scope = sdk.tree_shaking.shake(scope);
+///     final effective_scope = sdk.tree_shaking.shake(scope); // returns: EffectiveScope
 ///
 ///     final result = await sdk.traversal.traverse(
 ///       scope: effective_scope,
 ///       on_observation: (observation) {
 ///         print(observation.entry?.path.value);
+///         // prints: the observed entry’s path, or null for an inspection issue
 ///       },
-///     );
+///     ); // returns: TraversalResult
 ///
-///     print(result.coverage.is_complete);
+///     print(result.coverage.is_complete); // prints: whether traversal coverage is complete
 ///   }
 /// }
 /// ```

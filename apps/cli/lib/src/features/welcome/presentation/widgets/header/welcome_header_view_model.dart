@@ -9,9 +9,9 @@
 ///
 /// void main() {
 ///   final model = WelcomeHeaderViewModel(product_title: 'RUDRA');
+///   // returns: WelcomeHeaderViewModel
 ///
-///   print(model.product_title);
-///   // RUDRA
+///   print(model.product_title); // prints: RUDRA
 /// }
 /// ```
 final class WelcomeHeaderViewModel {

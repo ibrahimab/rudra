@@ -12,9 +12,11 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
 ///   final composition = ProductSdkComposition.for_current_host();
+///   // returns: ProductSdkComposition
 ///   try {
-///     final sdk = await composition.connect();
+///     final sdk = await composition.connect(); // returns: RudraSdk
 ///     await sdk.filesystem.list(directory: composition.working_directory);
+///     // returns: DirectoryListing
 ///   } finally {
 ///     await composition.sdk.close();
 ///   }

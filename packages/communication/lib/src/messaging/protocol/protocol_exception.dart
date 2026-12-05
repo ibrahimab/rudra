@@ -9,6 +9,7 @@
 ///
 /// void main() {
 ///   final code = ProtocolErrorCode.incomplete_frame;
+///   // returns: ProtocolErrorCode.incomplete_frame
 /// }
 /// ```
 enum ProtocolErrorCode {
@@ -53,7 +54,7 @@ enum ProtocolErrorCode {
 ///   throw const ProtocolException(
 ///     ProtocolErrorCode.incomplete_frame,
 ///     'Incoming frame ended prematurely.',
-///   );
+///   ); // throws: ProtocolException
 /// }
 /// ```
 final class ProtocolException implements Exception {

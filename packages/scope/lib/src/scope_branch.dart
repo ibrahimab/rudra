@@ -4,8 +4,8 @@
 /// import 'package:rudra_scope/rudra_scope.dart';
 ///
 /// void main() {
-///   final branch = ScopeBranch(included: false);
-///   assert(branch.state == ScopeSelectionState.excluded);
+///   final branch = ScopeBranch(included: false); // returns: ScopeBranch
+///   assert(branch.state == ScopeSelectionState.excluded); // expected: true
 /// }
 /// ```
 enum ScopeSelectionState {
@@ -34,9 +34,9 @@ enum ScopeSelectionState {
 ///   final branch = ScopeBranch(
 ///     included: false,
 ///     children: {'app': ScopeBranch(included: true, explicitly_included: true)},
-///   );
+///   ); // returns: ScopeBranch
 ///
-///   assert(branch.state == ScopeSelectionState.partiallySelected);
+///   assert(branch.state == ScopeSelectionState.partiallySelected); // expected: true
 /// }
 /// ```
 final class ScopeBranch {

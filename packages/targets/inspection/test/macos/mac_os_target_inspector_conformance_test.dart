@@ -307,12 +307,12 @@ void main() {
   });
 }
 
-/// Matches a failure emitted by any TargetInspector operation.
+/// Matches a failure emitted by any [TargetInspector] operation.
 ///
 /// This helper checks the portable error contract without relying
 /// on native errno values or diagnostic message text.
 ///
-/// The exact TargetPath instance must be preserved by the adapter.
+/// The exact [TargetPath] instance must be preserved by the adapter.
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
@@ -322,7 +322,7 @@ void main() {
 ///     TargetInspectionErrorCode.notFound,
 ///     TargetInspectionOperation.inspect,
 ///     TargetPath('/tmp/missing'),
-///   );
+///   ); // returns: TypeMatcher<TargetInspectionException>
 /// }
 /// ```
 TypeMatcher<TargetInspectionException> _contract_error(

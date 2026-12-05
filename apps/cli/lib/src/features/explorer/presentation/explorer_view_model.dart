@@ -31,19 +31,20 @@ import 'widgets/header/explorer_header_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerViewModel.from_navigation(
 ///     explorer: explorer_model,
 ///     contributions: [],
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerViewModel
 ///
 ///   assert(ExplorerScreen(view_model).height == ExplorerScreen.fixed_rows + 12);
+///   // expected: true
 /// }
 /// ```
 final class ExplorerViewModel {

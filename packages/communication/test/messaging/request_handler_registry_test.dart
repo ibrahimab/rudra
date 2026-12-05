@@ -312,7 +312,7 @@ MessageCodecRegistry _create_codecs() {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const request = _EchoRequest('Hello');
+///   const request = _EchoRequest('Hello'); // returns: _EchoRequest
 /// }
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
@@ -329,7 +329,7 @@ final class _EchoRequest implements Request<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _EchoResponse('Hello');
+///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 class _EchoResponse implements Response {
@@ -340,13 +340,13 @@ class _EchoResponse implements Response {
   final String value;
 }
 
-/// Response subtype used to exercise exact concrete type validation.
+/// [Response] subtype used to exercise exact concrete type validation.
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _DerivedEchoResponse('Hello');
+///   const response = _DerivedEchoResponse('Hello'); // returns: _DerivedEchoResponse
 /// }
 /// ```
 final class _DerivedEchoResponse extends _EchoResponse {
@@ -360,7 +360,7 @@ final class _DerivedEchoResponse extends _EchoResponse {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const request = _UnregisteredRequest();
+///   const request = _UnregisteredRequest(); // returns: _UnregisteredRequest
 /// }
 /// ```
 final class _UnregisteredRequest implements Request<_EchoResponse> {
@@ -374,8 +374,8 @@ final class _UnregisteredRequest implements Request<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const codec = _EchoRequestCodec();
-///   final request = codec.decode('Hello');
+///   const codec = _EchoRequestCodec(); // returns: _EchoRequestCodec
+///   final request = codec.decode('Hello'); // returns: _EchoRequest
 /// }
 /// ```
 final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
@@ -409,8 +409,8 @@ final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const codec = _EchoResponseCodec();
-///   final response = codec.decode('Hello');
+///   const codec = _EchoResponseCodec(); // returns: _EchoResponseCodec
+///   final response = codec.decode('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
@@ -447,8 +447,8 @@ final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final session = _TestSession();
-///   assert(session.os_user_id == 'test-peer');
+///   final session = _TestSession(); // returns: _TestSession
+///   assert(session.os_user_id == 'test-peer'); // expected: true
 /// }
 /// ```
 final class _TestSession implements MessageSession {

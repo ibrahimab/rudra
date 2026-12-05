@@ -27,19 +27,19 @@ import '../../../application/explorer_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final directory = ExplorerDirectoryViewModel(
 ///     explorer: explorer_model,
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerDirectoryViewModel
 ///
-///   print(directory.visible_rows.length);
-///   print(directory.first_visible_index);
+///   print(directory.visible_rows.length); // prints: 0
+///   print(directory.first_visible_index); // prints: 0
 /// }
 /// ```
 final class ExplorerDirectoryViewModel {

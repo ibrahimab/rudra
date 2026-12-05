@@ -20,9 +20,10 @@ import '../../../../storage/macos/macos_authorized_group.dart';
 /// Future<void> main() async {
 ///   final step = MacOsAuthorizedGroupInstallStep(
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsAuthorizedGroupInstallStep
 ///
 ///   final inspection = await step.inspect(HostInstallOperation.install);
+///   // returns: HostInstallInspection
 /// }
 /// ```
 final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {

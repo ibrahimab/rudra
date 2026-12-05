@@ -40,8 +40,8 @@ import 'product_sdk_composition.dart';
 /// import 'package:rudra_cli/rudra_cli_composition.dart';
 ///
 /// Future<void> main() async {
-///   final cli = compose_cli();
-///   final status = await cli.run(['about']);
+///   final cli = compose_cli(); // returns: RudraCli
+///   final status = await cli.run(['about']); // returns: 0 when the about command succeeds
 /// }
 /// ```
 RudraCli compose_cli({

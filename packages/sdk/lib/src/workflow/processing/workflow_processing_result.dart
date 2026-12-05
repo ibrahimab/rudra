@@ -68,7 +68,7 @@ final class WorkflowProcessingRejected extends WorkflowProcessingResult {
 /// succeeds. It does not represent a business rejection or
 /// a successfully established workflow.
 ///
-/// Frontends should query WorkflowSubmissionStatusReader
+/// Frontends should query [WorkflowSubmissionStatusReader]
 /// for authoritative status after reconnecting.
 ///
 /// Example

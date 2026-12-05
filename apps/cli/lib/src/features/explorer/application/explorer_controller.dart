@@ -27,22 +27,23 @@ import 'explorer_model.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///   final renderer = BareExplorerRenderer(
 ///     output: StringBuffer(),
 ///     terminal_columns: () => 80,
-///   );
+///   ); // returns: BareExplorerRenderer
 ///   await sdk.connect();
 ///
 ///   final explorer = ExplorerController(
 ///     sdk: sdk,
 ///     starting_directory: TargetPath('/workspace'),
-///   );
+///   ); // returns: ExplorerController
 ///
 ///   try {
-///     await explorer.start();
+///     await explorer.start(); // returns: ExplorerModel
 ///     await explorer.handle_key(TerminalSpecialKey.down);
-///     final view = explorer.view_model(visible_row_limit: 12);
+///     // returns: whether handling Down changed the displayed state
+///     final view = explorer.view_model(visible_row_limit: 12); // returns: ExplorerViewModel
 ///     renderer.render(view);
 ///     explorer.acknowledge_render(view);
 ///   } finally {

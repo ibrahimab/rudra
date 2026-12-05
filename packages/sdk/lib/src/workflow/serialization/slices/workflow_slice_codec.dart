@@ -43,9 +43,10 @@ import '../../states/workflow_slice.dart';
 ///         payload.length != 1 ||
 ///         payload['count'] is! int) {
 ///       throw const FormatException('Invalid inspection slice payload.');
+///       // throws: FormatException
 ///     }
 ///
-///     return InspectionSlice(count: payload['count'] as int);
+///     return InspectionSlice(count: payload['count'] as int); // returns: InspectionSlice
 ///   }
 /// }
 /// ```

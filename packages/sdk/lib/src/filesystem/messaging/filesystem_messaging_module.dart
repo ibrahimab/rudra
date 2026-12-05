@@ -17,7 +17,7 @@ import 'list/filesystem_list_messages.dart';
 /// import 'package:rudra_sdk/src/filesystem/messaging/filesystem_messaging_module.dart';
 ///
 /// void main() {
-///   final registry = MessageCodecRegistry();
+///   final registry = MessageCodecRegistry(); // returns: MessageCodecRegistry
 ///
 ///   const FilesystemMessagingModule().register_codecs(registry);
 ///

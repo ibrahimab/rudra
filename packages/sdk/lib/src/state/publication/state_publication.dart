@@ -37,11 +37,11 @@ typedef StateDelivery = Future<void> Function(
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
 ///   const generation = 'fixture-generation';
 ///   final controller = StreamController<RudraState>();
@@ -51,14 +51,14 @@ typedef StateDelivery = Future<void> Function(
 ///   final publication = StatePublication(
 ///     generation: generation,
 ///     observe_state: observe_composite_state,
-///   );
+///   ); // returns: StatePublication
 ///
-///   final ready = publication.start();
+///   final ready = publication.start(); // returns: Future<void>
 ///   final subscription = publication.subscribe(
 ///     deliver: (snapshot) async {
-///       print(snapshot.revision);
+///       print(snapshot.revision); // prints: 1
 ///     },
-///   );
+///   ); // returns: StateSubscription
 ///
 ///   await ready;
 ///   await subscription.cancel();

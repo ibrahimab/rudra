@@ -20,12 +20,11 @@ import 'validation_issue.dart';
 ///       field: 'limit',
 ///       message: 'The candidate limit must be positive.',
 ///     ),
-///   ]);
+///   ]); // returns: ValidationResult
 ///
-///   final exception = ValidationException(result);
+///   final exception = ValidationException(result); // returns: ValidationException
 ///
-///   print(exception.issues.single.code);
-///   // scan.invalid_limit
+///   print(exception.issues.single.code); // prints: scan.invalid_limit
 /// }
 /// ```
 final class ValidationException extends ArgumentError {

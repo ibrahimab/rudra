@@ -2,7 +2,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 /// Composes the portable installer with native installation coordination.
 ///
-/// The existing HostInstaller remains responsible for dependency ordering,
+/// The existing [HostInstaller] remains responsible for dependency ordering,
 /// preflight inspection, mutation execution and per-step verification.
 ///
 /// This application boundary retains native exclusive ownership around
@@ -16,8 +16,9 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> inspect_installation(HostInstallation installation) async {
-///     final plan = await installation.plan();
+///     final plan = await installation.plan(); // returns: HostInstallPlan
 ///     print(plan.is_satisfied);
+///     // prints: whether the selected installation plan is already satisfied
 ///   }
 /// }
 /// ```

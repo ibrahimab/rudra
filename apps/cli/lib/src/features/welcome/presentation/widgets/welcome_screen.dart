@@ -36,9 +36,9 @@ import 'target/welcome_target.dart';
 /// import 'package:rudra_cli/src/features/welcome/presentation/widgets/welcome_screen.dart';
 ///
 /// void build_welcome(WelcomeViewModel welcome_view_model) {
-///   final screen = WelcomeScreen(welcome_view_model);
+///   final screen = WelcomeScreen(welcome_view_model); // returns: WelcomeScreen
 ///
-///   print(screen.height);
+///   print(screen.height); // prints: the number of rows in the supplied welcome view
 /// }
 /// ```
 final class WelcomeScreen implements TerminalWidget {

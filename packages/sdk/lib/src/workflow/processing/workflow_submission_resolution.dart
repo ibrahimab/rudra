@@ -59,8 +59,8 @@ enum WorkflowRejectionCode {
 ///     event_type: WorkflowStartedEvent.type_id,
 ///     version: 1,
 ///     sequence: 42,
-///   );
-///   print(outcome.workflow_id);
+///   ); // returns: WorkflowCommittedOutcome
+///   print(outcome.workflow_id); // prints: workflow-1
 /// }
 /// ```
 final class WorkflowCommittedOutcome {
@@ -115,14 +115,14 @@ final class WorkflowCommittedOutcome {
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 ///
 ///   final resolution = WorkflowSubmissionResolution(
 ///     receipt: receipt,
 ///     state: WorkflowSubmissionState.pending,
-///   );
+///   ); // returns: WorkflowSubmissionResolution
 ///
-///   print(resolution.state);
+///   print(resolution.state); // prints: WorkflowSubmissionState.pending
 /// }
 /// ```
 final class WorkflowSubmissionResolution {

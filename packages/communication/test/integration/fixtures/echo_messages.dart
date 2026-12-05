@@ -6,7 +6,7 @@ import 'package:rudra_communication/rudra_communication.dart';
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const request = EchoRequest('Hello');
+///   const request = EchoRequest('Hello'); // returns: EchoRequest
 /// }
 /// ```
 final class EchoRequest implements Request<EchoResponse> {
@@ -23,7 +23,7 @@ final class EchoRequest implements Request<EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = EchoResponse('Hello');
+///   const response = EchoResponse('Hello'); // returns: EchoResponse
 /// }
 /// ```
 final class EchoResponse implements Response {

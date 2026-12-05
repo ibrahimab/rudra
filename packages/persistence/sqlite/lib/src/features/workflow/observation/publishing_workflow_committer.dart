@@ -28,7 +28,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///       delegate: sqlite_committer,
 ///       publisher: commit_channel,
 ///       os_user_id: trusted_os_user_id,
-///     );
+///     ); // returns: PublishingWorkflowCommitter
 ///
 ///     await committer.commit(plan);
 ///   }

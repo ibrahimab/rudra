@@ -44,15 +44,14 @@ import 'widgets/directory_listing/directory_listing_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///
 ///   final presentation = const DirectoryListingPresenter().present(
 ///     observation,
 ///     layout: DirectoryListingLayout.detailed,
-///   );
+///   ); // returns: FilesystemViewModel
 ///
-///   print(presentation.listing.observed_count);
-///   // 0
+///   print(presentation.listing.observed_count); // prints: 0
 /// }
 /// ```
 final class DirectoryListingPresenter {

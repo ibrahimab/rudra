@@ -31,8 +31,8 @@ import 'about_command.dart';
 /// import 'package:rudra_cli/src/features/about/presentation/bare_about_renderer.dart';
 ///
 /// void main() {
-///   final cli = RudraCli();
-///   final renderer = BareAboutRenderer(output: StringBuffer());
+///   final cli = RudraCli(); // returns: RudraCli
+///   final renderer = BareAboutRenderer(output: StringBuffer()); // returns: BareAboutRenderer
 ///
 ///   cli.register_module(
 ///     AboutCliModule(product_name: 'Rudra', renderer: renderer),

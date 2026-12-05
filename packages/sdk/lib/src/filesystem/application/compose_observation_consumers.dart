@@ -24,21 +24,24 @@ import 'package:rudra_traversal/rudra_traversal.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   // returns: TelemetrySource
 ///   try {
-///     final telemetry = source.begin();
+///     final telemetry = source.begin(); // returns: OwnedExecutionTelemetry
 ///     final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///     // returns: AnalyzerOrchestrator
 ///     final consume = compose_observation_consumers([
 ///       telemetry.consume,
 ///       orchestrator.analyze,
-///     ]);
+///     ]); // returns: TraversalObservationConsumer
 ///     await consume(observation);
 ///     telemetry.finish(ExecutionTelemetryStatus.completed);
-///     assert(source.current.execution!.regular_files == 1);
-///     assert(orchestrator.finalize().artifacts.length == 1);
+///     assert(source.current.execution!.regular_files == 1); // expected: true
+///     assert(orchestrator.finalize().artifacts.length == 1); // expected: true
 ///   } finally {
 ///     await source.close();
 ///   }

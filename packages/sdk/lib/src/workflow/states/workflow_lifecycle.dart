@@ -19,8 +19,8 @@
 ///   final phase = WorkflowLifecycle(
 ///     id: 'example.workflow.finished',
 ///     is_terminal: true,
-///   );
-///   assert(phase.is_terminal);
+///   ); // returns: WorkflowLifecycle
+///   assert(phase.is_terminal); // expected: true
 /// }
 /// ```
 final class WorkflowLifecycle {

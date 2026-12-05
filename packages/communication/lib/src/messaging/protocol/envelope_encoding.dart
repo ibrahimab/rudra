@@ -24,13 +24,13 @@ import 'protocol_exception.dart';
 ///     request_id: '1',
 ///     message_type: 'example.echo.request.v1',
 ///     payload: 'Hello',
-///   );
+///   ); // returns: MessageEnvelope
 ///
-///   const EnvelopeEncoding encoding = JsonEnvelopeEncoding();
+///   const EnvelopeEncoding encoding = JsonEnvelopeEncoding(); // returns: JsonEnvelopeEncoding
 ///
-///   final bytes = encoding.encode(envelope);
-///   final decoded = encoding.decode(bytes);
-///   assert(decoded.request_id == '1');
+///   final bytes = encoding.encode(envelope); // returns: Uint8List
+///   final decoded = encoding.decode(bytes); // returns: MessageEnvelope
+///   assert(decoded.request_id == '1'); // expected: true
 /// }
 /// ```
 abstract interface class EnvelopeEncoding {

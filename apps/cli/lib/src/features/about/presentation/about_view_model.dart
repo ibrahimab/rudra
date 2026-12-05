@@ -24,10 +24,9 @@ import 'widgets/information/about_information_view_model.dart';
 ///       product_name: 'Rudra',
 ///       description: 'User-directed filesystem exploration.',
 ///     ),
-///   );
+///   ); // returns: AboutViewModel
 ///
-///   print(model.information.product_name);
-///   // Rudra
+///   print(model.information.product_name); // prints: Rudra
 /// }
 /// ```
 final class AboutViewModel {

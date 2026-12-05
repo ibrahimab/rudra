@@ -16,8 +16,8 @@ import '../sampling/execution_telemetry_snapshot.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final source = TelemetrySource();
-///   final execution = source.begin();
+///   final source = TelemetrySource(); // returns: TelemetrySource
+///   final execution = source.begin(); // returns: OwnedExecutionTelemetry
 ///
 ///   execution.finish(ExecutionTelemetryStatus.completed);
 ///

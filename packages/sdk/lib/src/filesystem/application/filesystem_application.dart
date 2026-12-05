@@ -21,12 +21,13 @@ import 'filesystem_observation.dart';
 ///     final application = FilesystemApplication(
 ///       target_id: 'local-macos',
 ///       inspector: inspector,
-///     );
+///     ); // returns: FilesystemApplication
 ///
 ///     await for (final observation in application.observe_directory(
 ///       directory: TargetPath('/workspace'),
 ///     )) {
 ///       print(observation.entry?.path.value);
+///       // prints: the observed entry’s path, or null for an inspection issue
 ///     }
 ///   }
 /// }

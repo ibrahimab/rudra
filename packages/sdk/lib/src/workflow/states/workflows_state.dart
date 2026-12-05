@@ -24,8 +24,8 @@ import 'workflow_snapshot.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final workflows = WorkflowsState(current_workflow: null);
-///   assert(workflows.current_workflow == null);
+///   final workflows = WorkflowsState(current_workflow: null); // returns: WorkflowsState
+///   assert(workflows.current_workflow == null); // expected: true
 /// }
 /// ```
 final class WorkflowsState extends StateSlice {
@@ -75,12 +75,12 @@ final class WorkflowsState extends StateSlice {
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final workflows = WorkflowsState(current_workflow: null);
+///   final workflows = WorkflowsState(current_workflow: null); // returns: WorkflowsState
 ///   final state = RudraState(
 ///     required_slices: [WorkflowsState.key],
 ///     slices: [StateSliceBinding(key: WorkflowsState.key, value: workflows)],
-///   );
-///   assert(state.workflows.current_workflow == null);
+///   ); // returns: RudraState
+///   assert(state.workflows.current_workflow == null); // expected: true
 /// }
 /// ```
 extension WorkflowsStateAccess on RudraState {

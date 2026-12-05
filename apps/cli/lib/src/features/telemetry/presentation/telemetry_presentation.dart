@@ -49,31 +49,32 @@ import 'telemetry_view_model.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final source = TelemetrySource();
+///   final source = TelemetrySource(); // returns: TelemetrySource
 ///
 ///   final contribution = StateSliceSource(
 ///     codec: const TelemetryStateCodec().slice_codec,
 ///     observe: source.observe,
-///   );
+///   ); // returns: StateSliceSource<TelemetryState>
 ///
 ///   final states = coordinate_state<RudraState>((inputs) {
 ///     final retain = contribution.retain(inputs);
 ///
 ///     return () =>
 ///         RudraState(required_slices: [TelemetryState.key], slices: [retain()]);
-///   });
+///   }); // returns: Stream<RudraState>
 ///
 ///   final renderer = BareTelemetryRenderer(output: StringBuffer());
+///   // returns: BareTelemetryRenderer
 ///
 ///   final presentation = TelemetryPresentation(
 ///     renderer: renderer,
 ///     release: renderer.close,
-///   );
+///   ); // returns: TelemetryPresentation
 ///
 ///   try {
 ///     await presentation.start(states);
 ///
-///     final execution = source.begin();
+///     final execution = source.begin(); // returns: OwnedExecutionTelemetry
 ///     execution.finish(ExecutionTelemetryStatus.completed);
 ///
 ///     await presentation.wait_for_terminal();

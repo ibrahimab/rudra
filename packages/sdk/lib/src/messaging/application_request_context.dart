@@ -54,7 +54,7 @@ typedef WorkflowStartValidator = void Function(TargetPath root);
 ///     target_id: filesystem_application.target_id,
 ///     validate_start: validate_root,
 ///     filesystem_handlers: filesystem_handlers,
-///   );
+///   ); // returns: ApplicationRequestContext
 /// }
 /// ```
 final class ApplicationRequestContext {

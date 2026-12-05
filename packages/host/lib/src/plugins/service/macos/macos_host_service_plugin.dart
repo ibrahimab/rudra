@@ -16,7 +16,7 @@ import 'ownership/macos_service_operation_ownership.dart';
 /// Example
 ///
 /// Register the plugin for the trusted user when assembling the macOS
-/// capability registry. Resolve HostServiceManager to drive explicit lifecycle
+/// capability registry. Resolve [HostServiceManager] to drive explicit lifecycle
 /// commands.
 final class MacOsHostServicePlugin implements HostPlatformPlugin {
   /// Assembles inactive capabilities for [user].

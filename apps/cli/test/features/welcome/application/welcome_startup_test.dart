@@ -10,7 +10,7 @@ import '../../../support/cli_host_fixture.dart';
 
 /// Verifies the SDK-backed welcome workflow.
 ///
-/// Uses a controlled TargetInspector implementation.
+/// Uses a controlled [TargetInspector] implementation.
 /// No real user filesystem is inspected or modified.
 void main() {
   group('WelcomeController', () {

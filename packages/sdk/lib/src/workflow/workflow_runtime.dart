@@ -32,9 +32,9 @@ import 'transitions/workflow_slice_reducer.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final runtime = WorkflowRuntime.standard();
+///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
 ///
-///   final machine = WorkflowStateMachine(runtime: runtime);
+///   final machine = WorkflowStateMachine(runtime: runtime); // returns: WorkflowStateMachine
 /// }
 /// ```
 final class WorkflowRuntime {

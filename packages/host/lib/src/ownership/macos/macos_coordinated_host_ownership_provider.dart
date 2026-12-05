@@ -21,7 +21,8 @@ import 'macos_installation_ownership.dart';
 /// Future<void> main() async {
 ///   Future<void> with_ownership(Future<void> Function() execute_host) async {
 ///     const provider = MacOsCoordinatedHostOwnershipProvider();
-///     final lease = await provider.acquire();
+///     // returns: MacOsCoordinatedHostOwnershipProvider
+///     final lease = await provider.acquire(); // returns: HostOwnershipLease
 ///
 ///     try {
 ///       await execute_host();

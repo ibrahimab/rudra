@@ -14,6 +14,7 @@
 ///
 /// void main() {
 ///   const model = WelcomeCommandsViewModel(show_filesystem_commands: true);
+///   // returns: WelcomeCommandsViewModel
 /// }
 /// ```
 final class WelcomeCommandsViewModel {

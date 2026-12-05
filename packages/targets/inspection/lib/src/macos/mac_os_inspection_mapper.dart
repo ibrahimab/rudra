@@ -20,9 +20,10 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///   final entry = MacOsInspectionMapper.entry(
 ///     TargetPath('/workspace/example.txt'),
 ///     snapshot,
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   print(entry.metadata.logical_size_bytes);
+///   // prints: the supplied snapshot’s mapped logical size in bytes or null
 /// }
 /// ```
 abstract final class MacOsInspectionMapper {

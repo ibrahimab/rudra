@@ -34,19 +34,20 @@ import 'workflow/workflow_runtime.dart';
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Future<void> main() async {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///
 ///   try {
 ///     await sdk.connect();
 ///
 ///     final listing = await sdk.filesystem.list(
 ///       directory: TargetPath('/workspace'),
-///     );
+///     ); // returns: DirectoryListing
 ///
-///     final state = await sdk.read_state();
+///     final state = await sdk.read_state(); // returns: RudraState
 ///
-///     print(listing.is_complete);
+///     print(listing.is_complete); // prints: whether the target directory was fully inspected
 ///     print(state.workflows.current_workflow);
+///     // prints: the retained workflow snapshot or null
 ///   } finally {
 ///     await sdk.close();
 ///   }
@@ -133,7 +134,7 @@ final class RudraSdk {
   /// import 'package:rudra_sdk/rudra_sdk.dart';
   ///
   /// Future<void> main() async {
-  ///   final sdk = RudraSdk();
+  ///   final sdk = RudraSdk(); // returns: RudraSdk
   ///   try {
   ///     await sdk.connect();
   ///   } finally {
@@ -183,11 +184,12 @@ final class RudraSdk {
   /// import 'package:rudra_sdk/rudra_sdk.dart';
   ///
   /// Future<void> main() async {
-  ///   final sdk = RudraSdk();
+  ///   final sdk = RudraSdk(); // returns: RudraSdk
   ///   await sdk.connect();
   ///   try {
-  ///     final state = await sdk.read_state();
+  ///     final state = await sdk.read_state(); // returns: RudraState
   ///     print(state.workflows.current_workflow);
+  ///     // prints: the current workflow snapshot or null
   ///   } finally {
   ///     await sdk.close();
   ///   }
@@ -223,12 +225,13 @@ final class RudraSdk {
   /// import 'package:rudra_sdk/rudra_sdk.dart';
   ///
   /// Future<void> main() async {
-  ///   final sdk = RudraSdk();
+  ///   final sdk = RudraSdk(); // returns: RudraSdk
   ///   await sdk.connect();
   ///   try {
   ///     final subscription = sdk.observe_state().listen((state) {
   ///       print(state.workflows.current_workflow);
-  ///     });
+  ///       // prints: the current workflow snapshot or null for each state received
+  ///     }); // returns: StreamSubscription<RudraState>
   ///
   ///     await subscription.cancel();
   ///   } finally {
@@ -255,12 +258,12 @@ final class RudraSdk {
   /// import 'package:rudra_sdk/rudra_sdk.dart';
   ///
   /// Future<void> main() async {
-  ///   final sdk = RudraSdk();
+  ///   final sdk = RudraSdk(); // returns: RudraSdk
   ///   await sdk.connect();
   ///   try {
   ///     final subscription = sdk.observe_synchronization_status().listen((status) {
-  ///       print(status.name);
-  ///     });
+  ///       print(status.name); // prints: each observed synchronization status name
+  ///     }); // returns: StreamSubscription<StateSynchronizationStatus>
   ///
   ///     await subscription.cancel();
   ///   } finally {

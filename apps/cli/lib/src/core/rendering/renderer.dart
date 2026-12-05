@@ -37,8 +37,9 @@
 /// void main() {
 ///   final output = StringBuffer();
 ///   final BareWidgetRenderer renderer = BareWidgetRenderer(output: output);
+///   // returns: BareWidgetRenderer
 ///   renderer.render(const TerminalLabel('Ready'));
-///   assert(output.toString() == r'Ready' + '\n');
+///   assert(output.toString() == r'Ready' + '\n'); // expected: true
 /// }
 /// ```
 abstract interface class Renderer<TViewModel extends Object> {
@@ -98,9 +99,9 @@ abstract interface class Renderer<TViewModel extends Object> {
 ///   final ViewportRenderer<ExplorerViewModel> renderer = BareExplorerRenderer(
 ///     output: stdout,
 ///     terminal_columns: () => stdout.terminalColumns,
-///   );
+///   ); // returns: BareExplorerRenderer
 ///
-///   final available_rows = terminal_rows - renderer.fixed_rows;
+///   final available_rows = terminal_rows - renderer.fixed_rows; // returns: 17
 /// }
 /// ```
 abstract interface class ViewportRenderer<TViewModel extends Object>

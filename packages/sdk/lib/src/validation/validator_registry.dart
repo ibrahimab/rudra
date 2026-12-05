@@ -29,9 +29,10 @@ import 'validator.dart';
 ///
 /// void main() {
 ///   final registry = ValidatorRegistry<int>([PositiveValidator()]);
+///   // returns: ValidatorRegistry<int>
 ///
-///   final result = registry.evaluate(0);
-///   assert(result.is_invalid);
+///   final result = registry.evaluate(0); // returns: ValidationResult
+///   assert(result.is_invalid); // expected: true
 ///
 ///   registry.require_valid(1);
 /// }

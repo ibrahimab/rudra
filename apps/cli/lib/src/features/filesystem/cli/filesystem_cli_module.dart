@@ -12,7 +12,7 @@ import 'list_command.dart';
 
 /// Registers SDK-backed filesystem commands for Rudra.
 ///
-/// FilesystemCliModule is a CLI application-composition component.
+/// [FilesystemCliModule] is a CLI application-composition component.
 ///
 /// It receives a configured SDK, a target-native working directory,
 /// and a renderer selected by the application composition boundary.
@@ -50,19 +50,20 @@ import 'list_command.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final cli = RudraCli();
+///   final cli = RudraCli(); // returns: RudraCli
 ///   final composition = ProductSdkComposition.for_current_host();
+///   // returns: ProductSdkComposition
 ///   final connect_sdk = composition.connect;
 ///   final renderer = BareFilesystemRenderer(
 ///     output: StringBuffer(),
 ///     error_output: StringBuffer(),
-///   );
+///   ); // returns: BareFilesystemRenderer
 ///
 ///   final module = FilesystemCliModule(
 ///     connect: connect_sdk,
 ///     working_directory: TargetPath('/workspace'),
 ///     renderer: renderer,
-///   );
+///   ); // returns: FilesystemCliModule
 ///
 ///   cli.register_module(module);
 /// }

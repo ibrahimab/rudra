@@ -9,8 +9,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final provider = TestHostOwnershipProvider();
-///   final lease = await provider.acquire();
+///   final provider = TestHostOwnershipProvider(); // returns: TestHostOwnershipProvider
+///   final lease = await provider.acquire(); // returns: HostOwnershipLease
 ///
 ///   await lease.release();
 /// }
@@ -54,7 +54,7 @@ final class TestHostOwnershipProvider implements HostOwnershipProvider {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final lease = _TestHostOwnershipLease(() {});
+///   final lease = _TestHostOwnershipLease(() {}); // returns: _TestHostOwnershipLease
 ///   await lease.release();
 /// }
 /// ```

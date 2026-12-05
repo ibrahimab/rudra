@@ -22,15 +22,16 @@ import 'widgets/telemetry_widget.dart';
 ///
 /// Future<void> main() async {
 ///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   // returns: TelemetrySource
 ///   final output = StringBuffer();
-///   final renderer = BareTelemetryRenderer(output: output);
+///   final renderer = BareTelemetryRenderer(output: output); // returns: BareTelemetryRenderer
 ///   try {
 ///     source.begin().finish(ExecutionTelemetryStatus.completed);
-///     final snapshot = source.current.execution!;
+///     final snapshot = source.current.execution!; // returns: ExecutionTelemetrySnapshot
 ///     renderer.render(
 ///       const TelemetryPresenter().present(snapshot, animation_phase: 0),
 ///     );
-///     assert(output.toString().contains('COMPLETED'));
+///     assert(output.toString().contains('COMPLETED')); // expected: true
 ///   } finally {
 ///     renderer.close();
 ///     await source.close();

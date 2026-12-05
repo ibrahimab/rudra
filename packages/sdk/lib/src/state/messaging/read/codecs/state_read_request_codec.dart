@@ -12,10 +12,10 @@ import '../state_read_request.dart';
 /// import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_request_codec.dart';
 ///
 /// void main() {
-///   const codec = StateReadRequestCodec();
+///   const codec = StateReadRequestCodec(); // returns: StateReadRequestCodec
 ///   assert(
 ///     codec.decode(codec.encode(const StateReadRequest())) is StateReadRequest,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class StateReadRequestCodec implements MessageCodec<StateReadRequest> {

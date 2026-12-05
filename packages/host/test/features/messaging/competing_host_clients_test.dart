@@ -929,7 +929,7 @@ final class _Client {
   /// Creates a client retaining [communication] and its [session].
   const _Client({required this.communication, required this.session});
 
-  /// Communication subsystem owned by this client.
+  /// [Communication] subsystem owned by this client.
   final Communication communication;
 
   /// Authenticated application message session.

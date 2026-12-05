@@ -31,16 +31,17 @@ import 'analytical_artifact.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
-///   final analyzer = LargestFilesAnalyzer(limit: 10);
+///   // returns: FilesystemObservation
+///   final analyzer = LargestFilesAnalyzer(limit: 10); // returns: LargestFilesAnalyzer
 ///
 ///   analyzer.analyze(observation);
 ///
-///   final artifact = analyzer.finalize();
+///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
-///   print(artifact.files);
+///   print(artifact.files); // prints: [Instance of 'RankedFile']
 /// }
 /// ```
 abstract interface class Analyzer<T extends AnalyticalArtifact> {

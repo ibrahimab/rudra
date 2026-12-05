@@ -1,5 +1,7 @@
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
+import '../../validation/validation_exception.dart' show ValidationException;
+
 import '../execution/execution_telemetry_status.dart';
 import '../validation/telemetry_snapshot_validation.dart';
 
@@ -31,10 +33,10 @@ import '../validation/telemetry_snapshot_validation.dart';
 ///     sample_elapsed: const Duration(seconds: 1),
 ///     sample_observations: 1,
 ///     latest_path: TargetPath('/workspace/example'),
-///   );
+///   ); // returns: ExecutionTelemetrySnapshot
 ///
-///   assert(snapshot.observations_per_second == 1);
-///   assert(snapshot.average_observations_per_second == 0.5);
+///   assert(snapshot.observations_per_second == 1); // expected: true
+///   assert(snapshot.average_observations_per_second == 0.5); // expected: true
 /// }
 /// ```
 final class ExecutionTelemetrySnapshot {
@@ -59,7 +61,7 @@ final class ExecutionTelemetrySnapshot {
   /// are bounded by their execution totals. Zero duration is valid and
   /// yields an unavailable rate.
   ///
-  /// Throws a structured `ValidationException` (an [ArgumentError]) with the
+  /// Throws [ValidationException], a subtype of [ArgumentError], with the
   /// issues established by the registered validators.
   ExecutionTelemetrySnapshot({
     required this.execution_id,

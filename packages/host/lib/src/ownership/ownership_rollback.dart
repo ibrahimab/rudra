@@ -22,8 +22,9 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///     try {
 ///       await run_with_ownership_rollback(lease, validate_acquired_ownership);
 ///     } on OwnershipDisposalException catch (error) {
-///       print(error.operation_error);
+///       print(error.operation_error); // prints: the operation error retained by the exception
 ///       print(error.disposal_error);
+///       // prints: the lease disposal error retained by the exception
 ///       rethrow;
 ///     }
 ///   }
@@ -77,11 +78,11 @@ base class OwnershipDisposalException implements Exception {
 ///     Future<HostOwnershipLease> Function() acquire_lease,
 ///     Future<void> Function() validate_acquired_ownership,
 ///   ) async {
-///     final lease = await acquire_lease();
+///     final lease = await acquire_lease(); // returns: HostOwnershipLease
 ///     return run_with_ownership_rollback(lease, () async {
 ///       await validate_acquired_ownership();
 ///       return lease;
-///     });
+///     }); // returns: Future<HostOwnershipLease>
 ///   }
 /// }
 /// ```

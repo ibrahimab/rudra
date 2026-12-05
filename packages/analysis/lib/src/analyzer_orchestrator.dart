@@ -27,20 +27,21 @@ import 'analyzer.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///
 ///   final orchestrator = AnalyzerOrchestrator([
 ///     LargestFilesAnalyzer(limit: 10),
 ///     LargestFilesAnalyzer(limit: 100),
-///   ]);
+///   ]); // returns: AnalyzerOrchestrator
 ///
 ///   await orchestrator.analyze(observation);
 ///
-///   final report = orchestrator.finalize();
+///   final report = orchestrator.finalize(); // returns: AnalysisReport
 ///
-///   print(report.artifacts.length);
+///   print(report.artifacts.length); // prints: 2
 /// }
 /// ```
 final class AnalyzerOrchestrator {

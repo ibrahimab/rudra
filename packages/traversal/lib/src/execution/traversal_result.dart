@@ -31,6 +31,7 @@ enum TraversalStatus {
 /// void report_result(TraversalResult result) {
 ///   if (result.status == TraversalStatus.completed) {
 ///     print(result.coverage.is_complete);
+///     // prints: whether this completed traversal covered its requested scope
 ///   }
 /// }
 /// ```

@@ -346,7 +346,7 @@ FilesystemEntry _create_entry(
   );
 }
 
-/// A deterministic, in-memory TargetInspector implementation.
+/// A deterministic, in-memory [TargetInspector] implementation.
 ///
 /// This fake supplies controlled observations and failures.
 ///

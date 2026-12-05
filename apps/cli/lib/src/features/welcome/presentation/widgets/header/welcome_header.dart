@@ -15,9 +15,10 @@ import 'welcome_header_view_model.dart';
 ///
 /// void main() {
 ///   final widget = WelcomeHeader(WelcomeHeaderViewModel(product_title: 'RUDRA'));
-///   final lines = widget.build(TerminalConstraints()).toList();
-///   assert(lines.length == WelcomeHeader.fixed_rows);
-///   assert(lines[1].text == 'RUDRA  |  READ ONLY');
+///   // returns: WelcomeHeader
+///   final lines = widget.build(TerminalConstraints()).toList(); // returns: List<TerminalLine>
+///   assert(lines.length == WelcomeHeader.fixed_rows); // expected: true
+///   assert(lines[1].text == 'RUDRA  |  READ ONLY'); // expected: true
 /// }
 /// ```
 final class WelcomeHeader implements TerminalWidget {

@@ -14,17 +14,17 @@ import '../../../application/explorer_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final model = ExplorerActionsViewModel(
 ///     explorer: explorer_model,
 ///     instructions: ['S starts'],
-///   );
-///   assert(model.instructions.single == 'S starts');
+///   ); // returns: ExplorerActionsViewModel
+///   assert(model.instructions.single == 'S starts'); // expected: true
 /// }
 /// ```
 final class ExplorerActionsViewModel {

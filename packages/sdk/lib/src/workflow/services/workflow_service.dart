@@ -27,16 +27,16 @@ import '../messaging/submission/workflow_submission_request.dart';
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Future<void> main() async {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///   await sdk.connect();
 ///   try {
 ///     final outcome = await sdk.workflows.start(
 ///       root: TargetPath('/workspace'),
 ///       idempotency_key: 'start-example-001',
-///     );
+///     ); // returns: WorkflowOperationOutcome
 ///
 ///     if (outcome is WorkflowOperationResolved) {
-///       print(outcome.resolution.state);
+///       print(outcome.resolution.state); // prints: the resolved submission state
 ///     }
 ///   } finally {
 ///     await sdk.close();
@@ -84,13 +84,13 @@ final class WorkflowService {
   /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
   /// Future<void> main() async {
-  ///   final sdk = RudraSdk();
+  ///   final sdk = RudraSdk(); // returns: RudraSdk
   ///   await sdk.connect();
   ///   try {
   ///     final outcome = await sdk.workflows.start(
   ///       root: TargetPath('/workspace'),
   ///       idempotency_key: 'start-example-001',
-  ///     );
+  ///     ); // returns: WorkflowOperationOutcome
   ///   } finally {
   ///     await sdk.close();
   ///   }
@@ -139,7 +139,7 @@ final class WorkflowService {
   ///     final outcome = await sdk.workflows.stop(
   ///       workflow_id: displayed_workflow.identity.workflow_id,
   ///       idempotency_key: 'stop-example-001',
-  ///     );
+  ///     ); // returns: WorkflowOperationOutcome
   ///   }
   /// }
   /// ```
@@ -179,8 +179,10 @@ final class WorkflowService {
   ///     EventSubmissionReceipt receipt,
   ///   ) async {
   ///     final resolution = await sdk.workflows.status_for(receipt);
+  ///     // returns: WorkflowSubmissionResolution or null
   ///
   ///     print(resolution?.state);
+  ///     // prints: the durable submission state or null when no resolution is available
   ///   }
   /// }
   /// ```

@@ -19,8 +19,10 @@ import 'state_read_response.dart';
 /// Future<void> main() async {
 ///   Future<void> read_current_workflow(MessageSession session) async {
 ///     final response = await session.request(const StateReadRequest());
+///     // returns: StateReadResponse
 ///
 ///     final current = response.state.workflows.current_workflow;
+///     // returns: WorkflowSnapshot or null
 ///   }
 /// }
 /// ```

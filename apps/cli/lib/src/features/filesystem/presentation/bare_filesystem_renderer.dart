@@ -9,7 +9,7 @@ import 'widgets/directory_listing/directory_listing_widget.dart';
 
 /// Bare rendering adapter for a complete filesystem presentation.
 ///
-/// Consumes [FilesystemViewModel] through the generic Renderer contract.
+/// Consumes [FilesystemViewModel] through the generic [Renderer] contract.
 ///
 /// The model contains two independently composable components:
 /// - [DirectoryListingWidget] renders observed directory entries.
@@ -39,13 +39,14 @@ import 'widgets/directory_listing/directory_listing_widget.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///
 ///   final filesystem_view_model = const DirectoryListingPresenter().present(
 ///     listing,
-///   );
+///   ); // returns: FilesystemViewModel
 ///
 ///   final renderer = BareFilesystemRenderer(output: stdout, error_output: stderr);
+///   // returns: BareFilesystemRenderer
 ///
 ///   renderer.render(filesystem_view_model);
 /// }

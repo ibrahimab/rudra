@@ -9,6 +9,7 @@
 ///
 /// void main() {
 ///   final code = MessageSessionErrorCode.request_timeout;
+///   // returns: MessageSessionErrorCode.request_timeout
 /// }
 /// ```
 enum MessageSessionErrorCode {
@@ -39,6 +40,7 @@ enum MessageSessionErrorCode {
 ///
 /// void main() {
 ///   throw const MessageSessionException(MessageSessionErrorCode.session_closed);
+///   // throws: MessageSessionException
 /// }
 /// ```
 final class MessageSessionException implements Exception {

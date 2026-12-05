@@ -28,16 +28,18 @@ import 'policies/traversal_policy.dart';
 ///     TargetTraversal target,
 ///     EffectiveScope effective_scope,
 ///   ) async {
-///     final traversal = FilesystemTraversal(target: target);
+///     final traversal = FilesystemTraversal(target: target); // returns: FilesystemTraversal
 ///
 ///     final result = await traversal.traverse(
 ///       scope: effective_scope,
 ///       on_observation: (observation) {
 ///         print(observation.entry?.path.value);
+///         // prints: the observed entry’s path or null for an issue
 ///       },
-///     );
+///     ); // returns: TraversalResult
 ///
 ///     print(result.coverage.is_complete);
+///     // prints: whether the traversal achieved complete coverage
 ///   }
 /// }
 /// ```

@@ -5,8 +5,8 @@
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// void main() {
-///   final directory = DarwinLStat().inspect('/private/tmp');
-///   assert(directory.type == DarwinFileType.directory);
+///   final directory = DarwinLStat().inspect('/private/tmp'); // returns: DarwinStatSnapshot
+///   assert(directory.type == DarwinFileType.directory); // expected: true
 /// }
 /// ```
 enum DarwinFileType {
@@ -64,8 +64,8 @@ enum DarwinFileType {
 ///
 /// void main() {
 ///   const private_directory =
-///       DarwinMode.owner_read_write | DarwinMode.owner_execute;
-///   assert(private_directory.toRadixString(8) == '700');
+///       DarwinMode.owner_read_write | DarwinMode.owner_execute; // returns: 448
+///   assert(private_directory.toRadixString(8) == '700'); // expected: true
 /// }
 /// ```
 abstract final class DarwinMode {

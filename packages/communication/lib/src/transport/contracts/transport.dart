@@ -18,9 +18,9 @@ import 'transport_listener.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> probe_transport(Transport transport) async {
-///     final listener = await transport.listen();
+///     final listener = await transport.listen(); // returns: TransportListener
 ///     try {
-///       final connection = await transport.connect();
+///       final connection = await transport.connect(); // returns: TransportConnection
 ///       await connection.close();
 ///     } finally {
 ///       await listener.close();
@@ -74,7 +74,7 @@ abstract interface class Transport {
 ///   throw TransportDisposalException(
 ///     StateError('Startup failed.'),
 ///     StateError('Close failed.'),
-///   );
+///   ); // throws: TransportDisposalException
 /// }
 /// ```
 final class TransportDisposalException implements Exception {

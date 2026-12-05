@@ -19,11 +19,11 @@ import 'workflow_stop_explorer_action.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///
 ///   final actions = ExplorerActionRegistry([
 ///     WorkflowExplorerContribution(sdk.workflows),
-///   ]);
+///   ]); // returns: ExplorerActionRegistry
 /// }
 /// ```
 final class WorkflowExplorerContribution extends ExplorerFeatureContribution {

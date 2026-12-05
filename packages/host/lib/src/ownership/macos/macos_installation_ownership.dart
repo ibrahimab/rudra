@@ -58,8 +58,8 @@ final class MacOsInstallationBusyException
 ///   Future<void> with_ownership(
 ///     Future<void> Function() run_owned_application,
 ///   ) async {
-///     const ownership = MacOsInstallationOwnership();
-///     final lease = await ownership.acquire_host();
+///     const ownership = MacOsInstallationOwnership(); // returns: MacOsInstallationOwnership
+///     final lease = await ownership.acquire_host(); // returns: MacOsInstallationLease
 ///
 ///     try {
 ///       await run_owned_application();

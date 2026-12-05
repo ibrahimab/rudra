@@ -27,15 +27,15 @@
 /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
 ///
 /// void main() {
-///   final safe = TerminalText.sanitize('hello\x1B[31m');
+///   final safe = TerminalText.sanitize('hello\x1B[31m'); // returns: "hello?[31m"
 ///
 ///   final clipped = TerminalText.truncate(
 ///     'very-long-filename.txt',
 ///     max_columns: 12,
-///   );
+///   ); // returns: "very-long-f…"
 ///
-///   print(safe);
-///   print(clipped);
+///   print(safe); // prints: hello?[31m
+///   print(clipped); // prints: very-long-f…
 /// }
 /// ```
 final class TerminalText {
@@ -71,10 +71,9 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   final safe = TerminalText.sanitize('a\nb');
+  ///   final safe = TerminalText.sanitize('a\nb'); // returns: "a?b"
   ///
-  ///   print(safe);
-  ///   // a?b
+  ///   print(safe); // prints: a?b
   /// }
   /// ```
   static String sanitize(String value) {
@@ -114,11 +113,9 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   print(TerminalText.estimated_columns('abc'));
-  ///   // 3
+  ///   print(TerminalText.estimated_columns('abc')); // prints: 3
   ///
-  ///   print(TerminalText.estimated_columns('文件'));
-  ///   // 4
+  ///   print(TerminalText.estimated_columns('文件')); // prints: 4
   /// }
   /// ```
   static int estimated_columns(String value) {
@@ -158,10 +155,9 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   final result = TerminalText.truncate('abcdefghij', max_columns: 6);
+  ///   final result = TerminalText.truncate('abcdefghij', max_columns: 6); // returns: "abcde…"
   ///
-  ///   print(result);
-  ///   // abcde…
+  ///   print(result); // prints: abcde…
   /// }
   /// ```
   static String truncate(String value, {required int max_columns}) {
@@ -215,10 +211,9 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   final result = TerminalText.pad_right('DIR', min_columns: 6);
+  ///   final result = TerminalText.pad_right('DIR', min_columns: 6); // returns: "DIR   "
   ///
-  ///   print('$result|');
-  ///   // DIR   |
+  ///   print('$result|'); // prints: DIR   |
   /// }
   /// ```
   static String pad_right(String value, {required int min_columns}) {
@@ -248,10 +243,9 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   final result = TerminalText.pad_left('42', min_columns: 5);
+  ///   final result = TerminalText.pad_left('42', min_columns: 5); // returns: "   42"
   ///
-  ///   print('|$result');
-  ///   // |   42
+  ///   print('|$result'); // prints: |   42
   /// }
   /// ```
   static String pad_left(String value, {required int min_columns}) {
@@ -290,7 +284,7 @@ final class TerminalText {
   /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
   ///
   /// void main() {
-  ///   assert(TerminalText.escape_controls('a\nb') == r'a\x0ab');
+  ///   assert(TerminalText.escape_controls('a\nb') == r'a\x0ab'); // expected: true
   /// }
   /// ```
   static String escape_controls(String value) {

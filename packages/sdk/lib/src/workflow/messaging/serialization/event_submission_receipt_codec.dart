@@ -17,14 +17,15 @@ import '../../event_submission_receipt.dart';
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 ///
-///   const codec = EventSubmissionReceiptCodec();
+///   const codec = EventSubmissionReceiptCodec(); // returns: EventSubmissionReceiptCodec
 ///
 ///   final payload = codec.encode(receipt);
-///   final restored = codec.decode(payload);
+///   // returns: {"event_id": "event-001", "correlation_id": "correlation-001"}
+///   final restored = codec.decode(payload); // returns: EventSubmissionReceipt
 ///
-///   print(restored.event_id);
+///   print(restored.event_id); // prints: event-001
 /// }
 /// ```
 final class EventSubmissionReceiptCodec {

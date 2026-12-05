@@ -17,10 +17,11 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> check_database(int authorized_gid) async {
-///     const validation = MacOsStorageValidation();
+///     const validation = MacOsStorageValidation(); // returns: MacOsStorageValidation
 ///
 ///     if (await validation.has_database(authorized_gid)) {
 ///       print(validation.database_path);
+///       // prints: the configured database path when validation succeeds
 ///     }
 ///   }
 /// }

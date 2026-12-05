@@ -25,7 +25,7 @@ import '../../storage/macos/macos_shared_storage_install_steps.dart';
 /// Uninstallation removes only an empty runtime directory or one
 /// containing a validated inactive lock and an abandoned Rudra socket.
 ///
-/// Resolve the intended macOS user with MacOsInstallationContext.resolve before
+/// Resolve the intended macOS user with [MacOsInstallationContext.resolve] before
 /// inspecting their runtime provision.
 ///
 /// ```dart
@@ -39,9 +39,10 @@ import '../../storage/macos/macos_shared_storage_install_steps.dart';
 ///     final step = MacOsUserRuntimeInstallStep(
 ///       context: context,
 ///       directory_services: DarwinDirectoryServices(),
-///     );
+///     ); // returns: MacOsUserRuntimeInstallStep
 ///
 ///     final inspection = await step.inspect(HostInstallOperation.install);
+///     // returns: HostInstallInspection
 ///   }
 /// }
 /// ```

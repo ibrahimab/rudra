@@ -9,8 +9,8 @@ import 'package:rudra_cli/rudra_cli.dart';
 /// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
 ///
 /// void main() {
-///   final stage = FlowStage('install');
-///   assert(stage.status == FlowStatus.notAttempted);
+///   final stage = FlowStage('install'); // returns: FlowStage
+///   assert(stage.status == FlowStatus.notAttempted); // expected: true
 /// }
 /// ```
 enum FlowStatus {
@@ -42,8 +42,8 @@ enum FlowStatus {
 /// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
 ///
 /// void main() {
-///   const failure = FlowBlocked('Intended account is unavailable.');
-///   assert(failure.reason.contains('account'));
+///   const failure = FlowBlocked('Intended account is unavailable.'); // returns: FlowBlocked
+///   assert(failure.reason.contains('account')); // expected: true
 /// }
 /// ```
 final class FlowBlocked implements Exception {
@@ -65,7 +65,8 @@ final class FlowBlocked implements Exception {
 ///
 /// void main() {
 ///   const skipped = FlowSkipped('No disposable installed bundle was supplied.');
-///   assert(skipped.toString().startsWith('No disposable'));
+///   // returns: FlowSkipped
+///   assert(skipped.toString().startsWith('No disposable')); // expected: true
 /// }
 /// ```
 final class FlowSkipped implements Exception {
@@ -89,9 +90,9 @@ final class FlowSkipped implements Exception {
 ///   final stage = FlowStage(
 ///     'login',
 ///     not_applicable_reason: 'Excluded by this scenario.',
-///   );
-///   assert(stage.status == FlowStatus.notApplicable);
-///   assert(!stage.is_required);
+///   ); // returns: FlowStage
+///   assert(stage.status == FlowStatus.notApplicable); // expected: true
+///   assert(!stage.is_required); // expected: true
 /// }
 /// ```
 final class FlowStage {

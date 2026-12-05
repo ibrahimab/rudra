@@ -19,7 +19,7 @@ import 'serialized_writer.dart';
 ///   const options = MessageSessionOptions(
 ///     maximum_pending: 16,
 ///     request_timeout: Duration(seconds: 15),
-///   );
+///   ); // returns: MessageSessionOptions
 /// }
 /// ```
 final class MessageSessionOptions {

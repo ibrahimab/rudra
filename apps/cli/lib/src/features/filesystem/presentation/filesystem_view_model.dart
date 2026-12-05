@@ -7,8 +7,8 @@ import 'widgets/directory_listing/directory_listing_view_model.dart';
 /// listing prepared for CLI presentation.
 ///
 /// Each component retains independent responsibility:
-/// - DirectoryListingViewModel describes observed entries.
-/// - DirectoryInspectionIssuesViewModel describes failures.
+/// - [DirectoryListingViewModel] describes observed entries.
+/// - [DirectoryInspectionIssuesViewModel] describes failures.
 ///
 /// The two components must agree on inspection completeness.
 ///
@@ -30,11 +30,12 @@ import 'widgets/directory_listing/directory_listing_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///
 ///   final model = const DirectoryListingPresenter().present(listing);
-///   assert(model.listing.observed_count == 0);
-///   assert(!model.inspection_issues.is_incomplete);
+///   // returns: FilesystemViewModel
+///   assert(model.listing.observed_count == 0); // expected: true
+///   assert(!model.inspection_issues.is_incomplete); // expected: true
 /// }
 /// ```
 final class FilesystemViewModel {

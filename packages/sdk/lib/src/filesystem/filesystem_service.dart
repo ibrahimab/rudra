@@ -24,15 +24,15 @@ import 'messaging/list/filesystem_list_messages.dart';
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Future<void> main() async {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///   await sdk.connect();
 ///   try {
 ///     final listing = await sdk.filesystem.list(
 ///       directory: TargetPath('/workspace'),
-///     );
+///     ); // returns: DirectoryListing
 ///
-///     print(listing.entries.length);
-///     print(listing.is_complete);
+///     print(listing.entries.length); // prints: the number of immediate entries observed
+///     print(listing.is_complete); // prints: whether the directory inspection completed
 ///   } finally {
 ///     await sdk.close();
 ///   }

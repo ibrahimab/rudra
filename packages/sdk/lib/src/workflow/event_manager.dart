@@ -21,16 +21,16 @@ import 'events/workflow_event.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> submit_workflow(EventSubmissionStore durable_store) async {
-///     final manager = EventManager(store: durable_store);
+///     final manager = EventManager(store: durable_store); // returns: EventManager
 ///
 ///     final receipt = await manager.trigger(
 ///       WorkflowStartEvent(
 ///         target_id: 'local-macos',
 ///         root: TargetPath('/workspace'),
 ///       ),
-///     );
+///     ); // returns: EventSubmissionReceipt
 ///
-///     print(receipt.event_id);
+///     print(receipt.event_id); // prints: the event ID assigned to the durable submission
 ///   }
 /// }
 /// ```

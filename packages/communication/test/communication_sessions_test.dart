@@ -586,7 +586,7 @@ RequestHandlerRegistry _create_handlers(
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const request = _EchoRequest('Hello');
+///   const request = _EchoRequest('Hello'); // returns: _EchoRequest
 /// }
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
@@ -603,7 +603,7 @@ final class _EchoRequest implements Request<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _EchoResponse('Hello');
+///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 final class _EchoResponse implements Response {

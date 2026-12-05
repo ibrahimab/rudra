@@ -20,9 +20,9 @@ import 'dart:io';
 /// void main() {
 ///   final bundle = HostExecutableBundle(
 ///     directory: Directory('/workspace/rudra/build/rudra-cli/bundle'),
-///   );
+///   ); // returns: HostExecutableBundle
 ///
-///   print(bundle.directory_path);
+///   print(bundle.directory_path); // prints: /workspace/rudra/build/rudra-cli/bundle
 /// }
 /// ```
 final class HostExecutableBundle {

@@ -12,9 +12,9 @@ import 'macos_storage_validation.dart';
 /// import 'package:rudra_host/src/storage/macos/macos_host_storage.dart';
 ///
 /// Future<void> main() async {
-///   const storage = MacOsHostStorage();
-///   final database = await storage.resolve();
-///   print(database.path);
+///   const storage = MacOsHostStorage(); // returns: MacOsHostStorage
+///   final database = await storage.resolve(); // returns: File
+///   print(database.path); // prints: the validated database path
 /// }
 /// ```
 final class MacOsHostStorage {
@@ -104,7 +104,7 @@ final class MacOsHostStorage {
 ///       administrator_uid: uid,
 ///       authorized_gid: gid,
 ///       resolve_groups: () async => {gid},
-///     );
+///     ); // returns: File
 ///   }
 /// }
 /// ```

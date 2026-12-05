@@ -29,11 +29,13 @@ import '../workflow/workflow_runtime.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final runtime = WorkflowRuntime.standard();
+///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
 ///
 ///   final modules = standard_messaging_modules(workflow_runtime: runtime);
+///   // returns: List<ApplicationMessagingModule>
 ///
 ///   final codecs = create_application_message_codecs(modules: modules);
+///   // returns: MessageCodecRegistry
 /// }
 /// ```
 List<ApplicationMessagingModule> standard_messaging_modules({

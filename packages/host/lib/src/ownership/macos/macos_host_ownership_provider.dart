@@ -17,6 +17,7 @@ import 'macos_host_ownership_lease.dart';
 ///     Future<void> Function() run_owned_application,
 ///   ) async {
 ///     final lease = await const MacOsHostOwnershipProvider().acquire();
+///     // returns: HostOwnershipLease
 ///     try {
 ///       await run_owned_application();
 ///     } finally {

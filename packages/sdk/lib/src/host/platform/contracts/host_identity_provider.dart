@@ -13,7 +13,7 @@
 ///
 /// Future<void> main() async {
 ///   Future<String> resolve_owner(HostIdentityProvider provider) async {
-///     return await provider.resolve();
+///     return await provider.resolve(); // returns: the provider’s trusted OS user ID
 ///   }
 /// }
 /// ```

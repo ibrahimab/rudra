@@ -49,8 +49,8 @@ enum CommandAvailability {
 ///     subcommands: [
 ///       CommandContribution(name: 'status', create: StatusCommand.new),
 ///     ],
-///   );
-///   print(group.name); // workspace
+///   ); // returns: CommandContribution
+///   print(group.name); // prints: workspace
 /// }
 /// ```
 final class CommandContribution {

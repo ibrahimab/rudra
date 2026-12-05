@@ -5,7 +5,7 @@ import 'target_path.dart';
 
 /// An immutable description of a filesystem inspection issue.
 ///
-/// InspectionIssue is a data model, not an exception.
+/// [InspectionIssue] is a data model, not an exception.
 ///
 /// It represents an unsuccessful filesystem observation using
 /// platform-independent types defined by Rudra's target contracts.
@@ -42,10 +42,11 @@ import 'target_path.dart';
 ///     operation: TargetInspectionOperation.inspect,
 ///     path: TargetPath('/Users/example/private'),
 ///     message: 'Permission denied.',
-///   );
+///   ); // returns: InspectionIssue
 ///
 ///   if (issue.code == TargetInspectionErrorCode.permissionDenied) {
 ///     print('The requested entry is inaccessible.');
+///     // prints: The requested entry is inaccessible.
 ///   }
 /// }
 /// ```
@@ -93,9 +94,10 @@ final class InspectionIssue {
   ///     operation: TargetInspectionOperation.inspect,
   ///     path: TargetPath('/tmp/missing'),
   ///     message: 'Entry not found.',
-  ///   );
+  ///   ); // returns: TargetInspectionException
   ///
   ///   final issue = InspectionIssue.from_target_exception(exception);
+  ///   // returns: InspectionIssue
   /// }
   /// ```
   factory InspectionIssue.from_target_exception(

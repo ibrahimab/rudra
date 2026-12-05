@@ -25,18 +25,19 @@ import 'explorer_actions_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
-///   final constraints = TerminalConstraints(columns: 40);
+///   // returns: ExplorerActionsViewModel
+///   final constraints = TerminalConstraints(columns: 40); // returns: TerminalConstraints
 ///
-///   final widget = ExplorerActions(actions_view_model);
+///   final widget = ExplorerActions(actions_view_model); // returns: ExplorerActions
 ///
-///   final lines = widget.build(constraints);
+///   final lines = widget.build(constraints); // returns: Iterable<TerminalLine>
 /// }
 /// ```
 final class ExplorerActions implements TerminalWidget {

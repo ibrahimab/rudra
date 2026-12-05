@@ -506,12 +506,13 @@ final class _FakeWorkflowIdentityProvider implements WorkflowIdentityProvider {
   /// ```dart
   /// Future<void> exercise_fixture() async {
   ///   final provider = _FakeWorkflowIdentityProvider();
+  ///   // returns: _FakeWorkflowIdentityProvider
   ///
-  ///   expect(provider.calls, 0);
+  ///   expect(provider.calls, 0); // expected: matcher succeeds
   ///
-  ///   await provider.propose_identity(_pending());
+  ///   await provider.propose_identity(_pending()); // returns: WorkflowIdentity
   ///
-  ///   expect(provider.calls, 1);
+  ///   expect(provider.calls, 1); // expected: matcher succeeds
   /// }
   /// ```
   _FakeWorkflowIdentityProvider({this.root = '/workspace'});
@@ -629,18 +630,18 @@ final class _RejectingWorkflowCommitter implements WorkflowCommitter {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final rejector = _FakeWorkflowRejector();
+///   final rejector = _FakeWorkflowRejector(); // returns: _FakeWorkflowRejector
 ///
 ///   await rejector.reject(
 ///     submission: _pending(),
 ///     code: WorkflowRejectionCode.ownership_conflict,
 ///   );
 ///
-///   expect(rejector.calls, 1);
+///   expect(rejector.calls, 1); // expected: matcher succeeds
 ///   expect(
 ///     rejector.last_code,
 ///     WorkflowRejectionCode.ownership_conflict,
-///   );
+///   ); // expected: matcher succeeds
 /// }
 /// ```
 ///
@@ -651,7 +652,7 @@ final class _RejectingWorkflowCommitter implements WorkflowCommitter {
 /// Future<void> exercise_fixture() async {
 ///   final rejector = _FakeWorkflowRejector(
 ///     fail_rejection: true,
-///   );
+///   ); // returns: _FakeWorkflowRejector
 ///
 ///   await expectLater(
 ///     rejector.reject(
@@ -659,10 +660,10 @@ final class _RejectingWorkflowCommitter implements WorkflowCommitter {
 ///       code: WorkflowRejectionCode.ownership_conflict,
 ///     ),
 ///     throwsStateError,
-///   );
+///   ); // throws: StateError
 ///
 ///   // The attempted rejection is still observable.
-///   expect(rejector.calls, 1);
+///   expect(rejector.calls, 1); // expected: matcher succeeds
 /// }
 /// ```
 final class _FakeWorkflowRejector implements WorkflowSubmissionRejector {

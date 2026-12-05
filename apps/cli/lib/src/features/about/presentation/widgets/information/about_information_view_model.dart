@@ -12,10 +12,9 @@
 ///   final model = AboutInformationViewModel(
 ///     product_name: 'Rudra',
 ///     description: 'User-directed filesystem exploration.',
-///   );
+///   ); // returns: AboutInformationViewModel
 ///
-///   print(model.product_name);
-///   // Rudra
+///   print(model.product_name); // prints: Rudra
 /// }
 /// ```
 final class AboutInformationViewModel {

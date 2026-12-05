@@ -9,10 +9,10 @@
 /// import 'package:rudra_traversal/rudra_traversal.dart';
 ///
 /// void main() {
-///   final cancellation = TraversalCancellation();
+///   final cancellation = TraversalCancellation(); // returns: TraversalCancellation
 ///
 ///   cancellation.request();
-///   assert(cancellation.is_requested);
+///   assert(cancellation.is_requested); // expected: true
 /// }
 /// ```
 final class TraversalCancellation {

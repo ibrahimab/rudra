@@ -17,10 +17,10 @@ import '../workflow_start_request.dart';
 ///   final request = WorkflowStartRequest(
 ///     root: TargetPath('/workspace'),
 ///     idempotency_key: 'operation-001',
-///   );
+///   ); // returns: WorkflowStartRequest
 ///
-///   const codec = WorkflowStartRequestCodec();
-///   final decoded = codec.decode(codec.encode(request));
+///   const codec = WorkflowStartRequestCodec(); // returns: WorkflowStartRequestCodec
+///   final decoded = codec.decode(codec.encode(request)); // returns: WorkflowStartRequest
 /// }
 /// ```
 final class WorkflowStartRequestCodec

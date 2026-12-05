@@ -15,10 +15,10 @@ import 'declaration_node.dart';
 /// import 'package:rudra_tree_shaking/src/declaration_hierarchy.dart';
 ///
 /// void resolve_scope(RequestedScope requested_scope) {
-///   final hierarchy = DeclarationHierarchy(requested_scope);
+///   final hierarchy = DeclarationHierarchy(requested_scope); // returns: DeclarationHierarchy
 ///
-///   print(hierarchy.root.path.value);
-///   print(hierarchy.nodes.length);
+///   print(hierarchy.root.path.value); // prints: the requested scope’s base path
+///   print(hierarchy.nodes.length); // prints: the number of nodes in the declaration hierarchy
 /// }
 /// ```
 final class DeclarationHierarchy {

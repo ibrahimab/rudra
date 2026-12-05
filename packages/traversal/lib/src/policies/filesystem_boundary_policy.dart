@@ -33,12 +33,12 @@ enum FilesystemBoundaryDecision {
 ///   FilesystemEntry entry,
 ///   FilesystemIdentity base_identity,
 /// ) {
-///   const policy = FilesystemBoundaryPolicy();
+///   const policy = FilesystemBoundaryPolicy(); // returns: FilesystemBoundaryPolicy
 ///
 ///   final decision = policy.evaluate(
 ///     entry: entry,
 ///     base_identity: base_identity,
-///   );
+///   ); // returns: FilesystemBoundaryDecision
 /// }
 /// ```
 final class FilesystemBoundaryPolicy {

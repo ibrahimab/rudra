@@ -15,10 +15,9 @@
 ///     code: 'scan.invalid_limit',
 ///     field: 'limit',
 ///     message: 'The candidate limit must be positive.',
-///   );
+///   ); // returns: ValidationIssue
 ///
-///   print(issue.field);
-///   // limit
+///   print(issue.field); // prints: limit
 /// }
 /// ```
 final class ValidationIssue {

@@ -25,9 +25,9 @@ import 'target_capability.dart';
 ///       TargetCapability.list_directory,
 ///       TargetCapability.inspect_metadata,
 ///     },
-///   );
+///   ); // returns: TargetDescriptor
 ///
-///   assert(target.supports(TargetCapability.list_directory));
+///   assert(target.supports(TargetCapability.list_directory)); // expected: true
 /// }
 /// ```
 final class TargetDescriptor {
@@ -85,6 +85,7 @@ final class TargetDescriptor {
   /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
   /// void inspect_capability(TargetDescriptor target) {
+  ///   // returns: true if the supplied descriptor advertises measure_usage
   ///   if (target.supports(TargetCapability.measure_usage)) {
   ///     // The application may offer the user a disk usage scan.
   ///   }

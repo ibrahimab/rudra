@@ -16,7 +16,7 @@ import '../../../support/cli_host_fixture.dart';
 /// Verifies filesystem command integration with Rudra's CLI.
 ///
 /// These tests exercise real command registration and dispatch
-/// using a fake, read-only TargetInspector.
+/// using a fake, read-only [TargetInspector].
 ///
 /// No native filesystem access or cleanup is performed.
 void main() {
@@ -372,7 +372,7 @@ void main() {
 
 /// Creates an isolated CLI with an injected filesystem module.
 ///
-/// The SDK uses a deterministic TargetInspector test double.
+/// The SDK uses a deterministic [TargetInspector] test double.
 ///
 /// The renderer may be supplied explicitly to verify dependency
 /// injection independently of the bare rendering backend.
@@ -425,7 +425,7 @@ FilesystemEntry _create_entry(
   );
 }
 
-/// Records filesystem ViewModels received through Renderer.
+/// Records filesystem ViewModels received through [Renderer].
 ///
 /// This test double proves that the filesystem command
 /// does not depend on ANSI encoding, terminal layout,
@@ -448,7 +448,7 @@ final class _RecordingFilesystemRenderer
 
 /// Provides deterministic filesystem observations for CLI tests.
 ///
-/// The fake implements Rudra's existing TargetInspector contract.
+/// The fake implements Rudra's existing [TargetInspector] contract.
 ///
 /// It records inspection calls and allows controlled failures.
 /// No real filesystem operations are performed.
@@ -523,7 +523,7 @@ final class _FakeTargetInspector implements TargetInspector {
 
   /// Inspects configured entries without native I/O.
   ///
-  /// Unknown fixture paths produce an explicit StateError.
+  /// Unknown fixture paths produce an explicit [StateError].
   @override
   Future<FilesystemEntry> inspect(TargetPath path) async {
     inspected_paths.add(path);

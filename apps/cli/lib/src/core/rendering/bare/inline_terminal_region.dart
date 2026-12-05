@@ -79,7 +79,7 @@ import 'helpers/ansi_text.dart';
 ///   final region = InlineTerminalRegion(
 ///     output: output,
 ///     geometry: () => TerminalGeometry(columns: 80, rows: 24),
-///   );
+///   ); // returns: InlineTerminalRegion
 ///
 ///   region.render(const TerminalLabel('Working...'));
 ///   region.render(const TerminalLabel('Still working...'));

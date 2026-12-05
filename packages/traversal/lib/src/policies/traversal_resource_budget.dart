@@ -11,7 +11,7 @@
 ///   final budget = TraversalResourceBudget(
 ///     max_open_directories: 32,
 ///     max_directory_depth: 30,
-///   );
+///   ); // returns: TraversalResourceBudget
 /// }
 /// ```
 final class TraversalResourceBudget {

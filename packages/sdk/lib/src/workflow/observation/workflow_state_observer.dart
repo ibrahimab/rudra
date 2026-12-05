@@ -29,11 +29,12 @@ import 'workflow_commit_channel.dart';
 ///       read_state: application.read_state,
 ///       commits: persistence.workflow_commit_subscriber,
 ///       os_user_id: trusted_os_user_id,
-///     );
+///     ); // returns: WorkflowStateObserver
 ///
 ///     final subscription = observer.observe().listen((state) {
 ///       print(state.current_workflow?.identity.workflow_id);
-///     });
+///       // prints: the owner’s currently observed workflow ID or null
+///     }); // returns: StreamSubscription<WorkflowsState>
 ///
 ///     await subscription.cancel();
 ///   }

@@ -17,7 +17,7 @@ import '../../inspection_issue.dart';
 ///   final request = FilesystemListOpenRequest(
 ///     inspection_id: 'inspection-001',
 ///     directory: TargetPath('/workspace'),
-///   );
+///   ); // returns: FilesystemListOpenRequest
 /// }
 /// ```
 final class FilesystemListOpenRequest
@@ -55,7 +55,7 @@ final class FilesystemListOpenRequest
 ///   final response = FilesystemListOpenResponse(
 ///     inspection_id: 'inspection-001',
 ///     target_id: 'host-filesystem',
-///   );
+///   ); // returns: FilesystemListOpenResponse
 /// }
 /// ```
 final class FilesystemListOpenResponse implements Response {
@@ -91,7 +91,7 @@ final class FilesystemListOpenResponse implements Response {
 ///   final request = FilesystemListNextRequest(
 ///     inspection_id: 'inspection-001',
 ///     sequence: 1,
-///   );
+///   ); // returns: FilesystemListNextRequest
 /// }
 /// ```
 final class FilesystemListNextRequest
@@ -128,7 +128,8 @@ final class FilesystemListNextRequest
 ///
 /// void main() {
 ///   final status = FilesystemListBatchStatus.complete;
-///   assert(status.is_terminal);
+///   // returns: FilesystemListBatchStatus.complete
+///   assert(status.is_terminal); // expected: true
 /// }
 /// ```
 enum FilesystemListBatchStatus {
@@ -161,7 +162,7 @@ enum FilesystemListBatchStatus {
 ///     status: FilesystemListBatchStatus.complete,
 ///     entries: [],
 ///     issues: [],
-///   );
+///   ); // returns: FilesystemListBatchResponse
 /// }
 /// ```
 final class FilesystemListBatchResponse implements Response {
@@ -240,6 +241,7 @@ final class FilesystemListBatchResponse implements Response {
 ///
 /// void main() {
 ///   final request = FilesystemListCancelRequest(inspection_id: 'inspection-001');
+///   // returns: FilesystemListCancelRequest
 /// }
 /// ```
 final class FilesystemListCancelRequest
@@ -267,7 +269,7 @@ final class FilesystemListCancelRequest
 /// void main() {
 ///   final response = FilesystemListCancelResponse(
 ///     inspection_id: 'inspection-001',
-///   );
+///   ); // returns: FilesystemListCancelResponse
 /// }
 /// ```
 final class FilesystemListCancelResponse implements Response {

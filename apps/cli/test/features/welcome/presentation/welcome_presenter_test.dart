@@ -335,7 +335,7 @@ WelcomeModel _welcome_model({DirectoryListing? listing}) {
 /// Creates a deterministic SDK directory observation.
 ///
 /// Observations are constructed in memory without calling
-/// a TargetInspector or SDK application service.
+/// a [TargetInspector] or SDK application service.
 DirectoryListing _listing(
   List<FilesystemEntry> entries, {
   bool is_complete = true,

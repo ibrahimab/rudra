@@ -27,7 +27,7 @@ import 'default_message_session.dart';
 ///     Future<void> shutdown,
 ///     DefaultMessageSession Function(TransportConnection) open_session,
 ///   ) async {
-///     final service = ConnectionService();
+///     final service = ConnectionService(); // returns: ConnectionService
 ///
 ///     await service.run(
 ///       listeners: [listener],
@@ -35,7 +35,7 @@ import 'default_message_session.dart';
 ///       open_session: open_session,
 ///     );
 ///
-///     assert(service.resources_released);
+///     assert(service.resources_released); // expected: true
 ///   }
 /// }
 /// ```

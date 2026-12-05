@@ -31,12 +31,14 @@ import '../host_executable_bundle.dart';
 ///
 /// Future<void> main() async {
 ///   const provisioner = MacOsExecutableBundleProvisioner();
+///   // returns: MacOsExecutableBundleProvisioner
 ///
 ///   final bundle = HostExecutableBundle(
 ///     directory: Directory('/workspace/rudra/build/rudra-cli/bundle'),
-///   );
+///   ); // returns: HostExecutableBundle
 ///
 ///   final installed = await provisioner.is_satisfied(bundle);
+///   // returns: whether the installed app matches the supplied bundle
 /// }
 /// ```
 final class MacOsExecutableBundleProvisioner {
@@ -107,7 +109,7 @@ final class MacOsExecutableBundleProvisioner {
 
   /// Absolute installed executable bundle directory.
   ///
-  /// Production resolves to MacOsResourceLayout.bundle_directory.
+  /// Production resolves to [MacOsResourceLayout.bundle_directory].
   /// Isolated composition uses the corresponding fixture sibling.
   String get bundle_directory =>
       '${Directory(_validation.data_directory).parent.path}/'

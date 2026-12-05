@@ -17,8 +17,9 @@ import 'transport_connection.dart';
 ///     void Function(TransportConnection) handle_connection,
 ///     Future<void> shutdown,
 ///   ) async {
-///     final listener = await transport.listen();
+///     final listener = await transport.listen(); // returns: TransportListener
 ///     final subscription = listener.connections.listen(handle_connection);
+///     // returns: StreamSubscription<TransportConnection>
 ///     try {
 ///       await shutdown;
 ///     } finally {

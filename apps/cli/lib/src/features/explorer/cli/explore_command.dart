@@ -4,6 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../../../composition/product_sdk_composition.dart';
+import '../../../core/cli/rudra_exit_code.dart' show RudraExitCode;
 import '../application/explorer_runner.dart';
 
 /// Starts the interactive, read-only filesystem Explorer.
@@ -47,7 +48,7 @@ import '../application/explorer_runner.dart';
 ///   return ExploreCommand(
 ///     working_directory: TargetPath('/workspace'),
 ///     create_runner: (directory) => create_explorer(directory),
-///   );
+///   ); // returns: ExploreCommand
 /// }
 /// ```
 final class ExploreCommand extends Command<int> {
@@ -108,7 +109,7 @@ final class ExploreCommand extends Command<int> {
   ///
   /// Invalid [TargetPath] values also produce a usage error.
   ///
-  /// With no argument, the original [working_directory]
+  /// With no argument, the original [_working_directory]
   /// instance is passed to the runner factory.
   ///
   /// A valid explicit path is not normalized, expanded, or

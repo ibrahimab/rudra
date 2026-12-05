@@ -79,10 +79,11 @@ final class HostInstallStepResult {
 ///
 /// Future<void> main() async {
 ///   Future<void> report_installation(HostInstaller installer) async {
-///     final result = await installer.install();
+///     final result = await installer.install(); // returns: HostInstallResult
 ///
 ///     for (final entry in result.entries) {
 ///       print('${entry.step_id}: ${entry.status.name}');
+///       // prints: each step ID followed by its resulting status
 ///     }
 ///   }
 /// }

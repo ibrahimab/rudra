@@ -22,9 +22,10 @@ import 'widgets/information/about_information_view_model.dart';
 ///
 /// void main() {
 ///   final view_model = const AboutPresenter().present(product_name: 'Rudra');
+///   // returns: AboutViewModel
 ///
 ///   print(view_model.information.description);
-///   // User-directed filesystem exploration.
+///   // prints: User-directed filesystem exploration.
 /// }
 /// ```
 final class AboutPresenter {

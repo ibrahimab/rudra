@@ -24,7 +24,7 @@ import 'scope_selection.dart';
 ///           )
 ///           .include(TargetPath('/workspace/projects'))
 ///           .exclude(TargetPath('/workspace/projects/cache'))
-///           .build();
+///           .build(); // returns: RequestedScope
 /// }
 /// ```
 final class ScopeBuilder {

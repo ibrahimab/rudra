@@ -27,7 +27,7 @@ enum TraversalExclusionReason {
 ///   final exclusion = TraversalExclusion(
 ///     path: TargetPath('/workspace/cache'),
 ///     reason: TraversalExclusionReason.selection,
-///   );
+///   ); // returns: TraversalExclusion
 /// }
 /// ```
 final class TraversalExclusion {

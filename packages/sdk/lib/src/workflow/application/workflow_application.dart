@@ -45,15 +45,15 @@ import 'workflow_application_persistence.dart';
 ///     WorkflowIdentityProvider identity_provider,
 ///     String trusted_os_user_id,
 ///   ) async {
-///     final runtime = WorkflowRuntime.standard();
+///     final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
 ///     final application = WorkflowApplication(
 ///       runtime: runtime,
 ///       persistence: persistence,
 ///       identity_provider: identity_provider,
 ///       os_user_id: trusted_os_user_id,
-///     );
-///     final state = await application.read_state();
-///     final current = state.current_workflow;
+///     ); // returns: WorkflowApplication
+///     final state = await application.read_state(); // returns: WorkflowsState
+///     final current = state.current_workflow; // returns: WorkflowSnapshot or null
 ///   }
 /// }
 /// ```
@@ -198,8 +198,9 @@ final class WorkflowApplication {
   ///
   /// Future<void> main() async {
   ///   Future<void> read_current_workflow(WorkflowApplication application) async {
-  ///     final state = await application.observe_state().first;
+  ///     final state = await application.observe_state().first; // returns: WorkflowsState
   ///     print(state.current_workflow?.identity.workflow_id);
+  ///     // prints: the owner’s current workflow ID or null
   ///   }
   /// }
   /// ```
@@ -285,10 +286,11 @@ final class WorkflowApplication {
   ///       target_id: 'local-macos',
   ///       root: TargetPath('/workspace'),
   ///       idempotency_key: operation_id,
-  ///     );
+  ///     ); // returns: WorkflowOperationOutcome
   ///
   ///     if (outcome is WorkflowOperationResolved) {
   ///       print(outcome.resolution.state);
+  ///       // prints: the current durable submission state for this operation
   ///     }
   ///   }
   /// }
@@ -335,7 +337,7 @@ final class WorkflowApplication {
   ///     final outcome = await application.stop(
   ///       workflow_id: displayed.identity.workflow_id,
   ///       idempotency_key: operation_id,
-  ///     );
+  ///     ); // returns: WorkflowOperationOutcome
   ///   }
   /// }
   /// ```

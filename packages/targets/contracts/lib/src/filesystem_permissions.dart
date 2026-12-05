@@ -27,12 +27,12 @@
 ///   final permissions = FilesystemPermissions(
 ///     posix_mode: 0x1A4,
 ///     effective_readable: true,
-///   );
+///   ); // returns: FilesystemPermissions
 ///
-///   print(permissions.posix_mode);
+///   print(permissions.posix_mode); // prints: 420
 ///   // 420, equivalent to octal 0644
 ///
-///   print(permissions.effective_writable);
+///   print(permissions.effective_writable); // prints: null
 ///   // null: not determined
 /// }
 /// ```
@@ -53,6 +53,7 @@ final class FilesystemPermissions {
   ///
   /// void main() {
   ///   final permissions = FilesystemPermissions(posix_mode: 0x1A4);
+  ///   // returns: FilesystemPermissions
   /// }
   /// ```
   FilesystemPermissions({

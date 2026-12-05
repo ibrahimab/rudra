@@ -8,7 +8,8 @@
 ///   const socket_path = '/private/tmp/fixture/rudra.sock';
 ///
 ///   final endpoint = MacOsUnixTransport.endpoint(socket_path: socket_path);
-///   print(endpoint.transport_id);
+///   // returns: TransportEndpoint
+///   print(endpoint.transport_id); // prints: macos-unix
 /// }
 /// ```
 final class TransportEndpoint {
@@ -41,7 +42,7 @@ final class TransportEndpoint {
 /// void main() {
 ///   final configuration = TransportConfiguration.enabled([
 ///     MacOsUnixTransport.endpoint(),
-///   ]);
+///   ]); // returns: TransportConfiguration
 /// }
 /// ```
 final class TransportConfiguration {

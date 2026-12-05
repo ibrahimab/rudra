@@ -17,9 +17,9 @@ import 'traversal_exclusion.dart';
 /// import 'package:rudra_traversal/rudra_traversal.dart';
 ///
 /// void report_coverage(TraversalCoverage coverage) {
-///   print(coverage.is_complete);
-///   print(coverage.issue_count);
-///   print(coverage.exclusion_count);
+///   print(coverage.is_complete); // prints: whether the supplied coverage is complete
+///   print(coverage.issue_count); // prints: the number of recorded inspection issues
+///   print(coverage.exclusion_count); // prints: the number of recorded exclusions
 /// }
 /// ```
 final class TraversalCoverage {

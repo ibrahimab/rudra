@@ -21,12 +21,12 @@ import 'protocol_exception.dart';
 ///     request_id: '1',
 ///     message_type: 'example.echo.request.v1',
 ///     payload: 'Hello',
-///   );
+///   ); // returns: MessageEnvelope
 ///
-///   const encoding = JsonEnvelopeEncoding();
-///   final bytes = encoding.encode(envelope);
-///   final decoded = encoding.decode(bytes);
-///   assert(decoded.request_id == '1');
+///   const encoding = JsonEnvelopeEncoding(); // returns: JsonEnvelopeEncoding
+///   final bytes = encoding.encode(envelope); // returns: Uint8List
+///   final decoded = encoding.decode(bytes); // returns: MessageEnvelope
+///   assert(decoded.request_id == '1'); // expected: true
 /// }
 /// ```
 final class JsonEnvelopeEncoding implements EnvelopeEncoding {

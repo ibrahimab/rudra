@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'terminal_input.dart' show TerminalInput;
+
 /// Defines the terminal environment required by the CLI Explorer.
 ///
 /// An Explorer terminal host owns the terminal interaction boundary.
@@ -34,10 +36,10 @@ import 'dart:async';
 /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
 ///
 /// Future<void> main() async {
-///   final host = DartExplorerTerminalHost();
+///   final host = DartExplorerTerminalHost(); // returns: DartExplorerTerminalHost
 ///
 ///   final result = await host.run_interactive(() async {
-///     final input = TerminalInput(source: host.input_bytes);
+///     final input = TerminalInput(source: host.input_bytes); // returns: TerminalInput
 ///
 ///     await for (final key in input.read_keys()) {
 ///       if (key == TerminalSpecialKey.interrupt ||
@@ -46,12 +48,12 @@ import 'dart:async';
 ///       }
 ///     }
 ///
-///     return RudraExitCode.success.value;
-///   });
+///     return RudraExitCode.success.value; // returns: 0
+///   }); // returns: 0 when q or the interrupt key ends input normally
 /// }
 /// ```
 ///
-/// TerminalInput, terminal key types, and RudraExitCode
+/// [TerminalInput], terminal key types, and RudraExitCode
 /// are supplied by the calling Explorer application.
 /// They are not dependencies of the terminal host.
 abstract interface class ExplorerTerminalHost {

@@ -10,7 +10,7 @@ import '../application/explorer_runner.dart';
 
 /// Registers Rudra's interactive filesystem Explorer command.
 ///
-/// ExplorerCliModule contributes one production command:
+/// [ExplorerCliModule] contributes one production command:
 /// `rudra explore`.
 ///
 /// The module receives a configured starting directory and
@@ -36,7 +36,7 @@ import '../application/explorer_runner.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void register_explorer(ExplorerRunner Function(TargetPath) create_explorer) {
-///   final cli = RudraCli();
+///   final cli = RudraCli(); // returns: RudraCli
 ///   cli.register_module(
 ///     ExplorerCliModule(
 ///       working_directory: TargetPath('/workspace'),

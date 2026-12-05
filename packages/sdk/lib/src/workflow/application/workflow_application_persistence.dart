@@ -24,13 +24,13 @@ import '../observation/workflow_commit_channel.dart';
 ///   WorkflowIdentityProvider identity_provider,
 ///   String trusted_os_user_id,
 /// ) {
-///   final runtime = WorkflowRuntime.standard();
+///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
 ///   final application = WorkflowApplication(
 ///     runtime: runtime,
 ///     persistence: persistence,
 ///     identity_provider: identity_provider,
 ///     os_user_id: trusted_os_user_id,
-///   );
+///   ); // returns: WorkflowApplication
 /// }
 /// ```
 ///
@@ -45,14 +45,14 @@ import '../observation/workflow_commit_channel.dart';
 ///   WorkflowIdentityProvider identity_provider,
 ///   String trusted_os_user_id,
 /// ) {
-///   final runtime = WorkflowRuntime.standard();
+///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
 ///   final WorkflowApplicationPersistence persistence = configured_persistence;
 ///   final application = WorkflowApplication(
 ///     runtime: runtime,
 ///     persistence: persistence,
 ///     identity_provider: identity_provider,
 ///     os_user_id: trusted_os_user_id,
-///   );
+///   ); // returns: WorkflowApplication
 /// }
 /// ```
 abstract interface class WorkflowApplicationPersistence {

@@ -18,8 +18,8 @@ import 'package:rudra_cli/rudra_cli.dart';
 /// void main() {
 ///   final packages = parse_workspace_packages(
 ///     'Package  Path\nrudra_cli  apps/cli/\n',
-///   );
-///   assert(packages.single.path == 'apps/cli/');
+///   ); // returns: List<WorkspacePackage>
+///   assert(packages.single.path == 'apps/cli/'); // expected: true
 /// }
 /// ```
 final class WorkspacePackage {
@@ -52,10 +52,10 @@ final class WorkspacePackage {
 ///   final packages = parse_workspace_packages(
 ///     'Package     Path\n'
 ///     'rudra_cli   apps/cli/\n',
-///   );
+///   ); // returns: List<WorkspacePackage>
 ///
-///   assert(packages.first.name == 'rudra_cli');
-///   assert(packages.first.path == 'apps/cli/');
+///   assert(packages.first.name == 'rudra_cli'); // expected: true
+///   assert(packages.first.path == 'apps/cli/'); // expected: true
 /// }
 /// ```
 List<WorkspacePackage> parse_workspace_packages(String output) {
@@ -119,9 +119,9 @@ List<String> parse_workspace_paths(String output) {
 ///   final arguments = build_test_arguments(
 ///     test_name: 'TargetDescriptor',
 ///     exclude_tags: 'slow',
-///   );
+///   ); // returns: List<String>
 ///
-///   assert(arguments.first == 'test');
+///   assert(arguments.first == 'test'); // expected: true
 /// }
 /// ```
 List<String> build_test_arguments({
@@ -163,8 +163,8 @@ List<String> build_test_arguments({
 /// void main() {
 ///   final packages = parse_workspace_packages(
 ///     'Package  Path\nrudra_sdk  packages/sdk/\n',
-///   );
-///   assert(packages.single.name == 'rudra_sdk');
+///   ); // returns: List<WorkspacePackage>
+///   assert(packages.single.name == 'rudra_sdk'); // expected: true
 /// }
 /// ```
 final class DevTasks {
@@ -258,8 +258,10 @@ final class DevTasks {
   ///
   /// Future<void> main() async {
   ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
+  ///   // returns: DevTasks
   ///
   ///   await tasks.verify(package_name: 'rudra_persistence_sqlite');
+  ///   // returns: the verification process exit code, 0 when all stages pass
   /// }
   /// ```
   Future<int> verify({String? package_name}) async {
@@ -374,11 +376,12 @@ final class DevTasks {
   ///
   /// Future<void> main() async {
   ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
+  ///   // returns: DevTasks
   ///
   ///   final status = await tasks.test(
   ///     package_name: 'rudra_target_contracts',
   ///     test_name: 'TargetDescriptor',
-  ///   );
+  ///   ); // returns: the test process exit code, 0 when the selected tests pass
   /// }
   /// ```
   Future<int> test({

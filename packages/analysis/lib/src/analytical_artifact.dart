@@ -11,12 +11,13 @@
 /// import 'package:rudra_analysis/rudra_analysis.dart';
 ///
 /// void main() {
-///   final analyzer = LargestFilesAnalyzer(limit: 1);
+///   final analyzer = LargestFilesAnalyzer(limit: 1); // returns: LargestFilesAnalyzer
 ///
-///   final artifact = analyzer.finalize();
+///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
 ///   if (!artifact.is_complete) {
 ///     print('Some required analytical information was unavailable.');
+///     // prints: Some required analytical information was unavailable.
 ///   }
 /// }
 /// ```

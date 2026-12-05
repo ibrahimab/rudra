@@ -21,7 +21,7 @@ import 'macos_host_installer.dart';
 /// import 'package:rudra_host/src/composition/macos/macos_host_service.dart';
 ///
 /// Future<void> main() async {
-///   final service = await compose_macos_host_service();
+///   final service = await compose_macos_host_service(); // returns: HostServiceManager
 ///   await service.set_login_enabled(enabled: true, report: print);
 /// }
 /// ```

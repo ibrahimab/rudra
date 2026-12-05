@@ -42,18 +42,21 @@ import 'workflow_slice_codec.dart';
 ///         payload.length != 1 ||
 ///         payload['count'] is! int) {
 ///       throw const FormatException('Invalid inspection slice payload.');
+///       // throws: FormatException
 ///     }
 ///
-///     return InspectionSlice(count: payload['count'] as int);
+///     return InspectionSlice(count: payload['count'] as int); // returns: InspectionSlice
 ///   }
 /// }
 ///
 /// void main() {
-///   final codec = const InspectionSliceCodec();
+///   final codec = const InspectionSliceCodec(); // returns: InspectionSliceCodec
 ///   final registered = RegisteredWorkflowSliceCodec(codec: codec);
-///   final payload = codec.encode(const InspectionSlice(count: 2));
+///   // returns: RegisteredWorkflowSliceCodec<InspectionSlice>
+///   final payload = codec.encode(const InspectionSlice(count: 2)); // returns: {"count": 2}
 ///   final binding = registered.decode_binding(payload);
-///   assert((binding.value as InspectionSlice).count == 2);
+///   // returns: WorkflowSliceBinding<InspectionSlice>
+///   assert((binding.value as InspectionSlice).count == 2); // expected: true
 /// }
 /// ```
 final class RegisteredWorkflowSliceCodec<T extends WorkflowSlice> {

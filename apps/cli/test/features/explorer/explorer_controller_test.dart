@@ -419,7 +419,7 @@ Future<ExplorerController> _controller(
 /// A deterministic read-only inspector for explorer tests.
 ///
 /// All observations are explicitly configured in memory.
-/// Only the TargetInspector read-only contract is implemented.
+/// Only the [TargetInspector] read-only contract is implemented.
 final class _ExplorerInspector implements TargetInspector {
   /// Creates a filesystem observation fixture.
   ///

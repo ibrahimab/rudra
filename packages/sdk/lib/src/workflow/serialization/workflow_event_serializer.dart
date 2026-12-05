@@ -55,13 +55,14 @@ abstract interface class WorkflowEventSerializer {
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// void main() {
-///   final serializer = WorkflowStartSerializer();
+///   final serializer = WorkflowStartSerializer(); // returns: WorkflowStartSerializer
 ///   final event = WorkflowStartEvent(
 ///     target_id: 'fixture',
 ///     root: TargetPath('/workspace'),
-///   );
+///   ); // returns: WorkflowStartEvent
 ///   final restored = serializer.decode(serializer.encode(event));
-///   assert(restored.root.value == '/workspace');
+///   // returns: WorkflowStartEvent
+///   assert(restored.root.value == '/workspace'); // expected: true
 /// }
 /// ```
 abstract base class WorkflowTypedEventSerializer<E extends WorkflowEvent>
@@ -80,7 +81,7 @@ abstract base class WorkflowTypedEventSerializer<E extends WorkflowEvent>
 
   /// Event-specific reconstruction from persistence fields.
   ///
-  /// Invalid persisted data must throw FormatException.
+  /// Invalid persisted data must throw [FormatException].
   E decode(Map<String, dynamic> payload);
 
   /// Bridges an untyped registry call to typed serialization.

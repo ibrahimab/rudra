@@ -14,9 +14,10 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// import 'package:rudra_traversal/rudra_traversal.dart';
 ///
 /// void choose_entry(FilesystemEntry entry, ScopeBranch selected_branch) {
-///   const policy = EntryTraversalPolicy();
+///   const policy = EntryTraversalPolicy(); // returns: EntryTraversalPolicy
 ///
 ///   final descend = policy.may_descend(entry, selected_branch);
+///   // returns: whether the entry and the selected branch permit descent
 /// }
 /// ```
 final class EntryTraversalPolicy {

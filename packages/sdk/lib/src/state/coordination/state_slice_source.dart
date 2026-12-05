@@ -12,13 +12,13 @@ import 'coordinate_state.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final source = TelemetrySource();
+///   final source = TelemetrySource(); // returns: TelemetrySource
 ///   try {
 ///     final contribution = StateSliceSource(
 ///       codec: const TelemetryStateCodec().slice_codec,
 ///       observe: source.observe,
-///     );
-///     print(contribution.codec.key);
+///     ); // returns: StateSliceSource<TelemetryState>
+///     print(contribution.codec.key); // prints: Instance of 'StateSliceKey<TelemetryState>'
 ///   } finally {
 ///     await source.close();
 ///   }

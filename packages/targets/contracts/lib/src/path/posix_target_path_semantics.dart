@@ -18,21 +18,21 @@ import 'target_path_semantics.dart';
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// void main() {
-///   const semantics = PosixTargetPathSemantics();
+///   const semantics = PosixTargetPathSemantics(); // returns: PosixTargetPathSemantics
 ///
 ///   assert(
 ///     semantics.is_ancestor(
 ///       TargetPath('/workspace/app'),
 ///       TargetPath('/workspace/app/src'),
 ///     ),
-///   );
+///   ); // expected: true
 ///
 ///   assert(
 ///     !semantics.is_ancestor(
 ///       TargetPath('/workspace/app'),
 ///       TargetPath('/workspace/application'),
 ///     ),
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class PosixTargetPathSemantics implements TargetPathSemantics {

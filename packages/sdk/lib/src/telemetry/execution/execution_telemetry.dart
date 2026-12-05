@@ -19,14 +19,14 @@ import 'execution_telemetry_status.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
-///   final source = TelemetrySource();
-///   final execution = source.begin();
+///   final source = TelemetrySource(); // returns: TelemetrySource
+///   final execution = source.begin(); // returns: OwnedExecutionTelemetry
 ///
-///   assert(execution.is_active);
+///   assert(execution.is_active); // expected: true
 ///
 ///   execution.finish(ExecutionTelemetryStatus.completed);
 ///
-///   assert(!execution.is_active);
+///   assert(!execution.is_active); // expected: true
 ///
 ///   await source.close();
 /// }

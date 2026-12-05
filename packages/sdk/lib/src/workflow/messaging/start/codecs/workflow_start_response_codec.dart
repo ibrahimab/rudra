@@ -14,14 +14,14 @@ import '../workflow_start_response.dart';
 /// import 'package:rudra_sdk/src/workflow/messaging/start/codecs/workflow_start_response_codec.dart';
 ///
 /// void main() {
-///   const codec = WorkflowStartResponseCodec();
+///   const codec = WorkflowStartResponseCodec(); // returns: WorkflowStartResponseCodec
 ///   const response = WorkflowStartResponse(
 ///     outcome: WorkflowOperationIdempotencyConflict(),
-///   );
+///   ); // returns: WorkflowStartResponse
 ///   assert(
 ///     codec.decode(codec.encode(response)).outcome
 ///         is WorkflowOperationIdempotencyConflict,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WorkflowStartResponseCodec

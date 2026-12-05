@@ -38,11 +38,11 @@ typedef _ErrnoDart = Pointer<Int32> Function();
 /// import 'package:rudra_target_inspection/src/macos/traversal/darwin_traversal_io.dart';
 ///
 /// void main() {
-///   final native = DarwinTraversalIo();
-///   final root = native.open_root();
+///   final native = DarwinTraversalIo(); // returns: DarwinTraversalIo
+///   final root = native.open_root(); // returns: DarwinTraversalResource
 ///
 ///   try {
-///     print(root.descriptor);
+///     print(root.descriptor); // prints: the acquired native descriptor number
 ///   } finally {
 ///     root.close();
 ///   }

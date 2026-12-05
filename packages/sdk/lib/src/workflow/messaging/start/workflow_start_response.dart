@@ -15,17 +15,17 @@ import '../../application/outcomes/workflow_operation_outcome.dart';
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 ///   final resolution = WorkflowSubmissionResolution(
 ///     receipt: receipt,
 ///     state: WorkflowSubmissionState.pending,
-///   );
+///   ); // returns: WorkflowSubmissionResolution
 ///
-///   print(resolution.state);
+///   print(resolution.state); // prints: WorkflowSubmissionState.pending
 ///
 ///   final response = WorkflowStartResponse(
 ///     outcome: WorkflowOperationResolved(resolution: resolution),
-///   );
+///   ); // returns: WorkflowStartResponse
 /// }
 /// ```
 final class WorkflowStartResponse implements Response {

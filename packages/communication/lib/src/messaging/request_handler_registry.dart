@@ -73,7 +73,7 @@ typedef RequestHandler<R extends Response, Q extends Request<R>> =
 ///   @override
 ///   EchoResponse decode(Object? payload) {
 ///     if (payload is! String) {
-///       throw const FormatException('Invalid echo payload.');
+///       throw const FormatException('Invalid echo payload.'); // throws: FormatException
 ///     }
 ///
 ///     return EchoResponse(payload);
@@ -98,9 +98,9 @@ typedef RequestHandler<R extends Response, Q extends Request<R>> =
 ///   final codecs = MessageCodecRegistry()
 ///     ..register_request<EchoResponse, EchoRequest>(EchoRequestCodec())
 ///     ..register_response<EchoResponse>(EchoResponseCodec())
-///     ..freeze();
+///     ..freeze(); // returns: MessageCodecRegistry
 ///
-///   final handlers = RequestHandlerRegistry();
+///   final handlers = RequestHandlerRegistry(); // returns: RequestHandlerRegistry
 ///   handlers.register<EchoResponse, EchoRequest>(
 ///     (request, session) => EchoResponse(request.value),
 ///   );

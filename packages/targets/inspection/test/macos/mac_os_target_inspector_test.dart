@@ -1030,7 +1030,7 @@ Matcher _inspection_error(TargetInspectionErrorCode code, TargetPath path) {
 /// Matches a directory enumeration failure by its public contract.
 ///
 /// The matcher checks the platform-independent error category,
-/// the required operation, and the exact original TargetPath.
+/// the required operation, and the exact original [TargetPath].
 ///
 /// Diagnostic text and native errno are deliberately excluded:
 /// callers must not depend on operating-system error messages.
@@ -1042,7 +1042,7 @@ Matcher _inspection_error(TargetInspectionErrorCode code, TargetPath path) {
 ///   final matcher = _directory_error(
 ///     TargetInspectionErrorCode.notFound,
 ///     TargetPath('/tmp/missing'),
-///   );
+///   ); // returns: Matcher
 /// }
 /// ```
 Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
@@ -1059,7 +1059,7 @@ Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
 /// Matches a symbolic-link reading failure by its public contract.
 ///
 /// Checks the platform-independent error code, the required
-/// operation, and the exact original TargetPath object.
+/// operation, and the exact original [TargetPath] object.
 ///
 /// Native diagnostics and messages are excluded from this matcher
 /// because applications must not classify failures by parsing
@@ -1072,7 +1072,7 @@ Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
 ///   final matcher = _symbolic_link_error(
 ///     TargetInspectionErrorCode.notSymbolicLink,
 ///     TargetPath('/tmp/regular.txt'),
-///   );
+///   ); // returns: TypeMatcher<TargetInspectionException>
 /// }
 /// ```
 TypeMatcher<TargetInspectionException> _symbolic_link_error(
@@ -1092,7 +1092,7 @@ TypeMatcher<TargetInspectionException> _symbolic_link_error(
 /// Matches a capability-discovery failure by its public contract.
 ///
 /// Checks the error classification, operation, and original
-/// TargetPath object. Native diagnostic messages are deliberately
+/// [TargetPath] object. Native diagnostic messages are deliberately
 /// excluded from programmatic classification.
 ///
 /// Returns a TypeMatcher so additional assertions can be chained
@@ -1105,7 +1105,7 @@ TypeMatcher<TargetInspectionException> _symbolic_link_error(
 ///   final matcher = _capability_error(
 ///     TargetInspectionErrorCode.notFound,
 ///     TargetPath('/tmp/missing'),
-///   );
+///   ); // returns: TypeMatcher<TargetInspectionException>
 /// }
 /// ```
 TypeMatcher<TargetInspectionException> _capability_error(

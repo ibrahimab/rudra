@@ -15,9 +15,10 @@ import '../workflow_stop_request.dart';
 ///   final request = WorkflowStopRequest(
 ///     workflow_id: 'workflow-001',
 ///     idempotency_key: 'operation-002',
-///   );
-///   const codec = WorkflowStopRequestCodec();
+///   ); // returns: WorkflowStopRequest
+///   const codec = WorkflowStopRequestCodec(); // returns: WorkflowStopRequestCodec
 ///   assert(codec.decode(codec.encode(request)).workflow_id == 'workflow-001');
+///   // expected: true
 /// }
 /// ```
 final class WorkflowStopRequestCodec

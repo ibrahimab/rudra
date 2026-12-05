@@ -23,7 +23,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///       native: native,
 ///       descriptor: acquired_descriptor,
 ///       path: lock_path,
-///     );
+///     ); // returns: MacOsHostOwnershipLease
 ///
 ///     await lease.release();
 ///   }

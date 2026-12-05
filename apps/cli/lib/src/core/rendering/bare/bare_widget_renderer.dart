@@ -9,7 +9,7 @@ import 'helpers/ansi_text.dart';
 /// Feature-specific renderers supply widget trees. This shared
 /// backend owns their final text encoding and output.
 ///
-/// When [terminal_columns] is provided, the output is bounded
+/// When the constructor receives a width provider, the output is bounded
 /// to the current terminal display width.
 ///
 /// When omitted, output is unbounded. This is appropriate for
@@ -36,9 +36,9 @@ import 'helpers/ansi_text.dart';
 /// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
 /// void main() {
-///   final renderer = BareWidgetRenderer(output: stdout);
+///   final renderer = BareWidgetRenderer(output: stdout); // returns: BareWidgetRenderer
 ///
-///   renderer.render(const TerminalLabel('RUDRA'));
+///   renderer.render(const TerminalLabel('RUDRA')); // prints: RUDRA
 /// }
 /// ```
 final class BareWidgetRenderer {

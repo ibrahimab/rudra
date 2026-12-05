@@ -30,18 +30,19 @@ import 'ranked_file.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///
-///   final analyzer = LargestFilesAnalyzer(limit: 5);
+///   final analyzer = LargestFilesAnalyzer(limit: 5); // returns: LargestFilesAnalyzer
 ///
 ///   analyzer.analyze(observation);
 ///
-///   final artifact = analyzer.finalize();
+///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
-///   print(artifact.files.length);
-///   print(artifact.is_complete);
+///   print(artifact.files.length); // prints: 1
+///   print(artifact.is_complete); // prints: true
 /// }
 /// ```
 final class LargestFilesAnalyzer implements Analyzer<LargestFilesArtifact> {

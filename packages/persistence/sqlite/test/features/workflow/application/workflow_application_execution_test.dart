@@ -771,7 +771,7 @@ void _expect_same_resolution(
 
 /// Owns isolated SQLite persistence and application execution fixtures.
 ///
-/// Each persistence lifetime retains exactly one WorkflowApplication.
+/// Each persistence lifetime retains exactly one [WorkflowApplication].
 /// Reopening constructs a new application and notification channel while
 /// preserving the original durable database.
 final class _ExecutionFixture {

@@ -26,8 +26,8 @@ import '../../support/cli_host_fixture.dart';
 
 /// Verifies interactive Explorer orchestration.
 ///
-/// Tests use the real SDK and ExplorerController with an
-/// in-memory TargetInspector implementation.
+/// Tests use the real SDK and [ExplorerController] with an
+/// in-memory [TargetInspector] implementation.
 ///
 /// Terminal input, rendering, and lifecycle are injected.
 ///
@@ -697,7 +697,7 @@ final class _Scenario {
   /// Fake interactive terminal and lifecycle host.
   late final _FakeTerminalHost terminal;
 
-  /// Renderer capturing generated Explorer view models.
+  /// [Renderer] capturing generated Explorer view models.
   late final _RecordingRenderer renderer;
 
   /// Buffer for terminal configuration diagnostics.
@@ -752,7 +752,7 @@ final class _SyntheticAction implements ExplorerAction {
 
 /// Provides read-only in-memory filesystem observations.
 ///
-/// Only the TargetInspector inspection contract is implemented.
+/// Only the [TargetInspector] inspection contract is implemented.
 /// Unexpected link resolution and capability requests are rejected.
 final class _Inspector implements TargetInspector {
   /// Creates an inspector from deterministic directory contents.

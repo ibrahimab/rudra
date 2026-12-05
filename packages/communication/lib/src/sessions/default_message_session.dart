@@ -43,11 +43,11 @@ import 'serialized_writer.dart';
 ///       connection: connection,
 ///       codecs: codecs,
 ///       handlers: handlers,
-///     );
+///     ); // returns: DefaultMessageSession
 ///
 ///     try {
-///       final response = await session.request(request);
-///       print(response);
+///       final response = await session.request(request); // returns: Response
+///       print(response); // prints: the peer’s response using its string representation
 ///     } finally {
 ///       try {
 ///         await session.close();
@@ -235,7 +235,7 @@ final class DefaultMessageSession implements MessageSession {
   /// request without terminating otherwise healthy communication.
   ///
   /// Transport and protocol failures terminate the session.
-  /// Request deadline expiration also initiates session termination.
+  /// [Request] deadline expiration also initiates session termination.
   ///
   /// Communication does not retry failed application operations.
   @override
@@ -325,7 +325,7 @@ final class DefaultMessageSession implements MessageSession {
   /// and correlated [request_id].
   ///
   /// Returns an independently encoded transport frame.
-  /// Message codec, envelope and framing failures propagate.
+  /// [Message] codec, envelope and framing failures propagate.
   Uint8List _encode_message({
     required MessageKind kind,
     required String request_id,

@@ -31,10 +31,9 @@ import 'workflow_slice.dart';
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
+///   print(identity.workflow_id); // prints: workflow-1
 ///   final snapshot = WorkflowSnapshot(
 ///     identity: identity,
 ///     version: 1,
@@ -42,9 +41,9 @@ import 'workflow_slice.dart';
 ///       id: 'rudra.workflow.active',
 ///       is_terminal: false,
 ///     ),
-///   );
+///   ); // returns: WorkflowSnapshot
 ///
-///   assert(snapshot.version == 1);
+///   assert(snapshot.version == 1); // expected: true
 /// }
 /// ```
 final class WorkflowSnapshot {

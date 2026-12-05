@@ -7,13 +7,13 @@
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
-///   assert(state.slice(TelemetryState.key) == telemetry);
+///   assert(state.slice(TelemetryState.key) == telemetry); // expected: true
 /// }
 /// ```
 abstract base class StateSlice {
@@ -31,13 +31,13 @@ abstract base class StateSlice {
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
-///   assert(state.slice(TelemetryState.key) == telemetry);
+///   assert(state.slice(TelemetryState.key) == telemetry); // expected: true
 /// }
 /// ```
 final class StateSliceKey<T extends StateSlice> {
@@ -103,9 +103,10 @@ final class StateSliceKey<T extends StateSlice> {
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final binding = StateSliceBinding(key: TelemetryState.key, value: telemetry);
-///   assert(binding.value is TelemetryState);
+///   // returns: StateSliceBinding<TelemetryState>
+///   assert(binding.value is TelemetryState); // expected: true
 /// }
 /// ```
 final class StateSliceBinding<T extends StateSlice> {

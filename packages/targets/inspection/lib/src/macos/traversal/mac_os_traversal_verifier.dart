@@ -26,14 +26,14 @@ import 'darwin_traversal_resource.dart';
 ///   DarwinTraversalResource parent,
 ///   DarwinStatSnapshot snapshot,
 /// ) {
-///   final verifier = MacOsTraversalVerifier();
+///   final verifier = MacOsTraversalVerifier(); // returns: MacOsTraversalVerifier
 ///
 ///   final directory = verifier.open_verified_directory(
 ///     parent: parent,
 ///     name: 'projects',
 ///     path: TargetPath('/workspace/projects'),
 ///     expected: snapshot,
-///   );
+///   ); // returns: DarwinTraversalResource
 ///
 ///   directory.close();
 /// }

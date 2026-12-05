@@ -16,7 +16,7 @@ import 'workflow_stop_response.dart';
 ///   final request = WorkflowStopRequest(
 ///     workflow_id: 'workflow-001',
 ///     idempotency_key: 'operation-002',
-///   );
+///   ); // returns: WorkflowStopRequest
 /// }
 /// ```
 final class WorkflowStopRequest implements Request<WorkflowStopResponse> {

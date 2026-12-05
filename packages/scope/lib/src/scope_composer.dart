@@ -15,11 +15,12 @@ import 'scope_builder.dart';
 ///
 /// void main() {
 ///   const composer = ScopeComposer(path_semantics: PosixTargetPathSemantics());
+///   // returns: ScopeComposer
 ///
 ///   final scope = composer
 ///       .compose(base: TargetPath('/workspace'))
 ///       .include(TargetPath('/workspace/projects'))
-///       .build();
+///       .build(); // returns: RequestedScope
 /// }
 /// ```
 final class ScopeComposer {

@@ -16,10 +16,10 @@ import 'validation_issue.dart';
 ///       field: 'limit',
 ///       message: 'The candidate limit must be positive.',
 ///     ),
-///   ]);
+///   ]); // returns: ValidationResult
 ///
-///   assert(!result.is_valid);
-///   assert(result.issues.length == 1);
+///   assert(!result.is_valid); // expected: true
+///   assert(result.issues.length == 1); // expected: true
 /// }
 /// ```
 final class ValidationResult {

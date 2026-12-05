@@ -14,8 +14,8 @@ import 'workflow_event.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final event = WorkflowStopEvent(workflow_id: 'workflow-1');
-///   assert(event.event_type == WorkflowStopEvent.type_id);
+///   final event = WorkflowStopEvent(workflow_id: 'workflow-1'); // returns: WorkflowStopEvent
+///   assert(event.event_type == WorkflowStopEvent.type_id); // expected: true
 /// }
 /// ```
 final class WorkflowStopEvent implements WorkflowCommandEvent {

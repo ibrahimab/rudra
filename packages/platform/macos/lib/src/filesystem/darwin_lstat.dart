@@ -34,11 +34,10 @@ const int _maximum_date_seconds =
 ///   final timestamp = DarwinTimestamp(
 ///     seconds: 1700000000,
 ///     nanoseconds: 123456789,
-///   );
+///   ); // returns: DarwinTimestamp
 ///
-///   final utc = timestamp.to_utc_datetime();
-///   print(utc?.isUtc);
-///   // true
+///   final utc = timestamp.to_utc_datetime(); // returns: DateTime
+///   print(utc?.isUtc); // prints: true
 /// }
 /// ```
 final class DarwinTimestamp {
@@ -71,10 +70,10 @@ final class DarwinTimestamp {
   ///
   /// void main() {
   ///   final timestamp = DarwinTimestamp(seconds: 0, nanoseconds: 500000000);
+  ///   // returns: DarwinTimestamp
   ///
-  ///   final utc = timestamp.to_utc_datetime();
-  ///   print(utc?.microsecondsSinceEpoch);
-  ///   // 500000
+  ///   final utc = timestamp.to_utc_datetime(); // returns: DateTime
+  ///   print(utc?.microsecondsSinceEpoch); // prints: 500000
   /// }
   /// ```
   DateTime? to_utc_datetime() {
@@ -117,9 +116,9 @@ final class DarwinTimestamp {
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// void main() {
-///   final metadata = DarwinLStat().inspect('/private/tmp');
-///   print(metadata.uid);
-///   print(metadata.type);
+///   final metadata = DarwinLStat().inspect('/private/tmp'); // returns: DarwinStatSnapshot
+///   print(metadata.uid); // prints: the inspected entry’s numeric owner UID
+///   print(metadata.type); // prints: the inspected entry’s Darwin file type
 /// }
 /// ```
 final class DarwinStatSnapshot {
@@ -356,10 +355,10 @@ typedef _FstatAtDart = int Function(
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// void main() {
-///   final native = DarwinLStat();
-///   final result = native.inspect('/tmp/example.txt');
+///   final native = DarwinLStat(); // returns: DarwinLStat
+///   final result = native.inspect('/tmp/example.txt'); // returns: DarwinStatSnapshot
 ///
-///   print(result.logical_size_bytes);
+///   print(result.logical_size_bytes); // prints: the fixture file’s logical size in bytes
 /// }
 /// ```
 final class DarwinLStat {
@@ -421,9 +420,9 @@ final class DarwinLStat {
   /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
   ///
   /// void main() {
-  ///   final result = DarwinLStat().inspect('/tmp');
+  ///   final result = DarwinLStat().inspect('/tmp'); // returns: DarwinStatSnapshot
   ///
-  ///   print(result.inode);
+  ///   print(result.inode); // prints: the inspected entry’s native inode number
   /// }
   /// ```
   DarwinStatSnapshot inspect(String path) =>
@@ -448,10 +447,12 @@ final class DarwinLStat {
   /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
   ///
   /// void inspect_open_directory(int descriptor) {
-  ///   final native = DarwinLStat();
+  ///   final native = DarwinLStat(); // returns: DarwinLStat
   ///   final snapshot = native.inspect_descriptor(descriptor, path: '/workspace');
+  ///   // returns: DarwinStatSnapshot
   ///
   ///   print(snapshot.inode);
+  ///   // prints: the inode number observed through the supplied descriptor
   /// }
   /// ```
   DarwinStatSnapshot inspect_descriptor(
@@ -480,12 +481,12 @@ final class DarwinLStat {
   /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
   ///
   /// void inspect_child(int descriptor) {
-  ///   final native = DarwinLStat();
+  ///   final native = DarwinLStat(); // returns: DarwinLStat
   ///   final snapshot = native.inspect_relative(
   ///     descriptor,
   ///     'example.txt',
   ///     path: '/workspace/example.txt',
-  ///   );
+  ///   ); // returns: DarwinStatSnapshot
   /// }
   /// ```
   DarwinStatSnapshot inspect_relative(
@@ -577,7 +578,7 @@ final class DarwinLStat {
   ///     descriptor,
   ///     path: lock_path,
   ///   );
-  ///   print(security.metadata.inode);
+  ///   print(security.metadata.inode); // prints: the inode number of the inspected lock
   /// }
   /// ```
   DarwinSecuritySnapshot inspect_descriptor_security(

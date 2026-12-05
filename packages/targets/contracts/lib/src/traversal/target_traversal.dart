@@ -21,11 +21,12 @@ import 'traversal_root.dart';
 ///     final root = await target.establish_root(
 ///       TargetPath('/workspace'),
 ///       directory_budget: 64,
-///     );
+///     ); // returns: TraversalRoot
 ///
 ///     try {
 ///       await root.verify();
 ///       print(root.entry.metadata.identity);
+///       // prints: the established root’s observed filesystem identity or null
 ///     } finally {
 ///       await root.dispose();
 ///     }

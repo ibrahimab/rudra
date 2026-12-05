@@ -15,9 +15,9 @@
 ///
 /// void main() {
 ///   final feature = TargetInspectionFeature.allocatedSize;
+///   // returns: TargetInspectionFeature.allocatedSize
 ///
-///   print(feature.name);
-///   // allocatedSize
+///   print(feature.name); // prints: allocatedSize
 /// }
 /// ```
 enum TargetInspectionFeature {

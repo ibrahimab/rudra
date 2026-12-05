@@ -301,7 +301,7 @@ final class _Analyzer implements Analyzer<_Artifact> {
   /// [finish] optionally overrides artifact finalization.
   _Analyzer(this.name, this.calls, {this.consume, this.finish});
 
-  /// Analyzer identifier used in execution evidence.
+  /// [Analyzer] identifier used in execution evidence.
   final String name;
 
   /// Borrowed execution evidence collection.

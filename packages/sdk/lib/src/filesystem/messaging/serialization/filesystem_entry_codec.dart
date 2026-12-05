@@ -18,13 +18,13 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
-///   const codec = FilesystemEntryCodec();
-///   final payload = codec.encode(entry);
-///   final restored = codec.decode(payload);
+///   const codec = FilesystemEntryCodec(); // returns: FilesystemEntryCodec
+///   final payload = codec.encode(entry); // returns: Map<String, Object?>
+///   final restored = codec.decode(payload); // returns: FilesystemEntry
 ///
-///   print(restored.path.value);
+///   print(restored.path.value); // prints: /workspace/example.txt
 /// }
 /// ```
 final class FilesystemEntryCodec {

@@ -30,7 +30,7 @@ enum EventSubmissionErrorCode {
 ///   throw EventSubmissionException(
 ///     code: EventSubmissionErrorCode.persistence_failed,
 ///     message: 'Unable to persist the submitted event.',
-///   );
+///   ); // throws: EventSubmissionException
 /// }
 /// ```
 final class EventSubmissionException implements Exception {

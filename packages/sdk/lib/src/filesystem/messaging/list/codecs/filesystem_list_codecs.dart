@@ -20,11 +20,12 @@ import '../filesystem_list_messages.dart';
 ///   final request = FilesystemListOpenRequest(
 ///     inspection_id: 'inspection-001',
 ///     directory: TargetPath('/workspace'),
-///   );
+///   ); // returns: FilesystemListOpenRequest
 ///
-///   const codec = FilesystemListOpenRequestCodec();
+///   const codec = FilesystemListOpenRequestCodec(); // returns: FilesystemListOpenRequestCodec
 ///   final restored = codec.decode(codec.encode(request));
-///   print(restored.directory.value);
+///   // returns: FilesystemListOpenRequest
+///   print(restored.directory.value); // prints: /workspace
 /// }
 /// ```
 final class FilesystemListOpenRequestCodec
@@ -73,10 +74,12 @@ final class FilesystemListOpenRequestCodec
 ///   final response = FilesystemListOpenResponse(
 ///     inspection_id: 'inspection-001',
 ///     target_id: 'host-filesystem',
-///   );
+///   ); // returns: FilesystemListOpenResponse
 ///
 ///   const codec = FilesystemListOpenResponseCodec();
+///   // returns: FilesystemListOpenResponseCodec
 ///   final payload = codec.encode(response);
+///   // returns: {"inspection_id": "inspection-001", "target_id": "host-filesystem"}
 /// }
 /// ```
 final class FilesystemListOpenResponseCodec
@@ -124,11 +127,12 @@ final class FilesystemListOpenResponseCodec
 ///   final request = FilesystemListNextRequest(
 ///     inspection_id: 'inspection-001',
 ///     sequence: 1,
-///   );
+///   ); // returns: FilesystemListNextRequest
 ///
-///   const codec = FilesystemListNextRequestCodec();
+///   const codec = FilesystemListNextRequestCodec(); // returns: FilesystemListNextRequestCodec
 ///   final restored = codec.decode(codec.encode(request));
-///   print(restored.sequence);
+///   // returns: FilesystemListNextRequest
+///   print(restored.sequence); // prints: 1
 /// }
 /// ```
 final class FilesystemListNextRequestCodec
@@ -184,12 +188,15 @@ final class FilesystemListNextRequestCodec
 ///     status: FilesystemListBatchStatus.complete,
 ///     entries: [],
 ///     issues: [],
-///   );
+///   ); // returns: FilesystemListBatchResponse
 ///
 ///   const codec = FilesystemListBatchResponseCodec();
-///   final size = codec.payload_size(response);
+///   // returns: FilesystemListBatchResponseCodec
+///   final size = codec.payload_size(response); // returns: 92
 ///   final payload = codec.encode(response);
-///   print(size);
+///   // returns: {"inspection_id": "inspection-001", "sequence": 1, "status": "complete",
+///   //   "entries": [], "issues": []}
+///   print(size); // prints: 92
 /// }
 /// ```
 final class FilesystemListBatchResponseCodec
@@ -329,9 +336,11 @@ final class FilesystemListBatchResponseCodec
 ///
 /// void main() {
 ///   final request = FilesystemListCancelRequest(inspection_id: 'inspection-001');
+///   // returns: FilesystemListCancelRequest
 ///
 ///   const codec = FilesystemListCancelRequestCodec();
-///   final payload = codec.encode(request);
+///   // returns: FilesystemListCancelRequestCodec
+///   final payload = codec.encode(request); // returns: {"inspection_id": "inspection-001"}
 /// }
 /// ```
 final class FilesystemListCancelRequestCodec
@@ -374,11 +383,13 @@ final class FilesystemListCancelRequestCodec
 /// void main() {
 ///   final response = FilesystemListCancelResponse(
 ///     inspection_id: 'inspection-001',
-///   );
+///   ); // returns: FilesystemListCancelResponse
 ///
 ///   const codec = FilesystemListCancelResponseCodec();
+///   // returns: FilesystemListCancelResponseCodec
 ///   final restored = codec.decode(codec.encode(response));
-///   print(restored.inspection_id);
+///   // returns: FilesystemListCancelResponse
+///   print(restored.inspection_id); // prints: inspection-001
 /// }
 /// ```
 final class FilesystemListCancelResponseCodec

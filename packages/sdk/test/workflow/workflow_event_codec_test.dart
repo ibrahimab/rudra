@@ -195,7 +195,7 @@ void main() {
   });
 }
 
-/// Test-only version 2 encoding for WorkflowStartEvent.
+/// Test-only version 2 encoding for [WorkflowStartEvent].
 ///
 /// Demonstrates adding a version without modifying the
 /// central codec or the existing version 1 serializer.

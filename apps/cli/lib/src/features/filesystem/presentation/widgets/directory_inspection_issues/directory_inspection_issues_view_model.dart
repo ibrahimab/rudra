@@ -15,7 +15,7 @@
 ///     code: 'permissionDenied',
 ///     path: '/workspace/private',
 ///     message: 'Permission denied.',
-///   );
+///   ); // returns: DirectoryInspectionIssueViewModel
 /// }
 /// ```
 final class DirectoryInspectionIssueViewModel {
@@ -62,10 +62,9 @@ final class DirectoryInspectionIssueViewModel {
 ///   final model = DirectoryInspectionIssuesViewModel(
 ///     is_complete: false,
 ///     issues: const [],
-///   );
+///   ); // returns: DirectoryInspectionIssuesViewModel
 ///
-///   print(model.is_incomplete);
-///   // true
+///   print(model.is_incomplete); // prints: true
 /// }
 /// ```
 final class DirectoryInspectionIssuesViewModel {

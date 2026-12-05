@@ -233,7 +233,7 @@ void main() {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final owner = await _TestIdentityProvider().resolve();
+///   final owner = await _TestIdentityProvider().resolve(); // returns: 'test-owner'
 /// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {

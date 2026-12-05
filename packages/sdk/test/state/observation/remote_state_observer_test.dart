@@ -501,10 +501,10 @@ typedef _UnsubscribeCall = ({
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final fixture = _Fixture();
+///   final fixture = _Fixture(); // returns: _Fixture
 ///
 ///   try {
-///     final listener = fixture.listen();
+///     final listener = fixture.listen(); // returns: StreamIterator<RudraState>
 ///   } finally {
 ///     await fixture.dispose();
 ///   }
@@ -610,12 +610,12 @@ final class _Fixture {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final observer = RemoteStateObserver();
-///   final peer = _Peer(observer);
+///   final observer = RemoteStateObserver(); // returns: RemoteStateObserver
+///   final peer = _Peer(observer); // returns: _Peer
 ///   try {
 ///     observer.attach_session(peer);
-///     assert(observer.status == StateSynchronizationStatus.idle);
-///     assert(peer.os_user_id == 'trusted-owner');
+///     assert(observer.status == StateSynchronizationStatus.idle); // expected: true
+///     assert(peer.os_user_id == 'trusted-owner'); // expected: true
 ///   } finally {
 ///     observer.close();
 ///     await peer.close();

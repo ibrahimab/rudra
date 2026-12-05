@@ -22,8 +22,9 @@
 ///
 /// void main() {
 ///   final registry = TransportRegistry([MacOsUnixTransport.registration]);
-///   final transport = registry.create_default('macos');
-///   assert(transport is MacOsUnixTransport);
+///   // returns: TransportRegistry
+///   final transport = registry.create_default('macos'); // returns: MacOsUnixTransport
+///   assert(transport is MacOsUnixTransport); // expected: true
 /// }
 /// ```
 library;

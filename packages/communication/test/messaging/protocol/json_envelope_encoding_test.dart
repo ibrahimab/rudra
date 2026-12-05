@@ -266,7 +266,7 @@ Uint8List _encode_json(Object? value) => utf8.encode(jsonEncode(value));
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final value = _ImplicitJsonValue();
+///   final value = _ImplicitJsonValue(); // returns: _ImplicitJsonValue
 /// }
 /// ```
 final class _ImplicitJsonValue {

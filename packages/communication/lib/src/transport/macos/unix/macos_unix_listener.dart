@@ -24,6 +24,7 @@ import 'macos_unix_connection.dart';
 ///     Future<void> shutdown,
 ///   ) async {
 ///     final subscription = listener.connections.listen(handle_connection);
+///     // returns: StreamSubscription<TransportConnection>
 ///     try {
 ///       await shutdown;
 ///     } finally {

@@ -22,27 +22,28 @@ import '../directory/explorer_directory_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerViewModel.from_navigation(
 ///     explorer: explorer_model,
 ///     contributions: [],
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerViewModel
 ///
-///   final directory_view_model = view_model.directory;
+///   final directory_view_model = view_model.directory; // returns: ExplorerDirectoryViewModel
 ///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
+///   // returns: ExplorerActionsViewModel
 ///
 ///   final footer = ExplorerFooterViewModel(
 ///     directory: directory_view_model,
 ///     actions: actions_view_model,
-///   );
+///   ); // returns: ExplorerFooterViewModel
 ///
-///   print(footer.selected_label);
+///   print(footer.selected_label); // prints: none
 /// }
 /// ```
 final class ExplorerFooterViewModel {

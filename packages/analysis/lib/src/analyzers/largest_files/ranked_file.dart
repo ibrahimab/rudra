@@ -19,9 +19,9 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///     path: TargetPath('/workspace/archive.bin'),
 ///     logical_size_bytes: 4096,
 ///     allocated_size_bytes: 8192,
-///   );
+///   ); // returns: RankedFile
 ///
-///   print(file.logical_size_bytes);
+///   print(file.logical_size_bytes); // prints: 4096
 /// }
 /// ```
 final class RankedFile {

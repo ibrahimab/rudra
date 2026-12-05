@@ -22,15 +22,16 @@ import 'telemetry_state.dart';
 ///
 /// Future<void> main() async {
 ///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   // returns: TelemetrySource
 ///   try {
-///     final execution = source.begin();
+///     final execution = source.begin(); // returns: OwnedExecutionTelemetry
 ///     execution.finish(ExecutionTelemetryStatus.completed);
 ///
-///     final state = await source.observe().first;
-///     print(state.execution!.status.name); // completed
+///     final state = await source.observe().first; // returns: TelemetryState
+///     print(state.execution!.status.name); // prints: completed
 ///
 ///     source.retire();
-///     assert(source.current.execution == null);
+///     assert(source.current.execution == null); // expected: true
 ///   } finally {
 ///     await source.close();
 ///   }

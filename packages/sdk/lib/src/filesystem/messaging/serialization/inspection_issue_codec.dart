@@ -19,13 +19,13 @@ import '../../inspection_issue.dart';
 ///     code: TargetInspectionErrorCode.permissionDenied,
 ///     operation: TargetInspectionOperation.inspect,
 ///     message: 'Fixture inspection was denied.',
-///   );
+///   ); // returns: InspectionIssue
 ///
-///   const codec = InspectionIssueCodec();
-///   final payload = codec.encode(issue);
-///   final restored = codec.decode(payload);
+///   const codec = InspectionIssueCodec(); // returns: InspectionIssueCodec
+///   final payload = codec.encode(issue); // returns: Map<String, Object?>
+///   final restored = codec.decode(payload); // returns: InspectionIssue
 ///
-///   print(restored.code.name);
+///   print(restored.code.name); // prints: permissionDenied
 /// }
 /// ```
 final class InspectionIssueCodec {

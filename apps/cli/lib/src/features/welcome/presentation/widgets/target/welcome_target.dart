@@ -17,11 +17,11 @@ import 'welcome_target_view_model.dart';
 /// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target_view_model.dart';
 ///
 /// void main() {
-///   final widget = WelcomeTarget(WelcomeTargetViewModel());
-///   assert(widget.height == WelcomeTarget.unsupported_rows);
+///   final widget = WelcomeTarget(WelcomeTargetViewModel()); // returns: WelcomeTarget
+///   assert(widget.height == WelcomeTarget.unsupported_rows); // expected: true
 ///   assert(
 ///     widget.build(TerminalConstraints()).first.role == TerminalRole.warning,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WelcomeTarget implements TerminalWidget {

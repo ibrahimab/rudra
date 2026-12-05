@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 
 /// Verifies Rudra's validated welcome application state.
 ///
-/// WelcomeModel represents the target configuration and SDK
+/// [WelcomeModel] represents the target configuration and SDK
 /// observation consumed by WelcomePresenter.
 ///
 /// These tests exercise application-state invariants rather

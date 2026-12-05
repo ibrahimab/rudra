@@ -412,7 +412,7 @@ void main() {
 
 /// Retains synthetic authenticated connectivity configuration.
 ///
-/// Communication lifecycle tests substitute actual endpoint
+/// [Communication] lifecycle tests substitute actual endpoint
 /// establishment with controlled message session execution.
 ///
 /// Use in this test library with its fixture declarations in scope.
@@ -421,7 +421,7 @@ void main() {
 /// void exercise_fixture() {
 ///   const transport = _TestTransport(
 ///     os_user_id: 'trusted-owner',
-///   );
+///   ); // returns: _TestTransport
 /// }
 /// ```
 final class _TestTransport implements Transport {
@@ -455,9 +455,9 @@ final class _TestTransport implements Transport {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final communication = _TestCommunication();
+///   final communication = _TestCommunication(); // returns: _TestCommunication
 ///
-///   final barrier = communication.hold_drain();
+///   final barrier = communication.hold_drain(); // returns: Completer<void>
 ///   barrier.complete();
 /// }
 /// ```
@@ -587,11 +587,11 @@ final class _TestCommunication implements Communication {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final session = _TestSession('trusted-owner');
+///   final session = _TestSession('trusted-owner'); // returns: _TestSession
 ///
 ///   await session.close();
 ///
-///   assert(session.is_closed);
+///   assert(session.is_closed); // expected: true
 /// }
 /// ```
 final class _TestSession implements MessageSession {

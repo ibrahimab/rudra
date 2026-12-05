@@ -28,10 +28,9 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
+///   print(identity.workflow_id); // prints: workflow-1
 /// }
 /// ```
 final class WorkflowIdentity {

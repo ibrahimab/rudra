@@ -28,14 +28,15 @@ import '../../../core/rendering/widgets/terminal_widget.dart';
 ///     sample_elapsed: const Duration(seconds: 1),
 ///     sample_observations: 1,
 ///     latest_path: TargetPath('/workspace/example'),
-///   );
+///   ); // returns: ExecutionTelemetrySnapshot
 ///
-///   final presenter = TelemetryPresenter();
+///   final presenter = TelemetryPresenter(); // returns: TelemetryPresenter
 ///
 ///   final view_model = presenter.present(snapshot, animation_phase: 0);
+///   // returns: TelemetryViewModel
 ///
-///   assert(view_model.status == 'ACTIVE');
-///   assert(view_model.is_active);
+///   assert(view_model.status == 'ACTIVE'); // expected: true
+///   assert(view_model.is_active); // expected: true
 /// }
 /// ```
 final class TelemetryViewModel {

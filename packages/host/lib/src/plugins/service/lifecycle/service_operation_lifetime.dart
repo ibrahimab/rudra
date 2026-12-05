@@ -33,8 +33,8 @@ typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
 ///     try {
 ///       await lifetime.run(execute_service_operation);
 ///     } on ServiceOperationDisposalException catch (error) {
-///       print(error.operation_error);
-///       print(error.disposal_error);
+///       print(error.operation_error); // prints: the service operation error
+///       print(error.disposal_error); // prints: the service ownership disposal error
 ///       rethrow;
 ///     }
 ///   }
@@ -86,7 +86,7 @@ final class ServiceOperationDisposalException
 ///     final lifetime = ServiceOperationLifetime([
 ///       acquire_machine_coordination,
 ///       acquire_service_ownership,
-///     ]);
+///     ]); // returns: ServiceOperationLifetime
 ///
 ///     await lifetime.run(execute_service_operation);
 ///   }
@@ -127,7 +127,7 @@ final class ServiceOperationLifetime {
   ///
   /// Preserves the original operation failure and stack trace.
   /// Simultaneous operation and disposal failures are retained
-  /// through ServiceOperationDisposalException.
+  /// through [ServiceOperationDisposalException].
   Future<T> _run_at<T>(int index, Future<T> Function() operation) async {
     // The recursive boundary has acquired every configured resource.
     // Only now may the actual service operation execute.

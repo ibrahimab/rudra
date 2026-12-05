@@ -29,7 +29,7 @@ import 'message.dart';
 ///   @override
 ///   EchoResponse decode(Object? payload) {
 ///     if (payload is! String) {
-///       throw const FormatException('Invalid echo payload.');
+///       throw const FormatException('Invalid echo payload.'); // throws: FormatException
 ///     }
 ///
 ///     return EchoResponse(payload);

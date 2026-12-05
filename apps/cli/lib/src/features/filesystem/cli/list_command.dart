@@ -10,14 +10,14 @@ import '../presentation/widgets/directory_listing/directory_listing_view_model.d
 
 /// Lists the immediate children of a filesystem directory.
 ///
-/// ListCommand coordinates one read-only filesystem listing.
+/// [ListCommand] coordinates one read-only filesystem listing.
 ///
 /// Responsibilities:
 /// - Validate command arguments.
 /// - Select the requested target-native directory.
-/// - Request observations through RudraSdk.filesystem.
-/// - Prepare presentation data through DirectoryListingPresenter.
-/// - Delegate display to an injected Renderer.
+/// - Request observations through [RudraSdk.filesystem].
+/// - Prepare presentation data through [DirectoryListingPresenter].
+/// - Delegate display to an injected [Renderer].
 /// - Return a typed CLI exit code.
 ///
 /// The command does not know which rendering backend is used.
@@ -41,17 +41,18 @@ import '../presentation/widgets/directory_listing/directory_listing_view_model.d
 ///
 /// void main() {
 ///   final composition = ProductSdkComposition.for_current_host();
+///   // returns: ProductSdkComposition
 ///   final connect_sdk = composition.connect;
 ///   final renderer = BareFilesystemRenderer(
 ///     output: StringBuffer(),
 ///     error_output: StringBuffer(),
-///   );
+///   ); // returns: BareFilesystemRenderer
 ///
 ///   final command = ListCommand(
 ///     connect: connect_sdk,
 ///     working_directory: TargetPath('/workspace'),
 ///     renderer: renderer,
-///   );
+///   ); // returns: ListCommand
 /// }
 /// ```
 ///
@@ -127,7 +128,7 @@ final class ListCommand extends Command<int> {
   /// Explicit paths retain their original target-native
   /// spelling and are passed to the SDK for validation.
   ///
-  /// The presenter uses DirectoryListingLayout.compact,
+  /// The presenter uses [DirectoryListingLayout.compact],
   /// preserving SDK observation ordering and the established
   /// TYPE, LOGICAL_BYTES, PATH output contract.
   ///
@@ -135,8 +136,8 @@ final class ListCommand extends Command<int> {
   /// entries and their typed inspection issues.
   ///
   /// Returns:
-  /// - RudraExitCode.success for complete observations.
-  /// - RudraExitCode.inspection_incomplete for partial results.
+  /// - [RudraExitCode.success] for complete observations.
+  /// - [RudraExitCode.inspection_incomplete] for partial results.
   ///
   /// Invalid argument counts and empty explicit arguments
   /// produce a UsageException.

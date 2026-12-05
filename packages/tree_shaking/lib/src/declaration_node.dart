@@ -14,7 +14,7 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// import 'package:rudra_tree_shaking/src/declaration_node.dart';
 ///
 /// void main() {
-///   final node = DeclarationNode(path: TargetPath('/workspace'));
+///   final node = DeclarationNode(path: TargetPath('/workspace')); // returns: DeclarationNode
 ///
 ///   node.declaration = true;
 /// }

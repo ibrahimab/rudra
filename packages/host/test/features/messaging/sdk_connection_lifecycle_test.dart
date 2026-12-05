@@ -173,9 +173,9 @@ void main() {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   const provider = _TestIdentityProvider('trusted-owner');
+///   const provider = _TestIdentityProvider('trusted-owner'); // returns: _TestIdentityProvider
 ///
-///   expect(await provider.resolve(), 'trusted-owner');
+///   expect(await provider.resolve(), 'trusted-owner'); // expected: matcher succeeds
 /// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {

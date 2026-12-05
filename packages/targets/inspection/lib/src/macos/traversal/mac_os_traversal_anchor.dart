@@ -21,8 +21,8 @@ import 'mac_os_traversal_verifier.dart';
 ///
 /// void use_anchor(MacOsTraversalAnchor anchor) {
 ///   anchor.verify();
-///   print(anchor.requested_path.value);
-///   print(anchor.established_path.value);
+///   print(anchor.requested_path.value); // prints: the requested target-native path
+///   print(anchor.established_path.value); // prints: the established native path
 /// }
 /// ```
 final class MacOsTraversalAnchor {

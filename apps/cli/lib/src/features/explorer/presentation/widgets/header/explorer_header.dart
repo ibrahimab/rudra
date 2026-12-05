@@ -21,24 +21,23 @@ import 'explorer_header_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerViewModel.from_navigation(
 ///     explorer: explorer_model,
 ///     contributions: [],
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerViewModel
 ///
-///   final header_view_model = view_model.header;
+///   final header_view_model = view_model.header; // returns: ExplorerHeaderViewModel
 ///
-///   final header = ExplorerHeader(header_view_model);
+///   final header = ExplorerHeader(header_view_model); // returns: ExplorerHeader
 ///
-///   print(header.height);
-///   // 3
+///   print(header.height); // prints: 3
 /// }
 /// ```
 final class ExplorerHeader implements TerminalWidget {

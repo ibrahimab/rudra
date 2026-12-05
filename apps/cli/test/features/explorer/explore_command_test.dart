@@ -18,7 +18,7 @@ import '../../support/cli_host_fixture.dart';
 
 /// Verifies Explorer command registration and production dispatch.
 ///
-/// The tests exercise compose_cli() and the actual public SDK.
+/// The tests exercise [compose_cli] and the actual public SDK.
 ///
 /// All filesystem and terminal operations are simulated.
 /// No real filesystem content or terminal modes are modified.
@@ -649,8 +649,8 @@ void main() {
 
 /// Composes a deterministic production CLI test scenario.
 ///
-/// ProductSdkComposition receives a real RudraSdk using an
-/// in-memory implementation of the TargetInspector contract.
+/// [ProductSdkComposition] receives a real [RudraSdk] using an
+/// in-memory implementation of the [TargetInspector] contract.
 ///
 /// Explorer terminal hosting is injected separately.
 final class _Fixture {
@@ -723,7 +723,7 @@ final class _Fixture {
 
 /// Provides read-only filesystem observations in memory.
 ///
-/// Only the methods required by TargetInspector are implemented.
+/// Only the methods required by [TargetInspector] are implemented.
 /// Unsupported operations throw rather than fabricate results.
 final class _TestInspector implements TargetInspector {
   /// Creates a deterministic inspection fixture.

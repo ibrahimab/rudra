@@ -6,7 +6,8 @@
 ///
 /// void main() {
 ///   final runtime = MacOsResourceLayout.user_runtime(macos_effective_uid());
-///   print(runtime);
+///   // returns: the private runtime path for the effective UID
+///   print(runtime); // prints: the private runtime path for the effective UID
 /// }
 /// ```
 abstract final class MacOsResourceLayout {

@@ -27,7 +27,7 @@
 ///     scope_id: trusted_os_user_id,
 ///     runtime: WorkflowRuntime.standard(),
 ///     require_existing_wal: true,
-///   );
+///   ); // returns: RudraSqlitePersistence
 ///   try {
 ///     await execute_application(persistence);
 ///   } finally {

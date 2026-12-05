@@ -21,21 +21,24 @@ import 'analytical_artifact.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///   final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///   // returns: AnalyzerOrchestrator
 ///   await orchestrator.analyze(observation);
 ///
-///   final report = orchestrator.finalize();
+///   final report = orchestrator.finalize(); // returns: AnalysisReport
 ///
 ///   final artifacts = report.artifacts_of<LargestFilesArtifact>();
+///   // returns: List<LargestFilesArtifact>
 ///
 ///   for (final artifact in artifacts) {
-///     print(artifact.files);
+///     print(artifact.files); // prints: [Instance of 'RankedFile']
 ///   }
 ///
-///   print(report.is_complete);
+///   print(report.is_complete); // prints: true
 /// }
 /// ```
 final class AnalysisReport {
@@ -71,9 +74,10 @@ final class AnalysisReport {
   ///
   /// void main() {
   ///   final report = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)])
-  ///       .finalize();
+  ///       .finalize(); // returns: AnalysisReport
   ///
   ///   final largest_files = report.artifacts_of<LargestFilesArtifact>();
+  ///   // returns: List<LargestFilesArtifact>
   /// }
   /// ```
   List<T> artifacts_of<T extends AnalyticalArtifact>() =>

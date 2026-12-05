@@ -32,8 +32,10 @@ import 'filesystem_list_messages.dart';
 ///     MessageSession authorized_session,
 ///   ) async {
 ///     final handlers = FilesystemListHandlers(application: application);
+///     // returns: FilesystemListHandlers
 ///
 ///     final accepted = handlers.open(request, authorized_session);
+///     // returns: FilesystemListOpenResponse
 ///
 ///     final batch = await handlers.next(
 ///       FilesystemListNextRequest(
@@ -41,7 +43,7 @@ import 'filesystem_list_messages.dart';
 ///         sequence: 1,
 ///       ),
 ///       authorized_session,
-///     );
+///     ); // returns: FilesystemListBatchResponse
 ///   }
 /// }
 /// ```

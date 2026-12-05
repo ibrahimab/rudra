@@ -16,11 +16,11 @@ import 'telemetry_state.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///
-///   final codec = TelemetryStateCodec();
-///   final restored = codec.decode(codec.encode(telemetry));
-///   assert(restored.execution == null);
+///   final codec = TelemetryStateCodec(); // returns: TelemetryStateCodec
+///   final restored = codec.decode(codec.encode(telemetry)); // returns: TelemetryState
+///   assert(restored.execution == null); // expected: true
 /// }
 /// ```
 ///

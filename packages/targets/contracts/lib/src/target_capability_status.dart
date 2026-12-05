@@ -16,10 +16,11 @@
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// void main() {
-///   final status = TargetCapabilityStatus.unknown;
+///   final status = TargetCapabilityStatus.unknown; // returns: TargetCapabilityStatus.unknown
 ///
 ///   if (status == TargetCapabilityStatus.unknown) {
 ///     print('Capability support has not been established.');
+///     // prints: Capability support has not been established.
 ///   }
 /// }
 /// ```

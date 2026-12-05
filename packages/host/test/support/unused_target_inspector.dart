@@ -9,7 +9,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final inspector = UnusedTargetInspector();
+///   final inspector = UnusedTargetInspector(); // returns: UnusedTargetInspector
 /// }
 /// ```
 final class UnusedTargetInspector implements TargetInspector {

@@ -28,9 +28,9 @@ import 'traversal_candidate.dart';
 ///       depth: 0,
 ///       owns_directory: false,
 ///       declared_names: const [],
-///     );
+///     ); // returns: TraversalFrame
 ///
-///     final candidate = await frame.next_candidate();
+///     final candidate = await frame.next_candidate(); // returns: TraversalCandidate or null
 ///   }
 /// }
 /// ```

@@ -33,8 +33,8 @@ import 'dart:async';
 ///       observe: () => Stream<int>.value(1),
 ///     );
 ///     return health;
-///   });
-///   assert(await snapshots.first == 1);
+///   }); // returns: Stream<int>
+///   assert(await snapshots.first == 1); // expected: true
 /// }
 /// ```
 Stream<S> coordinate_state<S extends Object>(
@@ -136,8 +136,8 @@ Stream<S> coordinate_state<S extends Object>(
 ///       observe: () => Stream.value(2),
 ///     );
 ///     return read;
-///   });
-///   assert(await states.first == 2);
+///   }); // returns: Stream<int>
+///   assert(await states.first == 2); // expected: true
 /// }
 /// ```
 final class StateInputs {

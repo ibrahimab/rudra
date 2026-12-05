@@ -19,7 +19,7 @@
 ///
 ///   // The encoded frame moves to the start of the row two rows
 ///   // above the current cursor and erases that row.
-///   assert(frame.toString() == '\r\x1b[2A\x1b[2K');
+///   assert(frame.toString() == '\r\x1b[2A\x1b[2K'); // expected: true
 /// }
 /// ```
 abstract final class AnsiControl {
@@ -63,8 +63,8 @@ abstract final class AnsiControl {
   /// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_control.dart';
   ///
   /// void main() {
-  ///   assert(AnsiControl.move_cursor_up(3) == '\x1b[3A');
-  ///   assert(AnsiControl.move_cursor_up(0).isEmpty);
+  ///   assert(AnsiControl.move_cursor_up(3) == '\x1b[3A'); // expected: true
+  ///   assert(AnsiControl.move_cursor_up(0).isEmpty); // expected: true
   /// }
   /// ```
   static String move_cursor_up(int rows) {

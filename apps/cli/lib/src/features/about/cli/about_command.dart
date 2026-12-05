@@ -29,9 +29,10 @@ import '../presentation/about_view_model.dart';
 /// import 'package:rudra_cli/src/features/about/presentation/bare_about_renderer.dart';
 ///
 /// void main() {
-///   final renderer = BareAboutRenderer(output: StringBuffer());
+///   final renderer = BareAboutRenderer(output: StringBuffer()); // returns: BareAboutRenderer
 ///
 ///   final command = AboutCommand(product_name: 'Rudra', renderer: renderer);
+///   // returns: AboutCommand
 /// }
 /// ```
 ///

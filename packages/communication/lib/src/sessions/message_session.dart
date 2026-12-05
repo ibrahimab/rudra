@@ -22,9 +22,9 @@ import '../messaging/message.dart';
 ///     Request<Response> request,
 ///   ) async {
 ///     try {
-///       final response = await session.request(request);
+///       final response = await session.request(request); // returns: Response
 ///
-///       print(response);
+///       print(response); // prints: the peer’s response using its string representation
 ///     } finally {
 ///       await session.close();
 ///     }

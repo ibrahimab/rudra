@@ -14,7 +14,8 @@ import 'inspection_issue.dart';
 ///
 /// void measure(FilesystemEntry entry) {
 ///   final observation = FilesystemObservation.success(entry);
-///   print(observation.entry?.path.value);
+///   // returns: FilesystemObservation
+///   print(observation.entry?.path.value); // prints: the supplied entry’s target-native path
 /// }
 /// ```
 final class FilesystemObservation {

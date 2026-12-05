@@ -16,7 +16,7 @@ import 'macos/macos_host_service.dart';
 /// import 'package:rudra_host/rudra_host.dart';
 ///
 /// Future<void> main() async {
-///   final service = await compose_local_host_service();
+///   final service = await compose_local_host_service(); // returns: HostServiceManager
 ///   await service.stop();
 /// }
 /// ```

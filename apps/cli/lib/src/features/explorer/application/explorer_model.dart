@@ -22,13 +22,13 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
-///   assert(!explorer_model.can_go_back);
+///   assert(!explorer_model.can_go_back); // expected: true
 /// }
 /// ```
 final class ExplorerModel {
@@ -56,13 +56,13 @@ final class ExplorerModel {
   ///     directory: TargetPath('/workspace'),
   ///     entries: [],
   ///     is_complete: true,
-  ///   );
+  ///   ); // returns: DirectoryListing
   ///   final explorer_model = ExplorerModel(
   ///     root_directory: listing.directory,
   ///     listing: listing,
-  ///   );
+  ///   ); // returns: ExplorerModel
   ///
-  ///   assert(!explorer_model.can_go_back);
+  ///   assert(!explorer_model.can_go_back); // expected: true
   /// }
   /// ```
   ExplorerModel({

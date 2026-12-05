@@ -31,12 +31,12 @@ import 'state_synchronization_status.dart';
 ///   Future<void> observe_connected_state(
 ///     MessageSession authenticated_session,
 ///   ) async {
-///     final observer = RemoteStateObserver();
+///     final observer = RemoteStateObserver(); // returns: RemoteStateObserver
 ///     observer.attach_session(authenticated_session);
 ///
 ///     final subscription = observer.observe().listen((state) {
-///       print(state);
-///     });
+///       print(state); // prints: each received composite state’s string representation
+///     }); // returns: StreamSubscription<RudraState>
 ///
 ///     await subscription.cancel();
 ///   }
@@ -46,7 +46,7 @@ final class RemoteStateObserver {
   /// Creates an inactive remote observation capability.
   ///
   /// [initial_state_timeout] bounds initial delivery after subscription
-  /// acceptance. Request transmission and acceptance use the communication
+  /// acceptance. [Request] transmission and acceptance use the communication
   /// session's existing request deadlines.
   ///
   /// Throws [ArgumentError] for a non-positive timeout.
@@ -127,7 +127,7 @@ final class RemoteStateObserver {
   /// Outstanding local observation terminates with this failure.
   ///
   /// Notifications belonging to previously replaced sessions are ignored.
-  /// Communication resources remain owned by the SDK connection owner.
+  /// [Communication] resources remain owned by the SDK connection owner.
   void detach_session(
     MessageSession session,
     Object error,
@@ -672,7 +672,7 @@ final class _LatestStream<T extends Object> extends Stream<T> {
 /// Attaching initializes one pending slot. Subsequent offers replace that slot
 /// until the consumer is able to receive it.
 final class _LatestListener<T extends Object> {
-  /// Retains the independently owned [controller].
+  /// Retains the independently owned [_controller].
   _LatestListener(this._controller);
 
   /// Controller responsible for one local stream subscription.

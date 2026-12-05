@@ -16,12 +16,12 @@ import 'dart:io';
 /// import 'package:rudra_host/rudra_host.dart';
 ///
 /// Future<void> main() async {
-///   final lifecycle = MacOsHostShutdown();
+///   final lifecycle = MacOsHostShutdown(); // returns: MacOsHostShutdown
 ///
 ///   await lifecycle.run((shutdown) async {
-///     print('Host ready');
+///     print('Host ready'); // prints: Host ready
 ///     await shutdown;
-///     print('Host shutting down');
+///     print('Host shutting down'); // prints: Host shutting down
 ///   });
 /// }
 /// ```

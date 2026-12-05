@@ -39,7 +39,7 @@ final class LoopbackResponseBarrier {
 /// Supplies in-memory authenticated connectivity for host integration tests.
 ///
 /// Uses the public transport contracts so tests exercise the real
-/// Communication facade, framing, codecs and message sessions.
+/// [Communication] facade, framing, codecs and message sessions.
 ///
 /// Each connection receives independently owned client and server
 /// endpoints within the configured in-memory communication environment.
@@ -50,10 +50,10 @@ final class LoopbackResponseBarrier {
 /// Future<void> exercise_fixture() async {
 ///   final transport = LoopbackHostTransport(
 ///     os_user_id: 'trusted-owner',
-///   );
+///   ); // returns: LoopbackHostTransport
 ///
-///   final listener = await transport.listen();
-///   final connection = await transport.connect();
+///   final listener = await transport.listen(); // returns: TransportListener
+///   final connection = await transport.connect(); // returns: TransportConnection
 ///
 ///   await connection.close();
 ///   await listener.close();

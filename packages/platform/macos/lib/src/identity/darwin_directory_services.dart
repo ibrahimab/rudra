@@ -4,8 +4,8 @@ import 'darwin_identity.dart';
 
 /// Identifies a resolved operating-system user.
 ///
-/// [name] is the resolved account name, [uid] is its native
-/// user identifier and [primary_gid] identifies its primary group.
+/// `name` is the resolved account name, `uid` is its native
+/// user identifier and `primary_gid` identifies its primary group.
 ///
 /// Example
 ///
@@ -15,8 +15,8 @@ typedef DarwinUserIdentity = ({String name, int uid, int primary_gid});
 
 /// Identifies a resolved local macOS group.
 ///
-/// [name] is the group's short name, [gid] is its numeric group
-/// identifier and [real_name] is its Directory Services display name.
+/// `name` is the group's short name, `gid` is its numeric group
+/// identifier and `real_name` is its Directory Services display name.
 ///
 /// Example
 ///
@@ -71,13 +71,13 @@ final class DarwinDirectoryServicesException implements Exception {
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Future<void> main() async {
-///   final directory_services = DarwinDirectoryServices();
+///   final directory_services = DarwinDirectoryServices(); // returns: DarwinDirectoryServices
 ///
 ///   final user = await directory_services.resolve_user('alice');
-///   final groups = await directory_services.group_ids(user.name);
+///   final groups = await directory_services.group_ids(user.name); // returns: Set<int>
 ///
-///   print(user.uid);
-///   print(groups);
+///   print(user.uid); // prints: the resolved account’s numeric UID
+///   print(groups); // prints: the account’s current group IDs
 /// }
 /// ```
 abstract interface class DarwinDirectoryServices {

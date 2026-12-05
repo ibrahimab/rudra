@@ -21,8 +21,9 @@ import 'scope_selection.dart';
 ///
 /// void inspect_scope(EffectiveScope effective_scope) {
 ///   final branch = effective_scope.root.child('projects').child('cache');
+///   // returns: ScopeBranch
 ///
-///   assert(branch.state == ScopeSelectionState.excluded);
+///   assert(branch.state == ScopeSelectionState.excluded); // expected: true
 /// }
 /// ```
 final class EffectiveScope {

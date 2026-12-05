@@ -23,9 +23,9 @@ import 'host_install_step.dart';
 ///     storage_step,
 ///     executable_step,
 ///     service_step,
-///   ]);
+///   ]); // returns: HostInstallRegistry
 ///
-///   final ordered = registry.installation_order;
+///   final ordered = registry.installation_order; // returns: List<HostInstallStep>
 /// }
 /// ```
 final class HostInstallRegistry {

@@ -28,7 +28,7 @@ const Map<String, String> _package_aliases = {
 /// import 'package:rudra_cli/src/features/dev_tools/cli/verify_command.dart';
 ///
 /// void main() {
-///   assert(resolve_verify_target('sqlite') == 'rudra_persistence_sqlite');
+///   assert(resolve_verify_target('sqlite') == 'rudra_persistence_sqlite'); // expected: true
 /// }
 /// ```
 String? resolve_verify_target(String target) {

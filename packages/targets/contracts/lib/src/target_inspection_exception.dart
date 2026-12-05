@@ -31,10 +31,9 @@ import 'target_path.dart';
 ///     operation: TargetInspectionOperation.listDirectory,
 ///     path: TargetPath('/Users/example/private'),
 ///     message: 'Directory enumeration was denied.',
-///   );
+///   ); // returns: TargetInspectionException
 ///
-///   print(error.code);
-///   // TargetInspectionErrorCode.permissionDenied
+///   print(error.code); // prints: TargetInspectionErrorCode.permissionDenied
 /// }
 /// ```
 final class TargetInspectionException implements Exception {
@@ -58,7 +57,7 @@ final class TargetInspectionException implements Exception {
   ///     operation: TargetInspectionOperation.inspect,
   ///     path: TargetPath('/tmp/missing'),
   ///     message: 'The filesystem entry was not found.',
-  ///   );
+  ///   ); // returns: TargetInspectionException
   /// }
   /// ```
   TargetInspectionException({
@@ -122,10 +121,9 @@ final class TargetInspectionException implements Exception {
   ///     operation: TargetInspectionOperation.inspect,
   ///     path: TargetPath('/tmp/missing'),
   ///     message: 'Entry not found.',
-  ///   );
+  ///   ); // returns: TargetInspectionException
   ///
-  ///   print(error.toString().contains('notFound'));
-  ///   // true
+  ///   print(error.toString().contains('notFound')); // prints: true
   /// }
   /// ```
   @override

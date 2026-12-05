@@ -15,14 +15,16 @@ import '../filesystem/darwin_mode.dart';
 ///
 /// Future<void> main() async {
 ///   final intended_uid = macos_effective_uid();
+///   // returns: the current process’s effective UID
 ///   final runtime_path = MacOsResourceLayout.user_runtime(intended_uid);
+///   // returns: the private runtime path for that UID
 ///
 ///   final directory = await MacOsRuntimeValidation.require_directory(
 ///     path: runtime_path,
 ///     uid: intended_uid,
-///   );
+///   ); // returns: DarwinStatSnapshot
 ///
-///   print(directory.inode);
+///   print(directory.inode); // prints: the verified runtime directory’s inode number
 /// }
 /// ```
 abstract final class MacOsRuntimeValidation {

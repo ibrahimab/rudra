@@ -45,17 +45,18 @@ import 'directory_listing_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///
 ///   final filesystem_view_model = const DirectoryListingPresenter().present(
 ///     listing,
-///   );
+///   ); // returns: FilesystemViewModel
 ///
 ///   final listing_widget = DirectoryListingWidget(filesystem_view_model.listing);
+///   // returns: DirectoryListingWidget
 ///
 ///   final screen = TerminalColumn(
 ///     children: [const TerminalLabel('Filesystem'), listing_widget],
-///   );
+///   ); // returns: TerminalColumn
 /// }
 /// ```
 final class DirectoryListingWidget implements TerminalWidget {

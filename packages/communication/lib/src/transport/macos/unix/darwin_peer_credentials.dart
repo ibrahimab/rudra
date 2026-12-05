@@ -53,11 +53,12 @@ const int _invalid_uid = 0xffffffff;
 /// import 'package:rudra_communication/src/transport/macos/unix/darwin_peer_credentials.dart';
 ///
 /// void report_peer(Socket socket) {
-///   final credentials = DarwinPeerCredentials();
+///   final credentials = DarwinPeerCredentials(); // returns: DarwinPeerCredentials
 ///
 ///   final os_user_id = credentials.read_os_user_id(socket);
+///   // returns: the peer’s effective identity, for example 'macos-uid:501'
 ///
-///   print(os_user_id);
+///   print(os_user_id); // prints: the peer’s effective identity, for example macos-uid:501
 ///   // Example: macos-uid:501
 /// }
 /// ```

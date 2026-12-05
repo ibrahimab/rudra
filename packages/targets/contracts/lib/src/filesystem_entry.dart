@@ -28,10 +28,9 @@ import 'target_path.dart';
 ///     path: TargetPath('/Users/example/cache.bin'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 1024),
-///   );
+///   ); // returns: FilesystemEntry
 ///
-///   print(entry.metadata.logical_size_bytes);
-///   // 1024
+///   print(entry.metadata.logical_size_bytes); // prints: 1024
 /// }
 /// ```
 final class FilesystemEntry {
@@ -58,7 +57,7 @@ final class FilesystemEntry {
   ///     path: TargetPath('/tmp'),
   ///     kind: FilesystemEntryKind.directory,
   ///     metadata: FilesystemMetadata(),
-  ///   );
+  ///   ); // returns: FilesystemEntry
   /// }
   /// ```
   FilesystemEntry({

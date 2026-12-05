@@ -14,14 +14,15 @@ import 'sampling/execution_telemetry_snapshot.dart';
 ///
 /// Future<void> main() async {
 ///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
+///   // returns: TelemetrySource
 ///   try {
 ///     final state = RudraState(
 ///       required_slices: [TelemetryState.key],
 ///       slices: [
 ///         StateSliceBinding(key: TelemetryState.key, value: source.current),
 ///       ],
-///     );
-///     assert(state.telemetry.execution == null);
+///     ); // returns: RudraState
+///     assert(state.telemetry.execution == null); // expected: true
 ///   } finally {
 ///     await source.close();
 ///   }
@@ -52,13 +53,13 @@ final class TelemetryState extends StateSlice {
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
-///   assert(state.telemetry.execution == null);
+///   assert(state.telemetry.execution == null); // expected: true
 /// }
 /// ```
 extension TelemetryStateAccess on RudraState {

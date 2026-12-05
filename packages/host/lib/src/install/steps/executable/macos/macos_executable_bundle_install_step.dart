@@ -25,15 +25,15 @@ import 'macos_executable_bundle_provisioner.dart';
 /// Future<void> main() async {
 ///   final bundle = HostExecutableBundle(
 ///     directory: Directory('/workspace/build/Rudra.app'),
-///   );
+///   ); // returns: HostExecutableBundle
 ///
 ///   final step = MacOsExecutableBundleInstallStep(
 ///     source: bundle,
 ///     provisioner: const MacOsExecutableBundleProvisioner(),
-///   );
+///   ); // returns: MacOsExecutableBundleInstallStep
 ///
-///   final installer = HostInstaller(steps: [step]);
-///   final plan = await installer.plan();
+///   final installer = HostInstaller(steps: [step]); // returns: HostInstaller
+///   final plan = await installer.plan(); // returns: HostInstallPlan
 /// }
 /// ```
 final class MacOsExecutableBundleInstallStep implements HostInstallStep {

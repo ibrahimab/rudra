@@ -28,7 +28,7 @@ import '../../../core/cli/rudra_exit_code.dart';
 ///     run_host: run_local_host,
 ///     output: stdout,
 ///     error_output: stderr,
-///   );
+///   ); // returns: HostStartCommand
 /// }
 /// ```
 final class HostStartCommand extends Command<int> {

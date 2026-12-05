@@ -32,11 +32,12 @@ import 'filesystem_list_messages.dart';
 ///     final inspection = FilesystemListInspection(
 ///       request: request,
 ///       observations: application.observe_directory(directory: request.directory),
-///     );
+///     ); // returns: FilesystemListInspection
 ///
 ///     try {
 ///       final batch = await inspection.next(sequence: 1);
-///       print(batch.observation_count);
+///       // returns: FilesystemListBatchResponse
+///       print(batch.observation_count); // prints: the number of observations in this batch
 ///     } finally {
 ///       await inspection.close();
 ///     }

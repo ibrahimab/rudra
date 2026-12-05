@@ -20,9 +20,9 @@ import '../target_path.dart';
 ///   final components = semantics.relative_components(
 ///     TargetPath('/workspace'),
 ///     TargetPath('/workspace/projects/app'),
-///   );
+///   ); // returns: List<String>
 ///
-///   assert(components.length == 2);
+///   assert(components.length == 2); // expected: true
 /// }
 /// ```
 abstract interface class TargetPathSemantics {

@@ -25,9 +25,9 @@ import 'validation_issue.dart';
 /// }
 ///
 /// void main() {
-///   final validator = PositiveIntegerValidator();
-///   assert(validator.validate(1).isEmpty);
-///   assert(validator.validate(0).length == 1);
+///   final validator = PositiveIntegerValidator(); // returns: PositiveIntegerValidator
+///   assert(validator.validate(1).isEmpty); // expected: true
+///   assert(validator.validate(0).length == 1); // expected: true
 /// }
 /// ```
 abstract interface class Validator<T> {

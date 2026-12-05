@@ -18,9 +18,9 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///     MacOsInstallationOwnership ownership,
 ///     HostInstaller installer,
 ///   ) async {
-///     final lease = await ownership.acquire_installer();
+///     final lease = await ownership.acquire_installer(); // returns: MacOsInstallationLease
 ///     try {
-///       await installer.install();
+///       await installer.install(); // returns: HostInstallResult
 ///     } finally {
 ///       await lease.release();
 ///     }

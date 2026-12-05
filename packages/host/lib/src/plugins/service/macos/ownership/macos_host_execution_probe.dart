@@ -25,12 +25,12 @@ import '../../../../ownership/ownership_rollback.dart';
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Future<void> main() async {
-///   final uid = macos_effective_uid();
+///   final uid = macos_effective_uid(); // returns: the current process’s effective UID
 ///
-///   final probe = MacOsHostExecutionProbe(uid: uid);
+///   final probe = MacOsHostExecutionProbe(uid: uid); // returns: MacOsHostExecutionProbe
 ///
 ///   if (await probe.is_owned()) {
-///     throw StateError('Host execution is already owned.');
+///     throw StateError('Host execution is already owned.'); // throws: StateError
 ///   }
 /// }
 /// ```

@@ -30,16 +30,17 @@ import 'state_subscription_messages.dart';
 ///     String subscription_id,
 ///   ) async {
 ///     final handlers = StateSubscriptionHandlers(publication: publication);
+///     // returns: StateSubscriptionHandlers
 ///
 ///     final accepted = handlers.subscribe(
 ///       StateSubscribeRequest(subscription_id: subscription_id),
 ///       authorized_session,
-///     );
+///     ); // returns: StateSubscribeResponse
 ///
 ///     await handlers.unsubscribe(
 ///       StateUnsubscribeRequest(subscription_id: accepted.subscription_id),
 ///       authorized_session,
-///     );
+///     ); // returns: StateUnsubscribeResponse
 ///   }
 /// }
 /// ```
@@ -115,7 +116,7 @@ typedef _SubscriptionBinding = ({String id, StateSubscription subscription});
 
 /// Coordinates publication admission and cancellation for one session.
 ///
-/// The session remains owned by Communication. This component borrows
+/// The session remains owned by [Communication]. This component borrows
 /// its messaging and termination capabilities.
 ///
 /// One authenticated session owns the mapping from claimed subscription IDs to

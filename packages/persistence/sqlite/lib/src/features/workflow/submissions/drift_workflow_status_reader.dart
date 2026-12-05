@@ -32,9 +32,10 @@ import '../../../database/rudra_database.dart' as sqlite;
 ///       scope_id: trusted_scope_id,
 ///       os_user_id: trusted_os_user_id,
 ///       runtime: WorkflowRuntime.standard(),
-///     );
+///     ); // returns: DriftWorkflowStatusReader
 ///
 ///     final resolution = await reader.status_for(receipt);
+///     // returns: WorkflowSubmissionResolution or null
 ///   }
 /// }
 /// ```

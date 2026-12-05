@@ -23,14 +23,14 @@ import 'mac_os_traversal_anchor.dart';
 ///
 /// Future<void> main() async {
 ///   Future<void> read_directory(MacOsTraversalDirectory directory) async {
-///     final observed = await directory.inspect_child('projects');
+///     final observed = await directory.inspect_child('projects'); // returns: FilesystemEntry
 ///     final child = await directory.open_directory(
 ///       'projects',
 ///       expected: observed,
-///     );
+///     ); // returns: TraversalDirectory
 ///
 ///     try {
-///       print(await child.next_name());
+///       print(await child.next_name()); // prints: the next child name or null at exhaustion
 ///     } finally {
 ///       await child.dispose();
 ///     }

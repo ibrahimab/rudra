@@ -25,15 +25,16 @@ import 'mac_os_traversal_verifier.dart';
 /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 ///
 /// Future<void> main() async {
-///   final target = MacOsTargetTraversal();
+///   final target = MacOsTargetTraversal(); // returns: MacOsTargetTraversal
 ///
 ///   final root = await target.establish_root(
 ///     TargetPath('/workspace'),
 ///     directory_budget: 64,
-///   );
+///   ); // returns: TraversalRoot
 ///
 ///   try {
 ///     print(root.entry.metadata.identity);
+///     // prints: the established root’s observed filesystem identity or null
 ///   } finally {
 ///     await root.dispose();
 ///   }

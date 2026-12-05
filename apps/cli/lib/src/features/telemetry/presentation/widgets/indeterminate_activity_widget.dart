@@ -53,12 +53,13 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// void main() {
 ///   final widget = IndeterminateActivityWidget(phase: 7);
+///   // returns: IndeterminateActivityWidget
 ///
-///   final constraints = TerminalConstraints(columns: 10);
+///   final constraints = TerminalConstraints(columns: 10); // returns: TerminalConstraints
 ///
-///   final line = widget.build(constraints).single;
+///   final line = widget.build(constraints).single; // returns: TerminalLine
 ///
-///   assert(line.text == '[-----==-]');
+///   assert(line.text == '[-----==-]'); // expected: true
 /// }
 /// ```
 ///

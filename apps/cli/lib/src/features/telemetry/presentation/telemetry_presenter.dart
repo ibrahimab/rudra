@@ -30,10 +30,11 @@ import 'telemetry_view_model.dart';
 ///     sample_elapsed: const Duration(seconds: 1),
 ///     sample_observations: 1,
 ///     latest_path: TargetPath('/workspace/example'),
-///   );
+///   ); // returns: ExecutionTelemetrySnapshot
 ///
 ///   final model = TelemetryPresenter().present(snapshot, animation_phase: 12);
-///   assert(model.is_active);
+///   // returns: TelemetryViewModel
+///   assert(model.is_active); // expected: true
 /// }
 /// ```
 final class TelemetryPresenter {

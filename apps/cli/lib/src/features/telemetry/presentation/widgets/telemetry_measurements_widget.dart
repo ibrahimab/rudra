@@ -16,15 +16,16 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///     const TerminalLine('Regular files: 120'),
 ///     const TerminalLine('Directories observed: 15'),
 ///     const TerminalLine('Inspection issues: 2', role: TerminalRole.warning),
-///   ]);
+///   ]); // returns: TelemetryMeasurementsWidget
 ///
 ///   final output = StringBuffer();
 ///
-///   final renderer = BareWidgetRenderer(output: output);
+///   final renderer = BareWidgetRenderer(output: output); // returns: BareWidgetRenderer
 ///
 ///   renderer.render(widget);
 ///
 ///   print(output.toString());
+///   // prints: Regular files: 120\nDirectories observed: 15\nInspection issues: 2\n
 /// }
 /// ```
 ///

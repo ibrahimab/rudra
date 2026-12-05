@@ -15,8 +15,10 @@ import '../workflow_submission_response.dart';
 ///
 /// void main() {
 ///   const codec = WorkflowSubmissionResponseCodec();
+///   // returns: WorkflowSubmissionResponseCodec
 ///   const response = WorkflowSubmissionResponse(resolution: null);
-///   assert(codec.decode(codec.encode(response)).resolution == null);
+///   // returns: WorkflowSubmissionResponse
+///   assert(codec.decode(codec.encode(response)).resolution == null); // expected: true
 /// }
 /// ```
 final class WorkflowSubmissionResponseCodec

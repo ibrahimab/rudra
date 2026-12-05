@@ -28,8 +28,8 @@ import 'host_platform_plugin.dart';
 /// }
 ///
 /// void main() {
-///   final registry = HostPlatformRegistry([ExamplePlugin()]);
-///   final capability = registry.require<ExampleCapability>();
+///   final registry = HostPlatformRegistry([ExamplePlugin()]); // returns: HostPlatformRegistry
+///   final capability = registry.require<ExampleCapability>(); // returns: ExampleCapability
 /// }
 /// ```
 final class HostPlatformRegistry {

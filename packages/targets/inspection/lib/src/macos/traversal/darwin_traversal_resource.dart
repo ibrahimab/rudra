@@ -14,10 +14,10 @@ import '../darwin_directory_reader.dart';
 /// import 'package:rudra_target_inspection/src/macos/traversal/darwin_traversal_io.dart';
 ///
 /// void own_resource(DarwinTraversalIo native) {
-///   final resource = native.open_root();
+///   final resource = native.open_root(); // returns: DarwinTraversalResource
 ///
 ///   try {
-///     print(resource.descriptor);
+///     print(resource.descriptor); // prints: the acquired native descriptor number
 ///   } finally {
 ///     resource.close();
 ///   }

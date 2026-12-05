@@ -13,7 +13,7 @@ import 'host_ownership_lease.dart';
 ///     HostOwnershipProvider ownership_provider,
 ///     Future<void> Function() run_owned_application,
 ///   ) async {
-///     final lease = await ownership_provider.acquire();
+///     final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
 ///     try {
 ///       await run_owned_application();
 ///     } finally {
@@ -41,10 +41,11 @@ abstract interface class HostOwnershipProvider {
 /// Future<void> main() async {
 ///   Future<void> probe_ownership(HostOwnershipProvider ownership_provider) async {
 ///     try {
-///       final lease = await ownership_provider.acquire();
+///       final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
 ///       await lease.release();
 ///     } on HostAlreadyOwnedException catch (error) {
 ///       print(error.os_user_id);
+///       // prints: the identity of the user whose host lease is contested
 ///     }
 ///   }
 /// }

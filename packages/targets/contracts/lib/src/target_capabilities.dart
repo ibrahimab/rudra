@@ -3,7 +3,7 @@ import 'target_inspection_feature.dart';
 
 /// Describes the inspection capabilities reported for a target scope.
 ///
-/// A TargetCapabilities object is an immutable snapshot.
+/// A [TargetCapabilities] object is an immutable snapshot.
 ///
 /// Capabilities may differ between filesystems, mounted volumes,
 /// remote shares, and target environments.
@@ -29,10 +29,10 @@ import 'target_inspection_feature.dart';
 ///     statuses: {
 ///       TargetInspectionFeature.allocatedSize: TargetCapabilityStatus.supported,
 ///     },
-///   );
+///   ); // returns: TargetCapabilities
 ///
 ///   print(capabilities.status_for(TargetInspectionFeature.allocatedSize));
-///   // TargetCapabilityStatus.supported
+///   // prints: TargetCapabilityStatus.supported
 /// }
 /// ```
 final class TargetCapabilities {
@@ -55,10 +55,10 @@ final class TargetCapabilities {
   /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
   /// void main() {
-  ///   final capabilities = TargetCapabilities();
+  ///   final capabilities = TargetCapabilities(); // returns: TargetCapabilities
   ///
   ///   print(capabilities.status_for(TargetInspectionFeature.filesystemIdentity));
-  ///   // TargetCapabilityStatus.unknown
+  ///   // prints: TargetCapabilityStatus.unknown
   /// }
   /// ```
   TargetCapabilities({
@@ -88,11 +88,12 @@ final class TargetCapabilities {
   /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
   /// void main() {
-  ///   final capabilities = TargetCapabilities();
+  ///   final capabilities = TargetCapabilities(); // returns: TargetCapabilities
   ///
   ///   final status = capabilities.status_for(TargetInspectionFeature.posixMode);
+  ///   // returns: TargetCapabilityStatus.unknown
   ///
-  ///   assert(status == TargetCapabilityStatus.unknown);
+  ///   assert(status == TargetCapabilityStatus.unknown); // expected: true
   /// }
   /// ```
   TargetCapabilityStatus status_for(TargetInspectionFeature feature) {

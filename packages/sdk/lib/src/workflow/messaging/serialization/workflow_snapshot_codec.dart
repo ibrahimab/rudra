@@ -29,10 +29,9 @@ import 'workflow_identity_codec.dart';
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
+///   print(identity.workflow_id); // prints: workflow-1
 ///   final snapshot = WorkflowSnapshot(
 ///     identity: identity,
 ///     version: 1,
@@ -40,13 +39,14 @@ import 'workflow_identity_codec.dart';
 ///       id: 'rudra.workflow.active',
 ///       is_terminal: false,
 ///     ),
-///   );
+///   ); // returns: WorkflowSnapshot
 ///
 ///   final codec = WorkflowSnapshotCodec(runtime: WorkflowRuntime.standard());
+///   // returns: WorkflowSnapshotCodec
 ///
-///   final restored = codec.decode(codec.encode(snapshot));
+///   final restored = codec.decode(codec.encode(snapshot)); // returns: WorkflowSnapshot
 ///
-///   print(restored.version);
+///   print(restored.version); // prints: 1
 /// }
 /// ```
 final class WorkflowSnapshotCodec {

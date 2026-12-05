@@ -16,6 +16,7 @@
 ///
 /// Future<void> main() async {
 ///   await run_local_host(
+///     // prints: Ready for <trusted OS user ID> after host initialization
 ///     on_ready: (owner, workflow) => print('Ready for $owner'),
 ///   );
 /// }

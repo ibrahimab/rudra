@@ -16,7 +16,8 @@ import 'dart:io';
 /// ```dart
 /// Future<void> exercise_fixture(String peer_os_user_id) async {
 ///   final expected_owner = await resolve_macos_test_identity();
-///   assert(peer_os_user_id == expected_owner);
+///   // returns: the effective macOS user identity
+///   assert(peer_os_user_id == expected_owner); // expected: true
 /// }
 /// ```
 Future<String> resolve_macos_test_identity() async {

@@ -29,8 +29,9 @@ sealed class WorkflowOperationOutcome {
 ///
 /// void describe_outcome(WorkflowSubmissionResolution resolution) {
 ///   final outcome = WorkflowOperationResolved(resolution: resolution);
+///   // returns: WorkflowOperationResolved
 ///
-///   print(outcome.resolution.state);
+///   print(outcome.resolution.state); // prints: the resolution’s recorded submission state
 /// }
 /// ```
 final class WorkflowOperationResolved extends WorkflowOperationOutcome {
@@ -56,10 +57,11 @@ final class WorkflowOperationResolved extends WorkflowOperationOutcome {
 ///
 /// void main() {
 ///   const outcome = WorkflowOperationIdempotencyConflict();
-///   const codec = WorkflowOperationOutcomeCodec();
+///   // returns: WorkflowOperationIdempotencyConflict
+///   const codec = WorkflowOperationOutcomeCodec(); // returns: WorkflowOperationOutcomeCodec
 ///   assert(
 ///     codec.decode(codec.encode(outcome)) is WorkflowOperationIdempotencyConflict,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WorkflowOperationIdempotencyConflict

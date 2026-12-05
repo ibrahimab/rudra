@@ -12,11 +12,12 @@ import '../state_subscription_messages.dart';
 /// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
 ///
 /// void main() {
-///   const codec = StateSubscribeRequestCodec();
+///   const codec = StateSubscribeRequestCodec(); // returns: StateSubscribeRequestCodec
 ///
 ///   final request = codec.decode({'subscription_id': 'subscription-1'});
+///   // returns: StateSubscribeRequest
 ///
-///   print(request.subscription_id);
+///   print(request.subscription_id); // prints: subscription-1
 /// }
 /// ```
 final class StateSubscribeRequestCodec
@@ -54,14 +55,14 @@ final class StateSubscribeRequestCodec
 /// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
 ///
 /// void main() {
-///   const codec = StateSubscribeResponseCodec();
+///   const codec = StateSubscribeResponseCodec(); // returns: StateSubscribeResponseCodec
 ///
 ///   final response = codec.decode({
 ///     'subscription_id': 'subscription-1',
 ///     'generation': 'generation-1',
-///   });
+///   }); // returns: StateSubscribeResponse
 ///
-///   print(response.generation);
+///   print(response.generation); // prints: generation-1
 /// }
 /// ```
 final class StateSubscribeResponseCodec
@@ -108,31 +109,32 @@ final class StateSubscribeResponseCodec
 /// void main() {
 ///   final state_codec = RudraStateCodec(
 ///     codecs: [const TelemetryStateCodec().slice_codec],
-///   );
+///   ); // returns: RudraStateCodec
 ///
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
 ///   final snapshot = StatePublicationSnapshot(
 ///     generation: 'fixture-generation',
 ///     revision: 1,
 ///     state: state,
-///   );
+///   ); // returns: StatePublicationSnapshot
 ///
 ///   final request = StateDeliveryRequest(
 ///     subscription_id: 'subscription-1',
 ///     publication: snapshot,
-///   );
+///   ); // returns: StateDeliveryRequest
 ///
 ///   final codec = StateDeliveryRequestCodec(state_codec: state_codec);
+///   // returns: StateDeliveryRequestCodec
 ///
-///   final payload = codec.encode(request);
-///   final restored = codec.decode(payload);
+///   final payload = codec.encode(request); // returns: Map<String, Object?>
+///   final restored = codec.decode(payload); // returns: StateDeliveryRequest
 ///
-///   print(restored.publication.state.telemetry.is_active);
+///   print(restored.publication.state.telemetry.is_active); // prints: false
 /// }
 /// ```
 final class StateDeliveryRequestCodec
@@ -203,15 +205,15 @@ final class StateDeliveryRequestCodec
 /// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
 ///
 /// void main() {
-///   const codec = StateDeliveryResponseCodec();
+///   const codec = StateDeliveryResponseCodec(); // returns: StateDeliveryResponseCodec
 ///
 ///   final acknowledgment = codec.decode({
 ///     'subscription_id': 'subscription-1',
 ///     'generation': 'generation-1',
 ///     'revision': 7,
-///   });
+///   }); // returns: StateDeliveryResponse
 ///
-///   print(acknowledgment.revision);
+///   print(acknowledgment.revision); // prints: 7
 /// }
 /// ```
 final class StateDeliveryResponseCodec
@@ -259,11 +261,12 @@ final class StateDeliveryResponseCodec
 /// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
 ///
 /// void main() {
-///   const codec = StateUnsubscribeRequestCodec();
+///   const codec = StateUnsubscribeRequestCodec(); // returns: StateUnsubscribeRequestCodec
 ///
 ///   final request = codec.decode({'subscription_id': 'subscription-1'});
+///   // returns: StateUnsubscribeRequest
 ///
-///   print(request.subscription_id);
+///   print(request.subscription_id); // prints: subscription-1
 /// }
 /// ```
 final class StateUnsubscribeRequestCodec
@@ -301,11 +304,12 @@ final class StateUnsubscribeRequestCodec
 /// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
 ///
 /// void main() {
-///   const codec = StateUnsubscribeResponseCodec();
+///   const codec = StateUnsubscribeResponseCodec(); // returns: StateUnsubscribeResponseCodec
 ///
 ///   final response = codec.decode({'subscription_id': 'subscription-1'});
+///   // returns: StateUnsubscribeResponse
 ///
-///   print(response.subscription_id);
+///   print(response.subscription_id); // prints: subscription-1
 /// }
 /// ```
 final class StateUnsubscribeResponseCodec

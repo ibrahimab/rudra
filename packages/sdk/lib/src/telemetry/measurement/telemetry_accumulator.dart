@@ -18,7 +18,7 @@ import 'telemetry_measurements.dart';
 /// import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///
 /// void main() {
-///   final accumulator = TelemetryAccumulator();
+///   final accumulator = TelemetryAccumulator(); // returns: TelemetryAccumulator
 ///
 ///   accumulator.consume(
 ///     FilesystemObservation.success(
@@ -30,10 +30,10 @@ import 'telemetry_measurements.dart';
 ///     ),
 ///   );
 ///
-///   final measurements = accumulator.capture();
+///   final measurements = accumulator.capture(); // returns: TelemetryMeasurements
 ///
-///   assert(measurements.regular_files == 1);
-///   assert(measurements.logical_bytes == 1024);
+///   assert(measurements.regular_files == 1); // expected: true
+///   assert(measurements.logical_bytes == 1024); // expected: true
 /// }
 /// ```
 final class TelemetryAccumulator {

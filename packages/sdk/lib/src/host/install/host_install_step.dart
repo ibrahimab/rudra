@@ -58,7 +58,7 @@ enum HostInstallDisposition {
 ///   const inspection = HostInstallInspection(
 ///     disposition: HostInstallDisposition.change_required,
 ///     description: 'The managed executable must be installed.',
-///   );
+///   ); // returns: HostInstallInspection
 /// }
 /// ```
 final class HostInstallInspection {
@@ -100,7 +100,7 @@ final class HostInstallInspection {
 ///     return const HostInstallInspection(
 ///       disposition: HostInstallDisposition.satisfied,
 ///       description: 'Resource state is already satisfied.',
-///     );
+///     ); // returns: HostInstallInspection
 ///   }
 ///
 ///   @override

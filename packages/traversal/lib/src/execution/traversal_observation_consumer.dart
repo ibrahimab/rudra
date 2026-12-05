@@ -20,11 +20,12 @@ import 'package:rudra_target_contracts/rudra_target_observation.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///   TraversalObservationConsumer count_bytes = (observation) {
-///     assert(observation.entry?.metadata.logical_size_bytes == 4096);
+///     assert(observation.entry?.metadata.logical_size_bytes == 4096); // expected: true
 ///   };
 ///   await count_bytes(observation);
 /// }

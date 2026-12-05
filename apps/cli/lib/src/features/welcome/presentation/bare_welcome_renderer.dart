@@ -41,6 +41,7 @@ import 'widgets/welcome_screen.dart';
 ///
 /// void render_welcome(WelcomeViewModel welcome_view_model) {
 ///   final renderer = BareWelcomeRenderer(output: stdout, error_output: stderr);
+///   // returns: BareWelcomeRenderer
 ///
 ///   renderer.render(welcome_view_model);
 /// }

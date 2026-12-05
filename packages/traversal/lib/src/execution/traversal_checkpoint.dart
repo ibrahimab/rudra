@@ -26,12 +26,12 @@ final class TraversalCancelled implements Exception {
 /// import 'package:rudra_traversal/src/execution/traversal_checkpoint.dart';
 ///
 /// Future<void> main() async {
-///   final cancellation = TraversalCancellation();
+///   final cancellation = TraversalCancellation(); // returns: TraversalCancellation
 ///
 ///   final checkpoint = TraversalCheckpoint(
 ///     cancellation: cancellation,
 ///     yield_interval: 32,
-///   );
+///   ); // returns: TraversalCheckpoint
 ///
 ///   await checkpoint.check();
 /// }

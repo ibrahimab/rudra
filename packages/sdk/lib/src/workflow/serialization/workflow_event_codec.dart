@@ -9,7 +9,7 @@ import 'workflow_event_serializer.dart';
 /// Registry-driven, versioned serialization of workflow events.
 ///
 /// Event-specific encoding and decoding belong to registered
-/// WorkflowEventSerializer implementations.
+/// [WorkflowEventSerializer] implementations.
 ///
 /// The codec owns JSON envelopes, schema version dispatch,
 /// and selection of the newest serializer for writing.
@@ -149,7 +149,7 @@ final class WorkflowEventCodec {
   /// exact stored schema version.
   ///
   /// Unknown types, unsupported versions, and incompatible
-  /// decoded event instances produce FormatException.
+  /// decoded event instances produce [FormatException].
   WorkflowEvent decode({
     required String event_type,
     required String payload_json,

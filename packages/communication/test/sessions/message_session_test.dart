@@ -1076,7 +1076,7 @@ Matcher _protocol_failure(ProtocolErrorCode code) {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const request = _EchoRequest('Hello');
+///   const request = _EchoRequest('Hello'); // returns: _EchoRequest
 /// }
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
@@ -1093,7 +1093,7 @@ final class _EchoRequest implements Request<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _EchoResponse('Hello');
+///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 final class _EchoResponse implements Response {
@@ -1110,7 +1110,7 @@ final class _EchoResponse implements Response {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _OtherResponse();
+///   const response = _OtherResponse(); // returns: _OtherResponse
 /// }
 /// ```
 final class _OtherResponse implements Response {
@@ -1124,8 +1124,8 @@ final class _OtherResponse implements Response {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const codec = _EchoRequestCodec();
-///   final request = codec.decode('Hello');
+///   const codec = _EchoRequestCodec(); // returns: _EchoRequestCodec
+///   final request = codec.decode('Hello'); // returns: _EchoRequest
 /// }
 /// ```
 final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
@@ -1159,8 +1159,8 @@ final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const codec = _EchoResponseCodec();
-///   final response = codec.decode('Hello');
+///   const codec = _EchoResponseCodec(); // returns: _EchoResponseCodec
+///   final response = codec.decode('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
@@ -1194,8 +1194,8 @@ final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const codec = _OtherResponseCodec();
-///   final response = codec.decode(null);
+///   const codec = _OtherResponseCodec(); // returns: _OtherResponseCodec
+///   final response = codec.decode(null); // returns: _OtherResponse
 /// }
 /// ```
 final class _OtherResponseCodec implements MessageCodec<_OtherResponse> {
@@ -1232,7 +1232,7 @@ final class _OtherResponseCodec implements MessageCodec<_OtherResponse> {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final connection = _MemoryConnection(os_user_id: 'peer');
+///   final connection = _MemoryConnection(os_user_id: 'peer'); // returns: _MemoryConnection
 ///   connection.inject(Uint8List.fromList([1, 2, 3]));
 ///   await connection.close();
 /// }
@@ -1355,13 +1355,13 @@ final class _MemoryConnection implements TransportConnection {
 /// ```dart
 /// void exercise_fixture() {
 ///   var expirations = 0;
-///   final timer = _ControlledTimer(() => expirations++);
+///   final timer = _ControlledTimer(() => expirations++); // returns: _ControlledTimer
 ///   timer.fire();
-///   assert(expirations == 1);
+///   assert(expirations == 1); // expected: true
 /// }
 /// ```
 final class _ControlledTimer implements Timer {
-  /// Creates an active timer retaining [callback].
+  /// Creates an active timer retaining [_callback].
   _ControlledTimer(this._callback);
 
   /// Callback executed on controlled expiration.

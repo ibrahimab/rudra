@@ -1,5 +1,7 @@
 /// Read-only macOS filesystem inspection adapter for Rudra.
 ///
+/// @docImport 'src/macos/mac_os_target_inspector.dart' show MacOsTargetInspector;
+///
 /// Implements the platform-independent [TargetInspector] contract
 /// using native Darwin filesystem operations.
 ///
@@ -44,10 +46,12 @@
 /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 ///
 /// Future<void> main() async {
-///   final TargetInspector inspector = MacOsTargetInspector();
-///   final path = TargetPath('/private/tmp');
+///   final TargetInspector inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
+///   final path = TargetPath('/private/tmp'); // returns: TargetPath
 ///   print((await inspector.inspect(path)).kind);
+///   // prints: the observed kind of the selected directory
 ///   print((await inspector.capabilities_for(path)).statuses);
+///   // prints: the feature statuses available for the selected path
 /// }
 /// ```
 ///

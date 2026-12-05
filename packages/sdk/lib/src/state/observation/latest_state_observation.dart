@@ -14,6 +14,7 @@ import 'latest_state_subscription.dart';
 ///
 /// Future<void> main() async {
 ///   final observation = LatestStateObservation<int>(0);
+///   // returns: LatestStateObservation<int>
 ///
 ///   observation.publish(10);
 ///

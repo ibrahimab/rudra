@@ -21,10 +21,9 @@
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// void main() {
-///   final path = TargetPath('/Users/example/Library/Caches');
+///   final path = TargetPath('/Users/example/Library/Caches'); // returns: TargetPath
 ///
-///   print(path.value);
-///   // /Users/example/Library/Caches
+///   print(path.value); // prints: /Users/example/Library/Caches
 /// }
 /// ```
 final class TargetPath {
@@ -42,7 +41,7 @@ final class TargetPath {
   /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
   ///
   /// void main() {
-  ///   final path = TargetPath(r'C:\Users\example\AppData');
+  ///   final path = TargetPath(r'C:\Users\example\AppData'); // returns: TargetPath
   /// }
   /// ```
   TargetPath(this.value) {

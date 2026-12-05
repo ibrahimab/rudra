@@ -27,8 +27,10 @@ part 'rudra_database.g.dart';
 ///
 /// Future<void> main() async {
 ///   final database = RudraDatabase.file(File('/workspace/fixture.sqlite'));
+///   // returns: RudraDatabase
 ///   try {
 ///     await database.select(database.unfinishedWorkflows).get();
+///     // returns: List<UnfinishedWorkflow>
 ///   } finally {
 ///     await database.close();
 ///   }

@@ -5,7 +5,7 @@ import 'message_type_id.dart';
 /// Maintains typed message registrations and their stable wire identities.
 ///
 /// Each concrete message type and wire identifier may be registered
-/// only once. Request registrations additionally establish their
+/// only once. [Request] registrations additionally establish their
 /// expected concrete response type.
 ///
 /// Configuration must be frozen before message processing begins.
@@ -36,7 +36,7 @@ import 'message_type_id.dart';
 ///   @override
 ///   EchoResponse decode(Object? payload) {
 ///     if (payload is! String) {
-///       throw const FormatException('Invalid echo payload.');
+///       throw const FormatException('Invalid echo payload.'); // throws: FormatException
 ///     }
 ///
 ///     return EchoResponse(payload);
@@ -58,7 +58,7 @@ import 'message_type_id.dart';
 /// }
 ///
 /// void main() {
-///   final registry = MessageCodecRegistry();
+///   final registry = MessageCodecRegistry(); // returns: MessageCodecRegistry
 ///
 ///   registry.register_request<EchoResponse, EchoRequest>(EchoRequestCodec());
 ///   registry.register_response<EchoResponse>(EchoResponseCodec());
@@ -67,8 +67,8 @@ import 'message_type_id.dart';
 ///
 ///   final encoded = registry.encode(const EchoRequest('Hello'));
 ///
-///   final decoded = registry.decode(encoded.type_id, encoded.payload);
-///   assert((decoded as EchoRequest).value == 'Hello');
+///   final decoded = registry.decode(encoded.type_id, encoded.payload); // returns: EchoRequest
+///   assert((decoded as EchoRequest).value == 'Hello'); // expected: true
 /// }
 /// ```
 final class MessageCodecRegistry {

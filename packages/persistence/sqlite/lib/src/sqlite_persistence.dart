@@ -37,10 +37,11 @@ import 'features/workflow/observation/publishing_workflow_committer.dart';
 ///     database_file: File('rudra.db'),
 ///     scope_id: 'trusted-user',
 ///     runtime: WorkflowRuntime.standard(),
-///   );
+///   ); // returns: RudraSqlitePersistence
 ///
 ///   try {
 ///     final events = EventManager(store: persistence.event_submission_store);
+///     // returns: EventManager
 ///   } finally {
 ///     await persistence.close();
 ///   }

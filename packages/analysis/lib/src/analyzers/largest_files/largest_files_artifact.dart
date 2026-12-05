@@ -22,19 +22,21 @@ import 'ranked_file.dart';
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   );
+///   ); // returns: FilesystemEntry
 ///
 ///   final observation = FilesystemObservation.success(entry);
+///   // returns: FilesystemObservation
 ///   final analyzer = LargestFilesAnalyzer(limit: 1)..analyze(observation);
+///   // returns: LargestFilesAnalyzer
 ///
-///   final artifact = analyzer.finalize();
+///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
 ///   for (final file in artifact.files) {
-///     print(file.path.value);
-///     print(file.logical_size_bytes);
+///     print(file.path.value); // prints: /workspace/example.txt
+///     print(file.logical_size_bytes); // prints: 4096
 ///   }
 ///
-///   print(artifact.is_complete);
+///   print(artifact.is_complete); // prints: true
 /// }
 /// ```
 final class LargestFilesArtifact implements AnalyticalArtifact {

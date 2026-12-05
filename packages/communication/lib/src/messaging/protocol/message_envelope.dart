@@ -10,7 +10,7 @@ import 'protocol_exception.dart';
 /// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
 ///
 /// void main() {
-///   assert(MessageKind.request.wire_value == 'request');
+///   assert(MessageKind.request.wire_value == 'request'); // expected: true
 /// }
 /// ```
 enum MessageKind {
@@ -41,6 +41,7 @@ enum MessageKind {
 ///
 /// void main() {
 ///   assert(RequestFailureCode.handler_failed.wire_value == 'handler_failed');
+///   // expected: true
 /// }
 /// ```
 enum RequestFailureCode {
@@ -76,7 +77,7 @@ enum RequestFailureCode {
 ///     request_id: '1',
 ///     message_type: 'example.echo.request.v1',
 ///     payload: {'value': 'Hello'},
-///   );
+///   ); // returns: MessageEnvelope
 /// }
 /// ```
 final class MessageEnvelope {

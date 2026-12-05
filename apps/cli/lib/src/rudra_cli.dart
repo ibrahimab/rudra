@@ -24,10 +24,10 @@ import 'core/cli/rudra_exit_code.dart';
 /// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
 ///
 /// Future<void> main() async {
-///   final module = AboutCliModule.product(output: StringBuffer());
+///   final module = AboutCliModule.product(output: StringBuffer()); // returns: AboutCliModule
 ///
-///   final cli = RudraCli()..register_module(module);
-///   final status = await cli.run(['help']);
+///   final cli = RudraCli()..register_module(module); // returns: RudraCli
+///   final status = await cli.run(['help']); // returns: 0
 /// }
 /// ```
 final class RudraCli {

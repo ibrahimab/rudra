@@ -19,7 +19,7 @@ import 'traversal_directory.dart';
 ///   Future<void> close_root(TraversalRoot root) async {
 ///     try {
 ///       await root.verify();
-///       print(root.established_path.value);
+///       print(root.established_path.value); // prints: the established native root path
 ///     } finally {
 ///       await root.dispose();
 ///     }

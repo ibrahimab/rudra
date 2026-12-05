@@ -22,10 +22,9 @@ import 'terminal_widget.dart';
 ///       TerminalLabel('RUDRA', role: TerminalRole.title),
 ///       TerminalLabel('Ready'),
 ///     ],
-///   );
+///   ); // returns: TerminalColumn
 ///
-///   print(screen.height);
-///   // 2
+///   print(screen.height); // prints: 2
 /// }
 /// ```
 ///

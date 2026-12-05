@@ -16,7 +16,7 @@
 /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
 ///
 /// void main() {
-///   const key = TerminalCharacterKey('s');
+///   const key = TerminalCharacterKey('s'); // returns: TerminalCharacterKey
 ///
 ///   // The decoder knows only that the user pressed S.
 ///   // A registered action decides what S means.
@@ -38,7 +38,7 @@ abstract interface class TerminalKey {}
 ///
 /// Example
 ///
-/// The escape bytes for the Up arrow decode to TerminalSpecialKey.up. The
+/// The escape bytes for the Up arrow decode to [TerminalSpecialKey.up]. The
 /// navigation controller decides what to do with that key.
 enum TerminalSpecialKey implements TerminalKey {
   /// The terminal's Up arrow.
@@ -74,11 +74,11 @@ enum TerminalSpecialKey implements TerminalKey {
 /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
 ///
 /// void main() {
-///   const lower = TerminalCharacterKey('s');
-///   const upper = TerminalCharacterKey('S');
+///   const lower = TerminalCharacterKey('s'); // returns: TerminalCharacterKey
+///   const upper = TerminalCharacterKey('S'); // returns: TerminalCharacterKey
 ///
-///   assert(lower != upper);
-///   assert(lower == const TerminalCharacterKey('s'));
+///   assert(lower != upper); // expected: true
+///   assert(lower == const TerminalCharacterKey('s')); // expected: true
 /// }
 /// ```
 final class TerminalCharacterKey implements TerminalKey {

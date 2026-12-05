@@ -17,9 +17,9 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///     logical_bytes: 0,
 ///     missing_logical_sizes: 0,
 ///     latest_path: null,
-///   );
+///   ); // returns: TelemetryMeasurements
 ///
-///   assert(measurements.total_observations == 0);
+///   assert(measurements.total_observations == 0); // expected: true
 /// }
 /// ```
 final class TelemetryMeasurements {

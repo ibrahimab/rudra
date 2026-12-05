@@ -26,10 +26,9 @@ import 'about_information_view_model.dart';
 ///       product_name: 'Rudra',
 ///       description: 'User-directed filesystem exploration.',
 ///     ),
-///   );
+///   ); // returns: AboutInformation
 ///
-///   print(widget.height);
-///   // 1
+///   print(widget.height); // prints: 1
 /// }
 /// ```
 final class AboutInformation implements TerminalWidget {

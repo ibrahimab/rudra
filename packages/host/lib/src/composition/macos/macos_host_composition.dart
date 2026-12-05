@@ -34,6 +34,7 @@ const _target_id = 'local-macos';
 /// import 'package:rudra_host/src/composition/macos/macos_host_composition.dart';
 ///
 /// Future<void> main() async {
+///   // prints: the authenticated OS user ID after host initialization
 ///   await run_macos_host(on_ready: (owner, workflow) => print(owner));
 /// }
 /// ```

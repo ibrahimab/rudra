@@ -12,9 +12,10 @@
 ///
 /// void main() {
 ///   final kind = FilesystemEntryKind.symbolicLink;
+///   // returns: FilesystemEntryKind.symbolicLink
 ///
 ///   if (kind == FilesystemEntryKind.symbolicLink) {
-///     print('Symbolic link detected.');
+///     print('Symbolic link detected.'); // prints: Symbolic link detected.
 ///   }
 /// }
 /// ```

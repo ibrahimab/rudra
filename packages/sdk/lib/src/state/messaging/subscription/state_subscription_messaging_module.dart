@@ -22,11 +22,11 @@ import 'state_subscription_messages.dart';
 /// void main() {
 ///   final state_codec = RudraStateCodec(
 ///     codecs: [const TelemetryStateCodec().slice_codec],
-///   );
+///   ); // returns: RudraStateCodec
 ///
 ///   final codecs = create_application_message_codecs(
 ///     modules: [StateSubscriptionMessagingModule(state_codec: state_codec)],
-///   );
+///   ); // returns: MessageCodecRegistry
 /// }
 /// ```
 final class StateSubscriptionMessagingModule

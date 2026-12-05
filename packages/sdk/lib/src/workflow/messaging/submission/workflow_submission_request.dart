@@ -17,9 +17,10 @@ import 'workflow_submission_response.dart';
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 ///
 ///   final request = WorkflowSubmissionRequest(receipt: receipt);
+///   // returns: WorkflowSubmissionRequest
 /// }
 /// ```
 final class WorkflowSubmissionRequest

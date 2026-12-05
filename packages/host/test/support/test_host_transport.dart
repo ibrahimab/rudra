@@ -11,8 +11,8 @@ import 'package:rudra_communication/rudra_communication.dart';
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final transport = TestHostTransport();
-///   final listener = await transport.listen();
+///   final transport = TestHostTransport(); // returns: TestHostTransport
+///   final listener = await transport.listen(); // returns: TransportListener
 ///   await listener.close();
 /// }
 /// ```
@@ -65,7 +65,7 @@ final class TestHostTransport implements Transport {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final listener = _TestTransportListener(() {});
+///   final listener = _TestTransportListener(() {}); // returns: _TestTransportListener
 ///   await listener.close();
 /// }
 /// ```

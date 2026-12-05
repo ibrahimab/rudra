@@ -10,7 +10,8 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Future<void> main() async {
 ///   final os_user_id = await const MacOsHostIdentity().resolve();
-///   print(os_user_id); // For example, macos-uid:501.
+///   // returns: the current effective macOS user identity
+///   print(os_user_id); // prints: the effective user identity, for example macos-uid:501
 /// }
 /// ```
 final class MacOsHostIdentity implements HostIdentityProvider {

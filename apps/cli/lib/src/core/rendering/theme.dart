@@ -15,9 +15,10 @@
 ///
 /// void main() {
 ///   final line = TerminalLine('Listing incomplete', role: TerminalRole.warning);
+///   // returns: TerminalLine
 ///   assert(
 ///     TerminalTheme.ansi.style_for(line.role).foreground == TerminalColor.yellow,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 enum TerminalRole {
@@ -72,8 +73,8 @@ enum TerminalRole {
 /// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
 /// void main() {
-///   const style = TerminalStyle(foreground: TerminalColor.cyan);
-///   assert(style.foreground == TerminalColor.cyan);
+///   const style = TerminalStyle(foreground: TerminalColor.cyan); // returns: TerminalStyle
+///   assert(style.foreground == TerminalColor.cyan); // expected: true
 /// }
 /// ```
 enum TerminalColor {
@@ -118,9 +119,9 @@ enum TerminalColor {
 ///
 /// void main() {
 ///   const style = TerminalStyle(foreground: TerminalColor.cyan, bold: true);
+///   // returns: TerminalStyle
 ///
-///   print(style.bold);
-///   // true
+///   print(style.bold); // prints: true
 /// }
 /// ```
 final class TerminalStyle {
@@ -166,12 +167,11 @@ final class TerminalStyle {
 /// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
 /// void main() {
-///   final theme = TerminalTheme.ansi;
+///   final theme = TerminalTheme.ansi; // returns: TerminalTheme.ansi
 ///
-///   final style = theme.style_for(TerminalRole.directory);
+///   final style = theme.style_for(TerminalRole.directory); // returns: TerminalStyle
 ///
-///   print(style.foreground);
-///   // TerminalColor.blue
+///   print(style.foreground); // prints: TerminalColor.blue
 /// }
 /// ```
 ///

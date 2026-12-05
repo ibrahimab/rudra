@@ -40,13 +40,13 @@ import 'terminal_key.dart';
 ///       [0x5B, 0x41],
 ///       [0x73],
 ///     ]),
-///   );
+///   ); // returns: TerminalInput
 ///
-///   final keys = await input.read_keys().toList();
+///   final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
 ///
 ///   // Up arrow followed by the physical character 's'.
-///   assert(keys.first == TerminalSpecialKey.up);
-///   assert(keys.last == const TerminalCharacterKey('s'));
+///   assert(keys.first == TerminalSpecialKey.up); // expected: true
+///   assert(keys.last == const TerminalCharacterKey('s')); // expected: true
 /// }
 /// ```
 final class TerminalInput {
@@ -96,10 +96,11 @@ final class TerminalInput {
   ///
   /// Future<void> main() async {
   ///   final input = TerminalInput(source: Stream<List<int>>.value([0x70]));
+  ///   // returns: TerminalInput
   ///
-  ///   final keys = await input.read_keys().toList();
+  ///   final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
   ///
-  ///   assert(keys.single == const TerminalCharacterKey('p'));
+  ///   assert(keys.single == const TerminalCharacterKey('p')); // expected: true
   /// }
   /// ```
   Stream<TerminalKey> read_keys() {

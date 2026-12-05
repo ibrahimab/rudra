@@ -51,9 +51,9 @@ import '../../storage/macos/macos_storage_validation.dart';
 ///   final installation = await compose_macos_host_installation(
 ///     username: 'alice',
 ///     bundle_directory: '/workspace/rudra/build/rudra-cli/bundle',
-///   );
+///   ); // returns: HostInstallation
 ///
-///   final plan = await installation.plan();
+///   final plan = await installation.plan(); // returns: HostInstallPlan
 /// }
 /// ```
 Future<HostInstallation> compose_macos_host_installation({

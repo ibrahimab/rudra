@@ -15,7 +15,7 @@ import 'dart:async';
 ///   final subscription = LatestStateSubscription<int>(
 ///     attach: (listener) => listener.offer(10),
 ///     detach: (_) {},
-///   );
+///   ); // returns: LatestStateSubscription<int>
 ///
 ///   print(await subscription.stream.first); // prints: 10
 /// }

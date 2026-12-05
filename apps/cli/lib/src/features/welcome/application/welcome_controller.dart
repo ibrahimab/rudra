@@ -37,20 +37,21 @@ import 'welcome_model.dart';
 ///
 /// Future<void> main() async {
 ///   final composition = ProductSdkComposition.for_current_host();
+///   // returns: ProductSdkComposition
 ///   final connect_sdk = composition.connect;
 ///   final renderer = BareWelcomeRenderer(
 ///     output: StringBuffer(),
 ///     error_output: StringBuffer(),
-///   );
+///   ); // returns: BareWelcomeRenderer
 ///
 ///   final controller = WelcomeController(
 ///     connect: connect_sdk,
 ///     starting_directory: TargetPath('/workspace'),
 ///     renderer: renderer,
-///   );
+///   ); // returns: WelcomeController
 ///
 ///   try {
-///     print(await controller.show());
+///     print(await controller.show()); // prints: the welcome command’s exit code
 ///   } finally {
 ///     await composition.sdk.close();
 ///   }
@@ -84,20 +85,21 @@ final class WelcomeController {
   ///
   /// Future<void> main() async {
   ///   final composition = ProductSdkComposition.for_current_host();
+  ///   // returns: ProductSdkComposition
   ///   final connect_sdk = composition.connect;
   ///   final renderer = BareWelcomeRenderer(
   ///     output: StringBuffer(),
   ///     error_output: StringBuffer(),
-  ///   );
+  ///   ); // returns: BareWelcomeRenderer
   ///
   ///   final controller = WelcomeController(
   ///     connect: connect_sdk,
   ///     starting_directory: TargetPath('/workspace'),
   ///     renderer: renderer,
-  ///   );
+  ///   ); // returns: WelcomeController
   ///
   ///   try {
-  ///     print(await controller.show());
+  ///     print(await controller.show()); // prints: the welcome command’s exit code
   ///   } finally {
   ///     await composition.sdk.close();
   ///   }

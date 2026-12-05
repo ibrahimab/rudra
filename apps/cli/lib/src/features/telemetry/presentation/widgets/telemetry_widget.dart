@@ -53,21 +53,38 @@ import 'telemetry_measurements_widget.dart';
 ///     sample_elapsed: const Duration(seconds: 1),
 ///     sample_observations: 80,
 ///     latest_path: TargetPath('/workspace/example.dart'),
-///   );
+///   ); // returns: ExecutionTelemetrySnapshot
 ///
-///   final presenter = TelemetryPresenter();
+///   final presenter = TelemetryPresenter(); // returns: TelemetryPresenter
 ///
 ///   final view_model = presenter.present(snapshot, animation_phase: 0);
+///   // returns: TelemetryViewModel
 ///
-///   final widget = TelemetryWidget(view_model);
+///   final widget = TelemetryWidget(view_model); // returns: TelemetryWidget
 ///
 ///   final output = StringBuffer();
 ///
-///   final renderer = BareWidgetRenderer(output: output);
+///   final renderer = BareWidgetRenderer(output: output); // returns: BareWidgetRenderer
 ///
 ///   renderer.render(widget);
 ///
 ///   print(output.toString());
+///   // prints:
+///   //   EXECUTION TELEMETRY
+///   //   Status: ACTIVE
+///   //   [========------------------------]
+///   //   Observed entries: 138
+///   //   Regular files: 120
+///   //   Directories observed: 15
+///   //   Other entries: 3
+///   //   Logical bytes observed: 1.00 MiB
+///   //   Known logical sizes: 116
+///   //   Missing logical sizes: 4
+///   //   Inspection issues: 2
+///   //   Elapsed: 2.000 s
+///   //   Observations/sec: 80
+///   //   Latest observed path: /workspace/example.dart
+///   //   Logical sizes do not represent reclaimable storage.
 /// }
 /// ```
 ///

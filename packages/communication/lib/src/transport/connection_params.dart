@@ -15,8 +15,8 @@ import 'contracts/transport.dart';
 ///     transport: MacOsUnixTransport(
 ///       socket_path: '/private/tmp/example/rudra.sock',
 ///     ),
-///   );
-///   print(params.transport);
+///   ); // returns: ConnectionParams
+///   print(params.transport); // prints: Instance of 'MacOsUnixTransport'
 /// }
 /// ```
 final class ConnectionParams {

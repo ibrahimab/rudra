@@ -128,14 +128,14 @@ FileSystemException _native_failure(
 /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
 ///
 /// void main() {
-///   final reader = DarwinDirectoryReader();
-///   final cursor = reader.open('/tmp');
+///   final reader = DarwinDirectoryReader(); // returns: DarwinDirectoryReader
+///   final cursor = reader.open('/tmp'); // returns: DarwinDirectoryCursor
 ///
 ///   try {
 ///     String? name;
 ///
 ///     while ((name = cursor.next_name()) != null) {
-///       print(name);
+///       print(name); // prints: each immediate entry name yielded by the cursor
 ///     }
 ///   } finally {
 ///     cursor.close();
@@ -218,9 +218,10 @@ final class DarwinDirectoryReader {
   /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
   ///
   /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp');
+  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
   ///   try {
   ///     print(cursor.next_name());
+  ///     // prints: the next immediate entry name or null at exhaustion
   ///   } finally {
   ///     cursor.close();
   ///   }
@@ -282,9 +283,11 @@ final class DarwinDirectoryReader {
   ///
   /// void read_owned_descriptor(DarwinDirectoryReader reader, int descriptor) {
   ///   final cursor = reader.adopt_descriptor(descriptor, path: '/workspace');
+  ///   // returns: DarwinDirectoryCursor
   ///
   ///   try {
   ///     print(cursor.next_name());
+  ///     // prints: the next immediate entry name or null at exhaustion
   ///   } finally {
   ///     cursor.close();
   ///   }
@@ -334,11 +337,12 @@ final class DarwinDirectoryReader {
 /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
 ///
 /// void main() {
-///   final cursor = DarwinDirectoryReader().open('/tmp');
+///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
 ///
 ///   try {
 ///     final name = cursor.next_name();
-///     print(name);
+///     // returns: the next immediate entry name or null at exhaustion
+///     print(name); // prints: the name when one is available
 ///   } finally {
 ///     cursor.close();
 ///   }
@@ -397,13 +401,14 @@ final class DarwinDirectoryCursor {
   /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
   ///
   /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp');
+  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
   ///
   ///   try {
   ///     while (true) {
   ///       final name = cursor.next_name();
+  ///       // returns: the next immediate entry name or null at exhaustion
   ///       if (name == null) break;
-  ///       print(name);
+  ///       print(name); // prints: the name when one is available
   ///     }
   ///   } finally {
   ///     cursor.close();
@@ -495,9 +500,9 @@ final class DarwinDirectoryCursor {
   /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
   ///
   /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp');
+  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
   ///   cursor.close();
-  ///   assert(cursor.is_closed);
+  ///   assert(cursor.is_closed); // expected: true
   /// }
   /// ```
   void close() {

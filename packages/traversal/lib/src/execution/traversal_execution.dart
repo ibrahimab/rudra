@@ -45,10 +45,11 @@ import 'traversal_result.dart';
 ///       cancellation: TraversalCancellation(),
 ///       on_observation: (observation) {
 ///         print(observation.entry?.path.value);
+///         // prints: the observed entry’s path or null for an issue
 ///       },
-///     );
+///     ); // returns: TraversalExecution
 ///
-///     final result = await execution.run();
+///     final result = await execution.run(); // returns: TraversalResult
 ///   }
 /// }
 /// ```

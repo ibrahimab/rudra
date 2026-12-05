@@ -41,11 +41,11 @@ enum MacOsSharedStorageResource {
 /// Future<void> main() async {
 ///   final provisioner = MacOsSharedStorageProvisioner.production(
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsSharedStorageProvisioner
 ///
 ///   final exists = await provisioner.is_satisfied(
 ///     MacOsSharedStorageResource.data_directory,
-///   );
+///   ); // returns: whether the provisioned data directory satisfies validation
 /// }
 /// ```
 final class MacOsSharedStorageProvisioner {
@@ -57,7 +57,7 @@ final class MacOsSharedStorageProvisioner {
   /// [prepare_database] optionally substitutes creation of a fresh
   /// staged SQLite database for isolated testing.
   ///
-  /// Production callers should use [production].
+  /// Use [MacOsSharedStorageProvisioner.production] for production resources.
   MacOsSharedStorageProvisioner({
     required MacOsStorageValidation validation,
     required Future<int?> Function() resolve_group_id,

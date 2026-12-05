@@ -251,10 +251,10 @@ void main() {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final registry = _registry_with_lifecycle();
+///   final registry = _registry_with_lifecycle(); // returns: WorkflowModuleRegistry
 ///
-///   expect(registry.lifecycles, hasLength(2));
-///   expect(registry.outcome_transitions, isEmpty);
+///   expect(registry.lifecycles, hasLength(2)); // expected: matcher succeeds
+///   expect(registry.outcome_transitions, isEmpty); // expected: matcher succeeds
 /// }
 /// ```
 WorkflowModuleRegistry _registry_with_lifecycle() {

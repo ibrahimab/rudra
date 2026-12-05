@@ -33,7 +33,7 @@ import 'package:test/test.dart';
 ///     dangling_link_target: TargetPath('missing-target'),
 ///     missing_path: TargetPath('/fixture/missing'),
 ///     relative_path: TargetPath('relative-entry'),
-///   );
+///   ); // returns: TargetInspectorConformanceFixture
 /// }
 /// ```
 final class TargetInspectorConformanceFixture {
@@ -81,7 +81,7 @@ final class TargetInspectorConformanceFixture {
   final TargetPath relative_path;
 }
 
-/// Registers reusable behavioral tests for a TargetInspector.
+/// Registers reusable behavioral tests for a [TargetInspector].
 ///
 /// [create_inspector] must return an inspector capable of reading
 /// the entries described by [fixture].
@@ -361,7 +361,7 @@ void run_target_inspector_conformance_tests({
 /// depending on human-readable diagnostic messages.
 ///
 /// Paths are compared by their original string values because
-/// TargetPath does not currently implement value equality.
+/// [TargetPath] does not currently implement value equality.
 Matcher _inspection_error(
   TargetInspectionErrorCode code,
   TargetInspectionOperation operation,

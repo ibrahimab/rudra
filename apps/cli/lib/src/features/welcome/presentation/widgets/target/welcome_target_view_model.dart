@@ -17,10 +17,9 @@
 ///   final model = WelcomeTargetViewModel(
 ///     target_id: 'local-macos',
 ///     starting_directory: '/workspace',
-///   );
+///   ); // returns: WelcomeTargetViewModel
 ///
-///   print(model.can_inspect);
-///   // true
+///   print(model.can_inspect); // prints: true
 /// }
 /// ```
 final class WelcomeTargetViewModel {

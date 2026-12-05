@@ -222,7 +222,7 @@ DefaultMessageSession _open_session(TransportConnection connection) {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final listener = _TestListener();
+///   final listener = _TestListener(); // returns: _TestListener
 ///   listener.accept(_TestConnection());
 ///   await listener.close();
 /// }
@@ -279,7 +279,7 @@ final class _TestListener implements TransportListener {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final connection = _TestConnection();
+///   final connection = _TestConnection(); // returns: _TestConnection
 ///   await connection.close();
 /// }
 /// ```

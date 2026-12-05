@@ -21,11 +21,11 @@ import 'workflow_explorer_operation_exception.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///
 ///   final action = WorkflowStartExplorerAction(
 ///     start_workflow: sdk.workflows.start,
-///   );
+///   ); // returns: WorkflowStartExplorerAction
 /// }
 /// ```
 final class WorkflowStartExplorerAction implements ExplorerAction {

@@ -14,7 +14,7 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///   final group = await MacOsAuthorizedGroup.resolve(DarwinDirectoryServices());
 ///
 ///   if (group != null) {
-///     print(group.gid);
+///     print(group.gid); // prints: the resolved authorized group’s numeric GID
 ///   }
 /// }
 /// ```

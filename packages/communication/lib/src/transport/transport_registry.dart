@@ -15,7 +15,8 @@ import 'transport_registration.dart';
 ///
 /// void main() {
 ///   final registry = TransportRegistry([MacOsUnixTransport.registration]);
-///   final transport = registry.create_default('macos');
+///   // returns: TransportRegistry
+///   final transport = registry.create_default('macos'); // returns: MacOsUnixTransport
 /// }
 /// ```
 final class TransportRegistry {

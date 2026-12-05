@@ -17,7 +17,7 @@ import '../../support/host_test_transport_registry.dart';
 
 /// Verifies public SDK observation against an authoritative host.
 ///
-/// All application operations and observations use RudraSdk.
+/// All application operations and observations use [RudraSdk].
 /// Controlled transport is supplied only through trusted composition.
 void main() {
   late _HostFixture fixture;
@@ -489,13 +489,13 @@ WorkflowSubmissionResolution _completed(WorkflowOperationOutcome outcome) {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final fixture = await _HostFixture.create();
+///   final fixture = await _HostFixture.create(); // returns: _HostFixture
 ///
 ///   try {
 ///     await fixture.start_host();
 ///
-///     final sdk = await fixture.connect();
-///     final states = fixture.observe(sdk);
+///     final sdk = await fixture.connect(); // returns: RudraSdk
+///     final states = fixture.observe(sdk); // returns: StreamIterator<RudraState>
 ///   } finally {
 ///     await fixture.dispose();
 ///   }
@@ -529,7 +529,7 @@ final class _HostFixture {
   /// Retained local observation iterators.
   final List<StreamIterator<RudraState>> _observations = [];
 
-  /// Transport belonging to the currently executing host.
+  /// [Transport] belonging to the currently executing host.
   late LoopbackHostTransport _transport;
 
   /// Retained host execution and disposal result.
@@ -694,7 +694,7 @@ final class _HostFixture {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const provider = _IdentityProvider('trusted-owner');
+///   const provider = _IdentityProvider('trusted-owner'); // returns: _IdentityProvider
 /// }
 /// ```
 final class _IdentityProvider implements HostIdentityProvider {

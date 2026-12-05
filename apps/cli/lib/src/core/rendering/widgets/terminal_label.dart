@@ -13,6 +13,7 @@ import 'terminal_widget.dart';
 ///
 /// void main() {
 ///   final title = TerminalLabel('RUDRA / EXPLORER', role: TerminalRole.title);
+///   // returns: TerminalLabel
 /// }
 /// ```
 final class TerminalLabel implements TerminalWidget {

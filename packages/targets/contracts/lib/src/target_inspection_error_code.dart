@@ -14,9 +14,11 @@
 ///
 /// void main() {
 ///   final code = TargetInspectionErrorCode.permissionDenied;
+///   // returns: TargetInspectionErrorCode.permissionDenied
 ///
 ///   if (code == TargetInspectionErrorCode.permissionDenied) {
 ///     print('Access to the filesystem entry was denied.');
+///     // prints: Access to the filesystem entry was denied.
 ///   }
 /// }
 /// ```

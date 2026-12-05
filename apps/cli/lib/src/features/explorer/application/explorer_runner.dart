@@ -39,8 +39,8 @@ import 'explorer_controller.dart';
 ///       terminal: terminal,
 ///       renderer: renderer,
 ///       error_output: stderr,
-///     );
-///     return await runner.run();
+///     ); // returns: ExplorerRunner
+///     return await runner.run(); // returns: the Explorer process exit code
 ///   }
 /// }
 /// ```
@@ -68,7 +68,7 @@ final class ExplorerRunner {
   /// Interactive terminal lifecycle and input provider.
   final ExplorerTerminalHost _terminal;
 
-  /// Renderer for complete Explorer presentation snapshots.
+  /// [Renderer] for complete Explorer presentation snapshots.
   final ViewportRenderer<ExplorerViewModel> _renderer;
 
   /// Output destination for terminal configuration diagnostics.

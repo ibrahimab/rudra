@@ -104,7 +104,7 @@ final class WorkflowStateReadException implements Exception {
 ///
 /// Example
 ///
-/// Construct with the same WorkflowRuntime as the persistence codecs, then
+/// Construct with the same [WorkflowRuntime] as the persistence codecs, then
 /// validate the requested owner’s evidence before publishing application state.
 final class WorkflowStateReader {
   /// Creates a reader for an authenticated OS-user identity.

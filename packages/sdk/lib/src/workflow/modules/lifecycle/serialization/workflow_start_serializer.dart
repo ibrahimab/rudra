@@ -14,14 +14,14 @@ import '../../../serialization/workflow_event_serializer.dart';
 /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// void main() {
-///   final serializer = WorkflowStartSerializer();
+///   final serializer = WorkflowStartSerializer(); // returns: WorkflowStartSerializer
 ///   final command = WorkflowStartEvent(
 ///     target_id: 'fixture',
 ///     root: TargetPath('/workspace'),
-///   );
+///   ); // returns: WorkflowStartEvent
 ///   assert(
 ///     serializer.decode(serializer.encode(command)).root.value == '/workspace',
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WorkflowStartSerializer

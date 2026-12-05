@@ -20,7 +20,7 @@
 /// import 'package:rudra_cli/rudra_cli.dart';
 ///
 /// void main() {
-///   assert(RudraExitCode.success.value == 0);
+///   assert(RudraExitCode.success.value == 0); // expected: true
 /// }
 /// ```
 enum RudraExitCode {

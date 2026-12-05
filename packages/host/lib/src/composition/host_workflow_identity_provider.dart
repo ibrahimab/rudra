@@ -20,9 +20,11 @@ import 'package:uuid/uuid.dart';
 ///     PendingWorkflowCommand submission,
 ///   ) async {
 ///     final provider = HostWorkflowIdentityProvider(os_user_id: 'macos-uid:501');
+///     // returns: HostWorkflowIdentityProvider
 ///
 ///     final identity = await provider.propose_identity(submission);
-///     print(identity.workflow_id);
+///     // returns: WorkflowIdentity
+///     print(identity.workflow_id); // prints: the proposed workflow ID
 ///   }
 /// }
 /// ```

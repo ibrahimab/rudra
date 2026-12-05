@@ -11,7 +11,7 @@ import '../support/cli_host_fixture.dart';
 
 /// Verifies production SDK and CLI application composition.
 ///
-/// Unit tests inject a deterministic TargetInspector through
+/// Unit tests inject a deterministic [TargetInspector] through
 /// the public Rudra SDK.
 ///
 /// The macOS integration test exercises the real native adapter
@@ -284,7 +284,7 @@ void main() {
 ///
 /// All observations are supplied in memory.
 ///
-/// This fake implements the established TargetInspector contract.
+/// This fake implements the established [TargetInspector] contract.
 /// It does not perform native filesystem I/O.
 final class _RecordingInspector implements TargetInspector {
   /// Creates a deterministic inspection fixture.

@@ -24,8 +24,8 @@
 ///   final binding = WorkflowSliceBinding(
 ///     key: InspectionSlice.key,
 ///     value: const InspectionSlice(count: 2),
-///   );
-///   assert(binding.value.count == 2);
+///   ); // returns: WorkflowSliceBinding<InspectionSlice>
+///   assert(binding.value.count == 2); // expected: true
 /// }
 /// ```
 abstract base class WorkflowSlice {
@@ -56,7 +56,7 @@ abstract base class WorkflowSlice {
 /// }
 ///
 /// void main() {
-///   assert(InspectionSlice.key.id == 'example.workflow.inspection');
+///   assert(InspectionSlice.key.id == 'example.workflow.inspection'); // expected: true
 /// }
 /// ```
 final class WorkflowSliceKey<T extends WorkflowSlice> {
@@ -144,8 +144,8 @@ final class WorkflowSliceKey<T extends WorkflowSlice> {
 ///   final binding = WorkflowSliceBinding<InspectionSlice>(
 ///     key: InspectionSlice.key,
 ///     value: const InspectionSlice(count: 2),
-///   );
-///   assert(binding.value.count == 2);
+///   ); // returns: WorkflowSliceBinding<InspectionSlice>
+///   assert(binding.value.count == 2); // expected: true
 /// }
 /// ```
 final class WorkflowSliceBinding<T extends WorkflowSlice> {

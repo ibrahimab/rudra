@@ -13,9 +13,9 @@
 ///
 /// void main() {
 ///   final operation = TargetInspectionOperation.listDirectory;
+///   // returns: TargetInspectionOperation.listDirectory
 ///
-///   print(operation.name);
-///   // listDirectory
+///   print(operation.name); // prints: listDirectory
 /// }
 /// ```
 enum TargetInspectionOperation {

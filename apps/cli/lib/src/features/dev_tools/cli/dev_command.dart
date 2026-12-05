@@ -29,7 +29,7 @@ typedef DevelopmentAction = Future<int> Function();
 ///     name: 'verify',
 ///     description: 'Execute verification.',
 ///     action: () async => 0,
-///   );
+///   ); // returns: DevCommand
 /// }
 /// ```
 final class DevCommand extends Command<int> {

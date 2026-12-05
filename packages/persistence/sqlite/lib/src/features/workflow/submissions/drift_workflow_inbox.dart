@@ -35,9 +35,9 @@ import '../../../database/rudra_database.dart' hide WorkflowEvent;
 ///       database: database,
 ///       state_reader: state_reader,
 ///       scope_id: 'trusted-user',
-///     );
+///     ); // returns: DriftWorkflowInbox
 ///
-///     final pending = await inbox.next_pending();
+///     final pending = await inbox.next_pending(); // returns: PendingWorkflowCommand or null
 ///   }
 /// }
 /// ```

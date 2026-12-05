@@ -10,7 +10,7 @@ import '../messaging/application_messaging_module.dart';
 /// [codecs] contains the validated application message codecs.
 /// [handlers] contains the validated receiving handlers for the SDK.
 ///
-/// Returns an unused Communication instance retaining the supplied
+/// Returns an unused [Communication] instance retaining the supplied
 /// registries. Its execution and disposal lifecycle
 /// transfers to the client connection owner.
 ///
@@ -28,7 +28,7 @@ typedef ClientCommunicationFactory = Communication Function({
 
 /// Owns successive authenticated SDK communication lifecycles.
 ///
-/// Each attempt constructs Communication, which establishes the selected
+/// Each attempt constructs [Communication], which establishes the selected
 /// transport using native defaults or explicit parameters.
 ///
 /// Connection replacement requires confirmed disposal of previously
@@ -45,7 +45,7 @@ typedef ClientCommunicationFactory = Communication Function({
 /// Future<void> main() async {
 ///   final connection = ClientConnection(
 ///     messaging_modules: standard_messaging_modules(),
-///   );
+///   ); // returns: ClientConnection
 ///
 ///   try {
 ///     await connection.connect();
@@ -59,7 +59,7 @@ final class ClientConnection {
   /// Creates an inactive connection lifecycle owner.
   ///
   /// [messaging_modules] supplies the application serialization configuration.
-  /// [communication_factory] optionally replaces default Communication
+  /// [communication_factory] optionally replaces default [Communication]
   /// construction while preserving SDK-owned messaging configuration.
   ///
   /// [register_handlers] contributes application-owned receiving handlers
@@ -191,7 +191,7 @@ final class ClientConnection {
   /// Throws [StateError] when the connection is unavailable or the
   /// supplied session is no longer the admitted session.
   ///
-  /// Communication and remote execution failures propagate.
+  /// [Communication] and remote execution failures propagate.
   Future<R> request<R extends Response>(
     Request<R> request, {
     MessageSession? session,
@@ -329,7 +329,7 @@ final class ClientConnection {
   /// Releases the currently owned communication lifecycle.
   ///
   /// Invalidates request admission before session closure and awaits
-  /// Communication's complete admitted-handler disposal boundary.
+  /// [Communication]'s complete admitted-handler disposal boundary.
   ///
   /// A terminal execution failure does not prevent replacement when
   /// resource disposal has been successfully confirmed.
@@ -382,7 +382,7 @@ final class _OwnedConnection {
   /// Construction does not execute the communication lifecycle.
   _OwnedConnection({required this.communication});
 
-  /// Communication subsystem owned by this lifecycle.
+  /// [Communication] subsystem owned by this lifecycle.
   final Communication communication;
 
   /// Authenticated session, when establishment has succeeded.

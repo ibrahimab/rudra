@@ -9,7 +9,8 @@
 ///
 /// void main() {
 ///   final status = StateSynchronizationStatus.synchronized;
-///   assert(status.name == 'synchronized');
+///   // returns: StateSynchronizationStatus.synchronized
+///   assert(status.name == 'synchronized'); // expected: true
 /// }
 /// ```
 enum StateSynchronizationStatus {

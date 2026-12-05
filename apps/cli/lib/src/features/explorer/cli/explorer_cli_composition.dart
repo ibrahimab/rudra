@@ -33,9 +33,10 @@ import 'explorer_cli_module.dart';
 /// import 'package:rudra_cli/src/features/explorer/cli/explorer_cli_composition.dart';
 ///
 /// void main() {
-///   final cli = RudraCli();
+///   final cli = RudraCli(); // returns: RudraCli
 ///   final composition = ProductSdkComposition.for_current_host();
-///   final actions = ExplorerActionRegistry([]);
+///   // returns: ProductSdkComposition
+///   final actions = ExplorerActionRegistry([]); // returns: ExplorerActionRegistry
 ///
 ///   cli.register_module(
 ///     compose_explorer_cli(

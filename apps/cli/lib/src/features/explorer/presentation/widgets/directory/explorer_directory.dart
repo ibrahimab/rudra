@@ -8,7 +8,7 @@ import 'explorer_directory_view_model.dart';
 
 /// Renders the Explorer's scrollable directory entry viewport.
 ///
-/// The widget receives an already prepared [ExplorerViewModel].
+/// The widget receives an already prepared [ExplorerDirectoryViewModel].
 ///
 /// It owns:
 /// - Directory column headings.
@@ -41,17 +41,17 @@ import 'explorer_directory_view_model.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerDirectoryViewModel(
 ///     explorer: explorer_model,
 ///     visible_row_limit: 12,
-///   );
-///   assert(ExplorerDirectory(view_model).height == 13);
+///   ); // returns: ExplorerDirectoryViewModel
+///   assert(ExplorerDirectory(view_model).height == 13); // expected: true
 /// }
 /// ```
 final class ExplorerDirectory implements TerminalWidget {

@@ -20,7 +20,7 @@ import 'workflow_event.dart';
 ///   final event = WorkflowStartEvent(
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowStartEvent
 /// }
 /// ```
 final class WorkflowStartEvent implements WorkflowCommandEvent {

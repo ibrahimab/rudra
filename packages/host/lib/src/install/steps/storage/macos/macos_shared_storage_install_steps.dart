@@ -89,9 +89,10 @@ abstract base class _MacOsSharedStorageInstallStep implements HostInstallStep {
 /// void main() {
 ///   final provisioner = MacOsSharedStorageProvisioner.production(
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsSharedStorageProvisioner
 ///
 ///   final step = MacOsSharedDirectoryInstallStep(provisioner: provisioner);
+///   // returns: MacOsSharedDirectoryInstallStep
 /// }
 /// ```
 final class MacOsSharedDirectoryInstallStep
@@ -133,9 +134,10 @@ final class MacOsSharedDirectoryInstallStep
 /// void main() {
 ///   final provisioner = MacOsSharedStorageProvisioner.production(
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsSharedStorageProvisioner
 ///
 ///   final step = MacOsSharedDatabaseInstallStep(provisioner: provisioner);
+///   // returns: MacOsSharedDatabaseInstallStep
 /// }
 /// ```
 final class MacOsSharedDatabaseInstallStep
@@ -177,9 +179,10 @@ final class MacOsSharedDatabaseInstallStep
 /// void main() {
 ///   final provisioner = MacOsSharedStorageProvisioner.production(
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsSharedStorageProvisioner
 ///
 ///   final step = MacOsRuntimeParentInstallStep(provisioner: provisioner);
+///   // returns: MacOsRuntimeParentInstallStep
 /// }
 /// ```
 final class MacOsRuntimeParentInstallStep

@@ -58,10 +58,10 @@ sealed class WorkflowOutcomeTransitionDefinition {
 ///     destination_lifecycle_id: 'rudra.workflow.ended',
 ///     guard: (previous, event) {
 ///       if (previous?.identity.workflow_id != event.workflow_id) {
-///         throw StateError('Workflow identity mismatch.');
+///         throw StateError('Workflow identity mismatch.'); // throws: StateError
 ///       }
 ///     },
-///   );
+///   ); // returns: WorkflowOutcomeTransition<WorkflowEndedEvent>
 /// }
 /// ```
 final class WorkflowOutcomeTransition<E extends WorkflowOutcomeEvent>

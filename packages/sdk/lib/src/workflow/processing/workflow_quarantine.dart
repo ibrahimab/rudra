@@ -27,7 +27,7 @@ enum WorkflowQuarantineCode {
 /// and payload so persistence can verify the exact row before
 /// quarantining it.
 ///
-/// Extending FormatException preserves compatibility with
+/// Extending [FormatException] preserves compatibility with
 /// callers that already classify invalid serialized data
 /// as a formatting error.
 ///

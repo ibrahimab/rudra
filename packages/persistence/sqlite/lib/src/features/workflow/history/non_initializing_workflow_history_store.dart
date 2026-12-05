@@ -32,11 +32,11 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///     final history_store = NonInitializingWorkflowHistoryStore(
 ///       database_file: database_file,
 ///       delegate: DriftWorkflowHistoryStore(database: database),
-///     );
+///     ); // returns: NonInitializingWorkflowHistoryStore
 ///
 ///     final evidence = await history_store.load_restoration_evidence(
 ///       os_user_id: trusted_os_user_id,
-///     );
+///     ); // returns: WorkflowRestorationEvidence
 ///   }
 /// }
 /// ```

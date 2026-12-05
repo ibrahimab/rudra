@@ -16,12 +16,12 @@ import 'welcome_footer_view_model.dart';
 /// void main() {
 ///   final widget = WelcomeFooter(
 ///     WelcomeFooterViewModel(safety_statement: 'Exploration is read-only.'),
-///   );
+///   ); // returns: WelcomeFooter
 ///   assert(
 ///     widget
 ///         .build(TerminalConstraints())
 ///         .any((line) => line.text.contains('read-only')),
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WelcomeFooter implements TerminalWidget {

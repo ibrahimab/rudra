@@ -31,6 +31,7 @@ import 'explorer_model.dart';
 ///   @override
 ///   Future<void> execute(ExplorerModel model, RudraState state) async {
 ///     print(model.current_directory.value);
+///     // prints: the model’s current target-native directory
 ///   }
 /// }
 /// ```
@@ -93,7 +94,8 @@ typedef ExplorerFeaturePresentation = ({
 ///
 /// void main() {
 ///   final contribution = ExplorerFeatureContribution(id: 'workflow', actions: []);
-///   assert(contribution.actions.isEmpty);
+///   // returns: ExplorerFeatureContribution
+///   assert(contribution.actions.isEmpty); // expected: true
 /// }
 /// ```
 base class ExplorerFeatureContribution {
@@ -148,8 +150,8 @@ base class ExplorerFeatureContribution {
 /// void main() {
 ///   final registry = ExplorerActionRegistry([
 ///     ExplorerFeatureContribution(id: 'workflow', actions: []),
-///   ]);
-///   assert(registry.resolve(const TerminalCharacterKey('s')) == null);
+///   ]); // returns: ExplorerActionRegistry
+///   assert(registry.resolve(const TerminalCharacterKey('s')) == null); // expected: true
 /// }
 /// ```
 final class ExplorerActionRegistry {
@@ -257,10 +259,10 @@ final class ExplorerActionRegistry {
   /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
   ///
   /// void main() {
-  ///   final registry = ExplorerActionRegistry([]);
+  ///   final registry = ExplorerActionRegistry([]); // returns: ExplorerActionRegistry
   ///
-  ///   final start_action = registry.resolve(const TerminalCharacterKey('S'));
-  ///   final unknown_action = registry.resolve(TerminalSpecialKey.enter);
+  ///   final start_action = registry.resolve(const TerminalCharacterKey('S')); // returns: null
+  ///   final unknown_action = registry.resolve(TerminalSpecialKey.enter); // returns: null
   /// }
   /// ```
   ExplorerAction? resolve(TerminalKey key) => switch (key) {

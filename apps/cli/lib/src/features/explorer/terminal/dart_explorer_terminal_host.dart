@@ -149,14 +149,14 @@ final class ExplorerTerminalLifecycleException implements Exception {
 /// import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
 ///
 /// Future<void> main() async {
-///   final host = DartExplorerTerminalHost();
+///   final host = DartExplorerTerminalHost(); // returns: DartExplorerTerminalHost
 ///
 ///   final result = await host.run_interactive(() async {
 ///     // Consume host.input_bytes through TerminalInput.
 ///     return 0;
-///   });
+///   }); // returns: 0 when the interactive callback completes
 ///
-///   print(result);
+///   print(result); // prints: 0 on normal completion
 /// }
 /// ```
 final class DartExplorerTerminalHost implements ExplorerTerminalHost {

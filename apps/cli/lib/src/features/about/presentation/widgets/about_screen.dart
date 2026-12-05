@@ -26,12 +26,11 @@ import 'information/about_information.dart';
 /// void main() {
 ///   final about_view_model = const AboutPresenter().present(
 ///     product_name: 'Rudra',
-///   );
+///   ); // returns: AboutViewModel
 ///
-///   final screen = AboutScreen(about_view_model);
+///   final screen = AboutScreen(about_view_model); // returns: AboutScreen
 ///
-///   print(screen.height);
-///   // 1
+///   print(screen.height); // prints: 1
 /// }
 /// ```
 final class AboutScreen implements TerminalWidget {

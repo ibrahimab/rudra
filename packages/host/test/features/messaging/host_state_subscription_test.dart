@@ -532,7 +532,7 @@ final class _HostFixture {
   /// Authoritative host persistence context.
   final RudraSqlitePersistence persistence;
 
-  /// Transport shared by independent host and client connections.
+  /// [Transport] shared by independent host and client connections.
   final LoopbackHostTransport transport;
 
   /// Authoritative portable host runtime.

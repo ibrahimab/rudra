@@ -18,6 +18,7 @@ import 'command_contribution.dart';
 ///   final out = StringBuffer();
 ///
 ///   final cli = RudraCli()..register_module(AboutCliModule.product(output: out));
+///   // returns: RudraCli
 /// }
 /// ```
 abstract interface class RudraCliModule {

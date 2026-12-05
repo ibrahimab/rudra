@@ -31,9 +31,9 @@ import 'widgets/about_screen.dart';
 /// void main() {
 ///   final about_view_model = const AboutPresenter().present(
 ///     product_name: 'Rudra',
-///   );
+///   ); // returns: AboutViewModel
 ///
-///   final renderer = BareAboutRenderer(output: stdout);
+///   final renderer = BareAboutRenderer(output: stdout); // returns: BareAboutRenderer
 ///
 ///   renderer.render(about_view_model);
 /// }

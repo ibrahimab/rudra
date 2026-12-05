@@ -125,12 +125,12 @@ enum DarwinLockFilePolicy {
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// void main() {
-///   final native = DarwinFlock();
+///   final native = DarwinFlock(); // returns: DarwinFlock
 ///   final descriptor = native.try_acquire(
 ///     '/workspace/rudra/rudra.lock',
 ///     mode: DarwinLockMode.exclusive,
 ///     file_policy: DarwinLockFilePolicy.create_if_missing,
-///   );
+///   ); // returns: an owned native descriptor, or null when the lock is busy
 ///
 ///   if (descriptor != null) {
 ///     native.release(descriptor: descriptor, path: '/workspace/rudra/rudra.lock');

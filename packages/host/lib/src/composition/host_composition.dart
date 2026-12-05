@@ -53,7 +53,8 @@ typedef HostRunOperation = Future<void> Function({
 ///
 /// void describe_rejection(WorkflowOperationOutcome rejected_outcome) {
 ///   final error = HostStartupWorkflowException(outcome: rejected_outcome);
-///   print(error);
+///   // returns: HostStartupWorkflowException
+///   print(error); // prints: the startup rejection diagnostic
 /// }
 /// ```
 final class HostStartupWorkflowException implements Exception {
@@ -122,13 +123,13 @@ final class HostStartupWorkflowException implements Exception {
 ///       resolve_database: resolve_database,
 ///       target_id: 'local-macos',
 ///       inspector: inspector,
-///     );
+///     ); // returns: HostComposition
 ///
 ///     await composition.run(
 ///       shutdown: shutdown,
 ///       on_ready: (os_user_id, workflow) {
-///         print(os_user_id);
-///         print(workflow?.identity.workflow_id);
+///         print(os_user_id); // prints: the authenticated OS user ID
+///         print(workflow?.identity.workflow_id); // prints: the restored workflow ID or null
 ///       },
 ///     );
 ///   }

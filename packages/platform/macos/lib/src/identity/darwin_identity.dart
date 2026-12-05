@@ -10,8 +10,8 @@ import 'dart:io';
 /// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// void main() {
-///   final uid = macos_effective_uid();
-///   print(macos_user_id(uid));
+///   final uid = macos_effective_uid(); // returns: the current process’s effective UID
+///   print(macos_user_id(uid)); // prints: the formatted identity, for example macos-uid:501
 /// }
 /// ```
 int macos_effective_uid() {

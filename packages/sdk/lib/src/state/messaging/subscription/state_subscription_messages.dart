@@ -22,9 +22,10 @@ import '../../publication/state_publication_snapshot.dart';
 ///   ) async {
 ///     final response = await session.request(
 ///       StateSubscribeRequest(subscription_id: prepared_subscription_id),
-///     );
+///     ); // returns: StateSubscribeResponse
 ///
 ///     print(response.generation);
+///     // prints: the host publication generation acknowledged for this subscription
 ///   }
 /// }
 /// ```
@@ -52,11 +53,12 @@ final class StateSubscribeRequest implements Request<StateSubscribeResponse> {
 ///
 /// void main() {
 ///   final request = StateSubscribeRequest(subscription_id: 'subscription-1');
+///   // returns: StateSubscribeRequest
 ///
 ///   final response = StateSubscribeResponse(
 ///     subscription_id: request.subscription_id,
 ///     generation: 'fixture-generation',
-///   );
+///   ); // returns: StateSubscribeResponse
 /// }
 /// ```
 final class StateSubscribeResponse implements Response {
@@ -101,9 +103,9 @@ final class StateSubscribeResponse implements Response {
 ///         subscription_id: subscription_id,
 ///         publication: snapshot,
 ///       ),
-///     );
+///     ); // returns: StateDeliveryResponse
 ///
-///     assert(response.revision == snapshot.revision);
+///     assert(response.revision == snapshot.revision); // expected: true
 ///   }
 /// }
 /// ```
@@ -135,28 +137,28 @@ final class StateDeliveryRequest implements Request<StateDeliveryResponse> {
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
 ///   final snapshot = StatePublicationSnapshot(
 ///     generation: 'fixture-generation',
 ///     revision: 1,
 ///     state: state,
-///   );
+///   ); // returns: StatePublicationSnapshot
 ///
 ///   final request = StateDeliveryRequest(
 ///     subscription_id: 'subscription-1',
 ///     publication: snapshot,
-///   );
+///   ); // returns: StateDeliveryRequest
 ///
 ///   final acknowledgment = StateDeliveryResponse(
 ///     subscription_id: request.subscription_id,
 ///     generation: request.publication.generation,
 ///     revision: request.publication.revision,
-///   );
+///   ); // returns: StateDeliveryResponse
 /// }
 /// ```
 final class StateDeliveryResponse implements Response {
@@ -207,7 +209,7 @@ final class StateDeliveryResponse implements Response {
 ///   ) async {
 ///     final response = await session.request(
 ///       StateUnsubscribeRequest(subscription_id: retired_subscription_id),
-///     );
+///     ); // returns: StateUnsubscribeResponse
 ///   }
 /// }
 /// ```
@@ -235,7 +237,7 @@ final class StateUnsubscribeRequest
 ///
 ///   final response = StateUnsubscribeResponse(
 ///     subscription_id: drained_subscription_id,
-///   );
+///   ); // returns: StateUnsubscribeResponse
 /// }
 /// ```
 final class StateUnsubscribeResponse implements Response {

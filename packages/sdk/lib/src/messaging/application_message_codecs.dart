@@ -28,9 +28,9 @@ import 'standard_messaging_modules.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final codecs = create_application_message_codecs();
+///   final codecs = create_application_message_codecs(); // returns: MessageCodecRegistry
 ///
-///   final communication = Communication(codecs: codecs);
+///   final communication = Communication(codecs: codecs); // returns: Communication
 /// }
 /// ```
 ///
@@ -45,7 +45,7 @@ import 'standard_messaging_modules.dart';
 /// void compose_codecs(ApplicationMessagingModule example_messaging_module) {
 ///   final codecs = create_application_message_codecs(
 ///     modules: [...standard_messaging_modules(), example_messaging_module],
-///   );
+///   ); // returns: MessageCodecRegistry
 /// }
 /// ```
 MessageCodecRegistry create_application_message_codecs({

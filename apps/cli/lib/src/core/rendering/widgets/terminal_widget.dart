@@ -21,14 +21,12 @@ import '../theme.dart';
 /// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
 ///
 /// void main() {
-///   final interactive = TerminalConstraints(columns: 80);
-///   final redirected = TerminalConstraints();
+///   final interactive = TerminalConstraints(columns: 80); // returns: TerminalConstraints
+///   final redirected = TerminalConstraints(); // returns: TerminalConstraints
 ///
-///   print(interactive.require_bounded_columns());
-///   // 80
+///   print(interactive.require_bounded_columns()); // prints: 80
 ///
-///   print(redirected.columns);
-///   // null
+///   print(redirected.columns); // prints: null
 /// }
 /// ```
 final class TerminalConstraints {
@@ -85,8 +83,8 @@ final class TerminalConstraints {
 /// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
 ///
 /// void main() {
-///   const line = TerminalLine('Ready');
-///   assert(line.role == TerminalRole.text);
+///   const line = TerminalLine('Ready'); // returns: TerminalLine
+///   assert(line.role == TerminalRole.text); // expected: true
 /// }
 /// ```
 final class TerminalLine {
@@ -122,10 +120,9 @@ final class TerminalLine {
 /// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
 ///
 /// void main() {
-///   final widget = TerminalLabel('RUDRA', role: TerminalRole.title);
+///   final widget = TerminalLabel('RUDRA', role: TerminalRole.title); // returns: TerminalLabel
 ///
-///   print(widget.height);
-///   // 1
+///   print(widget.height); // prints: 1
 /// }
 /// ```
 abstract interface class TerminalWidget {

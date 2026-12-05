@@ -36,11 +36,11 @@ import 'widgets/target/welcome_target_view_model.dart';
 /// import 'package:rudra_cli/src/features/welcome/presentation/welcome_presenter.dart';
 ///
 /// void present_welcome(WelcomeModel welcome_model) {
-///   const presenter = WelcomePresenter();
+///   const presenter = WelcomePresenter(); // returns: WelcomePresenter
 ///
-///   final presentation = presenter.present(welcome_model);
+///   final presentation = presenter.present(welcome_model); // returns: WelcomeViewModel
 ///
-///   print(presentation.header.product_title);
+///   print(presentation.header.product_title); // prints: the prepared welcome product title
 /// }
 /// ```
 final class WelcomePresenter {

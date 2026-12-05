@@ -19,8 +19,8 @@ import 'welcome_commands_view_model.dart';
 /// void main() {
 ///   final widget = WelcomeCommands(
 ///     const WelcomeCommandsViewModel(show_filesystem_commands: false),
-///   );
-///   assert(widget.build(TerminalConstraints()).length == widget.height);
+///   ); // returns: WelcomeCommands
+///   assert(widget.build(TerminalConstraints()).length == widget.height); // expected: true
 /// }
 /// ```
 final class WelcomeCommands implements TerminalWidget {

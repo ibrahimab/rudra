@@ -19,7 +19,7 @@ import 'transport/transport_registry.dart';
 /// Owns messaging configuration, session execution and
 /// communication resource disposal.
 ///
-/// Communication selects native local connectivity by default. Consumers
+/// [Communication] selects native local connectivity by default. Consumers
 /// supply application codecs and handlers and can enable configured endpoints.
 ///
 /// Each instance owns one execution lifecycle, either a listening
@@ -39,12 +39,13 @@ import 'transport/transport_registry.dart';
 ///     Request<Response> request,
 ///   ) async {
 ///     final communication = Communication(codecs: codecs, handlers: handlers);
+///     // returns: Communication
 ///
-///     final session = await communication.connect();
+///     final session = await communication.connect(); // returns: MessageSession
 ///
 ///     try {
-///       final response = await session.request(request);
-///       print(response);
+///       final response = await session.request(request); // returns: Response
+///       print(response); // prints: the peer’s response using its string representation
 ///     } finally {
 ///       try {
 ///         await session.close();

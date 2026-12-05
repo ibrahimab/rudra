@@ -17,7 +17,7 @@
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 /// }
 /// ```
 final class EventSubmissionReceipt {

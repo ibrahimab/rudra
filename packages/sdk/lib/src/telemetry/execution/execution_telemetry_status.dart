@@ -7,8 +7,8 @@
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   assert(!ExecutionTelemetryStatus.active.is_terminal);
-///   assert(ExecutionTelemetryStatus.cancelled.is_terminal);
+///   assert(!ExecutionTelemetryStatus.active.is_terminal); // expected: true
+///   assert(ExecutionTelemetryStatus.cancelled.is_terminal); // expected: true
 /// }
 /// ```
 enum ExecutionTelemetryStatus {

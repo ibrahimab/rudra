@@ -22,7 +22,7 @@ import 'host_start_command.dart';
 /// import 'package:rudra_host/rudra_host.dart';
 ///
 /// void main() {
-///   final cli = RudraCli();
+///   final cli = RudraCli(); // returns: RudraCli
 ///   cli.register_module(
 ///     HostCliModule(
 ///       run_host: run_local_host,

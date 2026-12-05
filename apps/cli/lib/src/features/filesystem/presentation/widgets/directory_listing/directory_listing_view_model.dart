@@ -121,10 +121,9 @@ final class DirectoryEntryViewModel {
 ///     target_id: 'local-macos',
 ///     is_complete: true,
 ///     rows: [],
-///   );
+///   ); // returns: DirectoryListingViewModel
 ///
-///   print(listing.observed_count);
-///   // 0
+///   print(listing.observed_count); // prints: 0
 /// }
 /// ```
 final class DirectoryListingViewModel {

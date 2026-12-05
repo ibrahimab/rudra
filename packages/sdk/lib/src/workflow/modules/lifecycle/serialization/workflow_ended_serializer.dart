@@ -8,11 +8,12 @@ import '../../../serialization/workflow_event_serializer.dart';
 /// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_ended_serializer.dart';
 ///
 /// void main() {
-///   final serializer = WorkflowEndedSerializer();
+///   final serializer = WorkflowEndedSerializer(); // returns: WorkflowEndedSerializer
 ///   final event = WorkflowEndedEvent(workflow_id: 'workflow-1');
+///   // returns: WorkflowEndedEvent
 ///   assert(
 ///     serializer.decode(serializer.encode(event)).workflow_id == 'workflow-1',
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class WorkflowEndedSerializer

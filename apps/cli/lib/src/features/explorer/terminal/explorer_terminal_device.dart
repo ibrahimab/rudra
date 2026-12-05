@@ -34,10 +34,10 @@ enum ExplorerTerminalSignal {
 /// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
 ///
 /// void main() {
-///   const device = DartExplorerTerminalDevice();
+///   const device = DartExplorerTerminalDevice(); // returns: DartExplorerTerminalDevice
 ///
 ///   if (device.has_input_terminal && device.has_output_terminal) {
-///     print(device.columns);
+///     print(device.columns); // prints: the attached terminal’s current column count
 ///   }
 /// }
 /// ```
@@ -109,9 +109,10 @@ abstract interface class ExplorerTerminalDevice {
 /// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
 ///
 /// void main() {
-///   const device = DartExplorerTerminalDevice();
+///   const device = DartExplorerTerminalDevice(); // returns: DartExplorerTerminalDevice
 ///
 ///   print(device.has_input_terminal);
+///   // prints: true for terminal input, false for redirected input
 /// }
 /// ```
 final class DartExplorerTerminalDevice implements ExplorerTerminalDevice {

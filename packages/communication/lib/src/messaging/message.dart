@@ -18,7 +18,7 @@ abstract interface class Message {}
 
 /// Represents the application result of a communication request.
 ///
-/// Response objects may describe successful application operations
+/// [Response] objects may describe successful application operations
 /// or expected application rejections.
 ///
 /// Example:

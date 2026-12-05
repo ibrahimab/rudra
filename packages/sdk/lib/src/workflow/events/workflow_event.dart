@@ -92,16 +92,15 @@ abstract interface class WorkflowOutcomeEvent implements WorkflowEvent {}
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
+///   print(identity.workflow_id); // prints: workflow-1
 ///
 ///   final WorkflowEstablishmentOutcomeEvent outcome = WorkflowStartedEvent(
 ///     identity: identity,
-///   );
+///   ); // returns: WorkflowStartedEvent
 ///
-///   print(outcome.identity.workflow_id);
+///   print(outcome.identity.workflow_id); // prints: workflow-1
 /// }
 /// ```
 abstract interface class WorkflowEstablishmentOutcomeEvent

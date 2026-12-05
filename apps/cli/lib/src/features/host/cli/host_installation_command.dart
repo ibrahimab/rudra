@@ -51,7 +51,7 @@ enum HostInstallationCommandKind {
 ///     compose_installation: compose_local_host_installation,
 ///     output: output,
 ///     error_output: error_output,
-///   );
+///   ); // returns: HostInstallationCommand
 /// }
 /// ```
 final class HostInstallationCommand extends Command<int> {

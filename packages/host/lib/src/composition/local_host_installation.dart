@@ -43,9 +43,11 @@ typedef HostInstallationFactory = Future<HostInstallation> Function({
 ///
 /// Future<void> main() async {
 ///   final installation = await compose_local_host_installation(username: 'alice');
+///   // returns: HostInstallation
 ///
-///   final verification = await installation.verify();
+///   final verification = await installation.verify(); // returns: HostInstallPlan
 ///   print(verification.is_satisfied);
+///   // prints: true when all selected installation requirements are satisfied
 /// }
 /// ```
 Future<HostInstallation> compose_local_host_installation({

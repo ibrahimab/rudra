@@ -21,17 +21,17 @@ import '../../../workflow_identity.dart';
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
-///   final serializer = WorkflowStartedSerializer();
-///   final event = WorkflowStartedEvent(identity: identity);
+///   print(identity.workflow_id); // prints: workflow-1
+///   final serializer = WorkflowStartedSerializer(); // returns: WorkflowStartedSerializer
+///   final event = WorkflowStartedEvent(identity: identity); // returns: WorkflowStartedEvent
 ///   final restored = serializer.decode(serializer.encode(event)).identity;
-///   assert(restored.workflow_id == identity.workflow_id);
-///   assert(restored.os_user_id == identity.os_user_id);
-///   assert(restored.target_id == identity.target_id);
-///   assert(restored.root.value == identity.root.value);
+///   // returns: WorkflowIdentity
+///   assert(restored.workflow_id == identity.workflow_id); // expected: true
+///   assert(restored.os_user_id == identity.os_user_id); // expected: true
+///   assert(restored.target_id == identity.target_id); // expected: true
+///   assert(restored.root.value == identity.root.value); // expected: true
 /// }
 /// ```
 final class WorkflowStartedSerializer

@@ -27,8 +27,8 @@ import 'macos_unix_listener.dart';
 /// Future<void> main() async {
 ///   final transport = MacOsUnixTransport(
 ///     socket_path: '/private/tmp/fixture/host.sock',
-///   );
-///   final connection = await transport.connect();
+///   ); // returns: MacOsUnixTransport
+///   final connection = await transport.connect(); // returns: TransportConnection
 ///   await connection.close();
 /// }
 /// ```

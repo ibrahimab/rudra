@@ -25,7 +25,7 @@ import 'message_session_exception.dart';
 ///     TransportConnection connection,
 ///     Uint8List frame,
 ///   ) async {
-///     final writer = SerializedWriter(send: connection.send);
+///     final writer = SerializedWriter(send: connection.send); // returns: SerializedWriter
 ///
 ///     await writer.write(frame);
 ///

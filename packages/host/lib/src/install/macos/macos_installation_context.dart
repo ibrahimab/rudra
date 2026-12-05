@@ -16,9 +16,9 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///   final context = await MacOsInstallationContext.resolve(
 ///     username: 'alice',
 ///     directory_services: DarwinDirectoryServices(),
-///   );
+///   ); // returns: MacOsInstallationContext
 ///
-///   print(context.user.uid);
+///   print(context.user.uid); // prints: the selected account’s numeric UID
 /// }
 /// ```
 final class MacOsInstallationContext {

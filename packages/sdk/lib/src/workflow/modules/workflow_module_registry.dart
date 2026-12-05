@@ -33,11 +33,11 @@ import 'workflow_module.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final registry = WorkflowModuleRegistry();
+///   final registry = WorkflowModuleRegistry(); // returns: WorkflowModuleRegistry
 ///
 ///   registry.register(const LifecycleWorkflowModule());
 ///
-///   final runtime = WorkflowRuntime.from_registry(registry);
+///   final runtime = WorkflowRuntime.from_registry(registry); // returns: WorkflowRuntime
 /// }
 /// ```
 final class WorkflowModuleRegistry {

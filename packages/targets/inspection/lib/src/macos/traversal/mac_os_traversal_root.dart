@@ -22,7 +22,7 @@ import 'mac_os_traversal_directory.dart';
 ///     final root = await target.establish_root(
 ///       TargetPath('/workspace'),
 ///       directory_budget: 64,
-///     );
+///     ); // returns: TraversalRoot
 ///
 ///     try {
 ///       await root.verify();

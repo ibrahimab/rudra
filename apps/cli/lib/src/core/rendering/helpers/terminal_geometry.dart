@@ -11,12 +11,12 @@
 /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
 ///
 /// void main() {
-///   final geometry = TerminalGeometry(columns: 80, rows: 24);
+///   final geometry = TerminalGeometry(columns: 80, rows: 24); // returns: TerminalGeometry
 ///
-///   assert(geometry.columns == 80);
-///   assert(geometry.rows == 24);
+///   assert(geometry.columns == 80); // expected: true
+///   assert(geometry.rows == 24); // expected: true
 ///
-///   assert(geometry == TerminalGeometry(columns: 80, rows: 24));
+///   assert(geometry == TerminalGeometry(columns: 80, rows: 24)); // expected: true
 /// }
 /// ```
 final class TerminalGeometry {

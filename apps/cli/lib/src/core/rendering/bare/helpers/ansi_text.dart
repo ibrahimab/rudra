@@ -43,14 +43,14 @@ import 'ansi_sgr.dart';
 /// import 'package:rudra_cli/src/core/rendering/theme.dart';
 ///
 /// void main() {
-///   const encoder = AnsiText(enabled: true);
+///   const encoder = AnsiText(enabled: true); // returns: AnsiText
 ///
 ///   final formatted = encoder.format(
 ///     'Documents/',
 ///     style: TerminalTheme.ansi.style_for(TerminalRole.directory),
-///   );
+///   ); // returns: "\u001b[1;34mDocuments/\u001b[0m"
 ///
-///   print(formatted);
+///   print(formatted); // prints: \u001b[1;34mDocuments/\u001b[0m
 /// }
 /// ```
 ///
@@ -107,12 +107,12 @@ final class AnsiText {
   /// import 'package:rudra_cli/src/core/rendering/theme.dart';
   ///
   /// void main() {
-  ///   const encoder = AnsiText(enabled: true);
+  ///   const encoder = AnsiText(enabled: true); // returns: AnsiText
   ///
   ///   final result = encoder.format(
   ///     'Warning',
   ///     style: const TerminalStyle(foreground: TerminalColor.yellow, bold: true),
-  ///   );
+  ///   ); // returns: "\u001b[1;33mWarning\u001b[0m"
   /// }
   /// ```
   String format(String value, {required TerminalStyle style}) {

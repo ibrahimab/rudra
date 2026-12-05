@@ -16,11 +16,12 @@ import '../serialization/workflow_submission_resolution_codec.dart';
 /// import 'package:rudra_sdk/src/workflow/messaging/outcomes/workflow_operation_outcome_codec.dart';
 ///
 /// void main() {
-///   const codec = WorkflowOperationOutcomeCodec();
+///   const codec = WorkflowOperationOutcomeCodec(); // returns: WorkflowOperationOutcomeCodec
 ///
 ///   final payload = codec.encode(const WorkflowOperationIdempotencyConflict());
+///   // returns: {"kind": "idempotency_conflict"}
 ///
-///   final outcome = codec.decode(payload);
+///   final outcome = codec.decode(payload); // returns: WorkflowOperationIdempotencyConflict
 /// }
 /// ```
 final class WorkflowOperationOutcomeCodec {

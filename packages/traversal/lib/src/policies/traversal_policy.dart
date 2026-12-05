@@ -15,7 +15,7 @@ import 'traversal_resource_budget.dart';
 ///   final policy = TraversalPolicy(
 ///     resources: TraversalResourceBudget(max_open_directories: 32),
 ///     diagnostic_limit: 16,
-///   );
+///   ); // returns: TraversalPolicy
 /// }
 /// ```
 final class TraversalPolicy {

@@ -280,8 +280,9 @@ void main() {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   final transport = _TestTransport();
+///   final transport = _TestTransport(); // returns: _TestTransport
 ///   final communication = registered_test_communication([transport]);
+///   // returns: Communication
 /// }
 /// ```
 final class _TestTransport implements Transport {
@@ -332,10 +333,10 @@ final class _TestTransport implements Transport {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final listener = _TestListener(fail_disposal: false);
+///   final listener = _TestListener(fail_disposal: false); // returns: _TestListener
 ///
 ///   await listener.close();
-///   assert(listener.close_calls == 1);
+///   assert(listener.close_calls == 1); // expected: true
 /// }
 /// ```
 final class _TestListener implements TransportListener {

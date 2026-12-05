@@ -4,8 +4,8 @@
 /// import 'package:rudra_cli/rudra_cli.dart';
 ///
 /// void main() {
-///   final profile = CliBuildProfile.production;
-///   assert(profile == CliBuildProfile.production);
+///   final profile = CliBuildProfile.production; // returns: CliBuildProfile.production
+///   assert(profile == CliBuildProfile.production); // expected: true
 /// }
 /// ```
 enum CliBuildProfile {

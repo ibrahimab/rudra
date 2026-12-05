@@ -77,13 +77,13 @@ typedef _ErrnoDart = Pointer<Int32> Function();
 /// import 'package:rudra_target_inspection/src/macos/traversal/darwin_name_reader.dart';
 ///
 /// void read_name(int descriptor) {
-///   final reader = DarwinNameReader();
+///   final reader = DarwinNameReader(); // returns: DarwinNameReader
 ///
 ///   final name = reader.read_name(
 ///     descriptor,
 ///     'projects',
 ///     path: '/workspace/projects',
-///   );
+///   ); // returns: the observed matching native name or null when absent
 /// }
 /// ```
 final class DarwinNameReader {

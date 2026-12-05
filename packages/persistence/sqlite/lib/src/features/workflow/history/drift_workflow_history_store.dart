@@ -14,7 +14,7 @@ import '../../../database/rudra_database.dart';
 ///
 /// The adapter does not decode domain events or reconstruct
 /// lifecycle state. Those responsibilities belong to the SDK's
-/// WorkflowStateReader and WorkflowRuntime.
+/// [WorkflowStateReader] and [WorkflowRuntime].
 ///
 /// Reading never submits commands, appends events, modifies
 /// projections, or initiates recovery.
@@ -29,10 +29,11 @@ import '../../../database/rudra_database.dart';
 /// Future<void> main() async {
 ///   Future<void> inspect_restoration(RudraDatabase database) async {
 ///     final store = DriftWorkflowHistoryStore(database: database);
+///     // returns: DriftWorkflowHistoryStore
 ///
 ///     final snapshot = await store.load_restoration_evidence(
 ///       os_user_id: 'trusted-os-user',
-///     );
+///     ); // returns: WorkflowRestorationEvidence
 ///   }
 /// }
 /// ```
@@ -49,7 +50,7 @@ final class DriftWorkflowHistoryStore implements WorkflowHistoryStore {
 
   /// Loads restoration evidence through the authoritative owner index.
   ///
-  /// The committed WorkflowStartedEvent identifies the workflow's
+  /// The committed [WorkflowStartedEvent] identifies the workflow's
   /// owner independently of the unfinished-workflow projection.
   ///
   /// A missing or misassigned projection can therefore still be

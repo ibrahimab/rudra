@@ -22,16 +22,15 @@ import '../../workflow_identity.dart';
 ///     os_user_id: 'user-1',
 ///     target_id: 'local-macos',
 ///     root: TargetPath('/Users/example/Downloads'),
-///   );
+///   ); // returns: WorkflowIdentity
 ///
-///   print(identity.workflow_id);
-///   // workflow-1
+///   print(identity.workflow_id); // prints: workflow-1
 ///
-///   const codec = WorkflowIdentityCodec();
+///   const codec = WorkflowIdentityCodec(); // returns: WorkflowIdentityCodec
 ///
-///   final restored = codec.decode(codec.encode(identity));
+///   final restored = codec.decode(codec.encode(identity)); // returns: WorkflowIdentity
 ///
-///   print(restored.workflow_id);
+///   print(restored.workflow_id); // prints: workflow-1
 /// }
 /// ```
 final class WorkflowIdentityCodec {

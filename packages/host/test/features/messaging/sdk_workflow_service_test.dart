@@ -483,7 +483,7 @@ void _expect_same_resolution(
 
 /// Owns an isolated restartable host integration environment.
 ///
-/// Each host lifecycle uses production HostComposition and retains
+/// Each host lifecycle uses production [HostComposition] and retains
 /// its durable database across recreation.
 ///
 /// SDK instances establish independent connections through the
@@ -493,13 +493,13 @@ void _expect_same_resolution(
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   final fixture = await _HostFixture.create();
+///   final fixture = await _HostFixture.create(); // returns: _HostFixture
 ///
 ///   try {
 ///     await fixture.start_host();
 ///
-///     final sdk = await fixture.connect();
-///     final state = await sdk.read_state();
+///     final sdk = await fixture.connect(); // returns: RudraSdk
+///     final state = await sdk.read_state(); // returns: RudraState
 ///   } finally {
 ///     await fixture.dispose();
 ///   }
@@ -530,7 +530,7 @@ final class _HostFixture {
   /// SDK instances retained for ordered fixture disposal.
   final List<RudraSdk> _clients = [];
 
-  /// Transport belonging to the current host lifecycle.
+  /// [Transport] belonging to the current host lifecycle.
   late LoopbackHostTransport transport;
 
   /// Completion of the currently executing host lifecycle.
@@ -693,9 +693,9 @@ final class _HostFixture {
 ///
 /// ```dart
 /// Future<void> exercise_fixture() async {
-///   const identity = _TestIdentityProvider('trusted-owner');
+///   const identity = _TestIdentityProvider('trusted-owner'); // returns: _TestIdentityProvider
 ///
-///   print(await identity.resolve());
+///   print(await identity.resolve()); // prints: trusted-owner
 /// }
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {

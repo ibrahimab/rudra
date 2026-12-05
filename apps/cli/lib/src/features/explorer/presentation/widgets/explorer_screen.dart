@@ -45,22 +45,22 @@ import 'header/explorer_header.dart';
 ///     directory: TargetPath('/workspace'),
 ///     entries: [],
 ///     is_complete: true,
-///   );
+///   ); // returns: DirectoryListing
 ///   final explorer_model = ExplorerModel(
 ///     root_directory: listing.directory,
 ///     listing: listing,
-///   );
+///   ); // returns: ExplorerModel
 ///
 ///   final view_model = ExplorerViewModel.from_navigation(
 ///     explorer: explorer_model,
 ///     contributions: [],
 ///     visible_row_limit: 12,
-///   );
+///   ); // returns: ExplorerViewModel
 ///
-///   final screen = ExplorerScreen(view_model);
+///   final screen = ExplorerScreen(view_model); // returns: ExplorerScreen
 ///
-///   final reserved_rows = ExplorerScreen.fixed_rows;
-///   final total_rows = screen.height;
+///   final reserved_rows = ExplorerScreen.fixed_rows; // returns: 7
+///   final total_rows = screen.height; // returns: 19
 /// }
 /// ```
 final class ExplorerScreen implements TerminalWidget {

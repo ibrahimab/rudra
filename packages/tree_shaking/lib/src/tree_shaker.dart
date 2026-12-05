@@ -19,10 +19,11 @@ import 'declaration_node.dart';
 /// import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 ///
 /// void resolve_scope(RequestedScope requested_scope) {
-///   const shaker = TreeShaker();
-///   final effective_scope = shaker.shake(requested_scope);
+///   const shaker = TreeShaker(); // returns: TreeShaker
+///   final effective_scope = shaker.shake(requested_scope); // returns: EffectiveScope
 ///
 ///   print(effective_scope.declarations.length);
+///   // prints: the number of effective selection declarations
 /// }
 /// ```
 final class TreeShaker {

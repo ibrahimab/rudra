@@ -15,12 +15,12 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 ///   final fixture = TraversalFixture({
 ///     '/workspace': FilesystemEntryKind.directory,
 ///     '/workspace/file': FilesystemEntryKind.regularFile,
-///   });
+///   }); // returns: TraversalFixture
 ///
 ///   final root = await fixture.establish_root(
 ///     TargetPath('/workspace'),
 ///     directory_budget: 8,
-///   );
+///   ); // returns: TraversalRoot
 ///
 ///   await root.dispose();
 /// }

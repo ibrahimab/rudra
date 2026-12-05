@@ -452,7 +452,7 @@ void main() {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _EchoResponse('Hello');
+///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
 /// }
 /// ```
 final class _EchoResponse implements Response {
@@ -469,7 +469,7 @@ final class _EchoResponse implements Response {
 ///
 /// ```dart
 /// void exercise_fixture() {
-///   const response = _OtherResponse();
+///   const response = _OtherResponse(); // returns: _OtherResponse
 /// }
 /// ```
 final class _OtherResponse implements Response {
@@ -487,13 +487,13 @@ final class _OtherResponse implements Response {
 /// ```dart
 /// void exercise_fixture() {
 ///   var expirations = 0;
-///   final timer = _ControlledTimer(() => expirations++);
+///   final timer = _ControlledTimer(() => expirations++); // returns: _ControlledTimer
 ///   timer.fire();
-///   assert(expirations == 1);
+///   assert(expirations == 1); // expected: true
 /// }
 /// ```
 final class _ControlledTimer implements Timer {
-  /// Creates an active timer retaining [callback].
+  /// Creates an active timer retaining [_callback].
   _ControlledTimer(this._callback);
 
   /// Callback executed on controlled expiration.

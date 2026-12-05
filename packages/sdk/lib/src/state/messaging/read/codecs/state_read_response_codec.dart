@@ -14,19 +14,20 @@ import '../state_read_response.dart';
 /// import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_response_codec.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///   final state_codec = RudraStateCodec(
 ///     codecs: [const TelemetryStateCodec().slice_codec],
-///   );
+///   ); // returns: RudraStateCodec
 ///   final codec = StateReadResponseCodec(state_codec: state_codec);
-///   final response = StateReadResponse(state: state);
+///   // returns: StateReadResponseCodec
+///   final response = StateReadResponse(state: state); // returns: StateReadResponse
 ///   assert(
 ///     codec.decode(codec.encode(response)).state.telemetry.execution == null,
-///   );
+///   ); // expected: true
 /// }
 /// ```
 final class StateReadResponseCodec implements MessageCodec<StateReadResponse> {

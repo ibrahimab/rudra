@@ -14,13 +14,13 @@ import 'slices/state_slice.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   const telemetry = TelemetryState(execution: null);
+///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
 ///   final state = RudraState(
 ///     required_slices: [TelemetryState.key],
 ///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   );
+///   ); // returns: RudraState
 ///
-///   assert(state.telemetry.execution == null);
+///   assert(state.telemetry.execution == null); // expected: true
 /// }
 /// ```
 final class RudraState {

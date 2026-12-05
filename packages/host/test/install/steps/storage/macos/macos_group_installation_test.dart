@@ -6,7 +6,7 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
-/// Verifies native group installation contributions through HostInstaller.
+/// Verifies native group installation contributions through [HostInstaller].
 ///
 /// Synthetic Directory Services operations isolate installation policy
 /// from native command execution and operating-system resources.

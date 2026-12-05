@@ -158,9 +158,9 @@ void main() {
 ///   final keys = await _decode([
 ///     ascii.encode('\x1B'),
 ///     ascii.encode('[A'),
-///   ]);
+///   ]); // returns: List<TerminalKey>
 ///
-///   assert(keys.single == TerminalSpecialKey.up);
+///   assert(keys.single == TerminalSpecialKey.up); // expected: true
 /// }
 /// ```
 Future<List<TerminalKey>> _decode(List<List<int>> chunks) {

@@ -21,9 +21,10 @@ import 'workflow_explorer_operation_exception.dart';
 /// import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// void main() {
-///   final sdk = RudraSdk();
+///   final sdk = RudraSdk(); // returns: RudraSdk
 ///
 ///   final action = WorkflowStopExplorerAction(stop_workflow: sdk.workflows.stop);
+///   // returns: WorkflowStopExplorerAction
 /// }
 /// ```
 final class WorkflowStopExplorerAction implements ExplorerAction {

@@ -15,6 +15,7 @@
 ///
 /// void main() {
 ///   const capability = TargetCapability.list_directory;
+///   // returns: TargetCapability.list_directory
 /// }
 /// ```
 enum TargetCapability {

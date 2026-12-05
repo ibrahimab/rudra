@@ -11,11 +11,11 @@ import 'verify_command.dart';
 ///
 /// Example
 ///
-/// A development invocation supplies its checkout’s DevTasks to expose
+/// A development invocation supplies its checkout’s [DevTasks] to expose
 /// workspace check, test and build commands. Production registration filters
 /// those contributions.
 final class DevToolsCliModule implements RudraCliModule {
-  /// Retains [tasks] for the registered commands.
+  /// Retains [_tasks] for the registered commands.
   const DevToolsCliModule(this._tasks);
 
   final DevTasks _tasks;

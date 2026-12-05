@@ -15,11 +15,12 @@ import 'traversal_exclusion.dart';
 ///
 /// void main() {
 ///   final accumulator = TraversalCoverageAccumulator(8);
+///   // returns: TraversalCoverageAccumulator
 ///
 ///   accumulator.observe();
 ///
-///   final coverage = accumulator.snapshot(finished: true);
-///   assert(coverage.observed_entries == 1);
+///   final coverage = accumulator.snapshot(finished: true); // returns: TraversalCoverage
+///   assert(coverage.observed_entries == 1); // expected: true
 /// }
 /// ```
 final class TraversalCoverageAccumulator {

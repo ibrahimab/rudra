@@ -38,10 +38,9 @@ import 'widgets/target/welcome_target_view_model.dart';
 ///     footer: WelcomeFooterViewModel(
 ///       safety_statement: 'Exploration is read-only.',
 ///     ),
-///   );
+///   ); // returns: WelcomeViewModel
 ///
-///   print(model.can_inspect);
-///   // false
+///   print(model.can_inspect); // prints: false
 /// }
 /// ```
 final class WelcomeViewModel {

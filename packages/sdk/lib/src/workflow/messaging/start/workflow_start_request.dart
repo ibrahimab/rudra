@@ -17,7 +17,7 @@ import 'workflow_start_response.dart';
 ///   final request = WorkflowStartRequest(
 ///     root: TargetPath('/workspace'),
 ///     idempotency_key: 'operation-001',
-///   );
+///   ); // returns: WorkflowStartRequest
 /// }
 /// ```
 final class WorkflowStartRequest implements Request<WorkflowStartResponse> {

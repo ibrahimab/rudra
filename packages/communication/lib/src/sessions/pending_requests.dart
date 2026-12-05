@@ -22,7 +22,7 @@ import 'message_session_exception.dart';
 /// Future<void> main() async {
 ///   final pending = PendingRequests(
 ///     on_timeout: () => throw StateError('Unexpected timeout.'),
-///   );
+///   ); // returns: PendingRequests
 ///
 ///   final request = pending.register<EchoResponse>(
 ///     expected_response_type: EchoResponse,
@@ -31,8 +31,8 @@ import 'message_session_exception.dart';
 ///   pending.mark_transmission_started(request.request_id);
 ///   pending.complete_response(request.request_id, const EchoResponse('Hello'));
 ///
-///   final response = await request.response;
-///   assert(response.value == 'Hello');
+///   final response = await request.response; // returns: EchoResponse
+///   assert(response.value == 'Hello'); // expected: true
 /// }
 /// ```
 final class PendingRequests {

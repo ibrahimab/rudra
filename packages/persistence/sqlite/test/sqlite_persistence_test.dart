@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 /// Integration tests for the public SQLite persistence composition.
 ///
-/// These tests exercise RudraSqlitePersistence through SDK
+/// These tests exercise [RudraSqlitePersistence] through SDK
 /// contracts rather than directly accessing Drift tables.
 ///
 /// Each test owns its temporary database file and the

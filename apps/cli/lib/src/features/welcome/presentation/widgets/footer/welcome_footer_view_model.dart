@@ -10,7 +10,7 @@
 /// void main() {
 ///   final model = WelcomeFooterViewModel(
 ///     safety_statement: 'Exploration is read-only.',
-///   );
+///   ); // returns: WelcomeFooterViewModel
 /// }
 /// ```
 final class WelcomeFooterViewModel {

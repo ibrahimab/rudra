@@ -7,7 +7,7 @@ import 'target_path.dart';
 
 /// Defines read-only filesystem inspection operations for a target.
 ///
-/// TargetInspector is the boundary between Rudra's platform-independent
+/// [TargetInspector] is the boundary between Rudra's platform-independent
 /// SDK and platform-specific filesystem implementations.
 ///
 /// Implementations must use the target platform's filesystem semantics.
@@ -43,12 +43,12 @@ import 'target_path.dart';
 ///     TargetInspector inspector,
 ///     TargetPath cache_path,
 ///   ) async {
-///     final entry = await inspector.inspect(cache_path);
+///     final entry = await inspector.inspect(cache_path); // returns: FilesystemEntry
 ///
-///     print(entry.kind);
+///     print(entry.kind); // prints: the observed entry’s kind
 ///
 ///     await for (final child_path in inspector.list_directory(cache_path)) {
-///       print(child_path.value);
+///       print(child_path.value); // prints: each enumerated child’s target-native path
 ///     }
 ///   }
 /// }
@@ -83,11 +83,11 @@ abstract interface class TargetInspector {
   ///   Future<void> inspect_target(TargetInspector inspector) async {
   ///     final capabilities = await inspector.capabilities_for(
   ///       TargetPath('/Users/example'),
-  ///     );
+  ///     ); // returns: TargetCapabilities
   ///
   ///     final status = capabilities.status_for(
   ///       TargetInspectionFeature.allocatedSize,
-  ///     );
+  ///     ); // returns: TargetCapabilityStatus
   ///   }
   /// }
   /// ```
@@ -127,9 +127,10 @@ abstract interface class TargetInspector {
   ///   Future<void> inspect_target(TargetInspector inspector) async {
   ///     final entry = await inspector.inspect(
   ///       TargetPath('/Users/example/cache.bin'),
-  ///     );
+  ///     ); // returns: FilesystemEntry
   ///
   ///     print(entry.metadata.logical_size_bytes);
+  ///     // prints: the observed logical size in bytes or null when unavailable
   ///   }
   /// }
   /// ```
@@ -182,9 +183,9 @@ abstract interface class TargetInspector {
   ///     await for (final child_path in inspector.list_directory(
   ///       TargetPath('/Users/example/Library/Caches'),
   ///     )) {
-  ///       final entry = await inspector.inspect(child_path);
+  ///       final entry = await inspector.inspect(child_path); // returns: FilesystemEntry
   ///
-  ///       print(entry.kind);
+  ///       print(entry.kind); // prints: each immediate entry’s observed kind
   ///     }
   ///   }
   /// }
@@ -219,9 +220,9 @@ abstract interface class TargetInspector {
   ///   Future<void> inspect_target(TargetInspector inspector) async {
   ///     final destination = await inspector.read_symbolic_link(
   ///       TargetPath('/Users/example/cache-link'),
-  ///     );
+  ///     ); // returns: TargetPath
   ///
-  ///     print(destination.value);
+  ///     print(destination.value); // prints: the symbolic link’s stored destination
   ///   }
   /// }
   /// ```

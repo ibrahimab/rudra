@@ -20,19 +20,22 @@ import 'event_submission_receipt_codec.dart';
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
+///   ); // returns: EventSubmissionReceipt
 ///   final resolution = WorkflowSubmissionResolution(
 ///     receipt: receipt,
 ///     state: WorkflowSubmissionState.pending,
-///   );
+///   ); // returns: WorkflowSubmissionResolution
 ///
-///   print(resolution.state);
+///   print(resolution.state); // prints: WorkflowSubmissionState.pending
 ///   const codec = WorkflowSubmissionResolutionCodec();
+///   // returns: WorkflowSubmissionResolutionCodec
 ///
 ///   final payload = codec.encode(resolution);
-///   final restored = codec.decode(payload);
+///   // returns: {"receipt": {"event_id": "event-001", "correlation_id":
+///   //   "correlation-001"}, "state": "pending"}
+///   final restored = codec.decode(payload); // returns: WorkflowSubmissionResolution
 ///
-///   print(restored.state);
+///   print(restored.state); // prints: WorkflowSubmissionState.pending
 /// }
 /// ```
 final class WorkflowSubmissionResolutionCodec {

@@ -17,10 +17,12 @@ import '../workflow_submission_request.dart';
 ///   final receipt = EventSubmissionReceipt(
 ///     event_id: 'event-001',
 ///     correlation_id: 'correlation-001',
-///   );
-///   const codec = WorkflowSubmissionRequestCodec();
+///   ); // returns: EventSubmissionReceipt
+///   const codec = WorkflowSubmissionRequestCodec(); // returns: WorkflowSubmissionRequestCodec
 ///   final request = WorkflowSubmissionRequest(receipt: receipt);
+///   // returns: WorkflowSubmissionRequest
 ///   assert(codec.decode(codec.encode(request)).receipt.event_id == 'event-001');
+///   // expected: true
 /// }
 /// ```
 final class WorkflowSubmissionRequestCodec
