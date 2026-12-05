@@ -1,5 +1,7 @@
+.vscode/
 .dart_tool/
 build/
 tmp/
 coverage/
+!packages/traversal/lib/src/coverage/
 .DS_Store
