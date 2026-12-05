@@ -1,45 +1,45 @@
 import 'package:test/test.dart';
 
-import '../../tool/src/dev_output.dart';
+import 'package:rudra_cli/src/core/rendering/terminal_output.dart';
 
 /// Verifies reusable development terminal presentation.
 void main() {
-  group('DevOutput', () {
+  group('TerminalOutput', () {
     late StringBuffer sink;
-    late DevOutput output;
+    late TerminalOutput output;
 
     setUp(() {
       sink = StringBuffer();
-      output = DevOutput(sink: sink);
+      output = TerminalOutput(sink: sink);
     });
 
     test('disables ANSI styling for non-terminal destinations', () {
       expect(output.supports_ansi, isFalse);
 
-      expect(output.color('Success', DevOutput.green), 'Success');
+      expect(output.color('Success', TerminalOutput.green), 'Success');
     });
 
     test('supports explicitly enabled ANSI styling', () {
-      final styled = DevOutput(sink: sink, supports_ansi: true);
+      final styled = TerminalOutput(sink: sink, supports_ansi: true);
 
       expect(
-        styled.color('Success', DevOutput.green),
-        '${DevOutput.green}Success${DevOutput.reset}',
+        styled.color('Success', TerminalOutput.green),
+        '${TerminalOutput.green}Success${TerminalOutput.reset}',
       );
     });
 
     test('supports combined ANSI styles', () {
-      final styled = DevOutput(sink: sink, supports_ansi: true);
+      final styled = TerminalOutput(sink: sink, supports_ansi: true);
 
       expect(
-        styled.color('Success', DevOutput.bold + DevOutput.green),
-        '${DevOutput.bold}${DevOutput.green}'
-        'Success${DevOutput.reset}',
+        styled.color('Success', TerminalOutput.bold + TerminalOutput.green),
+        '${TerminalOutput.bold}${TerminalOutput.green}'
+        'Success${TerminalOutput.reset}',
       );
     });
 
     test('does not emit escape sequences for empty styles', () {
-      final styled = DevOutput(sink: sink, supports_ansi: true);
+      final styled = TerminalOutput(sink: sink, supports_ansi: true);
 
       expect(styled.color('Example', ''), 'Example');
     });

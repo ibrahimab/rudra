@@ -2,8 +2,7 @@ import 'package:rudra_sdk/rudra_sdk.dart' show application_name;
 
 import '../presentation/bare_about_renderer.dart';
 
-import 'package:args/command_runner.dart';
-
+import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 import '../../../core/rendering/renderer.dart';
 
@@ -76,13 +75,14 @@ final class AboutCliModule implements RudraCliModule {
   ///
   /// Construction does not render or inspect anything.
   @override
-  Iterable<Command<int>> create_commands() {
-    return [
-      AboutCommand(
+  Iterable<CommandContribution> get commands => [
+    CommandContribution(
+      name: AboutCommand.command_name,
+      create: () => AboutCommand(
         product_name: _product_name,
         renderer: _renderer,
         presenter: _presenter,
       ),
-    ];
-  }
+    ),
+  ];
 }

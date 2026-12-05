@@ -265,13 +265,39 @@ final class TerminalText {
     }
   }
 
+  /// Escapes C0 and C1 control characters and DEL as printable hex.
+  ///
+  /// Line-oriented reports use this representation to preserve the original
+  /// code point in filesystem names and diagnostics.
+  ///
+  /// Example:
+  /// ```dart
+  /// assert(TerminalText.escape_controls('a\nb') == r'a\x0ab');
+  /// ```
+  static String escape_controls(String value) {
+    final escaped = StringBuffer();
+    for (final code_point in value.runes) {
+      if (_is_terminal_control(code_point)) {
+        escaped.write(r'\x');
+        escaped.write(code_point.toRadixString(16).padLeft(2, '0'));
+      } else {
+        escaped.writeCharCode(code_point);
+      }
+    }
+    return escaped.toString();
+  }
+
+  /// Identifies ASCII controls, DEL and C1 controls.
+  static bool _is_terminal_control(int code_point) =>
+      code_point <= 0x1F || (code_point >= 0x7F && code_point <= 0x9F);
+
   /// Identifies characters unsafe for terminal presentation.
   ///
   /// These are Unicode control or formatting code points
   /// that may affect terminal behavior or visual ordering.
   static bool _is_unsafe(int code_point) {
     // ASCII controls, DEL, and C1 controls.
-    if (code_point <= 0x1F || (code_point >= 0x7F && code_point <= 0x9F)) {
+    if (_is_terminal_control(code_point)) {
       return true;
     }
 

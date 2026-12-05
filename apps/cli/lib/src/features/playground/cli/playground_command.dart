@@ -4,7 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 
-import 'dev_output.dart';
+import '../../../core/rendering/terminal_output.dart';
 
 /// Provides a development playground for experimenting with Rudra APIs.
 ///
@@ -18,12 +18,17 @@ import 'dev_output.dart';
 /// ./rudra playground
 /// ```
 final class PlaygroundCommand extends Command<int> {
-  /// Creates the development playground command.
-  PlaygroundCommand();
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'playground';
+
+  /// Borrows [sink] for the experiment's report.
+  PlaygroundCommand(StringSink sink) : _sink = sink;
+
+  final StringSink _sink;
 
   /// Command invocation identifier.
   @override
-  String get name => 'playground';
+  String get name => command_name;
 
   /// Description displayed in the development CLI help.
   @override
@@ -39,7 +44,7 @@ final class PlaygroundCommand extends Command<int> {
   /// Unexpected execution failures propagate.
   @override
   Future<int> run() async {
-    final output = DevOutput();
+    final output = TerminalOutput(sink: _sink);
 
     final sdk = FilesystemCapabilities(target: MacOsTargetTraversal());
 
@@ -83,14 +88,14 @@ final class PlaygroundCommand extends Command<int> {
 
         return switch (included) {
           true =>
-            '${output.color('[+]', DevOutput.green)} '
-                '${output.color(safe_name, DevOutput.green)}',
+            '${output.color('[+]', TerminalOutput.green)} '
+                '${output.color(safe_name, TerminalOutput.green)}',
           false =>
-            '${output.color('[-]', DevOutput.red)} '
-                '${output.color(safe_name, DevOutput.red)}',
+            '${output.color('[-]', TerminalOutput.red)} '
+                '${output.color(safe_name, TerminalOutput.red)}',
           null =>
-            '${output.color('[ ]', DevOutput.dim)} '
-                '${output.color(safe_name, DevOutput.dim)}',
+            '${output.color('[ ]', TerminalOutput.dim)} '
+                '${output.color(safe_name, TerminalOutput.dim)}',
         };
       }
 
@@ -110,7 +115,7 @@ final class PlaygroundCommand extends Command<int> {
           final connector = is_last ? '└── ' : '├── ';
 
           output.writeln(
-            '${output.color('$prefix$connector', DevOutput.dim)}'
+            '${output.color('$prefix$connector', TerminalOutput.dim)}'
             '${selection_label(path, name)}',
           );
 
@@ -124,7 +129,7 @@ final class PlaygroundCommand extends Command<int> {
 
       output.writeln();
 
-      output.field('Declarations', declarations.length, DevOutput.cyan);
+      output.field('Declarations', declarations.length, TerminalOutput.cyan);
     }
 
     // Compose the requested filesystem selection.
@@ -150,7 +155,7 @@ final class PlaygroundCommand extends Command<int> {
     output.field(
       'Redundant declarations',
       scope.selections.length - effective_scope.declarations.length,
-      DevOutput.yellow,
+      TerminalOutput.yellow,
     );
 
     output.field('Empty scope', effective_scope.is_empty);
@@ -158,7 +163,10 @@ final class PlaygroundCommand extends Command<int> {
     output.heading('Filesystem traversal');
 
     output.writeln(
-      output.color(output.safe(base.value), DevOutput.bold + DevOutput.blue),
+      output.color(
+        output.safe(base.value),
+        TerminalOutput.bold + TerminalOutput.blue,
+      ),
     );
 
     final stopwatch = Stopwatch()..start();
@@ -182,26 +190,26 @@ final class PlaygroundCommand extends Command<int> {
           final marker = switch (entry.kind) {
             FilesystemEntryKind.directory => output.color(
               '[DIR]',
-              DevOutput.blue,
+              TerminalOutput.blue,
             ),
             FilesystemEntryKind.regularFile => output.color(
               '[FILE]',
-              DevOutput.green,
+              TerminalOutput.green,
             ),
             FilesystemEntryKind.symbolicLink => output.color(
               '[LINK]',
-              DevOutput.magenta,
+              TerminalOutput.magenta,
             ),
             FilesystemEntryKind.other => output.color(
               '[OTHER]',
-              DevOutput.yellow,
+              TerminalOutput.yellow,
             ),
           };
 
           final size = entry.kind == FilesystemEntryKind.regularFile
               ? output.color(
                   ' (${output.format_size(entry.metadata.logical_size_bytes)})',
-                  DevOutput.dim,
+                  TerminalOutput.dim,
                 )
               : '';
 
@@ -210,12 +218,12 @@ final class PlaygroundCommand extends Command<int> {
 
         if (issue != null) {
           output.writeln(
-            '    ${output.color('[ISSUE]', DevOutput.red)} '
+            '    ${output.color('[ISSUE]', TerminalOutput.red)} '
             '${output.safe(issue.path.value)}',
           );
 
           output.writeln(
-            '        ${output.color(output.safe(issue.message), DevOutput.yellow)}',
+            '        ${output.color(output.safe(issue.message), TerminalOutput.yellow)}',
           );
         }
       },
@@ -227,7 +235,7 @@ final class PlaygroundCommand extends Command<int> {
 
     final coverage = result.coverage;
 
-    output.field('Status', result.status.name, DevOutput.cyan);
+    output.field('Status', result.status.name, TerminalOutput.cyan);
 
     output.field('Requested base', base.value);
 
@@ -236,13 +244,13 @@ final class PlaygroundCommand extends Command<int> {
     output.field(
       'Coverage',
       coverage.is_complete ? 'COMPLETE' : 'INCOMPLETE',
-      coverage.is_complete ? DevOutput.green : DevOutput.yellow,
+      coverage.is_complete ? TerminalOutput.green : TerminalOutput.yellow,
     );
 
     output.field(
       'Observed entries',
       coverage.observed_entries,
-      DevOutput.green,
+      TerminalOutput.green,
     );
 
     output.field('Directories enumerated', coverage.enumerated_directories);
@@ -250,19 +258,19 @@ final class PlaygroundCommand extends Command<int> {
     output.field(
       'Expected exclusions',
       coverage.exclusion_count,
-      DevOutput.yellow,
+      TerminalOutput.yellow,
     );
 
     output.field(
       'Inspection issues',
       coverage.issue_count,
-      coverage.issue_count == 0 ? DevOutput.green : DevOutput.red,
+      coverage.issue_count == 0 ? TerminalOutput.green : TerminalOutput.red,
     );
 
     output.field(
       'Execution time',
       '${stopwatch.elapsedMilliseconds} ms',
-      DevOutput.cyan,
+      TerminalOutput.cyan,
     );
 
     if (coverage.exclusion_samples.isNotEmpty) {
@@ -270,9 +278,9 @@ final class PlaygroundCommand extends Command<int> {
 
       for (final exclusion in coverage.exclusion_samples) {
         output.writeln(
-          '  ${output.color('[-]', DevOutput.yellow)} '
+          '  ${output.color('[-]', TerminalOutput.yellow)} '
           '${output.safe(exclusion.path.value)} '
-          '${output.color('(${exclusion.reason.name})', DevOutput.dim)}',
+          '${output.color('(${exclusion.reason.name})', TerminalOutput.dim)}',
         );
       }
     }
@@ -281,7 +289,7 @@ final class PlaygroundCommand extends Command<int> {
       output.heading('Issue breakdown');
 
       for (final issue in coverage.issue_counts.entries) {
-        output.field(issue.key.name, issue.value, DevOutput.red);
+        output.field(issue.key.name, issue.value, TerminalOutput.red);
       }
     }
 

@@ -1,43 +1,24 @@
-import 'package:args/command_runner.dart';
+import 'command_contribution.dart';
 
-/// Contract for contributing commands to the Rudra CLI.
+/// A feature's explicit contribution to the shared command registry.
 ///
-/// A CLI module integrates application functionality into the shared
-/// command framework without owning the process lifecycle.
+/// A module describes its command tree without invoking command factories,
+/// performing I/O or acquiring execution resources. The registry selects
+/// available contributions before requesting commands from their factories.
 ///
-/// Implementations may contribute one or more commands. Each command
-/// is registered by [RudraCli] during application composition.
-///
-/// Module registration must be free of filesystem modifications,
-/// network requests, and command execution.
-///
-/// Modules should construct command objects and inject their required
-/// dependencies, leaving actual work until a command is invoked.
-///
-/// The underlying SDK must not depend on this interface. CLI modules
-/// serve as adapters between SDK functionality and the command layer.
+/// The SDK remains independent of the CLI. Modules adapt the SDK and other
+/// application capabilities to the command layer.
 ///
 /// Example:
 /// ```dart
-/// final cli = RudraCli();
-/// cli.register_module(ExplorerCliModule());
+/// final cli = RudraCli()..register_module(AboutCliModule.product(output: out));
 /// ```
 abstract interface class RudraCliModule {
-  /// Stable identifier used to prevent duplicate module registration.
-  ///
-  /// Identifiers must be nonblank and unique within a CLI instance.
+  /// Nonblank identifier unique within an invocation.
   ///
   /// Example: `rudra.product.explorer`.
   String get module_id;
 
-  /// Creates the commands contributed by this module.
-  ///
-  /// Implementations must return at least one command.
-  ///
-  /// Command names and aliases must not conflict with commands
-  /// registered by other modules.
-  ///
-  /// This method must not execute the contributed commands or
-  /// perform destructive actions.
-  Iterable<Command<int>> create_commands();
+  /// Describes at least one command, with names and aliases unique per level.
+  Iterable<CommandContribution> get commands;
 }

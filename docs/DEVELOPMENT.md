@@ -195,7 +195,14 @@ On macOS, the build packages and signs the GUI-less application under
 `build/rudra-cli/bundle/Rudra.app`. Run
 `build/rudra-cli/bundle/Rudra.app/Contents/MacOS/rudra` with the app intact.
 Dart's SQLite and Objective-C native libraries reside in `Contents/lib`.
-The build checks that production help excludes development commands.
+The build compiles the shared Dart entrypoint in the default production
+profile. It checks generated help and verifies that the executable rejects
+development paths and aliases from the declared command tree.
+
+Use `./rudra` for the development profile. It sets
+`--define=rudra.development=true` when invoking Dart and resolves the checkout
+root before running. For a source run with production command availability,
+use `dart run apps/cli/bin/rudra.dart --help`.
 
 #### Native macOS executable installation
 
@@ -1705,11 +1712,10 @@ Epic 7D.2.1 consolidates the reusable host in `packages/host`. The native
 inspection adapter lives in `packages/targets/inspection`; portable target
 contracts remain in `packages/targets/contracts`. The SDK owns portable
 application execution and Communication owns transport and session execution.
-The CLI executable in `apps/cli/bin` delegates to product or host composition
-according to the selected command.
-
-The CLI framework is separate from `compose_product_cli()`. The composition
-root owns invocation dependencies and the SDK lifetime. Each feature chooses
+The CLI executable in `apps/cli/bin` handles native host entrypoints and
+delegates public commands to `compose_cli()`. The composition root selects
+features for the build profile and owns invocation dependencies and the SDK
+lifetime. Each feature chooses
 its controller, presentation and callbacks. Explorer receives the workflow
 feature's actions and refreshes state explicitly.
 

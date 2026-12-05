@@ -1,25 +1,20 @@
-import 'dart:io';
-
 import 'package:args/command_runner.dart';
 import 'package:rudra_cli/rudra_cli.dart';
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:test/test.dart';
 
-import '../../tool/src/dev_tasks.dart';
-import '../../tool/src/dev_tools_cli_module.dart';
-
-/// Verifies product/development registration and CLI lifecycle rules.
+/// Verifies production application registration and its invocation lifecycle.
 void main() {
   group('RudraCli production composition', () {
     test('registers product commands', () {
-      final cli = compose_product_cli();
+      final cli = compose_cli();
 
       expect(cli.command_names, contains('about'));
       expect(cli.module_ids, contains('rudra.product.about'));
     });
 
     test('excludes development commands', () {
-      final cli = compose_product_cli();
+      final cli = compose_cli();
 
       for (final name in [
         'test',
@@ -30,6 +25,8 @@ void main() {
         'migrate',
         'build',
         'verify',
+        'flow',
+        'playground',
       ]) {
         expect(
           cli.command_names.contains(name),
@@ -43,7 +40,7 @@ void main() {
       final output = StringBuffer();
       final errors = StringBuffer();
 
-      final cli = compose_product_cli(output: output, error_output: errors);
+      final cli = compose_cli(output: output, error_output: errors);
 
       // Application composition must not render eagerly.
       expect(output.toString(), isEmpty);
@@ -63,7 +60,7 @@ void main() {
     test('maps invalid arguments to a typed exit code', () async {
       final diagnostics = StringBuffer();
 
-      final cli = compose_product_cli(error_output: diagnostics);
+      final cli = compose_cli(error_output: diagnostics);
 
       final status = await cli.run(['--invalid-option']);
 
@@ -72,58 +69,9 @@ void main() {
     });
   });
 
-  group('RudraCli module lifecycle', () {
-    test('supports registering independent modules', () {
-      final cli = RudraCli();
-
-      cli.register_module(const _StubModule('module.one', 'example'));
-
-      expect(cli.command_names, contains('example'));
-      expect(cli.module_ids, contains('module.one'));
-    });
-
-    test('rejects duplicate module identifiers', () {
-      final cli = RudraCli();
-
-      cli.register_module(const _StubModule('duplicate', 'first'));
-
-      expect(
-        () => cli.register_module(const _StubModule('duplicate', 'second')),
-        throwsStateError,
-      );
-    });
-
-    test('rejects conflicting command names', () {
-      final cli = RudraCli();
-
-      cli.register_module(const _StubModule('module.one', 'example'));
-
-      expect(
-        () => cli.register_module(const _StubModule('module.two', 'example')),
-        throwsStateError,
-      );
-
-      // A rejected contribution must not register its module.
-      expect(cli.module_ids, isNot(contains('module.two')));
-    });
-
-    test('rejects reserved help command names', () {
-      final cli = RudraCli();
-
-      expect(
-        () => cli.register_module(const _StubModule('reserved', 'help')),
-        throwsStateError,
-      );
-    });
-
-    test('rejects modules without commands', () {
-      final cli = RudraCli();
-
-      expect(() => cli.register_module(const _EmptyModule()), throwsStateError);
-    });
-
+  group('RudraCli invocation lifecycle', () {
     test('prevents registration after execution', () async {
-      final cli = compose_product_cli();
+      final cli = compose_cli();
 
       await cli.run(['about']);
 
@@ -134,36 +82,11 @@ void main() {
     });
 
     test('prevents executing an instance twice', () async {
-      final cli = compose_product_cli();
+      final cli = compose_cli();
 
       await cli.run(['about']);
 
       await expectLater(cli.run(['about']), throwsStateError);
-    });
-  });
-
-  group('RudraCli development composition', () {
-    test('extends the product registry', () {
-      final cli = compose_product_cli();
-
-      cli.register_module(DevToolsCliModule(DevTasks(Directory.current)));
-
-      expect(
-        cli.command_names,
-        containsAll([
-          'about',
-          'test',
-          'check',
-          'analyze',
-          'format',
-          'generate',
-          'migrate',
-          'build',
-          'verify',
-        ]),
-      );
-
-      expect(cli.module_ids, contains('rudra.development.tools'));
     });
   });
 }
@@ -182,25 +105,12 @@ final class _StubModule implements RudraCliModule {
 
   /// Creates a harmless command with the requested name.
   @override
-  Iterable<Command<int>> create_commands() {
-    return [_StubCommand(command_name)];
-  }
-}
-
-/// Provides a module that deliberately contributes no commands.
-final class _EmptyModule implements RudraCliModule {
-  /// Creates an empty test module.
-  const _EmptyModule();
-
-  /// Identifier of the empty module.
-  @override
-  String get module_id => 'empty';
-
-  /// Returns no commands to verify registration validation.
-  @override
-  Iterable<Command<int>> create_commands() {
-    return <Command<int>>[];
-  }
+  Iterable<CommandContribution> get commands => [
+    CommandContribution(
+      name: command_name,
+      create: () => _StubCommand(command_name),
+    ),
+  ];
 }
 
 /// Harmless command used to test registration and dispatch.

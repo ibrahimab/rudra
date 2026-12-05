@@ -36,6 +36,9 @@ import '../presentation/about_view_model.dart';
 /// rudra about
 /// ```
 final class AboutCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'about';
+
   /// Creates an About command with explicit presentation dependencies.
   ///
   /// [product_name] identifies the application.
@@ -65,7 +68,7 @@ final class AboutCommand extends Command<int> {
 
   /// Command identifier used by the argument parser.
   @override
-  String get name => 'about';
+  String get name => command_name;
 
   /// Human-readable description displayed in CLI help.
   @override

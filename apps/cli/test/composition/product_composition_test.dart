@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:rudra_cli/rudra_cli.dart';
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
@@ -38,7 +38,7 @@ void main() {
       final composition = CliHostFixture(inspector: inspector)
           .composition(directory: TargetPath('/fixture'));
 
-      final cli = compose_product_cli(sdk_composition: composition);
+      final cli = compose_cli(sdk_composition: composition);
 
       expect(cli.command_names, containsAll(['about', 'ls']));
 
@@ -72,7 +72,7 @@ void main() {
       final output = StringBuffer();
       final errors = StringBuffer();
 
-      final cli = compose_product_cli(
+      final cli = compose_cli(
         sdk_composition: composition,
         output: output,
         error_output: errors,
@@ -103,7 +103,7 @@ void main() {
       final composition = CliHostFixture(inspector: _RecordingInspector())
           .composition();
 
-      final cli = compose_product_cli(sdk_composition: composition);
+      final cli = compose_cli(sdk_composition: composition);
 
       expect(cli.command_names, contains('about'));
       expect(cli.command_names, contains('ls'));
@@ -134,7 +134,7 @@ void main() {
           working_directory: TargetPath('/fixture'),
           connection_params: ConnectionParams(transport: transport),
         );
-        await compose_product_cli(
+        await compose_cli(
           sdk_composition: composition,
           output: StringBuffer(),
           error_output: StringBuffer(),
@@ -164,7 +164,7 @@ void main() {
         connection_params: ConnectionParams(transport: transport),
       );
 
-      final status = await compose_product_cli(
+      final status = await compose_cli(
         sdk_composition: composition,
         output: output,
         error_output: errors,
@@ -194,7 +194,7 @@ void main() {
         (['explore'], true, RudraExitCode.host_conflict.value),
         (['host', 'start'], true, RudraExitCode.host_conflict.value),
       ]) {
-        final cli = compose_product_cli(
+        final cli = compose_cli(
           sdk_composition: _use_native_fixture(transport),
           output: StringBuffer(),
           error_output: StringBuffer(),
@@ -222,7 +222,7 @@ void main() {
       StateError('Connected peer does not match the trusted owner.'),
       const FileSystemException('Unsafe endpoint metadata.'),
     ]) {
-      final cli = compose_product_cli(
+      final cli = compose_cli(
         sdk_composition: _use_native_fixture(_UnavailableTransport(failure)),
         output: StringBuffer(),
         error_output: StringBuffer(),
@@ -251,7 +251,7 @@ void main() {
           final errors = StringBuffer();
 
           final host = CliHostFixture(inspector: MacOsTargetInspector());
-          final cli = compose_product_cli(
+          final cli = compose_cli(
             sdk_composition: host.composition(),
             output: output,
             error_output: errors,

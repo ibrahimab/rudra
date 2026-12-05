@@ -135,14 +135,23 @@ List<String> build_test_arguments({
 /// Commands run sequentially and stop on failure. A failed command
 /// never reports overall success.
 ///
-/// This service is exclusively for development tooling.
-/// It must not be imported by production application code.
+/// The development composition owns this service. Construction retains
+/// the checkout and metadata provider without discovering workspace resources.
 final class DevTasks {
-  /// Creates a development task service for the repository.
-  DevTasks(this.repo_root);
+  /// Creates an inactive development task service for the repository.
+  ///
+  /// [command_contributions] supplies the composed command tree at verification
+  /// time, after registration has completed.
+  DevTasks(this.repo_root, {required this.command_contributions});
 
   /// Absolute or relative directory containing the workspace pubspec.
   final Directory repo_root;
+
+  /// Exit status of a bundle whose command surface could not be verified.
+  static const _verification_failed = 1;
+
+  /// Supplies command metadata before availability filtering.
+  final Iterable<CommandContribution> Function() command_contributions;
 
   /// Runs the repository quality gate.
   ///
@@ -415,11 +424,9 @@ final class DevTasks {
 
   /// Builds and verifies the production Rudra CLI bundle.
   ///
-  /// The compilation root is the production entrypoint rather than
-  /// the development entrypoint.
-  ///
-  /// After compilation, the binary's help output is inspected to
-  /// verify that development commands are not publicly registered.
+  /// Dart builds the shared entrypoint in the default production profile.
+  /// After compilation, the executable is checked for visibility and dispatch
+  /// of development command paths.
   ///
   /// Returns a nonzero status on compilation or verification failure.
   /// [output_directory] optionally isolates the build for an acceptance run.
@@ -435,6 +442,8 @@ final class DevTasks {
     // The host links SQLite through a Dart build hook. Keep its native
     // library alongside the executable. Dart replaces the output directory,
     // so use a dedicated location for the CLI bundle.
+    // Dart build cli uses the default compile environment. The development
+    // define used to launch this process is not forwarded to the compiler.
     final arguments = [
       'build',
       'cli',
@@ -476,12 +485,22 @@ final class DevTasks {
     return verify_production_bundle(bundle, run: run);
   }
 
-  /// Confirms that the compiled executable in [bundle] runs and exposes
-  /// product commands while excluding development commands.
+  /// Builds the production bundle after the developer consents to provisioning.
   ///
-  /// [run] optionally captures diagnostics and applies caller-owned timeouts.
-  /// Returns zero after verification, the executable's failure status, or one
-  /// if the executable cannot start or its command list is incompatible.
+  /// Returns the verified source path or throws if the build fails.
+  Future<String> prepare_host_bundle() async {
+    final status = await build();
+    if (status != RudraExitCode.success.value) {
+      throw StateError('Building Rudra failed with status $status.');
+    }
+    return production_bundle(production_output).path;
+  }
+
+  /// Verifies compiled help and dispatch against the declared command tree.
+  ///
+  /// [run] optionally lets native acceptance capture subprocess evidence.
+  /// Returns the executable's failure status when help fails, or the build
+  /// verification failure status when the command surface is incompatible.
   Future<int> verify_production_bundle(
     Directory bundle, {
     Future<ProcessResult> Function(String, List<String>)? run,
@@ -491,62 +510,106 @@ final class DevTasks {
         : Platform.isWindows
         ? 'bin/rudra.exe'
         : 'bin/rudra';
-    final binary_path = '${bundle.path}/$relative_path';
-    final ProcessResult result;
+    final binary_path = '${bundle.absolute.path}/$relative_path';
+
+    Future<ProcessResult> execute(List<String> arguments) => run == null
+        ? Process.run(binary_path, arguments, workingDirectory: bundle.path)
+        : run(binary_path, arguments);
 
     try {
-      result = run == null
-          ? await Process.run(binary_path, [
-              '--help',
-            ], workingDirectory: repo_root.path)
-          : await run(binary_path, ['--help']);
+      final result = await execute(['--help']);
+      if (result.exitCode != RudraExitCode.success.value) {
+        stderr.write(result.stderr);
+        return result.exitCode;
+      }
+
+      final help = result.stdout as String;
+      if (!_lists_command(help, 'about')) {
+        stderr.writeln('Production help does not list the about command.');
+        return _verification_failed;
+      }
+
+      final help_by_parent = <String, String>{'': help};
+      for (final (path, blocked_at) in _development_paths(
+        command_contributions(),
+      )) {
+        final parent = path.sublist(0, blocked_at);
+        final parent_key = parent.join(' ');
+        final blocked_name = path[blocked_at];
+        if (!help_by_parent.containsKey(parent_key)) {
+          final result = await execute([...parent, '--help']);
+          if (result.exitCode != RudraExitCode.success.value) {
+            stderr.writeln('Cannot read production help for $parent_key.');
+            return result.exitCode;
+          }
+          help_by_parent[parent_key] = result.stdout as String;
+        }
+
+        if (_lists_command(help_by_parent[parent_key]!, blocked_name)) {
+          stderr.writeln(
+            'Development command listed in production help: ${path.join(' ')}',
+          );
+          return _verification_failed;
+        }
+
+        // Built-in help resolves hidden commands and aliases. The separator
+        // protects literal names and tests resolution before running any action.
+        final lookup = await execute(['help', '--', ...path]);
+        if (lookup.exitCode != RudraExitCode.invalid_usage.value) {
+          stderr.writeln(
+            'Development command exposed in production: ${path.join(' ')}',
+          );
+          return _verification_failed;
+        }
+
+        final dispatch = await execute(path);
+        final unknown = blocked_at == 0 ? 'command' : 'subcommand';
+        if (dispatch.exitCode != RudraExitCode.invalid_usage.value ||
+            !(dispatch.stderr as String).contains(
+              'Could not find a $unknown named "$blocked_name"',
+            )) {
+          stderr.writeln(
+            'Production did not reject development dispatch: ${path.join(' ')}',
+          );
+          return _verification_failed;
+        }
+      }
     } on ProcessException catch (error) {
       stderr.writeln(error);
-      return 1;
-    }
-
-    if (result.exitCode != 0) {
-      stderr.write(result.stderr);
-      return result.exitCode;
-    }
-
-    final help = result.stdout as String;
-
-    // A valid production binary must advertise its product command.
-    final product_command = RegExp(r'^\s+about\s', multiLine: true);
-
-    if (!product_command.hasMatch(help)) {
-      stderr.writeln('Production command verification failed.');
-      return 1;
-    }
-
-    const developer_commands = <String>[
-      'check',
-      'test',
-      'analyze',
-      'format',
-      'generate',
-      'build',
-      'verify',
-      'migrate',
-      'flow',
-    ];
-
-    for (final command in developer_commands) {
-      final pattern = RegExp(
-        '^\\s+${RegExp.escape(command)}\\s',
-        multiLine: true,
-      );
-
-      if (pattern.hasMatch(help)) {
-        stderr.writeln('Developer command exposed in production: $command');
-
-        return 1;
-      }
+      return _verification_failed;
     }
 
     stdout.writeln('Production build verified: $binary_path');
-    return 0;
+    return RudraExitCode.success.value;
+  }
+
+  /// Matches the leading command field in the generated args help table.
+  bool _lists_command(String help, String name) =>
+      RegExp('^  ${RegExp.escape(name)} +', multiLine: true).hasMatch(help);
+
+  /// Enumerates development-only paths, including inherited exclusions and
+  /// every alias spelling. [blocked_at] identifies the first unavailable token.
+  Iterable<(List<String>, int)> _development_paths(
+    Iterable<CommandContribution> contributions, {
+    List<String> parent = const [],
+    int? blocked_at,
+  }) sync* {
+    for (final contribution in contributions) {
+      final first_unavailable =
+          blocked_at ??
+          (contribution.availability == CommandAvailability.development
+              ? parent.length
+              : null);
+      for (final name in [contribution.name, ...contribution.aliases]) {
+        final path = [...parent, name];
+        if (first_unavailable != null) yield (path, first_unavailable);
+        yield* _development_paths(
+          contribution.subcommands,
+          parent: path,
+          blocked_at: first_unavailable,
+        );
+      }
+    }
   }
 
   /// Resolves a workspace package to its repository-relative path.

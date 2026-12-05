@@ -1,125 +1,82 @@
-
-# ADR-0001: Modular Rudra CLI
+# ADR 0001 — Modular Rudra CLI
 
 Status: Accepted
 
 ## Context
 
-Rudra is a cross-platform filesystem exploration and cleanup application.
-
-Its CLI must support multiple independently developed features while
-sharing the same application framework.
-
-Development tools must reuse the CLI framework without becoming part of
-the production application.
-
-Rudra also requires a common test runner across its Dart workspace.
+Rudra's CLI supports independently developed product features and repository
+tools. Both use the same command framework. Installed bundles expose only
+commands supported for production use.
 
 ## Decision
 
 ### 1. One CLI framework
 
-All CLI applications use `RudraCli`.
-
-It owns:
-
-- Command registration
-- Module registration and validation
-- Command dispatch
-- Usage error handling
-- Application invocation lifecycle
-
-Dart's `args` package supplies the underlying command parser.
+`RudraCli` owns registration, dispatch, usage diagnostics, and the invocation
+lifecycle. Dart's `args` package supplies the command parser, aliases, and
+generated help.
 
 ### 2. Module contract
 
-Every CLI integration implements `RudraCliModule`.
+A feature implements `RudraCliModule` and supplies `CommandContribution`
+descriptors. Each descriptor declares a canonical name, aliases, availability,
+a lazy factory, and any independently contributed children. Registration is
+explicit and deterministic. Modules describe their contributions without doing
+I/O or acquiring execution resources.
 
-Modules contribute commands during application composition.
+`CommandAvailability.all` is the default.
+`CommandAvailability.development` covers repository-only actions. The
+registry filters each node before invoking its factory. An unavailable
+parent excludes its entire branch. A product group may have children of
+either availability. Command names and aliases must be unique among the
+available siblings. Module identifiers must be unique within an invocation.
 
-Registration is explicit. Rudra does not dynamically discover and
-execute arbitrary plugin code from the filesystem.
-
-A module must not perform destructive operations during registration.
+The registry attaches only available commands to `args`, so dispatch, aliases,
+subcommand discovery, and help operate on the same command tree. Registration
+ends when execution starts.
 
 ### 3. Dependency direction
 
-The SDK and target contracts must never depend on the CLI.
+CLI feature modules adapt SDK capabilities for the command line. The SDK
+and target contracts do not depend on the CLI. Product commands that require
+authoritative application capabilities use the invocation's connected SDK.
+The development-only playground composes authoritative filesystem capabilities
+directly for experiments.
 
-CLI integration modules may depend on SDK functionality.
+### 4. Composition and build profile
 
-The CLI is a frontend adapter, not a domain authority.
+`apps/cli/bin/rudra.dart` handles private host entrypoints first and delegates
+public calls to `compose_cli()`. The Dart compile-time declaration
+`rudra.development` defaults to false. The root `./rudra` launcher enables
+it and production bundles use the default. Installed executables have no
+runtime profile selector.
 
-### 4. Composition boundaries
+Compile-time guards surround development service construction and references
+to development execution factories, including checkout-based host bundle
+preparation. Keep development implementation references in compile-time
+development branches when contributing children to product groups. Dart AOT
+can then discard those implementations. Checkout validation applies only to
+development public invocations.
 
-The production entrypoint registers only product modules.
-
-The development entrypoint registers product modules plus development
-modules.
-
-Development-only implementations remain outside the production
-entrypoint's dependency graph.
-
-Production builds compile the production entrypoint.
+`./rudra build` verifies the compiled executable using the composed
+contribution metadata, including inherited exclusions and aliases. The
+verifier checks help and dispatch rejection. Independent regression tests
+also exercise both build profiles and mixed-availability command trees.
 
 ### 5. Exit statuses
 
-Application-owned process exit statuses are defined by `RudraExitCode`.
+`RudraExitCode` defines application-owned process statuses. Commands preserve
+external process exit codes where appropriate. Unexpected errors propagate.
 
-Exit statuses returned by external processes retain their original
-numeric values when appropriate.
+### 6. Workspace tests
 
-Unexpected application errors must not be silently converted to success.
-
-### 6. Testing
-
-Workspace package discovery uses `dart pub workspace list`.
-
-Packages do not need CLI plugins merely to make tests discoverable.
-
-The test command supports package, test-name, inclusion-tag, and
-exclusion-tag filters.
-
-Dart's `package:test` remains the authoritative test framework.
-
-Tests must not perform destructive operations on real user data.
-
-### 7. Registration lifecycle
-
-Modules are registered before execution begins.
-
-Command names and aliases must be unique.
-
-Registration cannot continue after execution starts.
-
-Module registration must not invoke commands.
+The development test command discovers package suites through
+`dart pub workspace list` and forwards test-name and tag selectors to
+Dart's test runner. Tests use isolated data and keep their feature ownership.
 
 ## Consequences
 
-Benefits:
-
-- Reusable CLI infrastructure
-- Independent feature integration
-- Shared product and development command handling
-- Explicit production/development separation
-- Automatic workspace test discovery
-- Selective verification during development
-
-Tradeoffs:
-
-- Module registration is currently explicit, not automatic
-- Command integration modules require maintenance
-- Two composition entrypoints remain necessary
-- SDK functionality and CLI presentation code cannot be shared
-  indiscriminately across dependency boundaries
-
-## Deferred decisions
-
-- Automatic generation of compile-time module registries
-- Separate CLI integration packages
-- Third-party plugin loading and its security model
-- Dependency injection container
-- Parallel test execution
-- Test execution across future Flutter applications
-
-These are not required for the current implementation.
+One framework and composition path support installed use and repository
+development. Features can add subcommands without implementing their own
+parser. Command declarations are explicit and provide the metadata the
+release build uses to check the compiled command surface.

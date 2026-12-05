@@ -1,19 +1,17 @@
 import 'dart:io';
 
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_host/rudra_host.dart';
 
-/// Starts the production Rudra command-line application.
+/// Dispatches installed host entrypoints or a public CLI invocation.
 ///
-/// Constructs a product-only CLI registry and dispatches the
-/// supplied arguments.
-///
-/// No development modules are imported by this entrypoint.
-///
-/// This file is the compilation root for production executables.
+/// Dart selects command availability at build time. For development, the
+/// repository launcher selects the development profile from the checkout.
 ///
 /// Example:
 /// ```bash
+/// ./rudra playground
 /// dart run apps/cli/bin/rudra.dart about
 /// ```
 Future<void> main(List<String> arguments) async {
@@ -22,7 +20,18 @@ Future<void> main(List<String> arguments) async {
     exitCode = internal_status;
     return;
   }
-  final cli = compose_product_cli();
 
-  exitCode = await cli.run(arguments);
+  if (cli_build_profile == CliBuildProfile.development) {
+    final repo_root = Directory.current.absolute.path;
+    if (!File('$repo_root/apps/cli/pubspec.yaml').existsSync() ||
+        !File('$repo_root/packages/sdk/pubspec.yaml').existsSync()) {
+      stderr.writeln(
+        'Rudra development commands must run from the repository root.',
+      );
+      exitCode = RudraExitCode.missing_input.value;
+      return;
+    }
+  }
+
+  exitCode = await compose_cli().run(arguments);
 }

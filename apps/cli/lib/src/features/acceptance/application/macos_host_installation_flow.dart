@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
-import '../dev_tasks.dart';
+import '../../dev_tools/application/dev_tasks.dart';
 import 'flow_processes.dart';
 import 'flow_report.dart';
 import 'macos_acceptance_machine.dart';
@@ -480,7 +480,7 @@ final class _InstallationRun {
           )
         : await _tasks.verify_production_bundle(Directory(_bundle), run: run);
     stage.check(
-      'The production artifact passed build and help checks.',
+      'The production artifact passed command availability checks.',
       status == 0,
     );
     _machine.check_bundle(stage, _bundle);

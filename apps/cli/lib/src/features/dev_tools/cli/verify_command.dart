@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import 'dev_tasks.dart';
+import '../application/dev_tasks.dart';
 
 /// Short aliases for Rudra workspace packages.
 ///
@@ -41,6 +41,9 @@ String? resolve_verify_target(String target) {
 /// This development-only command delegates execution to
 /// [DevTasks] and never performs filesystem cleanup.
 final class VerifyCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'verify';
+
   /// Creates a verification command backed by development tasks.
   VerifyCommand(this._tasks);
 
@@ -48,7 +51,7 @@ final class VerifyCommand extends Command<int> {
   final DevTasks _tasks;
 
   @override
-  String get name => 'verify';
+  String get name => command_name;
 
   @override
   String get description =>

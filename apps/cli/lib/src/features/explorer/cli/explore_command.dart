@@ -41,6 +41,9 @@ import '../application/explorer_runner.dart';
 /// );
 /// ```
 final class ExploreCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'explore';
+
   /// Creates an Explorer command with injected dependencies.
   ///
   /// [working_directory] is the default target-native root.
@@ -66,7 +69,7 @@ final class ExploreCommand extends Command<int> {
 
   /// Public command identifier.
   @override
-  String get name => 'explore';
+  String get name => command_name;
 
   /// Description displayed in CLI help.
   @override

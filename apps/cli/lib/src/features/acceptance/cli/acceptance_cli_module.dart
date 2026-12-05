@@ -1,29 +1,46 @@
 import 'package:args/command_runner.dart';
 
-import '../dev_tasks.dart';
-import 'macos_host_installation_flow.dart';
+import '../../../core/cli/command_contribution.dart';
+import '../../../core/cli/rudra_cli_module.dart';
+import '../../dev_tools/application/dev_tasks.dart';
+import '../application/macos_host_installation_flow.dart';
 
-/// Registers concrete acceptance flows in the development command tree.
-final class FlowCommand extends Command<int> {
-  /// Registers concrete flows using [tasks] and writes summaries to [output].
-  ///
-  /// Registration has no filesystem or subprocess side effects.
-  /// For example, run rudra flow list to inspect the registered flows.
-  FlowCommand(DevTasks tasks, StringSink output) {
-    final flows = {
-      MacOsHostInstallationFlow.id: MacOsHostInstallationFlow(tasks).run,
+/// Contributes discovery and execution of development acceptance flows.
+///
+/// Run `rudra flow list` to see the registered flow names.
+final class AcceptanceCliModule implements RudraCliModule {
+  /// Borrows the checkout tasks and a sink for acceptance summaries.
+  const AcceptanceCliModule(this._tasks, this._output);
+
+  final DevTasks _tasks;
+  final StringSink _output;
+
+  @override
+  String get module_id => 'rudra.development.acceptance';
+
+  @override
+  Iterable<CommandContribution> get commands {
+    late final flows = <String, _RunAcceptance>{
+      MacOsHostInstallationFlow.id: MacOsHostInstallationFlow(_tasks).run,
     };
-    addSubcommand(_ListFlows(flows.keys, output));
-    addSubcommand(_RunFlow(flows, output));
+    return [
+      CommandContribution.group(
+        name: 'flow',
+        description: 'List and run development acceptance flows.',
+        availability: CommandAvailability.development,
+        subcommands: [
+          CommandContribution(
+            name: _ListFlows.command_name,
+            create: () => _ListFlows(flows.keys, _output),
+          ),
+          CommandContribution(
+            name: _RunFlow.command_name,
+            create: () => _RunFlow(flows, _output),
+          ),
+        ],
+      ),
+    ];
   }
-
-  /// Command group identifier used by the development launcher.
-  @override
-  String get name => 'flow';
-
-  /// Description rendered in development help.
-  @override
-  String get description => 'List and run development acceptance flows.';
 }
 
 /// A registered flow invoked with an explicit scenario and artifact inputs.
@@ -38,6 +55,9 @@ typedef _RunAcceptance = Future<int> Function({
 
 /// Lists available flow names without starting acceptance.
 final class _ListFlows extends Command<int> {
+  /// Canonical name within the flow group.
+  static const command_name = 'list';
+
   /// Retains the registered [_names] and the terminal [_output] sink.
   _ListFlows(this._names, this._output);
 
@@ -49,7 +69,7 @@ final class _ListFlows extends Command<int> {
 
   /// Subcommand identifier for discovery.
   @override
-  String get name => 'list';
+  String get name => command_name;
 
   /// Description rendered for discovery help.
   @override
@@ -69,6 +89,9 @@ final class _ListFlows extends Command<int> {
 
 /// Validates acceptance options at the development command boundary.
 final class _RunFlow extends Command<int> {
+  /// Canonical name within the flow group.
+  static const command_name = 'run';
+
   /// Registers options for [_flows] and sends summaries to [_output].
   _RunFlow(this._flows, this._output) {
     argParser.addOption(
@@ -103,7 +126,7 @@ final class _RunFlow extends Command<int> {
 
   /// Subcommand identifier for an acceptance invocation.
   @override
-  String get name => 'run';
+  String get name => command_name;
 
   /// Description rendered for acceptance help.
   @override

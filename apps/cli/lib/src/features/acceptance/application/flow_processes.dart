@@ -109,7 +109,7 @@ final class FlowProcesses {
         group ? Platform.resolvedExecutable : invocation.executable,
         group
             ? [
-                '${repo_root.path}/apps/cli/tool/src/flows/process_exec.dart',
+                '${repo_root.path}/apps/cli/lib/src/features/acceptance/native/process_exec.dart',
                 invocation.private_umask ? 'private-umask' : 'inherit-umask',
                 invocation.executable,
                 ...invocation.arguments,

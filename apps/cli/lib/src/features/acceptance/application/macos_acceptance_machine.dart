@@ -177,6 +177,7 @@ class MacOsAcceptanceMachine {
       true,
     );
 
+    // Include the legacy launcher so acceptance detects hosts from older checkouts.
     final running = await run_flow_process(
       _start,
       const FlowInvocation('/usr/bin/pgrep', [

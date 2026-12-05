@@ -173,8 +173,6 @@ The established package organization is:
         cli/
           bin/
             rudra.dart
-          tool/
-            rudra_dev.dart
 
       packages/
         sdk/
@@ -222,21 +220,25 @@ The CLI is a consumer of the SDK.
 
 The CLI uses a feature-first organization, governed by ADR 0005.
 
-The production source structure is:
+The CLI source structure includes:
 
 apps/cli/lib/
   rudra_cli.dart
+  rudra_cli_composition.dart
   src/
     rudra_cli.dart
     composition/
-      product_cli_composition.dart
+      cli_composition.dart
       product_sdk_composition.dart
     core/
       cli/
+        cli_build_profile.dart
+        command_contribution.dart
         rudra_cli_module.dart
         rudra_exit_code.dart
       rendering/
         renderer.dart
+        terminal_output.dart
         terminal_text.dart
         theme.dart
         bare/
@@ -247,6 +249,15 @@ apps/cli/lib/
           terminal_label.dart
           terminal_widget.dart
     features/
+      acceptance/
+        application/
+        cli/
+        native/
+      dev_tools/
+        application/
+        cli/
+      playground/
+        cli/
       about/
         cli/
           about_cli_module.dart
@@ -344,13 +355,8 @@ Core contains only reusable CLI infrastructure.
 Application composition creates concrete dependencies and supplies
 them to features.
 
-The test directory mirrors feature ownership where useful.
-Integration and development tooling tests remain separately organized.
-
-The production entry point and public CLI API remain unchanged.
-
-Development-only implementation files remain under `apps/cli/tool/`
-and are excluded from the production entry point's dependency graph.
+The test directory mirrors feature and core ownership. Composition tests
+exercise the runtime entrypoint and integration tests cover cross-feature calls.
 
 ### 4.2 rudra_sdk
 
@@ -537,27 +543,27 @@ execution path or replace the authenticated host connection.
 
 Rudra uses a modular `RudraCli` framework.
 
-Commands are registered through `RudraCliModule`.
+Features describe their commands through `RudraCliModule` contributions.
+Each contribution declares command names and aliases, a lazy command factory,
+availability, and nested contributions. Product commands default to
+`CommandAvailability.all`. `CommandAvailability.development` can apply to
+an individual command or an entire branch.
 
 ### 5.1 Module responsibilities
 
-A module registers commands appropriate to a specific application composition.
+Modules declare metadata without acquiring execution resources. The registry
+filters the command tree before invoking factories. The filtered tree supplies
+the `args` parser, generated help, aliases, and dispatch.
 
-Module registration must be explicit and deterministic.
+### 5.2 Entrypoint and build profiles
 
-Modules must not perform destructive filesystem operations as side effects of registration or construction.
-
-### 5.2 Production and development separation
-
-Production entrypoint:
-
-`apps/cli/bin/rudra.dart`
-
-Development entrypoint:
-
-`apps/cli/tool/rudra_dev.dart`
-
-Development tooling must not be exposed accidentally as production functionality.
+`apps/cli/bin/rudra.dart` dispatches private host entrypoints before public
+commands. Public commands share `compose_cli()`. The root `./rudra` launcher
+sets Dart's compile-time `rudra.development` declaration to true. Production
+uses the default false and installed executables have no runtime profile
+selector. Development repository discovery and bundle preparation sit within
+compile-time guards so the installed executable works independently of a
+checkout and AOT can discard development execution code.
 
 ### 5.3 Exit codes
 
@@ -577,12 +583,17 @@ The root `./rudra` development launcher supports:
 - `./rudra check`
 - `./rudra verify all`
 - `./rudra build`
+- `./rudra flow list`
+- `./rudra playground`
 
 `./rudra test` supports selective testing through the existing development command implementation.
 
 `./rudra check` is the full repository verification command.
 
-`./rudra build` builds and verifies the production executable.
+`./rudra build` verifies compiled help and dispatch against development
+paths from contribution metadata, including aliases and nested commands.
+The playground runs direct scope, tree-shaking and traversal experiments
+with authoritative SDK capabilities in development.
 
 ### 5.5 CLI Presentation and Rendering Architecture
 
@@ -758,6 +769,8 @@ The rendering infrastructure provides:
 - Sanitization of untrusted terminal text.
 - Approximate Unicode column measurement.
 - Low-level ANSI encoding for the bare backend.
+- Line-oriented reports through `TerminalOutput`, with ANSI capability
+  detection, control-character escaping, aligned fields, and binary file sizes.
 
 Concrete feature renderers do not belong in core.
 
@@ -770,8 +783,8 @@ terminal-specific layout correctness.
 
 ### 5.5.4 Renderer and SDK composition
 
-The production and development entrypoints use `compose_product_cli()` to
-assemble product features. It owns the SDK lifecycle, starting directory and
+The shared entrypoint uses `compose_cli()` to assemble features for the
+build profile. It owns the SDK lifecycle, starting directory and
 output destinations. The generic `RudraCli` framework registers modules,
 dispatches commands and supports application-owned invocation hooks.
 

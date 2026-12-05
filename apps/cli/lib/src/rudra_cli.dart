@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
+import 'core/cli/cli_build_profile.dart';
+import 'core/cli/command_contribution.dart';
 import 'core/cli/rudra_cli_module.dart';
 import 'core/cli/rudra_exit_code.dart';
 
@@ -10,8 +12,7 @@ import 'core/cli/rudra_exit_code.dart';
 /// The CLI framework owns a single command runner and manages the
 /// lifecycle of registered modules.
 ///
-/// Product and development applications use the same framework,
-/// but register different sets of modules.
+/// The build profile determines which contributions reach the command runner.
 ///
 /// Registration is allowed only before command execution begins.
 ///
@@ -25,6 +26,7 @@ import 'core/cli/rudra_exit_code.dart';
 final class RudraCli {
   /// Creates a CLI framework.
   ///
+  /// [profile] selects the available command branches.
   /// [error_output] receives usage diagnostics.
   ///
   /// [run_default] optionally handles an invocation without arguments.
@@ -33,6 +35,7 @@ final class RudraCli {
   ///
   /// Construction registers no commands and performs no filesystem operations.
   RudraCli({
+    CliBuildProfile profile = CliBuildProfile.production,
     StringSink? error_output,
     Future<int> Function()? run_default,
     Future<int> Function(Future<int> Function() dispatch)? invoke,
@@ -40,12 +43,16 @@ final class RudraCli {
          'rudra',
          'Rudra - Interactive filesystem exploration and cleanup.',
        ),
+       _profile = profile,
        _error_output = error_output ?? stderr,
        _run_default = run_default,
        _invoke = invoke;
 
   /// Underlying argument parser and command dispatcher.
   final CommandRunner<int> _runner;
+
+  /// Availability policy fixed for the lifetime of this runner.
+  final CliBuildProfile _profile;
 
   /// Output destination for usage errors.
   final StringSink _error_output;
@@ -59,6 +66,9 @@ final class RudraCli {
   /// Identifiers of registered modules.
   final Set<String> _module_ids = <String>{};
 
+  /// Original module contributions, including any filtered branches.
+  final _contributions = <CommandContribution>[];
+
   /// Tracks whether execution has started.
   bool _has_started = false;
 
@@ -69,7 +79,11 @@ final class RudraCli {
   /// Returns an immutable set of registered module identifiers.
   Set<String> get module_ids => Set<String>.unmodifiable(_module_ids);
 
-  /// Registers all commands contributed by [module].
+  /// Returns the declared command tree for independent bundle verification.
+  List<CommandContribution> get command_contributions =>
+      List.unmodifiable(_contributions);
+
+  /// Registers the available commands contributed by [module].
   ///
   /// Validates the module identifier, command names, and aliases
   /// before modifying the command registry.
@@ -96,40 +110,70 @@ final class RudraCli {
       throw StateError('Module already registered: $module_id');
     }
 
-    // Materialize commands once to avoid re-evaluating lazy iterables.
-    final commands = module.create_commands().toList(growable: false);
-
-    if (commands.isEmpty) {
+    final contributions = module.commands.toList(growable: false);
+    if (contributions.isEmpty) {
       throw StateError('Module has no commands: $module_id');
     }
 
-    // Command names and aliases share one namespace.
-    final occupied_names = <String>{'help', ..._runner.commands.keys};
-
-    for (final command in _runner.commands.values) {
-      occupied_names.addAll(command.aliases);
-    }
-
-    // Validate the entire contribution before registering any command.
-    for (final command in commands) {
-      final names = <String>[command.name, ...command.aliases];
-
-      for (final name in names) {
-        if (name.trim().isEmpty) {
-          throw StateError('Blank command name in $module_id');
-        }
-
-        if (!occupied_names.add(name)) {
-          throw StateError('Duplicate command name or alias: $name');
-        }
-      }
-    }
-
+    // Validate and build the entire active tree before changing the runner.
+    final commands = _create_commands(contributions, _runner.commands.keys);
     for (final command in commands) {
       _runner.addCommand(command);
     }
 
+    _contributions.addAll(contributions);
     _module_ids.add(module_id);
+  }
+
+  /// Builds available siblings and recurses only into available branches.
+  List<Command<int>> _create_commands(
+    Iterable<CommandContribution> contributions,
+    Iterable<String> registered_names,
+  ) {
+    final names = registered_names.toSet();
+    return [
+      for (final contribution in contributions)
+        if (contribution.availability.allows(_profile))
+          _create_command(contribution, names),
+    ];
+  }
+
+  /// Validates metadata, then attaches the filtered children through args.
+  Command<int> _create_command(
+    CommandContribution contribution,
+    Set<String> occupied_names,
+  ) {
+    for (final name in [contribution.name, ...contribution.aliases]) {
+      if (name.trim().isEmpty) {
+        throw StateError('Command names and aliases must not be blank.');
+      }
+      if (!occupied_names.add(name)) {
+        throw StateError('Duplicate command name or alias: $name');
+      }
+    }
+
+    final command = contribution.create();
+    if (command.name != contribution.name ||
+        command.aliases.length != contribution.aliases.length ||
+        !command.aliases.toSet().containsAll(contribution.aliases)) {
+      throw StateError(
+        'Command does not match its contribution: ${contribution.name}',
+      );
+    }
+    if (command.subcommands.isNotEmpty ||
+        command.argParser.commands.isNotEmpty) {
+      throw StateError(
+        'Declare subcommands through the contribution: ${contribution.name}',
+      );
+    }
+
+    for (final subcommand in _create_commands(
+      contribution.subcommands,
+      const [],
+    )) {
+      command.addSubcommand(subcommand);
+    }
+    return command;
   }
 
   /// Executes a single CLI invocation.

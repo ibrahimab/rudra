@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import 'dev_tasks.dart';
+import '../application/dev_tasks.dart';
 
 /// Executes test suites belonging to Rudra workspace packages.
 ///
@@ -22,6 +22,9 @@ import 'dev_tasks.dart';
 /// ./rudra test --exclude-tags slow
 /// ```
 final class TestCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'test';
+
   /// Creates the test command with its repository task dependency.
   TestCommand(this._tasks) {
     argParser
@@ -54,7 +57,7 @@ final class TestCommand extends Command<int> {
 
   /// Name registered with the Rudra CLI.
   @override
-  String get name => 'test';
+  String get name => command_name;
 
   /// Description shown in generated help.
   @override

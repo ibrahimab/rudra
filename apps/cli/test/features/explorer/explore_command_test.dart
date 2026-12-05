@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:rudra_cli/rudra_cli.dart';
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_cli/src/features/explorer/cli/explorer_cli_composition.dart';
 import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
 import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
@@ -18,7 +18,7 @@ import '../../support/cli_host_fixture.dart';
 
 /// Verifies Explorer command registration and production dispatch.
 ///
-/// The tests exercise compose_product_cli() and the actual public SDK.
+/// The tests exercise compose_cli() and the actual public SDK.
 ///
 /// All filesystem and terminal operations are simulated.
 /// No real filesystem content or terminal modes are modified.
@@ -709,7 +709,7 @@ final class _Fixture {
       expect(composition.sdk.is_connected, isTrue);
       expect(composition.sdk.resources_released, isFalse);
     };
-    return compose_product_cli(
+    return compose_cli(
       sdk_composition: composition,
       output: normal_output,
       error_output: errors,

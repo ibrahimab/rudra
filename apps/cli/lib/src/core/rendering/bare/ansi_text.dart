@@ -1,5 +1,6 @@
 import '../terminal_text.dart';
 import '../theme.dart';
+import 'ansi_sgr.dart';
 
 /// Encodes safely sanitized text with ANSI terminal styling.
 ///
@@ -121,11 +122,11 @@ final class AnsiText {
     final codes = <int>[];
 
     if (style.bold) {
-      codes.add(_bold_code);
+      codes.add(AnsiSgr.bold);
     }
 
     if (style.reverse) {
-      codes.add(_reverse_code);
+      codes.add(AnsiSgr.reverse);
     }
 
     final foreground_code = _foreground_code(style.foreground);
@@ -138,17 +139,8 @@ final class AnsiText {
     // when an enabled, nonempty styled value reaches here.
     final sequence = codes.join(';');
 
-    return '\x1B[${sequence}m$safe_text\x1B[${_reset_code}m';
+    return AnsiSgr.apply(safe_text, '${AnsiSgr.prefix}${sequence}m');
   }
-
-  /// ANSI SGR code enabling bold text.
-  static const int _bold_code = 1;
-
-  /// ANSI SGR code enabling reverse video.
-  static const int _reverse_code = 7;
-
-  /// ANSI SGR code resetting all text attributes.
-  static const int _reset_code = 0;
 
   /// Maps abstract theme colors to ANSI foreground codes.
   ///
@@ -163,12 +155,12 @@ final class AnsiText {
   /// No terminal capability detection occurs here.
   static int? _foreground_code(TerminalColor? color) {
     return switch (color) {
-      TerminalColor.blue => 34,
-      TerminalColor.cyan => 36,
-      TerminalColor.green => 32,
-      TerminalColor.yellow => 33,
-      TerminalColor.red => 31,
-      TerminalColor.gray => 90,
+      TerminalColor.blue => AnsiSgr.blue,
+      TerminalColor.cyan => AnsiSgr.cyan,
+      TerminalColor.green => AnsiSgr.green,
+      TerminalColor.yellow => AnsiSgr.yellow,
+      TerminalColor.red => AnsiSgr.red,
+      TerminalColor.gray => AnsiSgr.gray,
       null => null,
     };
   }

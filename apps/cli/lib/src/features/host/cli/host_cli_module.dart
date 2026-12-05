@@ -1,6 +1,7 @@
 import 'package:args/command_runner.dart';
 import 'package:rudra_host/rudra_host.dart';
 
+import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 
 import 'host_installation_command.dart';
@@ -85,29 +86,40 @@ final class HostCliModule implements RudraCliModule {
   /// Registration constructs command objects without executing
   /// host operations or acquiring application resources.
   @override
-  Iterable<Command<int>> create_commands() {
+  Iterable<CommandContribution> get commands {
     final compose_installation = _compose_installation;
-
     return [
-      _HostCommand(
-        commands: [
-          HostStartCommand(
-            run_host: _run_host,
-            start_managed: _start_managed,
-            output: _output,
-            error_output: _error_output,
+      CommandContribution.group(
+        name: 'host',
+        description: 'Manage the Rudra host lifecycle and installation.',
+        subcommands: [
+          CommandContribution(
+            name: HostStartCommand.command_name,
+            create: () => HostStartCommand(
+              run_host: _run_host,
+              start_managed: _start_managed,
+              output: _output,
+              error_output: _error_output,
+            ),
           ),
-          if (_stop_managed case final stop?) _HostStopCommand(stop),
+          if (_stop_managed case final stop?)
+            CommandContribution(
+              name: _HostStopCommand.command_name,
+              create: () => _HostStopCommand(stop),
+            ),
           if (_set_login_enabled case final configure?)
-            HostLoginCommand(configure),
+            host_login_contribution(configure),
           if (compose_installation != null)
             for (final kind in HostInstallationCommandKind.values)
-              HostInstallationCommand(
-                kind: kind,
-                compose_installation: compose_installation,
-                confirm: _confirm_removal,
-                output: _output,
-                error_output: _error_output,
+              CommandContribution(
+                name: kind.name,
+                create: () => HostInstallationCommand(
+                  kind: kind,
+                  compose_installation: compose_installation,
+                  confirm: _confirm_removal,
+                  output: _output,
+                  error_output: _error_output,
+                ),
               ),
         ],
       ),
@@ -115,35 +127,17 @@ final class HostCliModule implements RudraCliModule {
   }
 }
 
-/// Groups host operations under the `rudra host` namespace.
-///
-/// Each contributed command owns its argument validation and presentation.
-final class _HostCommand extends Command<int> {
-  /// Creates a host command group from the supplied [commands].
-  ///
-  /// Registration performs no application execution.
-  _HostCommand({required Iterable<Command<int>> commands}) {
-    for (final command in commands) {
-      addSubcommand(command);
-    }
-  }
-
-  /// Top-level identifier of the host command group.
-  @override
-  String get name => 'host';
-
-  /// Description displayed by the shared CLI help system.
-  @override
-  String get description => 'Manage the Rudra host lifecycle and installation.';
-}
-
+/// Dispatches managed shutdown through the host application operation.
 final class _HostStopCommand extends Command<int> {
+  /// Canonical name within the host group.
+  static const command_name = 'stop';
+
   _HostStopCommand(this._stop);
 
   final Future<int> Function() _stop;
 
   @override
-  String get name => 'stop';
+  String get name => command_name;
 
   @override
   String get description => 'Gracefully stop the managed Rudra host.';

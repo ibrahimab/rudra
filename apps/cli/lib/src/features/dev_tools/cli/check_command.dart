@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import 'dev_tasks.dart';
+import '../application/dev_tasks.dart';
 
 /// Runs Rudra's repository quality checks.
 ///
@@ -20,6 +20,9 @@ import 'dev_tasks.dart';
 /// ./rudra check --package rudra_target_contracts
 /// ```
 final class CheckCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'check';
+
   /// Creates the check command and its options.
   CheckCommand(this._tasks) {
     argParser.addOption(
@@ -35,7 +38,7 @@ final class CheckCommand extends Command<int> {
 
   /// CLI command identifier.
   @override
-  String get name => 'check';
+  String get name => command_name;
 
   /// Description displayed in command help.
   @override

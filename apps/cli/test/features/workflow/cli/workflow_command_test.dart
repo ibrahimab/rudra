@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:rudra_cli/rudra_cli.dart';
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:test/test.dart';
 
@@ -37,7 +37,7 @@ void main() {
   /// Creates a fresh CLI invocation using the same persistence
   /// location and trusted test identity.
   RudraCli create_cli(StringBuffer output, {StringBuffer? error_output}) {
-    return compose_product_cli(
+    return compose_cli(
       sdk_composition: host.composition(),
       output: output,
       error_output: error_output ?? StringBuffer(),

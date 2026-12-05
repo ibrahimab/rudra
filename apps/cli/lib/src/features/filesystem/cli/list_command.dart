@@ -45,6 +45,9 @@ import '../presentation/widgets/directory_listing/directory_listing_view_model.d
 /// rudra ls /absolute/directory
 /// ```
 final class ListCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'ls';
+
   /// Creates a read-only filesystem listing command.
   ///
   /// [connect] provides the configured filesystem service.
@@ -76,7 +79,7 @@ final class ListCommand extends Command<int> {
 
   /// Command identifier used by the CLI argument parser.
   @override
-  String get name => 'ls';
+  String get name => command_name;
 
   /// Description displayed by CLI help.
   @override

@@ -50,12 +50,17 @@ and shared infrastructure.
 
 ### 2.1 Feature organization
 
-The initial production features are:
+Product and development commands follow the same feature-first organization.
+The initial product features are:
 
 - `about`
 - `welcome`
 - `filesystem`
 - `explorer`
+
+Workspace operations live in `dev_tools`, native acceptance in `acceptance`,
+and SDK experiments in `playground`. Their command availability is declared
+through ADR 0001.
 
 Feature directories SHALL remain shallow unless additional nesting
 provides a clear organizational benefit.
@@ -77,6 +82,7 @@ view models, input handling, and concrete renderers as needed.
 - Semantic terminal roles and themes.
 - Safe terminal text handling.
 - Low-level ANSI text encoding.
+- Line-oriented terminal reports through `TerminalOutput`.
 
 Core infrastructure MUST NOT depend on feature implementations,
 application composition, or concrete target adapters.
@@ -107,8 +113,8 @@ when an implemented use case demonstrates genuine reuse.
 
 ### 2.4 Application composition
 
-`compose_product_cli()` assembles product features and selects their Explorer
-contributions. Its SDK-backed composition entry points receive the existing
+`compose_cli()` assembles features for the compile-time profile and selects
+their Explorer contributions. SDK-backed features receive the existing
 `ProductSdkComposition` for the invocation SDK, deferred connection and starting
 directory. Feature commands and controllers receive the capabilities they use.
 The host supplies filesystem target identity and selects native target inspection.
@@ -148,8 +154,6 @@ Composition tests reside under `test/composition/`.
 Cross-feature and command-registration integration tests reside
 under `test/integration/`.
 
-Development tooling tests reside under `test/tool/`.
-
 Tests do not need to duplicate the exact production directory
 depth when a shallower organization remains clear.
 
@@ -157,7 +161,7 @@ depth when a shallower organization remains clear.
 
 The restructuring SHALL preserve:
 
-- Public SDK contracts and existing CLI exports.
+- Public SDK contracts and the CLI framework library.
 - Existing command names and module identifiers.
 - Process exit-code values and error propagation.
 - Established terminal output formats.
@@ -176,7 +180,7 @@ persistent sessions, cleanup planning, or destructive execution.
 
 The intended dependencies are:
 
-    Production / Development Entrypoints
+          Shared CLI Entrypoint
                     |
                     v
           Application Composition
@@ -251,7 +255,7 @@ The migration is complete only when:
 - Tests follow the agreed structure.
 - No imports reference removed directories.
 - No compatibility adapters remain.
-- The public CLI API remains available.
+- The framework remains available through `rudra_cli.dart`.
 - Existing functionality and exit codes are preserved.
 - The complete repository verification passes.
 

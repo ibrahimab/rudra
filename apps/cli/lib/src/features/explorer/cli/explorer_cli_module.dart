@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
+import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 
 import 'explore_command.dart';
@@ -76,13 +76,14 @@ final class ExplorerCliModule implements RudraCliModule {
   /// Registration performs no SDK inspection, terminal I/O,
   /// persistent session management, or filesystem modification.
   @override
-  Iterable<Command<int>> create_commands() {
-    return [
-      ExploreCommand(
+  Iterable<CommandContribution> get commands => [
+    CommandContribution(
+      name: ExploreCommand.command_name,
+      create: () => ExploreCommand(
         working_directory: _working_directory,
         create_runner: _create_runner,
         on_local_host_absent: _on_local_host_absent,
       ),
-    ];
-  }
+    ),
+  ];
 }

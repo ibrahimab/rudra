@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 
-import '../../tool/src/dev_tasks.dart';
+import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
 
 /// Verifies workspace package discovery and malformed-input handling.
 void main() {

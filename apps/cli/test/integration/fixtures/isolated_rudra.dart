@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:rudra_cli/rudra_cli.dart';
-import 'package:rudra_cli/rudra_product_cli.dart';
+import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_cli/src/features/host/cli/host_cli_module.dart';
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_host/rudra_host.dart';
@@ -47,7 +47,7 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
-  final cli = compose_product_cli(
+  final cli = compose_cli(
     sdk_composition: ProductSdkComposition(
       sdk: RudraSdk(),
       working_directory: TargetPath(runtime),

@@ -1,6 +1,9 @@
 import 'dart:io';
 
-/// Provides reusable terminal presentation for development commands.
+import 'bare/ansi_sgr.dart';
+import 'terminal_text.dart';
+
+/// Provides reusable terminal presentation for line-oriented CLI reports.
 ///
 /// Supports ANSI styling, section headings, aligned properties,
 /// human-readable byte sizes and safe filesystem name rendering.
@@ -9,25 +12,25 @@ import 'dart:io';
 ///
 /// Example:
 /// ```dart
-/// final output = DevOutput();
+/// final output = TerminalOutput();
 ///
 /// output.heading('Verification');
-/// output.field('Status', 'Passed', DevOutput.green);
+/// output.field('Status', 'Passed', TerminalOutput.green);
 /// output.field('Tests', 128);
 ///
 /// output.writeln(
-///   output.color('All checks passed.', DevOutput.green),
+///   output.color('All checks passed.', TerminalOutput.green),
 /// );
 /// ```
-final class DevOutput {
-  /// Creates a development output renderer.
+final class TerminalOutput {
+  /// Creates a terminal report writer.
   ///
   /// [sink] optionally supplies an alternative output destination.
   /// Standard output is used when omitted.
   ///
   /// [supports_ansi] optionally overrides ANSI capability detection.
   /// Non-terminal destinations disable ANSI styling by default.
-  DevOutput({StringSink? sink, bool? supports_ansi})
+  TerminalOutput({StringSink? sink, bool? supports_ansi})
     : _sink = sink ?? stdout,
       _supports_ansi =
           supports_ansi ??
@@ -36,31 +39,31 @@ final class DevOutput {
               : sink is Stdout && sink.supportsAnsiEscapes);
 
   /// Resets active ANSI styling.
-  static const reset = '\x1b[0m';
+  static const reset = '${AnsiSgr.prefix}${AnsiSgr.reset}m';
 
   /// Enables bold text.
-  static const bold = '\x1b[1m';
+  static const bold = '${AnsiSgr.prefix}${AnsiSgr.bold}m';
 
   /// Enables dimmed text.
-  static const dim = '\x1b[2m';
+  static const dim = '${AnsiSgr.prefix}${AnsiSgr.dim}m';
 
   /// Red foreground, typically used for failures.
-  static const red = '\x1b[31m';
+  static const red = '${AnsiSgr.prefix}${AnsiSgr.red}m';
 
   /// Green foreground, typically used for successful outcomes.
-  static const green = '\x1b[32m';
+  static const green = '${AnsiSgr.prefix}${AnsiSgr.green}m';
 
   /// Yellow foreground, typically used for warnings.
-  static const yellow = '\x1b[33m';
+  static const yellow = '${AnsiSgr.prefix}${AnsiSgr.yellow}m';
 
   /// Blue foreground.
-  static const blue = '\x1b[34m';
+  static const blue = '${AnsiSgr.prefix}${AnsiSgr.blue}m';
 
   /// Magenta foreground.
-  static const magenta = '\x1b[35m';
+  static const magenta = '${AnsiSgr.prefix}${AnsiSgr.magenta}m';
 
   /// Cyan foreground.
-  static const cyan = '\x1b[36m';
+  static const cyan = '${AnsiSgr.prefix}${AnsiSgr.cyan}m';
 
   /// Default alignment width for property labels.
   static const default_field_width = 24;
@@ -70,9 +73,6 @@ final class DevOutput {
 
   /// Supported binary file size units.
   static const _size_units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'];
-
-  /// Terminal control characters requiring escaped presentation.
-  static final _control_characters = RegExp(r'[\x00-\x1f\x7f-\x9f]');
 
   /// Borrowed output destination.
   final StringSink _sink;
@@ -91,14 +91,14 @@ final class DevOutput {
   ///
   /// Example:
   /// ```dart
-  /// output.color('Success', DevOutput.bold + DevOutput.green);
+  /// output.color('Success', TerminalOutput.bold + TerminalOutput.green);
   /// ```
   String color(String value, String style) {
     if (!_supports_ansi || style.isEmpty) {
       return value;
     }
 
-    return '$style$value$reset';
+    return AnsiSgr.apply(value, style);
   }
 
   /// Escapes terminal control characters contained in [value].
@@ -111,14 +111,7 @@ final class DevOutput {
   /// final name = output.safe('example\nfile.txt');
   /// assert(name == r'example\x0afile.txt');
   /// ```
-  String safe(String value) {
-    return value.replaceAllMapped(
-      _control_characters,
-      (match) =>
-          r'\x' +
-          match.group(0)!.codeUnitAt(0).toRadixString(16).padLeft(2, '0'),
-    );
-  }
+  String safe(String value) => TerminalText.escape_controls(value);
 
   /// Writes [value] followed by a newline.
   ///
@@ -156,7 +149,7 @@ final class DevOutput {
   ///
   /// Example:
   /// ```dart
-  /// output.field('Observed entries', 128, DevOutput.green);
+  /// output.field('Observed entries', 128, TerminalOutput.green);
   /// ```
   void field(
     String name,

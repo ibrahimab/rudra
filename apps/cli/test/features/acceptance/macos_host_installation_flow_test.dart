@@ -5,15 +5,14 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:rudra_cli/rudra_cli.dart';
+import 'package:rudra_cli/src/features/acceptance/application/flow_processes.dart';
+import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
+import 'package:rudra_cli/src/features/acceptance/application/macos_acceptance_machine.dart';
+import 'package:rudra_cli/src/features/acceptance/application/macos_host_installation_flow.dart';
+import 'package:rudra_cli/src/features/acceptance/cli/acceptance_cli_module.dart';
+import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
 import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 import 'package:test/test.dart';
-
-import '../../../tool/src/dev_tasks.dart';
-import '../../../tool/src/dev_tools_cli_module.dart';
-import '../../../tool/src/flows/flow_processes.dart';
-import '../../../tool/src/flows/flow_report.dart';
-import '../../../tool/src/flows/macos_acceptance_machine.dart';
-import '../../../tool/src/flows/macos_host_installation_flow.dart';
 
 /// Exercises both scenarios with isolated artifacts and simulated hosts.
 /// Only the timeout test starts a real process, using an unprivileged sleep.
@@ -21,8 +20,13 @@ void main() {
   test('only the development module registers the flow commands', () async {
     final errors = StringBuffer();
     RudraCli development() =>
-        RudraCli(error_output: errors)
-          ..register_module(DevToolsCliModule(DevTasks(Directory.current)));
+        RudraCli(profile: CliBuildProfile.development, error_output: errors)
+          ..register_module(
+            AcceptanceCliModule(
+              DevTasks(Directory.current, command_contributions: () => []),
+              StringBuffer(),
+            ),
+          );
 
     expect(await RudraCli(error_output: errors).run(['flow', 'list']), 64);
     expect(await development().run(['flow', 'list']), 0);
@@ -566,7 +570,7 @@ final class _Fixture {
       await write_bundle('${root.path}/build/rudra-cli/bundle/Rudra.app');
     }
     return MacOsHostInstallationFlow(
-      DevTasks(root),
+      DevTasks(root, command_contributions: () => []),
       start: _start,
       machine: machine,
     ).run(

@@ -23,6 +23,9 @@ import '../../../core/cli/rudra_exit_code.dart';
 /// );
 /// ```
 final class HostStartCommand extends Command<int> {
+  /// Canonical CLI name used by the command contribution.
+  static const command_name = 'start';
+
   /// Creates a host start command with injected dependencies.
   ///
   /// [start_managed] delegates background startup to the host application.
@@ -61,7 +64,7 @@ final class HostStartCommand extends Command<int> {
 
   /// Command identifier within the host command group.
   @override
-  String get name => 'start';
+  String get name => command_name;
 
   /// Description displayed by the shared CLI help system.
   @override

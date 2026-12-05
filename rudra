@@ -5,7 +5,7 @@
 # Resolve the repository root independently of the calling directory.
 # Delegate command handling to the shared Dart CLI framework.
 #
-# This script is for local development, not the production distribution.
+# Select the immutable development profile for this invocation.
 #
 # Examples:
 #   ./rudra check
@@ -16,4 +16,4 @@ set -eu
 
 cd "$(dirname "$0")"
 
-exec dart run apps/cli/tool/rudra_dev.dart "$@"
+exec dart run --define=rudra.development=true apps/cli/bin/rudra.dart "$@"

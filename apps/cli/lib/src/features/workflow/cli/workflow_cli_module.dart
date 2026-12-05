@@ -3,6 +3,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../composition/product_sdk_composition.dart';
+import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 import '../../../core/cli/rudra_exit_code.dart';
 
@@ -92,76 +93,39 @@ final class WorkflowCliModule implements RudraCliModule {
 
   /// Creates the workflow command group and its lifecycle actions.
   @override
-  Iterable<Command<int>> create_commands() {
-    return [
-      _WorkflowCommand(
-        working_directory: working_directory,
-        current_workflow: current_workflow,
-        start_workflow: start_workflow,
-        stop_workflow: stop_workflow,
-        output: output,
-        error_output: error_output,
-      ),
-    ];
-  }
-}
-
-/// Groups explicit workflow actions under `rudra workflow`.
-final class _WorkflowCommand extends Command<int> {
-  /// Registers Start and Stop using the supplied application capabilities.
-  ///
-  /// [working_directory] supplies the default Start root.
-  /// [current_workflow] selects an authoritative workflow for Stop.
-  /// [start_workflow] executes an identified Start.
-  /// [stop_workflow] executes an identified Stop.
-  /// [output] receives successful operation results.
-  /// [error_output] receives unsuccessful operation diagnostics.
-  _WorkflowCommand({
-    required TargetPath working_directory,
-    required Future<WorkflowSnapshot?> Function() current_workflow,
-    required Future<WorkflowOperationOutcome> Function(
-      TargetPath root,
-      String idempotency_key,
-    )
-    start_workflow,
-    required Future<WorkflowOperationOutcome> Function(
-      String workflow_id,
-      String idempotency_key,
-    )
-    stop_workflow,
-    required StringSink output,
-    required StringSink error_output,
-  }) {
-    addSubcommand(
-      _WorkflowStartCommand(
-        working_directory: working_directory,
-        start_workflow: start_workflow,
-        output: output,
-        error_output: error_output,
-      ),
-    );
-
-    addSubcommand(
-      _WorkflowStopCommand(
-        current_workflow: current_workflow,
-        stop_workflow: stop_workflow,
-        output: output,
-        error_output: error_output,
-      ),
-    );
-  }
-
-  /// Workflow command group identifier.
-  @override
-  String get name => 'workflow';
-
-  /// Description displayed by the CLI help system.
-  @override
-  String get description => 'Manage explicit workflow actions.';
+  Iterable<CommandContribution> get commands => [
+    CommandContribution.group(
+      name: 'workflow',
+      description: 'Manage explicit workflow actions.',
+      subcommands: [
+        CommandContribution(
+          name: _WorkflowStartCommand.command_name,
+          create: () => _WorkflowStartCommand(
+            working_directory: working_directory,
+            start_workflow: start_workflow,
+            output: output,
+            error_output: error_output,
+          ),
+        ),
+        CommandContribution(
+          name: _WorkflowStopCommand.command_name,
+          create: () => _WorkflowStopCommand(
+            current_workflow: current_workflow,
+            stop_workflow: stop_workflow,
+            output: output,
+            error_output: error_output,
+          ),
+        ),
+      ],
+    ),
+  ];
 }
 
 /// Requests termination of an explicitly selected workflow.
 final class _WorkflowStopCommand extends Command<int> {
+  /// Canonical name within the workflow group.
+  static const command_name = 'stop';
+
   /// Creates the Stop action.
   ///
   /// [current_workflow] supplies the authoritative workflow selection.
@@ -200,7 +164,7 @@ final class _WorkflowStopCommand extends Command<int> {
 
   /// Stop command identifier.
   @override
-  String get name => 'stop';
+  String get name => command_name;
 
   /// Description displayed by the CLI help system.
   @override
@@ -259,6 +223,9 @@ final class _WorkflowStopCommand extends Command<int> {
 
 /// Requests establishment of a persistent workflow.
 final class _WorkflowStartCommand extends Command<int> {
+  /// Canonical name within the workflow group.
+  static const command_name = 'start';
+
   /// Creates the Start action for the supplied application capability.
   ///
   /// [working_directory] supplies the default root.
@@ -297,7 +264,7 @@ final class _WorkflowStartCommand extends Command<int> {
 
   /// Start command identifier.
   @override
-  String get name => 'start';
+  String get name => command_name;
 
   /// Description displayed by the CLI help system.
   @override

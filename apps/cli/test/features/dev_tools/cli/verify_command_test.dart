@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 
-import '../../tool/src/verify_command.dart';
+import 'package:rudra_cli/src/features/dev_tools/cli/verify_command.dart';
 
 /// Verifies development verification target resolution.
 void main() {

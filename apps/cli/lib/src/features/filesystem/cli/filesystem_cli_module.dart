@@ -1,9 +1,9 @@
 import '../presentation/bare_filesystem_renderer.dart';
 
-import 'package:args/command_runner.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../../../composition/product_sdk_composition.dart';
+import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 import '../../../core/rendering/renderer.dart';
 
@@ -114,13 +114,14 @@ final class FilesystemCliModule implements RudraCliModule {
   ///
   /// The commands are owned by the registering CLI instance.
   @override
-  Iterable<Command<int>> create_commands() {
-    return [
-      ListCommand(
+  Iterable<CommandContribution> get commands => [
+    CommandContribution(
+      name: ListCommand.command_name,
+      create: () => ListCommand(
         connect: _connect,
         working_directory: _working_directory,
         renderer: _renderer,
       ),
-    ];
-  }
+    ),
+  ];
 }

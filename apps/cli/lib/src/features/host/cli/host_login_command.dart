@@ -1,19 +1,24 @@
 import 'package:args/command_runner.dart';
 
+import '../../../core/cli/command_contribution.dart';
+
 /// Groups the explicit automatic login operations under `rudra host login`.
-final class HostLoginCommand extends Command<int> {
-  /// Delegates both login commands to [set_login_enabled].
-  HostLoginCommand(Future<int> Function(bool enabled) set_login_enabled) {
-    addSubcommand(_SetHostLoginCommand(enabled: true, run: set_login_enabled));
-    addSubcommand(_SetHostLoginCommand(enabled: false, run: set_login_enabled));
-  }
-
-  @override
-  String get name => 'login';
-
-  @override
-  String get description => 'Manage automatic startup of Rudra Host at login.';
-}
+///
+/// Each command delegates its requested setting to [set_login_enabled].
+CommandContribution host_login_contribution(
+  Future<int> Function(bool enabled) set_login_enabled,
+) => CommandContribution.group(
+  name: 'login',
+  description: 'Manage automatic startup of Rudra Host at login.',
+  subcommands: [
+    for (final enabled in [true, false])
+      CommandContribution(
+        name: _SetHostLoginCommand.command_name(enabled),
+        create: () =>
+            _SetHostLoginCommand(enabled: enabled, run: set_login_enabled),
+      ),
+  ],
+);
 
 /// Validates arguments and delegates one login configuration operation.
 final class _SetHostLoginCommand extends Command<int> {
@@ -28,7 +33,10 @@ final class _SetHostLoginCommand extends Command<int> {
   final Future<int> Function(bool enabled) _run;
 
   @override
-  String get name => _enabled ? 'enable' : 'disable';
+  String get name => command_name(_enabled);
+
+  /// Canonical name selected by the requested login setting.
+  static String command_name(bool enabled) => enabled ? 'enable' : 'disable';
 
   @override
   String get description =>
