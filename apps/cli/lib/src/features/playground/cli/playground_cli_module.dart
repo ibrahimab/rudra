@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:rudra_sdk/rudra_sdk.dart';
+
 import '../../../core/cli/command_contribution.dart';
 import '../../../core/cli/rudra_cli_module.dart';
 import '../../../core/rendering/helpers/terminal_geometry.dart';
 
 import '../../telemetry/presentation/bare_telemetry_renderer.dart';
 import '../../telemetry/presentation/telemetry_presentation.dart';
+import '../../telemetry/presentation/telemetry_presenter.dart';
 
 import 'largest_files_command.dart';
 import 'playground_command.dart';
@@ -68,8 +71,9 @@ final class PlaygroundCliModule implements RudraCliModule {
   /// Detects terminal capabilities at the frontend composition boundary.
   /// Redirected output and substituted sinks receive permanent summaries.
   ///
+  /// [path_semantics] supplies the selected target's lexical path semantics.
   /// Returns a presentation owning its renderer and observation resources.
-  TelemetryPresentation _create_telemetry() {
+  TelemetryPresentation _create_telemetry(TargetPathSemantics path_semantics) {
     final destination = output;
 
     TerminalGeometry? Function()? geometry;
@@ -103,6 +107,7 @@ final class PlaygroundCliModule implements RudraCliModule {
 
     return TelemetryPresentation(
       renderer: renderer,
+      presenter: TelemetryPresenter(diagnostic_path_semantics: path_semantics),
       flush: flush,
       release: renderer.close,
     );

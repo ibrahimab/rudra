@@ -1774,18 +1774,29 @@ Production scanning and its composed analysis execute through the
 authoritative host.
 
 Connected frontends will consume scan operations and finalized reports
-through the SDK and receive transient execution telemetry in composite
-state. The SDK telemetry feature contributes immutable `TelemetryState`
-through its feature-owned key, accessor, source and codec. Its domain
-retains one current or terminal execution until explicit retirement.
-Execution telemetry consumes observations independently of analyzers.
-Measurement occurs for every consumed observation; ordinary snapshots
-are paced at 250 ms, and start and terminal transitions bypass that cadence.
-CLI rendering is independently paced at 80 ms. With an unknown total
-workload, presentation reports actual measurements and indeterminate
-activity, not an estimated completion percentage. The development
-playground composes only the telemetry slice through the existing state
-coordinator. Connected host registration remains a later integration.
+through the SDK and receive transient execution telemetry and inspection
+diagnostics in composite state. The SDK telemetry feature contributes
+immutable `TelemetryState` through its feature-owned key, accessor, source
+and codec. Its domain retains one current or terminal execution until
+explicit retirement. Execution telemetry consumes observations independently
+of analyzers. Measurement occurs for every consumed observation; ordinary
+snapshots are paced at 250 ms, and start and terminal transitions bypass
+that cadence. CLI rendering is independently paced at 80 ms. With an unknown
+total workload, presentation reports actual measurements and indeterminate
+activity, not an estimated completion percentage.
+
+The independent SDK diagnostics feature contributes immutable
+`InspectionDiagnosticsState` using its own source, key and codec. It retains
+one aggregate per distinct error category, operation and exact affected path.
+A pure grouping capability uses injected target path semantics to derive
+common ancestors without inventing denied paths or retaining successful
+observations. The development playground composes both slices through the
+existing state coordinator. Ordinary snapshots can arrive independently;
+the terminal presentation awaits finalized correlated diagnostics when
+that domain is present. Connected host registration remains a later
+integration. Latest-value coalescing bounds pending publications, not the
+size of a diagnostic snapshot. Production-scale retention, persistence
+and transport budgeting remain separate design work.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.
@@ -1793,8 +1804,8 @@ workflow identity and lifecycle.
 Scan metadata and finalized analytical artifacts are persisted
 independently of workflow history.
 
-Individual filesystem observations and transient telemetry stay outside
-the workflow event journal.
+Individual filesystem observations, transient telemetry and execution-local
+diagnostics stay outside the workflow event journal.
 
 Analytical artifacts describe historical observations and do
 not constitute cleanup authorization.

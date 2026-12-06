@@ -641,13 +641,27 @@ observation to reusable SDK infrastructure. Publication failure invalidates
 observation without fabricating a terminal execution outcome. The borrowed
 execution capability has no knowledge of the source's private implementation.
 
+Inspection diagnostics SHALL have independent execution-local accumulation,
+validation, serialization and authoritative state. Telemetry counts failed
+observations but does not retain detailed diagnostic records. Diagnostics
+retain exact counts per distinct error category, failed operation and native
+path spelling. Repeated occurrences increment existing aggregates, preserving
+the first observed message. Pure hierarchical grouping uses target path
+semantics and the requested base, without filesystem access. Derived ancestor
+counts describe failed observations at or below that path, not proof that
+access to the ancestor itself was denied.
+
 Snapshot invariants are enforced by an immutable registry of feature-owned
 validators. Independent validation issues are aggregated before rejection;
 mandatory construction cannot bypass the registry. Strict wire decoding
 continues to reject malformed snapshots. Validation diagnostics do not imply
 that a failure is user-correctable.
 
-State publication SHALL be bounded and coalescible.
+State publication SHALL be bounded and coalescible. For the local diagnostic
+experiment, pending latest-value delivery is bounded while diagnostic content
+may grow with distinct failed path/operation/category identities. Production
+host integration SHALL establish diagnostic storage and transport budgets
+before exposing unrestricted diagnostic payloads over the connected protocol.
 
 When total work is unknown, presentation SHALL report activity and
 observed measurements. A preliminary traversal solely to manufacture a

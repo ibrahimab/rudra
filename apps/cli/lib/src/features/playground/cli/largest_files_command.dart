@@ -35,13 +35,14 @@ final class LargestFilesCommand extends Command<int> {
   /// Creates the experiment using [sink] for formatted output.
   ///
   /// [create_telemetry] supplies an independently owned frontend
-  /// presentation lifecycle for each invocation.
+  /// presentation lifecycle for each invocation, using the target semantics.
   ///
   /// Configures the optional positive candidate limit.
   /// Construction performs no filesystem operations.
   LargestFilesCommand(
     StringSink sink, {
-    required TelemetryPresentation Function() create_telemetry,
+    required TelemetryPresentation Function(TargetPathSemantics)
+    create_telemetry,
   }) : _sink = sink,
        _create_telemetry = create_telemetry {
     argParser.addOption(
@@ -55,7 +56,7 @@ final class LargestFilesCommand extends Command<int> {
   final StringSink _sink;
 
   /// Factory supplying an invocation-local telemetry presentation.
-  final TelemetryPresentation Function() _create_telemetry;
+  final TelemetryPresentation Function(TargetPathSemantics) _create_telemetry;
 
   /// Command invocation identifier.
   @override
@@ -143,7 +144,13 @@ final class LargestFilesCommand extends Command<int> {
       observe: telemetry.observe,
     );
 
-    final presentation = _create_telemetry();
+    final diagnostics = InspectionDiagnosticsSource(base: effective_scope.base);
+    final diagnostics_contribution = StateSliceSource(
+      codec: const InspectionDiagnosticsStateCodec().slice_codec,
+      observe: diagnostics.observe,
+    );
+
+    final presentation = _create_telemetry(effective_scope.path_semantics);
 
     final cancellation = TraversalCancellation();
 
@@ -171,22 +178,27 @@ final class LargestFilesCommand extends Command<int> {
     }
 
     try {
-      // The playground owns only telemetry state. No synthetic workflow
+      // Each domain owns its independent observation state. No workflow
       // state, persistence or disconnected SDK instance is required.
       final states = coordinate_state<RudraState>((inputs) {
         final retain_telemetry = contribution.retain(inputs);
 
+        final retain_diagnostics = diagnostics_contribution.retain(inputs);
+
         return () => RudraState(
-          required_slices: [TelemetryState.key],
-          slices: [retain_telemetry()],
+          required_slices: [TelemetryState.key, InspectionDiagnosticsState.key],
+          slices: [retain_telemetry(), retain_diagnostics()],
         );
       });
 
       await presentation.start(states);
 
       final execution = telemetry.begin();
+      var outcome = ExecutionTelemetryStatus.failed;
+      var diagnostics_finalized = false;
 
       try {
+        diagnostics.begin(execution_id: execution.execution_id);
         final destination = _sink;
 
         if (destination is Stdout && destination.hasTerminal) {
@@ -202,6 +214,7 @@ final class LargestFilesCommand extends Command<int> {
           cancellation: cancellation,
           on_observation: compose_observation_consumers([
             execution.consume,
+            diagnostics.consume,
             orchestrator.analyze,
           ]),
         );
@@ -211,17 +224,33 @@ final class LargestFilesCommand extends Command<int> {
           // Successful examination additionally requires finalized analysis.
           report = orchestrator.finalize();
 
-          execution.finish(ExecutionTelemetryStatus.completed);
+          outcome = ExecutionTelemetryStatus.completed;
         } else {
-          execution.finish(ExecutionTelemetryStatus.cancelled);
+          outcome = ExecutionTelemetryStatus.cancelled;
         }
       } catch (error, stack_trace) {
         retain_failure(error, stack_trace);
-
-        if (execution.is_active) {
-          execution.finish(ExecutionTelemetryStatus.failed);
-        }
       } finally {
+        try {
+          // Finalize facts before terminal activity so the frontend can
+          // reconcile both independent contributions before acknowledgment.
+          if (diagnostics.is_active) {
+            diagnostics.finish();
+            diagnostics_finalized = true;
+          }
+        } catch (error, stack_trace) {
+          retain_failure(error, stack_trace);
+          outcome = ExecutionTelemetryStatus.failed;
+        }
+
+        try {
+          if (execution.is_active) {
+            execution.finish(outcome);
+          }
+        } catch (error, stack_trace) {
+          retain_failure(error, stack_trace);
+        }
+
         try {
           await interrupts?.cancel();
         } catch (error, stack_trace) {
@@ -231,9 +260,14 @@ final class LargestFilesCommand extends Command<int> {
 
       // Terminal state remains available until the frontend has rendered
       // and acknowledged its final telemetry summary.
-      await presentation.wait_for_terminal();
-
-      elapsed = telemetry.current.execution!.elapsed;
+      // A diagnostic source that failed to finalize cannot satisfy the
+      // terminal coordination rule. Preserve its original failure instead.
+      if (diagnostics_finalized) {
+        await presentation.wait_for_terminal();
+        elapsed = telemetry.current.execution!.elapsed;
+      } else if (failure == null) {
+        throw StateError('Diagnostic execution did not finalize.');
+      }
     } catch (error, stack_trace) {
       retain_failure(error, stack_trace);
     } finally {
@@ -247,6 +281,12 @@ final class LargestFilesCommand extends Command<int> {
 
       try {
         await telemetry.close();
+      } catch (error, stack_trace) {
+        retain_failure(error, stack_trace);
+      }
+
+      try {
+        await diagnostics.close();
       } catch (error, stack_trace) {
         retain_failure(error, stack_trace);
       }

@@ -405,10 +405,11 @@ Verification:
 
 ### 8C — Execution Telemetry and Presentation
 
-**Status:** Implemented; automated verification passed
+**Status:** Initial telemetry verified; independent diagnostic refinement pending verification
 
-Introduce execution-local telemetry and a live CLI activity display in the
-largest-files development playground before implementing composite scanning.
+Introduce execution-local telemetry, independent inspection diagnostics and
+a live CLI activity display in the largest-files development playground
+before implementing composite scanning.
 
 The SDK telemetry feature owns its source, execution lifecycle, measurement
 accumulator, monotonic sampler, snapshot publisher, immutable snapshot, typed
@@ -416,10 +417,12 @@ application-state contribution and strict codec. The source delegates bounded
 latest-value observation and retains exclusive execution ownership. Snapshot
 validation uses explicitly registered feature-owned rules and structured
 aggregate diagnostics.
-The local playground coordinates the telemetry-only composition and reuses
-independent observation consumers. Ordinary snapshots are paced at 250 ms;
-the CLI renders independently at 80 ms. The execution owner establishes
-terminal outcomes after traversal disposal and analytical finalization.
+The local playground coordinates telemetry and inspection diagnostic slices
+and reuses independent observation consumers. Ordinary telemetry snapshots
+are paced at 250 ms; diagnostics publish changed values at their own 250 ms
+interval. The CLI renders independently at 80 ms. The execution owner
+establishes terminal outcomes after traversal disposal and analytical
+finalization and finalizes diagnostics before terminal presentation.
 The CLI uses reusable terminal widgets and a bounded inline redraw region,
 with noninteractive summary output. Live throughput uses the latest
 measurement interval; terminal throughput uses the execution-wide average.
@@ -428,9 +431,23 @@ of measurements. Terminal geometry and ANSI control encoding are reusable
 rendering capabilities. The renderer conservatively abandons cursor-relative
 redraw after detected geometry changes or uncertain partial writes.
 
-The latest documentation alignment report records passing full workspace
-automated checks. Standalone production build and privileged installation
-acceptance were outside that pass.
+Live diagnostics retain exact aggregates for distinct failed path, operation
+and category identities. Grouping by scope-relative branch and deepest common
+ancestor preserves the underlying records for future expansion. The fixed
+eight-row live breakdown shows category and operation totals followed by
+separate exact-path or ancestor-count rows. Omitted groups are represented
+by their observation counts. No chronological issue history or successful
+entry inventory is retained. Production-scale diagnostic storage, transport
+budgeting and interactive expansion remain deferred.
+
+Manual acceptance of the initial telemetry implementation observed 1,096,637
+entries and 492 permission-denied inspection issues. Execution completed,
+traversal coverage was incomplete, and analysis completed over the observed
+entries. Denying a macOS iCloud access request during the run motivated live
+diagnostic explanations. The aggregate output did not establish the precise
+permission policy responsible for each failure. The independent diagnostic
+slice and grouping refinement require their own automated and manual
+verification.
 
 Extensible composite SDK state is an architectural prerequisite. The SDK
 coordinates independently owned immutable slices through `coordinate_state`,

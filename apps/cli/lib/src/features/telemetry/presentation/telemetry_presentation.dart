@@ -10,7 +10,9 @@ import 'telemetry_view_model.dart';
 /// Owns reactive presentation for one telemetry execution.
 ///
 /// Authoritative state acceptance and frontend rendering are independent.
-/// Rendering retains only the latest accepted snapshot.
+/// Rendering retains the latest accepted telemetry and optional diagnostic
+/// snapshots. Terminal presentation waits for finalized correlated diagnostics
+/// when the composition includes that domain.
 ///
 /// Slow output does not accumulate pending frames. Terminal rendering
 /// takes priority over subsequent animation.
@@ -129,6 +131,9 @@ final class TelemetryPresentation {
   /// Latest accepted execution snapshot.
   ExecutionTelemetrySnapshot? _latest;
 
+  /// Latest accepted diagnostics for the same execution, if available.
+  InspectionDiagnosticsSnapshot? _latest_diagnostics;
+
   /// Independent frontend animation timer.
   Timer? _timer;
 
@@ -219,8 +224,8 @@ final class TelemetryPresentation {
 
   /// Accepts the latest authoritative composite [state].
   ///
-  /// Retains only the telemetry contribution. Actual rendering is
-  /// independently scheduled outside the observation callback.
+  /// Retains correlated telemetry and optional diagnostic contributions.
+  /// Rendering is independently scheduled outside the observation callback.
   void _accept(RudraState state) {
     if (!_is_operational()) {
       return;
@@ -228,6 +233,8 @@ final class TelemetryPresentation {
 
     try {
       final snapshot = state.telemetry.execution;
+      final diagnostic_state = state.slice(InspectionDiagnosticsState.key);
+      final diagnostics = diagnostic_state?.execution;
 
       _establish_readiness();
 
@@ -237,10 +244,49 @@ final class TelemetryPresentation {
         return;
       }
 
+      _require_same_execution(snapshot);
+      if (diagnostics != null &&
+          diagnostics.execution_id != snapshot.execution_id) {
+        throw StateError('Telemetry and diagnostics identities differ.');
+      }
+
+      // Composite state may temporarily combine different sampling points.
+      // Do not acknowledge terminal activity before diagnostics finalize.
+      if (!_can_accept_terminal(snapshot, diagnostic_state)) {
+        return;
+      }
+
+      _latest_diagnostics = diagnostics;
       _accept_snapshot(snapshot);
     } catch (error, stack_trace) {
       _fail(error, stack_trace);
     }
+  }
+
+  /// Determines whether [snapshot] can be presented with [diagnostic_state].
+  ///
+  /// Active frames and telemetry-only compositions do not wait. A normal
+  /// terminal outcome requires finalized, reconciled diagnostics. A failed
+  /// execution may have stopped between observation consumers.
+  bool _can_accept_terminal(
+    ExecutionTelemetrySnapshot snapshot,
+    InspectionDiagnosticsState? diagnostic_state,
+  ) {
+    if (snapshot.is_active || diagnostic_state == null) {
+      return true;
+    }
+
+    final diagnostics = diagnostic_state.execution;
+    if (diagnostics == null || !diagnostics.is_final) {
+      return false;
+    }
+
+    if (snapshot.status != ExecutionTelemetryStatus.failed &&
+        diagnostics.count != snapshot.inspection_issues) {
+      throw StateError('Final telemetry and diagnostic counts differ.');
+    }
+
+    return true;
   }
 
   /// Completes initial readiness after valid slice acceptance.
@@ -387,7 +433,9 @@ final class TelemetryPresentation {
       // Later updates may replace _latest while output is acknowledged.
       final snapshot = _latest!;
 
-      await _render_snapshot(snapshot);
+      final diagnostics = _latest_diagnostics;
+
+      await _render_snapshot(snapshot, diagnostics);
 
       _acknowledge_terminal_frame(snapshot);
     } catch (error, stack_trace) {
@@ -397,11 +445,18 @@ final class TelemetryPresentation {
     }
   }
 
-  /// Presents and renders the supplied [snapshot].
+  /// Presents and renders [snapshot] and its correlated [diagnostics].
   ///
   /// Returns after any buffered terminal output has been acknowledged.
-  Future<void> _render_snapshot(ExecutionTelemetrySnapshot snapshot) async {
-    final view_model = _presenter.present(snapshot, animation_phase: _phase);
+  Future<void> _render_snapshot(
+    ExecutionTelemetrySnapshot snapshot,
+    InspectionDiagnosticsSnapshot? diagnostics,
+  ) async {
+    final view_model = _presenter.present(
+      snapshot,
+      diagnostics: diagnostics,
+      animation_phase: _phase,
+    );
 
     _renderer.render(view_model);
 

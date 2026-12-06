@@ -8,8 +8,8 @@ import 'telemetry_measurements.dart';
 /// Repeated observations are counted independently. No filesystem
 /// inventory or unbounded observation history is retained.
 ///
-/// Inspection failures retain exact categorized counts and a bounded
-/// collection of representative diagnostic samples.
+/// Inspection failures contribute a count and the latest observation
+/// path. Detailed failure records belong to the diagnostics capability.
 ///
 /// This capability performs no timing, snapshot publication, filesystem
 /// I/O or execution lifecycle management.
@@ -63,8 +63,9 @@ final class TelemetryAccumulator {
   /// Successful entry observations and inspection failures are measured
   /// separately.
   ///
-  /// Throws [RangeError] when logical byte aggregation exceeds the native
-  /// integer representation. The rejected observation is not counted.
+  /// Throws [RangeError] when logical byte aggregation or the inspection
+  /// issue count exceeds the native integer representation. The rejected
+  /// observation is not counted.
   void consume(FilesystemObservation observation) {
     final entry = observation.entry;
 
@@ -93,8 +94,7 @@ final class TelemetryAccumulator {
 
   /// Returns an immutable capture of the current accumulated measurements.
   ///
-  /// Subsequent consumption cannot mutate a previously captured value,
-  /// including its inspection diagnostic groups.
+  /// Subsequent consumption cannot mutate a previously captured value.
   TelemetryMeasurements capture() {
     return TelemetryMeasurements(
       regular_files: _regular_files,

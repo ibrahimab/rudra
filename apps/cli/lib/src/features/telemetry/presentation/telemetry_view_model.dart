@@ -30,7 +30,7 @@ final class TelemetryViewModel {
   /// including before any issues have been observed.
   ///
   /// Changing this value affects terminal space requirements, not
-  /// the SDK's diagnostic retention capacity.
+  /// the number of diagnostic records retained by the SDK.
   static const inspection_diagnostic_rows = 8;
 
   /// Creates a telemetry presentation model.
@@ -41,9 +41,12 @@ final class TelemetryViewModel {
   /// [animation_phase] supplies the nonnegative animation step index.
   /// [measurements] contains semantically styled measurement lines.
   /// [latest_path] optionally supplies the latest observed path.
+  /// [inspection_diagnostics] contains at most [inspection_diagnostic_rows]
+  /// prepared diagnostic lines.
   ///
-  /// The measurement collection is defensively copied.
-  /// Throws [ArgumentError] for a negative animation phase.
+  /// Both line collections are defensively copied.
+  /// Throws [ArgumentError] for a negative animation phase or an oversized
+  /// diagnostic presentation.
   TelemetryViewModel({
     required this.status,
     required this.status_role,

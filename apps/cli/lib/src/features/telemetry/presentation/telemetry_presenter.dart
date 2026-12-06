@@ -4,7 +4,7 @@ import '../../../core/rendering/helpers/byte_size_formatter.dart';
 import '../../../core/rendering/theme.dart';
 import '../../../core/rendering/widgets/terminal_widget.dart';
 
-import 'telemetry_inspection_issues_presenter.dart';
+import '../../diagnostics/presentation/inspection_diagnostics_presenter.dart';
 import 'telemetry_view_model.dart';
 
 /// Converts authoritative telemetry snapshots into terminal presentation.
@@ -32,13 +32,21 @@ final class TelemetryPresenter {
   ///
   /// Presentation uses backend-independent formatting capabilities
   /// and performs no terminal writes.
-  const TelemetryPresenter();
+  /// [diagnostic_path_semantics] supplies the target's lexical semantics
+  /// when diagnostic state is available.
+  const TelemetryPresenter({this.diagnostic_path_semantics});
+
+  /// Target path semantics, or null for telemetry-only composition.
+  final TargetPathSemantics? diagnostic_path_semantics;
 
   /// Converts [snapshot] to an immutable presentation model.
   ///
   /// [animation_phase] supplies the nonnegative animation step index.
   /// It controls the activity indicator independently of measured progress.
-  /// Throws [ArgumentError] when the animation phase is negative.
+  /// [diagnostics] supplies independently sampled facts for this execution.
+  /// The live issue count uses that snapshot when available.
+  /// Throws [ArgumentError] for a negative phase or mismatched identities.
+  /// Throws [StateError] if diagnostics lack target path semantics.
   ///
   /// Active presentation uses the latest interval throughput.
   /// Terminal presentation uses the execution-wide average.
@@ -47,8 +55,20 @@ final class TelemetryPresenter {
   TelemetryViewModel present(
     ExecutionTelemetrySnapshot snapshot, {
     required int animation_phase,
+    InspectionDiagnosticsSnapshot? diagnostics,
   }) {
     final active = snapshot.is_active;
+
+    if (diagnostics != null &&
+        diagnostics.execution_id != snapshot.execution_id) {
+      throw ArgumentError('Telemetry and diagnostics identities differ.');
+    }
+
+    // Use one diagnostic sample for both live counts and explanations.
+    // Terminal measurements retain their original telemetry semantics.
+    final inspection_issues = active && diagnostics != null
+        ? diagnostics.count
+        : snapshot.inspection_issues;
 
     // Live activity reflects the latest measurement interval.
     // Terminal summaries describe throughput over the entire execution.
@@ -88,8 +108,8 @@ final class TelemetryPresenter {
               : TerminalRole.warning,
         ),
         TerminalLine(
-          'Inspection issues: ${snapshot.inspection_issues}',
-          role: snapshot.inspection_issues == 0
+          'Inspection issues: $inspection_issues',
+          role: inspection_issues == 0
               ? TerminalRole.text
               : TerminalRole.warning,
         ),
@@ -103,12 +123,40 @@ final class TelemetryPresenter {
       // Diagnostic explanations belong to live presentation.
       // The existing traversal report provides permanent coverage diagnostics.
       inspection_diagnostics: active
-          ? const TelemetryInspectionIssuesPresenter().present(snapshot)
+          ? _present_diagnostics(diagnostics)
           : const [],
 
       // A permanent analytical report must not include arbitrary unranked
       // candidate paths merely because they were observed last.
       latest_path: active ? snapshot.latest_path?.value : null,
+    );
+  }
+
+  /// Returns diagnostic lines, distinguishing unavailable state from zero issues.
+  List<TerminalLine> _present_diagnostics(
+    InspectionDiagnosticsSnapshot? diagnostics,
+  ) {
+    if (diagnostics == null) {
+      return const [
+        TerminalLine('INSPECTION ISSUE BREAKDOWN', role: TerminalRole.heading),
+        TerminalLine(
+          'Inspection diagnostics unavailable.',
+          role: TerminalRole.muted,
+        ),
+      ];
+    }
+
+    final semantics = diagnostic_path_semantics;
+    if (semantics == null) {
+      throw StateError(
+        'Diagnostic presentation requires target path semantics.',
+      );
+    }
+
+    return const InspectionDiagnosticsPresenter().present(
+      diagnostics,
+      path_semantics: semantics,
+      row_budget: TelemetryViewModel.inspection_diagnostic_rows,
     );
   }
 }

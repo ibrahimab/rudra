@@ -24,11 +24,10 @@ import 'inspection_diagnostic.dart';
 /// );
 ///
 /// accumulator.consume(observation);
-/// accumulator.consume(observation);
 ///
 /// final records = accumulator.capture(); // returns: List<InspectionDiagnostic>
 /// assert(records.length == 1);
-/// assert(records.single.count == 2);
+/// assert(records.single.count == 1);
 /// ```
 final class InspectionDiagnosticsAccumulator {
   /// Creates an empty diagnostic accumulator.
@@ -41,6 +40,7 @@ final class InspectionDiagnosticsAccumulator {
   >
   _records = {};
 
+  /// Total number of retained failure occurrences.
   int _count = 0;
 
   /// Exact number of consumed unsuccessful inspection observations.
