@@ -647,9 +647,17 @@ observations but does not retain detailed diagnostic records. Diagnostics
 retain exact counts per distinct error category, failed operation and native
 path spelling. Repeated occurrences increment existing aggregates, preserving
 the first observed message. Pure hierarchical grouping uses target path
-semantics and the requested base, without filesystem access. Derived ancestor
-counts describe failed observations at or below that path, not proof that
-access to the ancestor itself was denied.
+semantics and the requested base, without filesystem access. Grouping accepts
+an explicit nonnegative path-row budget, preserves exact paths when they fit,
+and greedily refines disjoint prefix subtrees otherwise. Each distinct record
+contributes location utility `1 / (1 + distance)` for the number of hidden
+path components. Ties prefer represented distinct records, then exact
+locations and occurrence counts; candidate ordering is deterministic. This
+heuristic does not guarantee a globally optimal summary. The requested base
+SHALL NOT be a derived aggregate. Direct and descendant occurrence counts
+remain separate; omitted records remain retained in the diagnostic snapshot.
+A displayed ancestor with descendant failures is not proof of an access
+denial at that ancestor.
 
 Snapshot invariants are enforced by an immutable registry of feature-owned
 validators. Independent validation issues are aggregated before rejection;

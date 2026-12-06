@@ -50,7 +50,7 @@ void main() {
         _record('/home/Pictures/Photo Booth/B', count: 10),
         _record('/home/Downloads/private', count: 7),
         _record('/home/Downloads/archive', count: 5),
-      ]);
+      ], max_groups: 2);
       expect(groups.map((group) => group.path.value), [
         '/home/Pictures/Photo Booth',
         '/home/Downloads',
@@ -109,9 +109,11 @@ void main() {
       final group = _groups([
         _record('/home/Pictures', count: 2),
         _record('/home/Pictures/private', count: 3),
-      ]).single;
+      ], max_groups: 1).single;
       expect(group.path.value, '/home/Pictures');
       expect(group.count, 5);
+      expect(group.direct_count, 2);
+      expect(group.descendant_count, 3);
       expect(group.records.length, 2);
       expect(group.is_aggregate, isTrue);
     });
@@ -374,10 +376,12 @@ InspectionDiagnosticsSnapshot _snapshot(
 
 /// Groups records using the fixture's target-native path semantics.
 List<InspectionDiagnosticGroup> _groups(
-  Iterable<InspectionDiagnostic> records,
-) => const InspectionDiagnosticsGrouping().group(
+  Iterable<InspectionDiagnostic> records, {
+  int? max_groups,
+}) => const InspectionDiagnosticsGrouping().group(
   _snapshot(records),
   path_semantics: const PosixTargetPathSemantics(),
+  max_groups: max_groups ?? records.length,
 );
 
 /// Matches a structured validation exception containing [code].

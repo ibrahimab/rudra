@@ -1788,9 +1788,13 @@ activity, not an estimated completion percentage.
 The independent SDK diagnostics feature contributes immutable
 `InspectionDiagnosticsState` using its own source, key and codec. It retains
 one aggregate per distinct error category, operation and exact affected path.
-A pure grouping capability uses injected target path semantics to derive
-common ancestors without inventing denied paths or retaining successful
-observations. The development playground composes both slices through the
+A pure grouping capability builds a prefix forest using target path semantics,
+then greedily refines disjoint groups within a supplied presentation budget.
+Exact paths remain when they fit; otherwise discounted location utility favors
+specific concentrations of failures. Direct and descendant counts remain
+separate, and omitted records remain available in the authoritative snapshot.
+The requested base is never a derived aggregate. No filesystem I/O is needed.
+The development playground composes both slices through the
 existing state coordinator. Ordinary snapshots can arrive independently;
 the terminal presentation awaits finalized correlated diagnostics when
 that domain is present. Connected host registration remains a later

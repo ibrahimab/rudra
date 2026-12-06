@@ -28,9 +28,13 @@ void main() {
       expect(lines, contains('Permission denied (32)'));
       final index = lines.indexOf('  Could not traverse (32):');
       expect(index, greaterThanOrEqualTo(0));
-      expect(lines[index + 1], '    20  At/below /home/Pictures/Photo Booth');
-      expect(lines[index + 2], '    12  At/below /home/Downloads');
-      expect(lines.any((line) => line.contains('additional entr')), isFalse);
+      expect(lines.sublist(index + 1, index + 5), [
+        '    10  /home/Pictures/Photo Booth/A',
+        '    10  /home/Pictures/Photo Booth/B',
+        '    7  /home/Downloads/A',
+        '    5  /home/Downloads/B',
+      ]);
+      expect(lines.any((line) => line.contains('additional fail')), isFalse);
     });
 
     test('preserves exact paths and separates operation counts', () {
@@ -75,7 +79,8 @@ void main() {
       ]);
       expect(several, contains('Entries not found (3)'));
       expect(several, contains('  Missing entries (could not inspect: 3):'));
-      expect(several, contains('    3  At/below /home/Downloads'));
+      expect(several, contains('    2  /home/Downloads/B'));
+      expect(several, contains('    1  /home/Downloads/A'));
     });
 
     test('overflow counts omitted occurrences, not omitted path rows', () {
@@ -93,7 +98,29 @@ void main() {
       expect(lines.length, lessThanOrEqualTo(8));
       expect(lines, contains('Permission denied (13)'));
       expect(lines, contains('Entries not found (2)'));
-      expect(lines, contains('… 7 additional entries'));
+      expect(lines, contains('    2  [descendants] /home/Downloads'));
+      expect(lines, contains('… 7 additional failures'));
+    });
+
+    test('distinguishes direct and descendant failures in one path row', () {
+      final lines = const InspectionDiagnosticsPresenter()
+          .present(
+            _diagnostics([
+              _record('/home/repo', count: 2),
+              _record('/home/repo/private', count: 3),
+              _record('/home/isolated', count: 100),
+            ]),
+            path_semantics: const PosixTargetPathSemantics(),
+            row_budget: 5,
+          )
+          .map((line) => line.text)
+          .toList();
+
+      expect(lines.length, 5);
+      expect(lines, contains('Permission denied (105)'));
+      expect(lines, contains('  Could not traverse (105):'));
+      expect(lines, contains('    5  [2 direct, 3 descendants] /home/repo'));
+      expect(lines, contains('… 100 additional failures'));
     });
 
     test('rejects a row budget too small for a complete diagnostic group', () {

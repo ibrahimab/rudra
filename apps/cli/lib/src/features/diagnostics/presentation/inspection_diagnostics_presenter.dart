@@ -8,8 +8,8 @@ import '../../../core/rendering/widgets/terminal_widget.dart';
 /// Converts inspection diagnostic facts into bounded terminal presentation.
 ///
 /// Error categories and failed operations establish separate headings.
-/// Derived ancestor groups display exact combined counts without implying
-/// that inspection of the ancestor itself failed. Omitted groups remain
+/// Row budgets are allocated before hierarchical grouping. Derived groups
+/// distinguish direct and descendant failures, and omitted records remain
 /// available in the original diagnostic snapshot.
 ///
 /// Example:
@@ -75,14 +75,12 @@ final class InspectionDiagnosticsPresenter {
       return List<TerminalLine>.unmodifiable(lines);
     }
 
-    final groups = const InspectionDiagnosticsGrouping().group(
-      snapshot,
-      path_semantics: path_semantics,
-    );
+    // Allocate heading and path rows from the complete diagnostic facts.
+    // Grouping before allocation would discard useful alternative locations.
     final categories =
-        <TargetInspectionErrorCode, List<InspectionDiagnosticGroup>>{};
-    for (final group in groups) {
-      categories.putIfAbsent(group.code, () => []).add(group);
+        <TargetInspectionErrorCode, List<InspectionDiagnostic>>{};
+    for (final record in snapshot.records) {
+      categories.putIfAbsent(record.issue.code, () => []).add(record);
     }
 
     final ordered = categories.entries.toList()
@@ -113,6 +111,8 @@ final class InspectionDiagnosticsPresenter {
         category.key,
         category.value,
         budget,
+        snapshot: snapshot,
+        path_semantics: path_semantics,
       );
     }
 
@@ -122,7 +122,7 @@ final class InspectionDiagnosticsPresenter {
     if (remaining > 0) {
       lines.add(
         TerminalLine(
-          '… $remaining additional ${remaining == 1 ? 'entry' : 'entries'}',
+          '… $remaining additional ${remaining == 1 ? 'failure' : 'failures'}',
           role: TerminalRole.muted,
         ),
       );
@@ -132,16 +132,20 @@ final class InspectionDiagnosticsPresenter {
 
   /// Appends a category within [budget] rows and returns its represented count.
   ///
-  /// [lines] receives the prepared rows; [code] and [groups] describe a
+  /// [lines] receives the prepared rows; [code] and [records] describe a
   /// single error category. The category heading includes all occurrences.
+  /// [snapshot] supplies validated diagnostic facts and the requested base;
+  /// [path_semantics] interprets paths when grouping an operation's records.
   int _append_category(
     List<TerminalLine> lines,
     TargetInspectionErrorCode code,
-    List<InspectionDiagnosticGroup> groups,
-    int budget,
-  ) {
+    List<InspectionDiagnostic> records,
+    int budget, {
+    required InspectionDiagnosticsSnapshot snapshot,
+    required TargetPathSemantics path_semantics,
+  }) {
     final start = lines.length;
-    final total = _total(groups);
+    final total = _total(records);
     lines.add(
       TerminalLine(
         '${_category_label(code, total)} ($total)',
@@ -150,9 +154,9 @@ final class InspectionDiagnosticsPresenter {
     );
 
     final operations =
-        <TargetInspectionOperation, List<InspectionDiagnosticGroup>>{};
-    for (final group in groups) {
-      operations.putIfAbsent(group.operation, () => []).add(group);
+        <TargetInspectionOperation, List<InspectionDiagnostic>>{};
+    for (final record in records) {
+      operations.putIfAbsent(record.issue.operation, () => []).add(record);
     }
     final ordered = operations.entries.toList()
       ..sort(
@@ -179,11 +183,15 @@ final class InspectionDiagnosticsPresenter {
       // The operation total must never be attached to a particular path.
       // Each subsequent row has its own independently established count.
       lines.add(TerminalLine('  $heading:'));
-      for (final group in operation.value.take(operation_budget - 1)) {
-        final location = group.is_aggregate
-            ? 'At/below ${group.path.value}'
-            : group.path.value;
-        lines.add(TerminalLine('    ${group.count}  $location'));
+      final groups = const InspectionDiagnosticsGrouping().group(
+        snapshot,
+        path_semantics: path_semantics,
+        max_groups: operation_budget - 1,
+        code: code,
+        operation: operation.key,
+      );
+      for (final group in groups) {
+        lines.add(_group_line(group));
         represented += group.count;
         example ??= group.records.first;
       }
@@ -202,9 +210,26 @@ final class InspectionDiagnosticsPresenter {
     return represented;
   }
 
-  /// Returns the exact combined occurrence count of [groups].
-  int _total(Iterable<InspectionDiagnosticGroup> groups) =>
-      groups.fold<int>(0, (total, group) => total + group.count);
+  /// Formats [group] without attributing descendant failures to an ancestor.
+  /// The count and any aggregation marker precede the potentially truncated
+  /// path. Counts describe failed observations, not necessarily distinct paths.
+  TerminalLine _group_line(InspectionDiagnosticGroup group) {
+    final String marker;
+    if (group.descendant_count == 0) {
+      marker = '';
+    } else if (group.direct_count == 0) {
+      marker = '[descendants] ';
+    } else {
+      marker =
+          '[${group.direct_count} direct, '
+          '${group.descendant_count} descendants] ';
+    }
+    return TerminalLine('    ${group.count}  $marker${group.path.value}');
+  }
+
+  /// Returns the exact combined occurrence count of [records].
+  int _total(Iterable<InspectionDiagnostic> records) =>
+      records.fold<int>(0, (total, record) => total + record.count);
 
   /// Orders permission denials and missing entries before other categories.
   int _category_rank(TargetInspectionErrorCode code) => switch (code) {

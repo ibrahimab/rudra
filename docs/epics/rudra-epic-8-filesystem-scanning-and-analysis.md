@@ -432,11 +432,14 @@ rendering capabilities. The renderer conservatively abandons cursor-relative
 redraw after detected geometry changes or uncertain partial writes.
 
 Live diagnostics retain exact aggregates for distinct failed path, operation
-and category identities. Grouping by scope-relative branch and deepest common
-ancestor preserves the underlying records for future expansion. The fixed
-eight-row live breakdown shows category and operation totals followed by
-separate exact-path or ancestor-count rows. Omitted groups are represented
-by their observation counts. No chronological issue history or successful
+and category identities. The presenter allocates rows to categories and
+operations before requesting adaptive grouping. A pure prefix-forest
+algorithm greedily refines groups using discounted location utility, within
+each operation's path-row budget. Exact paths remain when they fit; otherwise
+disjoint groups distinguish direct and descendant failure counts. The fixed
+eight-row live breakdown shows category and operation totals, selected
+location rows and omitted failure counts. The underlying records are retained
+for future expansion. No chronological issue history or successful
 entry inventory is retained. Production-scale diagnostic storage, transport
 budgeting and interactive expansion remain deferred.
 
@@ -445,9 +448,13 @@ entries and 492 permission-denied inspection issues. Execution completed,
 traversal coverage was incomplete, and analysis completed over the observed
 entries. Denying a macOS iCloud access request during the run motivated live
 diagnostic explanations. The aggregate output did not establish the precise
-permission policy responsible for each failure. The independent diagnostic
-slice and grouping refinement require their own automated and manual
-verification.
+permission policy responsible for each failure. A subsequent anonymized trace
+recorded 492 distinct directory-opening failures, all native `openat` calls
+returning `EPERM`, with no failed path in an active traversal stack or beneath
+another denied path. Two subtrees accounted for 437 failures. The evidence
+supports retaining the existing traversal behavior rather than pruning
+accessible ancestors. The budget-aware grouping refinement requires its own
+automated and manual verification.
 
 Extensible composite SDK state is an architectural prerequisite. The SDK
 coordinates independently owned immutable slices through `coordinate_state`,
