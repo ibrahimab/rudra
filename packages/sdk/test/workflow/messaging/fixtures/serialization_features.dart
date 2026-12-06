@@ -21,6 +21,16 @@ WorkflowRuntime create_serialization_runtime({
 }
 
 /// Immutable state owned by the synthetic counter feature.
+///
+/// Use the feature codec to encode the count in its wire representation.
+///
+/// Example:
+/// ```dart
+/// const slice = CounterSlice(3);
+/// final payload = const CounterSliceCodec().encode(slice);
+/// final restored = const CounterSliceCodec().decode(payload); // returns: CounterSlice
+/// assert(restored.count == 3);
+/// ```
 final class CounterSlice extends WorkflowSlice {
   /// Creates a counter slice containing [count].
   const CounterSlice(this.count);
@@ -33,6 +43,16 @@ final class CounterSlice extends WorkflowSlice {
 }
 
 /// Serialization capability owned by the synthetic counter feature.
+///
+/// The counter codec preserves its count through a round-trip.
+///
+/// Example:
+/// ```dart
+/// const codec = CounterSliceCodec();
+/// final restored = codec.decode(codec.encode(const CounterSlice(3)));
+/// // returns: CounterSlice
+/// assert(restored.count == 3);
+/// ```
 final class CounterSliceCodec implements WorkflowSliceCodec<CounterSlice> {
   /// Creates the stateless counter codec.
   const CounterSliceCodec();
@@ -67,6 +87,16 @@ final class CounterSliceCodec implements WorkflowSliceCodec<CounterSlice> {
 }
 
 /// Independent workflow module owning counter state and serialization.
+///
+/// Register the counter on top of the standard workflow lifecycle.
+///
+/// Example:
+/// ```dart
+/// final registry = WorkflowModuleRegistry()
+///   ..register(const LifecycleWorkflowModule())
+///   ..register(const CounterFeatureModule());
+/// final runtime = WorkflowRuntime.from_registry(registry);
+/// ```
 final class CounterFeatureModule implements WorkflowModule {
   /// Creates the synthetic counter feature.
   const CounterFeatureModule();
@@ -91,6 +121,15 @@ final class CounterFeatureModule implements WorkflowModule {
 /// Immutable state owned by the synthetic findings feature.
 ///
 /// A null finding is a valid initialized slice value.
+///
+/// An empty findings slice records an established absence of a finding.
+///
+/// Example:
+/// ```dart
+/// const slice = FindingsSlice(null);
+/// final codec = const FindingsSliceCodec();
+/// assert(codec.decode(codec.encode(slice)).finding == null);
+/// ```
 final class FindingsSlice extends WorkflowSlice {
   /// Creates a findings slice containing [finding].
   const FindingsSlice(this.finding);
@@ -103,6 +142,16 @@ final class FindingsSlice extends WorkflowSlice {
 }
 
 /// Serialization capability owned by the synthetic findings feature.
+///
+/// Round-trip a fixture finding using its feature-owned codec.
+///
+/// Example:
+/// ```dart
+/// const codec = FindingsSliceCodec();
+/// final restored = codec.decode(codec.encode(const FindingsSlice('candidate')));
+/// // returns: FindingsSlice
+/// assert(restored.finding == 'candidate');
+/// ```
 final class FindingsSliceCodec implements WorkflowSliceCodec<FindingsSlice> {
   /// Creates the stateless findings codec.
   const FindingsSliceCodec();
@@ -134,6 +183,17 @@ final class FindingsSliceCodec implements WorkflowSliceCodec<FindingsSlice> {
 }
 
 /// Independent workflow module owning findings state and serialization.
+///
+/// Register findings alongside the standard lifecycle to exercise
+/// feature-owned slice serialization.
+///
+/// Example:
+/// ```dart
+/// final registry = WorkflowModuleRegistry()
+///   ..register(const LifecycleWorkflowModule())
+///   ..register(const FindingsFeatureModule());
+/// final runtime = WorkflowRuntime.from_registry(registry);
+/// ```
 final class FindingsFeatureModule implements WorkflowModule {
   /// Creates the synthetic findings feature.
   const FindingsFeatureModule();
@@ -155,6 +215,17 @@ final class FindingsFeatureModule implements WorkflowModule {
 ///
 /// Verifies that domain execution can be configured independently
 /// of state serialization.
+///
+/// Register this fixture to exercise a runtime contribution that supplies
+/// domain state without a slice codec.
+///
+/// Example:
+/// ```dart
+/// final registry = WorkflowModuleRegistry()
+///   ..register(const LifecycleWorkflowModule())
+///   ..register(const DomainOnlyFeatureModule());
+/// final runtime = WorkflowRuntime.from_registry(registry);
+/// ```
 final class DomainOnlyFeatureModule implements WorkflowModule {
   /// Creates the synthetic domain-only feature.
   const DomainOnlyFeatureModule();

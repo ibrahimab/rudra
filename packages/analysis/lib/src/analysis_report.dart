@@ -12,34 +12,22 @@ import 'analytical_artifact.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
-///
-/// Future<void> main() async {
-///   final entry = FilesystemEntry(
-///     path: TargetPath('/workspace/example.txt'),
-///     kind: FilesystemEntryKind.regularFile,
-///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
-///
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
-///   final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
-///   // returns: AnalyzerOrchestrator
-///   await orchestrator.analyze(observation);
-///
-///   final report = orchestrator.finalize(); // returns: AnalysisReport
-///
-///   final artifacts = report.artifacts_of<LargestFilesArtifact>();
-///   // returns: List<LargestFilesArtifact>
-///
-///   for (final artifact in artifacts) {
-///     print(artifact.files); // prints: [Instance of 'RankedFile']
-///   }
-///
-///   print(report.is_complete); // prints: true
-/// }
+/// final report = AnalysisReport([
+///   LargestFilesArtifact(
+///     limit: 1,
+///     files: [
+///       RankedFile(
+///         path: TargetPath('/workspace/example.txt'),
+///         logical_size_bytes: 4096,
+///         allocated_size_bytes: null,
+///       ),
+///     ],
+///     missing_logical_size_count: 0,
+///   ),
+/// ]);
+/// final files = report.artifacts_of<LargestFilesArtifact>().single.files;
+/// // returns: List<RankedFile>
+/// print(files.single.logical_size_bytes); // prints: 4096
 /// ```
 final class AnalysisReport {
   /// Creates a report containing the supplied [artifacts].
@@ -70,15 +58,11 @@ final class AnalysisReport {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_analysis/rudra_analysis.dart';
+  /// final report = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)])
+  ///     .finalize(); // returns: AnalysisReport
   ///
-  /// void main() {
-  ///   final report = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)])
-  ///       .finalize(); // returns: AnalysisReport
-  ///
-  ///   final largest_files = report.artifacts_of<LargestFilesArtifact>();
-  ///   // returns: List<LargestFilesArtifact>
-  /// }
+  /// final largest_files = report.artifacts_of<LargestFilesArtifact>();
+  /// // returns: List<LargestFilesArtifact>
   /// ```
   List<T> artifacts_of<T extends AnalyticalArtifact>() =>
       List<T>.unmodifiable(artifacts.whereType<T>());

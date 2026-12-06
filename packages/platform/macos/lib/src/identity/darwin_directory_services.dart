@@ -7,8 +7,6 @@ import 'darwin_identity.dart';
 /// `name` is the resolved account name, `uid` is its native
 /// user identifier and `primary_gid` identifies its primary group.
 ///
-/// Example
-///
 /// Resolve the username through Directory Services before choosing the user
 /// runtime. Use its numeric UID for ownership checks.
 typedef DarwinUserIdentity = ({String name, int uid, int primary_gid});
@@ -17,8 +15,6 @@ typedef DarwinUserIdentity = ({String name, int uid, int primary_gid});
 ///
 /// `name` is the group's short name, `gid` is its numeric group
 /// identifier and `real_name` is its Directory Services display name.
-///
-/// Example
 ///
 /// Resolve the authorized group to a numeric GID before verifying that the
 /// shared storage uses the intended group.
@@ -32,8 +28,6 @@ typedef DarwinGroupIdentity = ({String name, int gid, String real_name});
 /// Substitution supports isolated testing without modifying native
 /// Directory Services records.
 ///
-/// Example
-///
 /// Tests can inject a runner that returns canned Directory Services command
 /// results, leaving production account lookup on the native adapter.
 typedef DarwinProcessRunner = Future<ProcessResult> Function(
@@ -43,10 +37,21 @@ typedef DarwinProcessRunner = Future<ProcessResult> Function(
 
 /// Reports an unsuccessful or unverifiable Directory Services operation.
 ///
-/// Example
-///
 /// A malformed or unsuccessful account lookup reports the attempted operation
 /// through this typed error rather than providing guessed identity data.
+///
+/// Handle this when a native account lookup fails to execute or returns
+/// invalid data.
+///
+/// Example:
+/// ```dart
+/// final services = DarwinDirectoryServices();
+/// try {
+///   final user = await services.resolve_user('alice'); // returns: DarwinUserIdentity
+/// } on DarwinDirectoryServicesException catch (error) {
+///   final diagnostic = error.message;
+/// }
+/// ```
 final class DarwinDirectoryServicesException implements Exception {
   /// Creates an exception describing the encountered [message].
   const DarwinDirectoryServicesException(this.message);
@@ -68,17 +73,13 @@ final class DarwinDirectoryServicesException implements Exception {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final directory_services = DarwinDirectoryServices();
 ///
-/// Future<void> main() async {
-///   final directory_services = DarwinDirectoryServices(); // returns: DarwinDirectoryServices
+/// final user = await directory_services.resolve_user('alice'); // returns: DarwinUserIdentity
+/// final groups = await directory_services.group_ids(user.name); // returns: Set<int>
 ///
-///   final user = await directory_services.resolve_user('alice');
-///   final groups = await directory_services.group_ids(user.name); // returns: Set<int>
-///
-///   print(user.uid); // prints: the resolved account’s numeric UID
-///   print(groups); // prints: the account’s current group IDs
-/// }
+/// print(user.uid); // prints: the resolved account’s numeric UID
+/// print(groups); // prints: the account’s current group IDs
 /// ```
 abstract interface class DarwinDirectoryServices {
   /// Creates an inactive Directory Services capability.

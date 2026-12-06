@@ -1,9 +1,15 @@
 /// ANSI Select Graphic Rendition values shared by terminal renderers.
 ///
-/// Example
-///
 /// The ANSI text formatter combines a foreground code with the prefix and final
 /// m, then resets the style so it cannot affect the following line.
+///
+/// Provide a complete ANSI SGR sequence, including the terminating `m`.
+///
+/// Example:
+/// ```dart
+/// final styled = AnsiSgr.apply('Ready', '${AnsiSgr.prefix}${AnsiSgr.bold}m');
+/// assert(styled == '\x1b[1mReady\x1b[0m');
+/// ```
 abstract final class AnsiSgr {
   /// Starts a control sequence.
   static const prefix = '\x1b[';

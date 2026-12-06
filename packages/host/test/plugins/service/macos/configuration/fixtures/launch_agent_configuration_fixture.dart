@@ -10,6 +10,21 @@ import 'package:test/test.dart';
 /// filesystem ownership, permissions, ACLs and resource identities.
 ///
 /// No fixture accesses the actual user's LaunchAgents directory.
+///
+/// Use the fixture to set up a temporary login configuration directory and
+/// check its validation.
+///
+/// Example:
+/// ```dart
+/// final fixture = await LaunchAgentConfigurationFixture.create();
+/// try {
+///   await fixture.create_agents();
+///   final home = await fixture.validation.resolve_home();
+///   assert(home == fixture.home);
+/// } finally {
+///   await fixture.dispose();
+/// }
+/// ```
 final class LaunchAgentConfigurationFixture {
   /// Creates a fixture backed by [root] and [user].
   LaunchAgentConfigurationFixture._({required this.root, required this.user})

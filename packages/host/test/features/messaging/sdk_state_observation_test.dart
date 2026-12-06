@@ -487,18 +487,17 @@ WorkflowSubmissionResolution _completed(WorkflowOperationOutcome outcome) {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final fixture = await _HostFixture.create(); // returns: _HostFixture
+/// final fixture = await _HostFixture.create();
 ///
-///   try {
-///     await fixture.start_host();
+/// try {
+///   await fixture.start_host();
 ///
-///     final sdk = await fixture.connect(); // returns: RudraSdk
-///     final states = fixture.observe(sdk); // returns: StreamIterator<RudraState>
-///   } finally {
-///     await fixture.dispose();
-///   }
+///   final sdk = await fixture.connect();
+///   final states = fixture.observe(sdk);
+/// } finally {
+///   await fixture.dispose();
 /// }
 /// ```
 final class _HostFixture {
@@ -692,10 +691,9 @@ final class _HostFixture {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const provider = _IdentityProvider('trusted-owner'); // returns: _IdentityProvider
-/// }
+/// const provider = _IdentityProvider('trusted-owner');
 /// ```
 final class _IdentityProvider implements HostIdentityProvider {
   /// Retains the trusted [os_user_id].

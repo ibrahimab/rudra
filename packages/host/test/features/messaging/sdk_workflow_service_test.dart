@@ -491,18 +491,17 @@ void _expect_same_resolution(
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final fixture = await _HostFixture.create(); // returns: _HostFixture
+/// final fixture = await _HostFixture.create();
 ///
-///   try {
-///     await fixture.start_host();
+/// try {
+///   await fixture.start_host();
 ///
-///     final sdk = await fixture.connect(); // returns: RudraSdk
-///     final state = await sdk.read_state(); // returns: RudraState
-///   } finally {
-///     await fixture.dispose();
-///   }
+///   final sdk = await fixture.connect();
+///   final state = await sdk.read_state();
+/// } finally {
+///   await fixture.dispose();
 /// }
 /// ```
 final class _HostFixture {
@@ -691,12 +690,11 @@ final class _HostFixture {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   const identity = _TestIdentityProvider('trusted-owner'); // returns: _TestIdentityProvider
+/// const identity = _TestIdentityProvider('trusted-owner');
 ///
-///   print(await identity.resolve()); // prints: trusted-owner
-/// }
+/// print(await identity.resolve()); // prints: trusted-owner
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Retains the trusted fixture [os_user_id].

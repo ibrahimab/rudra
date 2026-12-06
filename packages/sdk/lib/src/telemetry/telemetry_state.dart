@@ -10,22 +10,17 @@ import 'sampling/execution_telemetry_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
-///   // returns: TelemetrySource
-///   try {
-///     final state = RudraState(
-///       required_slices: [TelemetryState.key],
-///       slices: [
-///         StateSliceBinding(key: TelemetryState.key, value: source.current),
-///       ],
-///     ); // returns: RudraState
-///     assert(state.telemetry.execution == null); // expected: true
-///   } finally {
-///     await source.close();
-///   }
+/// final source = TelemetrySource(monotonic_now: () => Duration.zero);
+/// try {
+///   final state = RudraState(
+///     required_slices: [TelemetryState.key],
+///     slices: [
+///       StateSliceBinding(key: TelemetryState.key, value: source.current),
+///     ],
+///   );
+///   assert(state.telemetry.execution == null);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 final class TelemetryState extends StateSlice {
@@ -49,18 +44,15 @@ final class TelemetryState extends StateSlice {
 
 /// Feature-owned typed telemetry selectors for composite application state.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// const telemetry = TelemetryState(execution: null);
+/// final state = RudraState(
+///   required_slices: [TelemetryState.key],
+///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+/// );
 ///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///
-///   assert(state.telemetry.execution == null); // expected: true
-/// }
+/// assert(state.telemetry.execution == null);
 /// ```
 extension TelemetryStateAccess on RudraState {
   /// Returns the required telemetry contribution.

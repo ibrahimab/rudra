@@ -12,18 +12,16 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 /// Resolve the installed Rudra authorized group on macOS before checking the
 /// production database path.
 ///
+/// `authorized_gid` is the numeric ID of the installed Rudra authorized group
+/// resolved by native storage composition.
+///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/storage/macos/macos_storage_validation.dart';
+/// const validation = MacOsStorageValidation();
 ///
-/// Future<void> main() async {
-///   Future<void> check_database(int authorized_gid) async {
-///     const validation = MacOsStorageValidation(); // returns: MacOsStorageValidation
-///
-///     if (await validation.has_database(authorized_gid)) {
-///       print(validation.database_path);
-///       // prints: the configured database path when validation succeeds
-///     }
-///   }
+/// if (await validation.has_database(authorized_gid)) {
+///   print(validation.database_path);
+///   // prints: the configured database path when validation succeeds
 /// }
 /// ```
 final class MacOsStorageValidation {

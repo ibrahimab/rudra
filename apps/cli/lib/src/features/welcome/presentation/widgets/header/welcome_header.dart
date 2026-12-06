@@ -8,18 +8,12 @@ import 'welcome_header_view_model.dart';
 /// This widget owns only Welcome's header layout.
 /// It never writes directly to a terminal.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header_view_model.dart';
-///
-/// void main() {
-///   final widget = WelcomeHeader(WelcomeHeaderViewModel(product_title: 'RUDRA'));
-///   // returns: WelcomeHeader
-///   final lines = widget.build(TerminalConstraints()).toList(); // returns: List<TerminalLine>
-///   assert(lines.length == WelcomeHeader.fixed_rows); // expected: true
-///   assert(lines[1].text == 'RUDRA  |  READ ONLY'); // expected: true
-/// }
+/// final widget = WelcomeHeader(WelcomeHeaderViewModel(product_title: 'RUDRA'));
+/// final lines = widget.build(TerminalConstraints()).toList(); // returns: List<TerminalLine>
+/// assert(lines.length == WelcomeHeader.fixed_rows);
+/// assert(lines[1].text == 'RUDRA  |  READ ONLY');
 /// ```
 final class WelcomeHeader implements TerminalWidget {
   /// Creates a header from prepared presentation data.

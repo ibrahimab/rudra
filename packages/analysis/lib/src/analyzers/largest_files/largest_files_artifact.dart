@@ -13,31 +13,23 @@ import 'ranked_file.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// final entry = FilesystemEntry(
+///   path: TargetPath('/workspace/example.txt'),
+///   kind: FilesystemEntryKind.regularFile,
+///   metadata: FilesystemMetadata(logical_size_bytes: 4096),
+/// );
 ///
-/// void main() {
-///   final entry = FilesystemEntry(
-///     path: TargetPath('/workspace/example.txt'),
-///     kind: FilesystemEntryKind.regularFile,
-///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
+/// final observation = FilesystemObservation.success(entry);
+/// final analyzer = LargestFilesAnalyzer(limit: 1)..analyze(observation);
 ///
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
-///   final analyzer = LargestFilesAnalyzer(limit: 1)..analyze(observation);
-///   // returns: LargestFilesAnalyzer
+/// final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
-///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
-///
-///   for (final file in artifact.files) {
-///     print(file.path.value); // prints: /workspace/example.txt
-///     print(file.logical_size_bytes); // prints: 4096
-///   }
-///
-///   print(artifact.is_complete); // prints: true
+/// for (final file in artifact.files) {
+///   print(file.path.value); // prints: /workspace/example.txt
+///   print(file.logical_size_bytes); // prints: 4096
 /// }
+///
+/// print(artifact.is_complete); // prints: true
 /// ```
 final class LargestFilesArtifact implements AnalyticalArtifact {
   /// Creates an immutable largest-files artifact.

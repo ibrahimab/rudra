@@ -34,23 +34,17 @@ import 'target_path.dart';
 /// [TargetInspectionException], using the corresponding
 /// [TargetInspectionOperation].
 ///
+/// `inspector` is the TargetInspector for the selected target, and
+/// `cache_path` is a path on that target.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final entry = await inspector.inspect(cache_path); // returns: FilesystemEntry
 ///
-/// Future<void> main() async {
-///   Future<void> inspect_cache(
-///     TargetInspector inspector,
-///     TargetPath cache_path,
-///   ) async {
-///     final entry = await inspector.inspect(cache_path); // returns: FilesystemEntry
+/// print(entry.kind); // prints: the observed entry’s kind
 ///
-///     print(entry.kind); // prints: the observed entry’s kind
-///
-///     await for (final child_path in inspector.list_directory(cache_path)) {
-///       print(child_path.value); // prints: each enumerated child’s target-native path
-///     }
-///   }
+/// await for (final child_path in inspector.list_directory(cache_path)) {
+///   print(child_path.value); // prints: each enumerated child’s target-native path
 /// }
 /// ```
 abstract interface class TargetInspector {
@@ -73,23 +67,18 @@ abstract interface class TargetInspector {
   /// The exception's operation must be
   /// [TargetInspectionOperation.capabilitiesFor].
   ///
-  /// Supply a configured target inspector. The paths in this example must exist
-  /// on that target for a successful inspection.
+  /// `inspector` is the TargetInspector supplied for the selected target. The
+  /// example path must exist on that target.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// final capabilities = await inspector.capabilities_for(
+  ///   TargetPath('/Users/example'),
+  /// ); // returns: TargetCapabilities
   ///
-  /// Future<void> main() async {
-  ///   Future<void> inspect_target(TargetInspector inspector) async {
-  ///     final capabilities = await inspector.capabilities_for(
-  ///       TargetPath('/Users/example'),
-  ///     ); // returns: TargetCapabilities
-  ///
-  ///     final status = capabilities.status_for(
-  ///       TargetInspectionFeature.allocatedSize,
-  ///     ); // returns: TargetCapabilityStatus
-  ///   }
-  /// }
+  /// final status = capabilities.status_for(
+  ///   TargetInspectionFeature.allocatedSize,
+  /// ); // returns: TargetCapabilityStatus
   /// ```
   Future<TargetCapabilities> capabilities_for(TargetPath path);
 
@@ -117,22 +106,17 @@ abstract interface class TargetInspector {
   /// The exception's operation must be
   /// [TargetInspectionOperation.inspect].
   ///
-  /// Supply a configured target inspector. The paths in this example must exist
-  /// on that target for a successful inspection.
+  /// `inspector` is the TargetInspector supplied for the selected target. The
+  /// example path must exist on that target.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// final entry = await inspector.inspect(
+  ///   TargetPath('/Users/example/cache.bin'),
+  /// ); // returns: FilesystemEntry
   ///
-  /// Future<void> main() async {
-  ///   Future<void> inspect_target(TargetInspector inspector) async {
-  ///     final entry = await inspector.inspect(
-  ///       TargetPath('/Users/example/cache.bin'),
-  ///     ); // returns: FilesystemEntry
-  ///
-  ///     print(entry.metadata.logical_size_bytes);
-  ///     // prints: the observed logical size in bytes or null when unavailable
-  ///   }
-  /// }
+  /// print(entry.metadata.logical_size_bytes);
+  /// // prints: the observed logical size in bytes or null when unavailable
   /// ```
   Future<FilesystemEntry> inspect(TargetPath path);
 
@@ -172,22 +156,17 @@ abstract interface class TargetInspector {
   /// A symbolic link to a directory must be rejected with
   /// [TargetInspectionErrorCode.notDirectory] rather than followed.
   ///
-  /// Supply a configured target inspector. The paths in this example must exist
-  /// on that target for a successful inspection.
+  /// `inspector` is the TargetInspector supplied for the selected target. The
+  /// example path must exist on that target.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// await for (final child_path in inspector.list_directory(
+  ///   TargetPath('/Users/example/Library/Caches'),
+  /// )) {
+  ///   final entry = await inspector.inspect(child_path); // returns: FilesystemEntry
   ///
-  /// Future<void> main() async {
-  ///   Future<void> inspect_target(TargetInspector inspector) async {
-  ///     await for (final child_path in inspector.list_directory(
-  ///       TargetPath('/Users/example/Library/Caches'),
-  ///     )) {
-  ///       final entry = await inspector.inspect(child_path); // returns: FilesystemEntry
-  ///
-  ///       print(entry.kind); // prints: each immediate entry’s observed kind
-  ///     }
-  ///   }
+  ///   print(entry.kind); // prints: each immediate entry’s observed kind
   /// }
   /// ```
   Stream<TargetPath> list_directory(TargetPath path);
@@ -210,21 +189,16 @@ abstract interface class TargetInspector {
   /// The exception's operation must be
   /// [TargetInspectionOperation.readSymbolicLink].
   ///
-  /// Supply a configured target inspector. The paths in this example must exist
-  /// on that target for a successful inspection.
+  /// `inspector` is the TargetInspector supplied for the selected target. The
+  /// example path must exist on that target.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// final destination = await inspector.read_symbolic_link(
+  ///   TargetPath('/Users/example/cache-link'),
+  /// ); // returns: TargetPath
   ///
-  /// Future<void> main() async {
-  ///   Future<void> inspect_target(TargetInspector inspector) async {
-  ///     final destination = await inspector.read_symbolic_link(
-  ///       TargetPath('/Users/example/cache-link'),
-  ///     ); // returns: TargetPath
-  ///
-  ///     print(destination.value); // prints: the symbolic link’s stored destination
-  ///   }
-  /// }
+  /// print(destination.value); // prints: the symbolic link’s stored destination
   /// ```
   Future<TargetPath> read_symbolic_link(TargetPath path);
 }

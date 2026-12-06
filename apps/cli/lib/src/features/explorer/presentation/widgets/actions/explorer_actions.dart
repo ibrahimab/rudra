@@ -12,33 +12,23 @@ import 'explorer_actions_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions_view_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
-///   // returns: ExplorerActionsViewModel
-///   final constraints = TerminalConstraints(columns: 40); // returns: TerminalConstraints
-///
-///   final widget = ExplorerActions(actions_view_model); // returns: ExplorerActions
-///
-///   final lines = widget.build(constraints); // returns: Iterable<TerminalLine>
-/// }
+///   ),
+/// );
+/// final view_model = ExplorerActionsViewModel(
+///   explorer: explorer_model,
+///   instructions: ['S starts'],
+/// );
+/// final widget = ExplorerActions(view_model);
+/// final lines = widget.build(TerminalConstraints(columns: 40));
+/// // returns: Iterable<TerminalLine>
 /// ```
 final class ExplorerActions implements TerminalWidget {
   /// Creates the action-instruction widget.

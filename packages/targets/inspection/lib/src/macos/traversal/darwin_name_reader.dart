@@ -71,20 +71,17 @@ typedef _ErrnoDart = Pointer<Int32> Function();
 /// The returned name provides native spelling evidence, not
 /// permanent filesystem identity or atomic namespace guarantees.
 ///
-/// Supply an open native parent directory descriptor on macOS.
+/// `descriptor` is an open native macOS descriptor for the parent directory.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_inspection/src/macos/traversal/darwin_name_reader.dart';
+/// final reader = DarwinNameReader();
 ///
-/// void read_name(int descriptor) {
-///   final reader = DarwinNameReader(); // returns: DarwinNameReader
-///
-///   final name = reader.read_name(
-///     descriptor,
-///     'projects',
-///     path: '/workspace/projects',
-///   ); // returns: the observed matching native name or null when absent
-/// }
+/// final name = reader.read_name(
+///   descriptor,
+///   'projects',
+///   path: '/workspace/projects',
+/// ); // returns: the observed matching native name or null when absent
 /// ```
 final class DarwinNameReader {
   /// Creates the native name attribute reader.

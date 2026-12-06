@@ -35,27 +35,22 @@ import 'inspection_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final listing = DirectoryListing(
+///   target_id: 'local-macos',
+///   directory: TargetPath('/Users/example'),
+///   entries: [
+///     FilesystemEntry(
+///       path: TargetPath('/Users/example/Documents'),
+///       kind: FilesystemEntryKind.directory,
+///       metadata: FilesystemMetadata(),
+///     ),
+///   ],
+///   is_complete: true,
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'local-macos',
-///     directory: TargetPath('/Users/example'),
-///     entries: [
-///       FilesystemEntry(
-///         path: TargetPath('/Users/example/Documents'),
-///         kind: FilesystemEntryKind.directory,
-///         metadata: FilesystemMetadata(),
-///       ),
-///     ],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
+/// print(listing.entries.length); // prints: 1
 ///
-///   print(listing.entries.length); // prints: 1
-///
-///   print(listing.is_complete); // prints: true
-/// }
+/// print(listing.is_complete); // prints: true
 /// ```
 final class DirectoryListing {
   /// Creates an immutable directory listing.

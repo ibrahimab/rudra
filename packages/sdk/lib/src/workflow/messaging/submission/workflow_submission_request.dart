@@ -11,17 +11,12 @@ import 'workflow_submission_response.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
 ///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-///
-///   final request = WorkflowSubmissionRequest(receipt: receipt);
-///   // returns: WorkflowSubmissionRequest
-/// }
+/// final request = WorkflowSubmissionRequest(receipt: receipt);
 /// ```
 final class WorkflowSubmissionRequest
     implements Request<WorkflowSubmissionResponse> {

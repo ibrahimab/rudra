@@ -14,10 +14,18 @@ import '../states/workflow_snapshot.dart';
 /// A null reduction result removes the owned slice. A slice
 /// without a reducer for the event retains its previous value.
 ///
-/// Example
-///
 /// A workflow feature registers its typed slice reducer behind this contract so
 /// replay can resolve it for the concrete event.
+///
+/// `reducer` is the feature reducer resolved for the accepted `outcome`.
+/// `previous` is the snapshot before that outcome.
+///
+/// Example:
+/// ```dart
+/// final WorkflowSliceReducerDefinition definition = reducer;
+/// final updated_slice = definition.apply(previous, outcome);
+/// // returns: WorkflowSlice or null
+/// ```
 sealed class WorkflowSliceReducerDefinition {
   /// Creates a slice-reducer definition.
   const WorkflowSliceReducerDefinition();
@@ -53,6 +61,17 @@ sealed class WorkflowSliceReducerDefinition {
 /// slice when an inspection outcome is applied. The reducer receives the prior
 /// slice and the surrounding snapshot context so it can derive the same result
 /// during journal replay.
+///
+/// Use the InspectionSlice from the WorkflowSlice example. Update the slice
+/// when a workflow starts.
+///
+/// Example:
+/// ```dart
+/// final reducer = WorkflowSliceReducer<InspectionSlice, WorkflowStartedEvent>(
+///   key: WorkflowSliceKey<InspectionSlice>('example.workflow.inspection'),
+///   reduce: (previous, event, current) => const InspectionSlice(count: 0),
+/// );
+/// ```
 final class WorkflowSliceReducer<
   T extends WorkflowSlice,
   E extends WorkflowOutcomeEvent

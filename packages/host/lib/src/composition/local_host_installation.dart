@@ -14,8 +14,6 @@ import 'macos/macos_host_installer.dart';
 /// Returns the configured installation application without performing
 /// native resource mutation.
 ///
-/// Example
-///
 /// An install command supplies the selected username and explicit production
 /// bundle path. The factory composes the platform installation before any step
 /// is applied.
@@ -38,17 +36,14 @@ typedef HostInstallationFactory = Future<HostInstallation> Function({
 /// Run on macOS with the local account and installation prerequisites
 /// available. Replace alice with the intended account.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
+/// final installation = await compose_local_host_installation(username: 'alice');
+/// // returns: HostInstallation
 ///
-/// Future<void> main() async {
-///   final installation = await compose_local_host_installation(username: 'alice');
-///   // returns: HostInstallation
-///
-///   final verification = await installation.verify(); // returns: HostInstallPlan
-///   print(verification.is_satisfied);
-///   // prints: true when all selected installation requirements are satisfied
-/// }
+/// final verification = await installation.verify(); // returns: HostInstallPlan
+/// print(verification.is_satisfied);
+/// // prints: true when all selected installation requirements are satisfied
 /// ```
 Future<HostInstallation> compose_local_host_installation({
   String? username,

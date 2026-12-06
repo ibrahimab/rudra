@@ -13,16 +13,11 @@ import 'list/filesystem_list_messages.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/filesystem_messaging_module.dart';
+/// final registry = MessageCodecRegistry();
 ///
-/// void main() {
-///   final registry = MessageCodecRegistry(); // returns: MessageCodecRegistry
+/// const FilesystemMessagingModule().register_codecs(registry);
 ///
-///   const FilesystemMessagingModule().register_codecs(registry);
-///
-///   registry.freeze();
-/// }
+/// registry.freeze();
 /// ```
 final class FilesystemMessagingModule
     implements ApplicationRequestHandlerModule {

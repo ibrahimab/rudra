@@ -6,6 +6,21 @@ import '../sampling/execution_telemetry_snapshot.dart';
 ///
 /// An execution ID of 0 yields telemetry.invalid_execution_id. The producer
 /// allocates positive source-local IDs.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final identity_issues = const TelemetryIdentityValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(identity_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetryIdentityValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless execution identity validator.

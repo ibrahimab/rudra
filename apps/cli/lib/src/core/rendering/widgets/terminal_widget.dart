@@ -18,16 +18,12 @@ import '../theme.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
+/// final interactive = TerminalConstraints(columns: 80);
+/// final redirected = TerminalConstraints();
 ///
-/// void main() {
-///   final interactive = TerminalConstraints(columns: 80); // returns: TerminalConstraints
-///   final redirected = TerminalConstraints(); // returns: TerminalConstraints
+/// print(interactive.require_bounded_columns()); // prints: 80
 ///
-///   print(interactive.require_bounded_columns()); // prints: 80
-///
-///   print(redirected.columns); // prints: null
-/// }
+/// print(redirected.columns); // prints: null
 /// ```
 final class TerminalConstraints {
   /// Creates immutable terminal constraints.
@@ -78,14 +74,10 @@ final class TerminalConstraints {
 /// Text sanitization, width limiting, and styling belong to
 /// the rendering backend.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-///
-/// void main() {
-///   const line = TerminalLine('Ready'); // returns: TerminalLine
-///   assert(line.role == TerminalRole.text); // expected: true
-/// }
+/// const line = TerminalLine('Ready');
+/// assert(line.role == TerminalRole.text);
 /// ```
 final class TerminalLine {
   /// Creates an immutable terminal presentation line.
@@ -116,14 +108,9 @@ final class TerminalLine {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
+/// final widget = TerminalLabel('RUDRA', role: TerminalRole.title);
 ///
-/// void main() {
-///   final widget = TerminalLabel('RUDRA', role: TerminalRole.title); // returns: TerminalLabel
-///
-///   print(widget.height); // prints: 1
-/// }
+/// print(widget.height); // prints: 1
 /// ```
 abstract interface class TerminalWidget {
   /// Exact number of terminal rows occupied by this widget.

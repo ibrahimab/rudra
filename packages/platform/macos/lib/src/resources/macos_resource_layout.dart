@@ -2,13 +2,8 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-///
-/// void main() {
-///   final runtime = MacOsResourceLayout.user_runtime(macos_effective_uid());
-///   // returns: the private runtime path for the effective UID
-///   print(runtime); // prints: the private runtime path for the effective UID
-/// }
+/// final runtime = MacOsResourceLayout.user_runtime(501);
+/// assert(runtime == '${MacOsResourceLayout.runtime_directory}/501');
 /// ```
 abstract final class MacOsResourceLayout {
   /// Administrator-controlled macOS application support location.

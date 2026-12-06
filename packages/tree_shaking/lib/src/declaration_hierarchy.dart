@@ -7,19 +7,17 @@ import 'declaration_node.dart';
 /// Nodes represent supplied paths and their lexical ancestors.
 /// No filesystem discovery occurs.
 ///
-/// Use a requested scope built with the lexical path semantics of the chosen
-/// target.
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_tree_shaking/src/declaration_hierarchy.dart';
+/// final requested_scope = RequestedScope.explicit(
+///   base: TargetPath('/workspace'),
+///   path_semantics: const PosixTargetPathSemantics(),
+///   selections: [],
+/// );
+/// final hierarchy = DeclarationHierarchy(requested_scope);
 ///
-/// void resolve_scope(RequestedScope requested_scope) {
-///   final hierarchy = DeclarationHierarchy(requested_scope); // returns: DeclarationHierarchy
-///
-///   print(hierarchy.root.path.value); // prints: the requested scope’s base path
-///   print(hierarchy.nodes.length); // prints: the number of nodes in the declaration hierarchy
-/// }
+/// print(hierarchy.root.path.value); // prints: the requested scope’s base path
+/// print(hierarchy.nodes.length); // prints: the number of nodes in the declaration hierarchy
 /// ```
 final class DeclarationHierarchy {
   /// Constructs the declaration hierarchy for [requested].

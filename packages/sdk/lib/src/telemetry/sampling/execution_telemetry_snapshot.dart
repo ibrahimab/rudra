@@ -3,6 +3,7 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import '../../validation/validation_exception.dart' show ValidationException;
 
 import '../execution/execution_telemetry_status.dart';
+
 import '../validation/telemetry_snapshot_validation.dart';
 
 /// Immutable measurements captured during an individual execution.
@@ -16,28 +17,23 @@ import '../validation/telemetry_snapshot_validation.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final snapshot = ExecutionTelemetrySnapshot(
+///   execution_id: 1,
+///   status: ExecutionTelemetryStatus.active,
+///   regular_files: 1,
+///   directories: 0,
+///   other_entries: 0,
+///   inspection_issues: 0,
+///   logical_bytes: 1024,
+///   missing_logical_sizes: 0,
+///   elapsed: const Duration(seconds: 2),
+///   sample_elapsed: const Duration(seconds: 1),
+///   sample_observations: 1,
+///   latest_path: TargetPath('/workspace/example'),
+/// );
 ///
-/// void main() {
-///   final snapshot = ExecutionTelemetrySnapshot(
-///     execution_id: 1,
-///     status: ExecutionTelemetryStatus.active,
-///     regular_files: 1,
-///     directories: 0,
-///     other_entries: 0,
-///     inspection_issues: 0,
-///     logical_bytes: 1024,
-///     missing_logical_sizes: 0,
-///     elapsed: const Duration(seconds: 2),
-///     sample_elapsed: const Duration(seconds: 1),
-///     sample_observations: 1,
-///     latest_path: TargetPath('/workspace/example'),
-///   ); // returns: ExecutionTelemetrySnapshot
-///
-///   assert(snapshot.observations_per_second == 1); // expected: true
-///   assert(snapshot.average_observations_per_second == 0.5); // expected: true
-/// }
+/// assert(snapshot.observations_per_second == 1);
+/// assert(snapshot.average_observations_per_second == 0.5);
 /// ```
 final class ExecutionTelemetrySnapshot {
   /// Creates a validated immutable execution snapshot.

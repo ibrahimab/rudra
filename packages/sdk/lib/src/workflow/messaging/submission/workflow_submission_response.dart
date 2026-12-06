@@ -9,25 +9,20 @@ import '../../processing/workflow_submission_resolution.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
+/// final resolution = WorkflowSubmissionResolution(
+///   receipt: receipt,
+///   state: WorkflowSubmissionState.pending,
+/// );
 ///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-///   final resolution = WorkflowSubmissionResolution(
-///     receipt: receipt,
-///     state: WorkflowSubmissionState.pending,
-///   ); // returns: WorkflowSubmissionResolution
+/// print(resolution.state); // prints: WorkflowSubmissionState.pending
 ///
-///   print(resolution.state); // prints: WorkflowSubmissionState.pending
+/// final response = WorkflowSubmissionResponse(resolution: resolution);
 ///
-///   final response = WorkflowSubmissionResponse(resolution: resolution);
-///   // returns: WorkflowSubmissionResponse
-///
-///   print(response.resolution?.state); // prints: WorkflowSubmissionState.pending
-/// }
+/// print(response.resolution?.state); // prints: WorkflowSubmissionState.pending
 /// ```
 final class WorkflowSubmissionResponse implements Response {
   /// Creates a submission response containing [resolution].

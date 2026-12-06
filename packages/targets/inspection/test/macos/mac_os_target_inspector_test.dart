@@ -1037,13 +1037,12 @@ Matcher _inspection_error(TargetInspectionErrorCode code, TargetPath path) {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final matcher = _directory_error(
-///     TargetInspectionErrorCode.notFound,
-///     TargetPath('/tmp/missing'),
-///   ); // returns: Matcher
-/// }
+/// final matcher = _directory_error(
+///   TargetInspectionErrorCode.notFound,
+///   TargetPath('/tmp/missing'),
+/// );
 /// ```
 Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
   return isA<TargetInspectionException>()
@@ -1067,13 +1066,12 @@ Matcher _directory_error(TargetInspectionErrorCode code, TargetPath path) {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final matcher = _symbolic_link_error(
-///     TargetInspectionErrorCode.notSymbolicLink,
-///     TargetPath('/tmp/regular.txt'),
-///   ); // returns: TypeMatcher<TargetInspectionException>
-/// }
+/// final matcher = _symbolic_link_error(
+///   TargetInspectionErrorCode.notSymbolicLink,
+///   TargetPath('/tmp/regular.txt'),
+/// );
 /// ```
 TypeMatcher<TargetInspectionException> _symbolic_link_error(
   TargetInspectionErrorCode code,
@@ -1100,13 +1098,12 @@ TypeMatcher<TargetInspectionException> _symbolic_link_error(
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final matcher = _capability_error(
-///     TargetInspectionErrorCode.notFound,
-///     TargetPath('/tmp/missing'),
-///   ); // returns: TypeMatcher<TargetInspectionException>
-/// }
+/// final matcher = _capability_error(
+///   TargetInspectionErrorCode.notFound,
+///   TargetPath('/tmp/missing'),
+/// );
 /// ```
 TypeMatcher<TargetInspectionException> _capability_error(
   TargetInspectionErrorCode code,

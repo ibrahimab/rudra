@@ -14,7 +14,7 @@ import 'helpers/ansi_text.dart';
 /// One terminal column is reserved to reduce automatic wrapping.
 /// One terminal row is reserved for the cursor below the frame.
 ///
-/// Example geometry:
+/// The owned rows occupy the terminal width shown below.
 ///
 /// ```text
 ///       |<--------- terminal columns --------->|
@@ -69,22 +69,16 @@ import 'helpers/ansi_text.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/bare/inline_terminal_region.dart';
-/// import 'package:rudra_cli/src/core/rendering/helpers/terminal_geometry.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
+/// final output = StringBuffer();
 ///
-/// void main() {
-///   final output = StringBuffer();
+/// final region = InlineTerminalRegion(
+///   output: output,
+///   geometry: () => TerminalGeometry(columns: 80, rows: 24),
+/// );
 ///
-///   final region = InlineTerminalRegion(
-///     output: output,
-///     geometry: () => TerminalGeometry(columns: 80, rows: 24),
-///   ); // returns: InlineTerminalRegion
-///
-///   region.render(const TerminalLabel('Working...'));
-///   region.render(const TerminalLabel('Still working...'));
-///   region.clear();
-/// }
+/// region.render(const TerminalLabel('Working...'));
+/// region.render(const TerminalLabel('Still working...'));
+/// region.clear();
 /// ```
 final class InlineTerminalRegion {
   /// Creates an inline region borrowing [output].

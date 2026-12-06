@@ -20,26 +20,17 @@ import 'state_synchronization_status.dart';
 /// The owning SDK supplies authenticated sessions and coordinates their
 /// lifecycle. This observer borrows those sessions.
 ///
-/// Supply an authenticated session configured for state subscriptions. The
-/// observer borrows the session and owns the subscription.
+/// `authenticated_session` is the MessageSession established for SDK state
+/// subscriptions. The observer borrows it.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/src/state/observation/remote_state_observer.dart';
-///
-/// Future<void> main() async {
-///   Future<void> observe_connected_state(
-///     MessageSession authenticated_session,
-///   ) async {
-///     final observer = RemoteStateObserver(); // returns: RemoteStateObserver
-///     observer.attach_session(authenticated_session);
-///
-///     final subscription = observer.observe().listen((state) {
-///       print(state); // prints: each received composite state’s string representation
-///     }); // returns: StreamSubscription<RudraState>
-///
-///     await subscription.cancel();
-///   }
+/// final observer = RemoteStateObserver();
+/// observer.attach_session(authenticated_session);
+/// try {
+///   final state = await observer.observe().first; // returns: RudraState
+/// } finally {
+///   observer.close();
 /// }
 /// ```
 final class RemoteStateObserver {

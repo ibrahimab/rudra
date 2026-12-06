@@ -26,30 +26,16 @@ import 'widgets/directory_listing/directory_listing_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_cli/src/features/filesystem/presentation/bare_filesystem_renderer.dart';
-/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
-///     entries: [],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
-///
-///   final filesystem_view_model = const DirectoryListingPresenter().present(
-///     listing,
-///   ); // returns: FilesystemViewModel
-///
-///   final renderer = BareFilesystemRenderer(output: stdout, error_output: stderr);
-///   // returns: BareFilesystemRenderer
-///
-///   renderer.render(filesystem_view_model);
-/// }
+/// final listing = DirectoryListing(
+///   target_id: 'local',
+///   directory: TargetPath('/workspace'),
+///   entries: [],
+///   is_complete: true,
+/// );
+/// final view_model = const DirectoryListingPresenter().present(listing);
+/// // returns: FilesystemViewModel
+/// final renderer = BareFilesystemRenderer(output: stdout, error_output: stderr);
+/// renderer.render(view_model);
 /// ```
 final class BareFilesystemRenderer implements Renderer<FilesystemViewModel> {
   /// Creates a directory-listing rendering adapter.

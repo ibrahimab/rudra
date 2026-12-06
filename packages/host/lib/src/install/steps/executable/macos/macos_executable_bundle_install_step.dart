@@ -14,27 +14,19 @@ import 'macos_executable_bundle_provisioner.dart';
 /// Point the fixture path at a previously built and trusted production bundle
 /// before running the plan.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
+/// final bundle = HostExecutableBundle(
+///   directory: Directory('/workspace/build/Rudra.app'),
+/// );
 ///
-/// import 'package:rudra_host/src/install/steps/executable/host_executable_bundle.dart';
-/// import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_install_step.dart';
-/// import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_provisioner.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final step = MacOsExecutableBundleInstallStep(
+///   source: bundle,
+///   provisioner: const MacOsExecutableBundleProvisioner(),
+/// );
 ///
-/// Future<void> main() async {
-///   final bundle = HostExecutableBundle(
-///     directory: Directory('/workspace/build/Rudra.app'),
-///   ); // returns: HostExecutableBundle
-///
-///   final step = MacOsExecutableBundleInstallStep(
-///     source: bundle,
-///     provisioner: const MacOsExecutableBundleProvisioner(),
-///   ); // returns: MacOsExecutableBundleInstallStep
-///
-///   final installer = HostInstaller(steps: [step]); // returns: HostInstaller
-///   final plan = await installer.plan(); // returns: HostInstallPlan
-/// }
+/// final installer = HostInstaller(steps: [step]);
+/// final plan = await installer.plan(); // returns: HostInstallPlan
 /// ```
 final class MacOsExecutableBundleInstallStep implements HostInstallStep {
   /// Creates an inactive executable bundle contribution.

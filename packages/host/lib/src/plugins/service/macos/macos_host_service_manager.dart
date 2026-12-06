@@ -7,11 +7,18 @@ import 'login/macos_login_integration.dart';
 
 /// Coordinates Rudra installation, optional login startup and explicit runtime.
 ///
-/// Example
-///
 /// A startup request with missing resources can ask for provisioning. Once
 /// approved provisioning completes, startup rechecks installation and waits for
 /// authenticated readiness under coordination.
+///
+/// `manager` is the MacOsHostServiceManager configured by the macOS host
+/// service plugin. Inspection reads the installer plan for that user.
+///
+/// Example:
+/// ```dart
+/// final plan = await manager.inspect_installation(); // returns: HostInstallPlan
+/// final requires_provisioning = !plan.is_satisfied;
+/// ```
 final class MacOsHostServiceManager implements HostServiceManager {
   /// Configures the application lifecycle with inactive native capabilities.
   ///

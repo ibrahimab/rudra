@@ -13,11 +13,25 @@ import 'ownership/macos_service_operation_ownership.dart';
 
 /// Registers the explicit local host lifecycle for a trusted macOS user.
 ///
-/// Example
-///
 /// Register the plugin for the trusted user when assembling the macOS
 /// capability registry. Resolve [HostServiceManager] to drive explicit lifecycle
 /// commands.
+///
+/// Use the trusted Darwin `user` and the HostInstallation supplied by native
+/// composition. The plugin registers the inactive service capability.
+///
+/// Example:
+/// ```dart
+/// final plugin = MacOsHostServicePlugin(
+///   user: user,
+///   inspect_installation: () => installation.plan(),
+///   provision: () async {
+///     await installation.install();
+///   },
+/// );
+/// final registry = HostPlatformRegistry([plugin]);
+/// final service = registry.require<HostServiceManager>();
+/// ```
 final class MacOsHostServicePlugin implements HostPlatformPlugin {
   /// Assembles inactive capabilities for [user].
   ///

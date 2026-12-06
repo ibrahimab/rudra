@@ -10,11 +10,6 @@ import '../../../../../core/rendering/theme.dart';
 ///
 /// The detailed layout is used by the welcome screen and
 /// may be reused by other CLI presentation components.
-///
-/// Example
-///
-/// A compact listing can display names in the welcome screen. The list command
-/// can select the detailed layout for entry information.
 enum DirectoryListingLayout {
   /// Compact TYPE, LOGICAL_BYTES, PATH listing.
   compact,
@@ -35,11 +30,28 @@ enum DirectoryListingLayout {
 ///
 /// No filesystem operations occur during construction.
 ///
-/// Example
-///
 /// The presenter can represent a symbolic-link row with a link label and
 /// unavailable size. Rendering consumes that view data without inspecting the
 /// target.
+///
+/// Example:
+/// ```dart
+/// final observation = DirectoryListing(
+///   target_id: 'local',
+///   directory: TargetPath('/workspace'),
+///   entries: [
+///     FilesystemEntry(
+///       path: TargetPath('/workspace/readme.txt'),
+///       kind: FilesystemEntryKind.regularFile,
+///       metadata: FilesystemMetadata(logical_size_bytes: 32),
+///     ),
+///   ],
+///   is_complete: true,
+/// );
+/// final view_model = const DirectoryListingPresenter().present(observation);
+/// // returns: FilesystemViewModel
+/// assert(view_model.listing.rows.single.name == 'readme.txt');
+/// ```
 final class DirectoryEntryViewModel {
   /// Creates a presentation row for an observed entry.
   ///
@@ -112,19 +124,15 @@ final class DirectoryEntryViewModel {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_listing/directory_listing_view_model.dart';
+/// final listing = DirectoryListingViewModel(
+///   layout: DirectoryListingLayout.compact,
+///   directory_path: '/workspace',
+///   target_id: 'local-macos',
+///   is_complete: true,
+///   rows: [],
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListingViewModel(
-///     layout: DirectoryListingLayout.compact,
-///     directory_path: '/workspace',
-///     target_id: 'local-macos',
-///     is_complete: true,
-///     rows: [],
-///   ); // returns: DirectoryListingViewModel
-///
-///   print(listing.observed_count); // prints: 0
-/// }
+/// print(listing.observed_count); // prints: 0
 /// ```
 final class DirectoryListingViewModel {
   /// Creates an immutable directory listing presentation.

@@ -10,22 +10,19 @@ import '../filesystem/darwin_mode.dart';
 ///
 /// Run on macOS after provisioning the intended user's runtime directory.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final intended_uid = macos_effective_uid();
+/// // returns: the current process’s effective UID
+/// final runtime_path = MacOsResourceLayout.user_runtime(intended_uid);
+/// // returns: the private runtime path for that UID
 ///
-/// Future<void> main() async {
-///   final intended_uid = macos_effective_uid();
-///   // returns: the current process’s effective UID
-///   final runtime_path = MacOsResourceLayout.user_runtime(intended_uid);
-///   // returns: the private runtime path for that UID
+/// final directory = await MacOsRuntimeValidation.require_directory(
+///   path: runtime_path,
+///   uid: intended_uid,
+/// );
 ///
-///   final directory = await MacOsRuntimeValidation.require_directory(
-///     path: runtime_path,
-///     uid: intended_uid,
-///   ); // returns: DarwinStatSnapshot
-///
-///   print(directory.inode); // prints: the verified runtime directory’s inode number
-/// }
+/// print(directory.inode); // prints: the verified runtime directory’s inode number
 /// ```
 abstract final class MacOsRuntimeValidation {
   /// POSIX 0700 for private user-owned runtime directories.

@@ -15,34 +15,23 @@ import 'state_subscription_messages.dart';
 /// Authorization is established by the application request-handler
 /// contribution before invoking this adapter.
 ///
-/// Supply a started publication and a session that already registered the
-/// subscriber for that identifier before requesting subscription.
+/// `publication` is the started StatePublication. `authorized_session` is the
+/// authenticated session on which the client prepared `subscription_id`
+/// before requesting admission.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/state/messaging/subscription/state_subscription_handlers.dart';
+/// final handlers = StateSubscriptionHandlers(publication: publication);
 ///
-/// Future<void> main() async {
-///   Future<void> subscribe_to_publication(
-///     StatePublication publication,
-///     MessageSession authorized_session,
-///     String subscription_id,
-///   ) async {
-///     final handlers = StateSubscriptionHandlers(publication: publication);
-///     // returns: StateSubscriptionHandlers
+/// final accepted = handlers.subscribe(
+///   StateSubscribeRequest(subscription_id: subscription_id),
+///   authorized_session,
+/// ); // returns: StateSubscribeResponse
 ///
-///     final accepted = handlers.subscribe(
-///       StateSubscribeRequest(subscription_id: subscription_id),
-///       authorized_session,
-///     ); // returns: StateSubscribeResponse
-///
-///     await handlers.unsubscribe(
-///       StateUnsubscribeRequest(subscription_id: accepted.subscription_id),
-///       authorized_session,
-///     ); // returns: StateUnsubscribeResponse
-///   }
-/// }
+/// await handlers.unsubscribe(
+///   StateUnsubscribeRequest(subscription_id: accepted.subscription_id),
+///   authorized_session,
+/// );
 /// ```
 final class StateSubscriptionHandlers {
   /// Creates a session adapter borrowing [publication].

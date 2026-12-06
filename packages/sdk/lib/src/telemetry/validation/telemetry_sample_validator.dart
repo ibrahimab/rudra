@@ -8,6 +8,21 @@ import 'telemetry_validation_facts.dart';
 ///
 /// Two successful entries and one issue permit a latest sample count from zero
 /// through three. A larger count contradicts the execution total.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final sample_issues = const TelemetrySampleValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(sample_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetrySampleValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless sample measurement validator.

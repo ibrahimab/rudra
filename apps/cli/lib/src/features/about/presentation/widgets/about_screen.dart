@@ -20,18 +20,13 @@ import 'information/about_information.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/about/presentation/about_presenter.dart';
-/// import 'package:rudra_cli/src/features/about/presentation/widgets/about_screen.dart';
+/// final about_view_model = const AboutPresenter().present(
+///   product_name: 'Rudra',
+/// ); // returns: AboutViewModel
 ///
-/// void main() {
-///   final about_view_model = const AboutPresenter().present(
-///     product_name: 'Rudra',
-///   ); // returns: AboutViewModel
+/// final screen = AboutScreen(about_view_model);
 ///
-///   final screen = AboutScreen(about_view_model); // returns: AboutScreen
-///
-///   print(screen.height); // prints: 1
-/// }
+/// print(screen.height); // prints: 1
 /// ```
 final class AboutScreen implements TerminalWidget {
   /// Builds the current About screen composition.

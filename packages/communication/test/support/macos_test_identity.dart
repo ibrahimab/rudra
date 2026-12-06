@@ -13,12 +13,14 @@ import 'dart:io';
 /// In a macOS native authentication test, pass the independently observed
 /// peer identity to compare it with the effective user.
 ///
+/// `peer_os_user_id` is the effective user ID independently observed from the
+/// authenticated peer in the macOS test.
+///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture(String peer_os_user_id) async {
-///   final expected_owner = await resolve_macos_test_identity();
-///   // returns: the effective macOS user identity
-///   assert(peer_os_user_id == expected_owner); // expected: true
-/// }
+/// final expected_owner = await resolve_macos_test_identity();
+/// // returns: the effective macOS user identity
+/// assert(peer_os_user_id == expected_owner);
 /// ```
 Future<String> resolve_macos_test_identity() async {
   if (!Platform.isMacOS) {

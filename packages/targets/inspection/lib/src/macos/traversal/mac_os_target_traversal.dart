@@ -21,23 +21,18 @@ import 'mac_os_traversal_verifier.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+/// final target = MacOsTargetTraversal();
 ///
-/// Future<void> main() async {
-///   final target = MacOsTargetTraversal(); // returns: MacOsTargetTraversal
+/// final root = await target.establish_root(
+///   TargetPath('/workspace'),
+///   directory_budget: 64,
+/// ); // returns: TraversalRoot
 ///
-///   final root = await target.establish_root(
-///     TargetPath('/workspace'),
-///     directory_budget: 64,
-///   ); // returns: TraversalRoot
-///
-///   try {
-///     print(root.entry.metadata.identity);
-///     // prints: the established root’s observed filesystem identity or null
-///   } finally {
-///     await root.dispose();
-///   }
+/// try {
+///   print(root.entry.metadata.identity);
+///   // prints: the established root’s observed filesystem identity or null
+/// } finally {
+///   await root.dispose();
 /// }
 /// ```
 final class MacOsTargetTraversal implements TargetTraversal {

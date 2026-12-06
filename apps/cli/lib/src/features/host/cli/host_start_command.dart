@@ -17,19 +17,13 @@ import '../../../core/cli/rudra_exit_code.dart';
 /// This example constructs the command only. Running managed startup requires
 /// the native host runtime.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_cli/src/features/host/cli/host_start_command.dart';
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// void main() {
-///   final command = HostStartCommand(
-///     run_host: run_local_host,
-///     output: stdout,
-///     error_output: stderr,
-///   ); // returns: HostStartCommand
-/// }
+/// final command = HostStartCommand(
+///   run_host: run_local_host,
+///   output: stdout,
+///   error_output: stderr,
+/// );
 /// ```
 final class HostStartCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.

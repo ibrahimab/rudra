@@ -24,20 +24,14 @@ import 'directory_inspection_issues_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_view_model.dart';
-/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_inspection_issues/directory_inspection_issues_widget.dart';
+/// final model = DirectoryInspectionIssuesViewModel(
+///   is_complete: false,
+///   issues: [],
+/// );
 ///
-/// void main() {
-///   final model = DirectoryInspectionIssuesViewModel(
-///     is_complete: false,
-///     issues: [],
-///   ); // returns: DirectoryInspectionIssuesViewModel
+/// final widget = DirectoryInspectionIssuesWidget(model);
 ///
-///   final widget = DirectoryInspectionIssuesWidget(model);
-///   // returns: DirectoryInspectionIssuesWidget
-///
-///   print(widget.height); // prints: 1
-/// }
+/// print(widget.height); // prints: 1
 /// ```
 final class DirectoryInspectionIssuesWidget implements TerminalWidget {
   /// Creates a diagnostic widget from its dedicated presentation model.

@@ -33,35 +33,23 @@ import 'header/explorer_header.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/explorer_screen.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final view_model = ExplorerViewModel.from_navigation(
-///     explorer: explorer_model,
-///     contributions: [],
-///     visible_row_limit: 12,
-///   ); // returns: ExplorerViewModel
-///
-///   final screen = ExplorerScreen(view_model); // returns: ExplorerScreen
-///
-///   final reserved_rows = ExplorerScreen.fixed_rows; // returns: 7
-///   final total_rows = screen.height; // returns: 19
-/// }
+///   ),
+/// );
+/// final view_model = ExplorerViewModel.from_navigation(
+///   explorer: explorer_model,
+///   visible_row_limit: 12,
+/// );
+/// final screen = ExplorerScreen(view_model);
+/// final reserved_rows = ExplorerScreen.fixed_rows; // 7
+/// final total_rows = screen.height; // 19
 /// ```
 final class ExplorerScreen implements TerminalWidget {
   /// Composes the independently prepared component view models.

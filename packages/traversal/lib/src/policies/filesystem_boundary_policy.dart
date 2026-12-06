@@ -2,8 +2,6 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 /// Outcome of evaluating the established filesystem boundary.
 ///
-/// Example
-///
 /// When the child's filesystem identity differs from the verified root,
 /// traversal excludes it before opening the branch.
 enum FilesystemBoundaryDecision {
@@ -22,24 +20,17 @@ enum FilesystemBoundaryDecision {
 /// Filesystem identity values remain opaque to this policy.
 /// Unknown identity is not treated as verified containment.
 ///
-/// Use the identity captured with the established root and the identity
-/// observed for the entry.
+/// `base_identity` is the identity captured with the established root.
+/// `entry` is the entry observed during traversal.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_traversal/rudra_traversal.dart';
+/// const policy = FilesystemBoundaryPolicy();
 ///
-/// void compare_filesystems(
-///   FilesystemEntry entry,
-///   FilesystemIdentity base_identity,
-/// ) {
-///   const policy = FilesystemBoundaryPolicy(); // returns: FilesystemBoundaryPolicy
-///
-///   final decision = policy.evaluate(
-///     entry: entry,
-///     base_identity: base_identity,
-///   ); // returns: FilesystemBoundaryDecision
-/// }
+/// final decision = policy.evaluate(
+///   entry: entry,
+///   base_identity: base_identity,
+/// ); // returns: FilesystemBoundaryDecision
 /// ```
 final class FilesystemBoundaryPolicy {
   /// Creates the mandatory single-filesystem policy.

@@ -22,29 +22,24 @@ import 'workflow_slice.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/Users/example/Downloads'),
+/// );
 ///
-/// void main() {
-///   final identity = WorkflowIdentity(
-///     workflow_id: 'workflow-1',
-///     os_user_id: 'user-1',
-///     target_id: 'local-macos',
-///     root: TargetPath('/Users/example/Downloads'),
-///   ); // returns: WorkflowIdentity
+/// print(identity.workflow_id); // prints: workflow-1
+/// final snapshot = WorkflowSnapshot(
+///   identity: identity,
+///   version: 1,
+///   lifecycle: WorkflowLifecycle(
+///     id: 'rudra.workflow.active',
+///     is_terminal: false,
+///   ),
+/// );
 ///
-///   print(identity.workflow_id); // prints: workflow-1
-///   final snapshot = WorkflowSnapshot(
-///     identity: identity,
-///     version: 1,
-///     lifecycle: WorkflowLifecycle(
-///       id: 'rudra.workflow.active',
-///       is_terminal: false,
-///     ),
-///   ); // returns: WorkflowSnapshot
-///
-///   assert(snapshot.version == 1); // expected: true
-/// }
+/// assert(snapshot.version == 1);
 /// ```
 final class WorkflowSnapshot {
   /// Constructs an immutable established-workflow snapshot.

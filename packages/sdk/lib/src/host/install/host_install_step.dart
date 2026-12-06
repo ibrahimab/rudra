@@ -1,7 +1,5 @@
 /// Scope of an explicit host removal request.
 ///
-/// Example
-///
 /// User removal selects one user’s resources. Machine removal broadens that
 /// scope, and purge explicitly includes retained machine data.
 enum HostRemovalScope {
@@ -17,8 +15,6 @@ enum HostRemovalScope {
 
 /// Explicit installation operation requested by trusted composition.
 ///
-/// Example
-///
 /// Use install when planning required provisioning. Use uninstall so steps
 /// interpret the same native evidence for removal.
 enum HostInstallOperation {
@@ -30,8 +26,6 @@ enum HostInstallOperation {
 }
 
 /// Current condition of a step relative to the requested operation.
-///
-/// Example
 ///
 /// A missing required resource can be change_required, while unsafe evidence
 /// blocks the plan before applying its steps.
@@ -52,14 +46,10 @@ enum HostInstallDisposition {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   const inspection = HostInstallInspection(
-///     disposition: HostInstallDisposition.change_required,
-///     description: 'The managed executable must be installed.',
-///   ); // returns: HostInstallInspection
-/// }
+/// const inspection = HostInstallInspection(
+///   disposition: HostInstallDisposition.change_required,
+///   description: 'The managed executable must be installed.',
+/// );
 /// ```
 final class HostInstallInspection {
   /// Creates an inspection with the observed [disposition]
@@ -86,8 +76,6 @@ final class HostInstallInspection {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
 /// final class ExampleInstallStep implements HostInstallStep {
 ///   @override
 ///   String get id => 'example';
@@ -100,7 +88,7 @@ final class HostInstallInspection {
 ///     return const HostInstallInspection(
 ///       disposition: HostInstallDisposition.satisfied,
 ///       description: 'Resource state is already satisfied.',
-///     ); // returns: HostInstallInspection
+///     );
 ///   }
 ///
 ///   @override

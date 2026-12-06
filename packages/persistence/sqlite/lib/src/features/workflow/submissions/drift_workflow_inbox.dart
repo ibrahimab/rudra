@@ -18,28 +18,18 @@ import '../../../database/rudra_database.dart' hide WorkflowEvent;
 /// - Commit workflow events.
 /// - Perform filesystem operations.
 ///
-/// Use the state reader for the same trusted scope as the open database
-/// context. The inbox borrows both dependencies.
+/// Use the open `database` and the `state_reader` configured for its trusted
+/// scope. The inbox borrows both dependencies.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_persistence_sqlite/src/database/rudra_database.dart';
-/// import 'package:rudra_persistence_sqlite/src/features/workflow/submissions/drift_workflow_inbox.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final inbox = DriftWorkflowInbox(
+///   database: database,
+///   state_reader: state_reader,
+///   scope_id: 'trusted-user',
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> read_pending(
-///     RudraDatabase database,
-///     WorkflowStateReader state_reader,
-///   ) async {
-///     final inbox = DriftWorkflowInbox(
-///       database: database,
-///       state_reader: state_reader,
-///       scope_id: 'trusted-user',
-///     ); // returns: DriftWorkflowInbox
-///
-///     final pending = await inbox.next_pending(); // returns: PendingWorkflowCommand or null
-///   }
-/// }
+/// final pending = await inbox.next_pending(); // returns: PendingWorkflowCommand or null
 /// ```
 final class DriftWorkflowInbox implements WorkflowInbox {
   /// Creates a read-only workflow inbox for one trusted scope.

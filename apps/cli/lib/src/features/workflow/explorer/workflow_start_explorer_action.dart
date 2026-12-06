@@ -16,17 +16,13 @@ import 'workflow_explorer_operation_exception.dart';
 /// Construction borrows the SDK capability. Register or invoke it only within
 /// the owning CLI invocation, which connects and closes the SDK.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/workflow/explorer/workflow_start_explorer_action.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final sdk = RudraSdk();
 ///
-/// void main() {
-///   final sdk = RudraSdk(); // returns: RudraSdk
-///
-///   final action = WorkflowStartExplorerAction(
-///     start_workflow: sdk.workflows.start,
-///   ); // returns: WorkflowStartExplorerAction
-/// }
+/// final action = WorkflowStartExplorerAction(
+///   start_workflow: sdk.workflows.start,
+/// );
 /// ```
 final class WorkflowStartExplorerAction implements ExplorerAction {
   /// Creates a Start action using [start_workflow].

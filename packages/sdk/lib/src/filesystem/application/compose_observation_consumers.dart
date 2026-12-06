@@ -14,37 +14,25 @@ import 'package:rudra_traversal/rudra_traversal.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
-///
-/// Future<void> main() async {
-///   final entry = FilesystemEntry(
+/// final source = TelemetrySource();
+/// try {
+///   final telemetry = source.begin(); // returns: ExecutionTelemetry
+///   final analyzer = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
+///   final consume = compose_observation_consumers([
+///     telemetry.consume,
+///     analyzer.analyze,
+///   ]); // returns: FutureOr<void> Function(FilesystemObservation)
+///   final observation = FilesystemObservation.success(FilesystemEntry(
 ///     path: TargetPath('/workspace/example.txt'),
 ///     kind: FilesystemEntryKind.regularFile,
 ///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
-///
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
-///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
-///   // returns: TelemetrySource
-///   try {
-///     final telemetry = source.begin(); // returns: OwnedExecutionTelemetry
-///     final orchestrator = AnalyzerOrchestrator([LargestFilesAnalyzer(limit: 1)]);
-///     // returns: AnalyzerOrchestrator
-///     final consume = compose_observation_consumers([
-///       telemetry.consume,
-///       orchestrator.analyze,
-///     ]); // returns: TraversalObservationConsumer
-///     await consume(observation);
-///     telemetry.finish(ExecutionTelemetryStatus.completed);
-///     assert(source.current.execution!.regular_files == 1); // expected: true
-///     assert(orchestrator.finalize().artifacts.length == 1); // expected: true
-///   } finally {
-///     await source.close();
-///   }
+///   ));
+///   await consume(observation);
+///   telemetry.finish(ExecutionTelemetryStatus.completed);
+///   assert(source.current.execution!.regular_files == 1);
+///   assert(analyzer.finalize().artifacts.length == 1);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 TraversalObservationConsumer compose_observation_consumers(

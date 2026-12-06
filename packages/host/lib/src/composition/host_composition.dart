@@ -15,8 +15,6 @@ import 'host_workflow_identity_provider.dart';
 /// The workflow snapshot represents the restored current workflow,
 /// or null when no unfinished workflow exists.
 ///
-/// Example
-///
 /// A host invocation can supply on_ready to display the trusted OS user ID and
 /// the restored workflow identity after initialization.
 typedef HostReadyCallback = void Function(
@@ -29,8 +27,6 @@ typedef HostReadyCallback = void Function(
 /// [on_ready] receives the verified owner and current workflow.
 ///
 /// The operation retains ownership and application resources until shutdown.
-///
-/// Example
 ///
 /// A foreground CLI composition passes its shutdown future and readiness
 /// callback to run_local_host, then awaits disposal before exiting.
@@ -45,17 +41,12 @@ typedef HostRunOperation = Future<void> Function({
 /// readiness. Infrastructure and resource-management failures propagate
 /// through their existing boundaries.
 ///
-/// Supply the typed outcome returned by startup workflow processing.
+/// `rejected_outcome` is the typed result of the startup workflow operation.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void describe_rejection(WorkflowOperationOutcome rejected_outcome) {
-///   final error = HostStartupWorkflowException(outcome: rejected_outcome);
-///   // returns: HostStartupWorkflowException
-///   print(error); // prints: the startup rejection diagnostic
-/// }
+/// final error = HostStartupWorkflowException(outcome: rejected_outcome);
+/// print(error); // prints: the startup rejection diagnostic
 /// ```
 final class HostStartupWorkflowException implements Exception {
   /// Creates a startup failure associated with [outcome].
@@ -100,40 +91,28 @@ final class HostStartupWorkflowException implements Exception {
 /// authoritative state publication and persistence resource disposal
 /// have been confirmed.
 ///
-/// Supply trusted platform identity and ownership adapters, a provisioned
-/// database and the owner’s configured target inspector.
+/// Native host composition supplies the trusted `identity_provider` and
+/// `ownership_provider`, the `resolve_database` callback for the provisioned
+/// database, and the target `inspector`. The process lifecycle supplies
+/// `shutdown`.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
+/// final composition = HostComposition(
+///   identity_provider: identity_provider,
+///   ownership_provider: ownership_provider,
+///   resolve_database: resolve_database,
+///   target_id: 'local-macos',
+///   inspector: inspector,
+/// );
 ///
-/// import 'package:rudra_host/rudra_host.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> serve_host(
-///     HostIdentityProvider identity_provider,
-///     HostOwnershipProvider ownership_provider,
-///     File Function() resolve_database,
-///     TargetInspector inspector,
-///     Future<void> shutdown,
-///   ) async {
-///     final composition = HostComposition(
-///       identity_provider: identity_provider,
-///       ownership_provider: ownership_provider,
-///       resolve_database: resolve_database,
-///       target_id: 'local-macos',
-///       inspector: inspector,
-///     ); // returns: HostComposition
-///
-///     await composition.run(
-///       shutdown: shutdown,
-///       on_ready: (os_user_id, workflow) {
-///         print(os_user_id); // prints: the authenticated OS user ID
-///         print(workflow?.identity.workflow_id); // prints: the restored workflow ID or null
-///       },
-///     );
-///   }
-/// }
+/// await composition.run(
+///   shutdown: shutdown,
+///   on_ready: (os_user_id, workflow) {
+///     print(os_user_id); // prints: the authenticated OS user ID
+///     print(workflow?.identity.workflow_id); // prints: the restored workflow ID or null
+///   },
+/// );
 /// ```
 final class HostComposition {
   /// Creates a host composition with its required dependencies.

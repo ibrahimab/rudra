@@ -7,10 +7,19 @@ import '../workflow_identity.dart';
 /// [C] identifies the supported concrete command type. Command validation
 /// and outcome proposal are pure and never perform filesystem or database I/O.
 ///
-/// Example
-///
 /// The Start behavior validates a command against the current owner-scoped
 /// workflow and proposes a corresponding outcome for the state machine.
+///
+/// `behavior` is the registered behavior for the accepted `command`,
+/// `previous` is the prior committed snapshot or null, and `identity` is the
+/// trusted proposed workflow identity.
+///
+/// Example:
+/// ```dart
+/// behavior.validate_submission(command, previous: previous, identity: identity);
+/// final proposed = behavior.propose_outcomes(command, identity: identity);
+/// // returns: List<WorkflowOutcomeEvent>
+/// ```
 abstract base class WorkflowCommandBehavior<C extends WorkflowCommandEvent> {
   /// Constructs a stateless command behavior.
   const WorkflowCommandBehavior();

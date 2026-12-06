@@ -13,10 +13,17 @@ import 'workflow_processing_models.dart';
 ///
 /// Failure must not partially commit a workflow.
 ///
-/// Example
-///
 /// The processor passes a validated plan to an adapter that commits the journal
 /// outcome, submission resolution and projection consistently.
+///
+/// Use the trusted persistence `committer` and the `plan` produced after
+/// validation and projection of the accepted workflow command.
+///
+/// Example:
+/// ```dart
+/// await committer.commit(plan);
+/// final committed_version = plan.resulting_state.version;
+/// ```
 abstract interface class WorkflowCommitter {
   /// Atomically commits a validated processing proposal.
   ///

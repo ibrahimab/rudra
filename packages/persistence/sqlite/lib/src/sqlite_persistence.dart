@@ -27,24 +27,16 @@ import 'features/workflow/observation/publishing_workflow_committer.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
+/// final persistence = RudraSqlitePersistence(
+///   database_file: File('rudra.db'),
+///   scope_id: 'trusted-user',
+///   runtime: WorkflowRuntime.standard(),
+/// );
 ///
-/// import 'package:rudra_persistence_sqlite/rudra_persistence_sqlite.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final persistence = RudraSqlitePersistence(
-///     database_file: File('rudra.db'),
-///     scope_id: 'trusted-user',
-///     runtime: WorkflowRuntime.standard(),
-///   ); // returns: RudraSqlitePersistence
-///
-///   try {
-///     final events = EventManager(store: persistence.event_submission_store);
-///     // returns: EventManager
-///   } finally {
-///     await persistence.close();
-///   }
+/// try {
+///   final events = EventManager(store: persistence.event_submission_store);
+/// } finally {
+///   await persistence.close();
 /// }
 /// ```
 final class RudraSqlitePersistence implements WorkflowApplicationPersistence {

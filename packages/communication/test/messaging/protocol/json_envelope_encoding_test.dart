@@ -264,10 +264,9 @@ Uint8List _encode_json(Object? value) => utf8.encode(jsonEncode(value));
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final value = _ImplicitJsonValue(); // returns: _ImplicitJsonValue
-/// }
+/// final value = _ImplicitJsonValue();
 /// ```
 final class _ImplicitJsonValue {
   /// Creates the synthetic application object.

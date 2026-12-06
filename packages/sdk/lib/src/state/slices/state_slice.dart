@@ -3,18 +3,15 @@
 /// Implementations must expose only immutable values and collections. The
 /// owning feature establishes authority before contributing its state.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// const telemetry = TelemetryState(execution: null);
+/// final state = RudraState(
+///   required_slices: [TelemetryState.key],
+///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+/// );
 ///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///
-///   assert(state.slice(TelemetryState.key) == telemetry); // expected: true
-/// }
+/// assert(state.slice(TelemetryState.key) == telemetry);
 /// ```
 abstract base class StateSlice {
   /// Constructs a domain state value.
@@ -28,17 +25,8 @@ abstract base class StateSlice {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///
-///   assert(state.slice(TelemetryState.key) == telemetry); // expected: true
-/// }
+/// final key = StateSliceKey<TelemetryState>('rudra.application.telemetry');
+/// assert(key == TelemetryState.key);
 /// ```
 final class StateSliceKey<T extends StateSlice> {
   /// Creates a key from the feature-owned, dot-separated [id].
@@ -100,14 +88,9 @@ final class StateSliceKey<T extends StateSlice> {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final binding = StateSliceBinding(key: TelemetryState.key, value: telemetry);
-///   // returns: StateSliceBinding<TelemetryState>
-///   assert(binding.value is TelemetryState); // expected: true
-/// }
+/// const telemetry = TelemetryState(execution: null);
+/// final binding = StateSliceBinding(key: TelemetryState.key, value: telemetry);
+/// assert(binding.value is TelemetryState);
 /// ```
 final class StateSliceBinding<T extends StateSlice> {
   /// Binds [key] to [value] after validating their exact concrete types.

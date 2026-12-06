@@ -153,15 +153,14 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final keys = await _decode([
-///     ascii.encode('\x1B'),
-///     ascii.encode('[A'),
-///   ]); // returns: List<TerminalKey>
+/// final keys = await _decode([
+///   ascii.encode('\x1B'),
+///   ascii.encode('[A'),
+/// ]);
 ///
-///   assert(keys.single == TerminalSpecialKey.up); // expected: true
-/// }
+/// assert(keys.single == TerminalSpecialKey.up);
 /// ```
 Future<List<TerminalKey>> _decode(List<List<int>> chunks) {
   final input = TerminalInput(source: Stream<List<int>>.fromIterable(chunks));

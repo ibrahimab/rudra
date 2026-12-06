@@ -32,32 +32,22 @@ import 'directory_listing_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
-/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
-/// import 'package:rudra_cli/src/features/filesystem/presentation/widgets/directory_listing/directory_listing_widget.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final listing = DirectoryListing(
+///   target_id: 'fixture',
+///   directory: TargetPath('/workspace'),
+///   entries: [],
+///   is_complete: true,
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
-///     entries: [],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
+/// final filesystem_view_model = const DirectoryListingPresenter().present(
+///   listing,
+/// ); // returns: FilesystemViewModel
 ///
-///   final filesystem_view_model = const DirectoryListingPresenter().present(
-///     listing,
-///   ); // returns: FilesystemViewModel
+/// final listing_widget = DirectoryListingWidget(filesystem_view_model.listing);
 ///
-///   final listing_widget = DirectoryListingWidget(filesystem_view_model.listing);
-///   // returns: DirectoryListingWidget
-///
-///   final screen = TerminalColumn(
-///     children: [const TerminalLabel('Filesystem'), listing_widget],
-///   ); // returns: TerminalColumn
-/// }
+/// final screen = TerminalColumn(
+///   children: [const TerminalLabel('Filesystem'), listing_widget],
+/// );
 /// ```
 final class DirectoryListingWidget implements TerminalWidget {
   /// Creates a directory-listing widget from prepared data.

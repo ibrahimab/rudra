@@ -10,29 +10,19 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Publication failures are logged as diagnostics and cannot change the
 /// result of a transaction that has already committed.
 ///
-/// Supply the transaction adapter, commit hint channel, trusted owner and a
-/// plan prepared by workflow processing.
+/// Use the `sqlite_committer` from persistence composition, the
+/// `commit_channel` for the same owner, and the `plan` prepared by workflow
+/// processing. `trusted_os_user_id` comes from the trusted host identity.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_persistence_sqlite/src/features/workflow/observation/publishing_workflow_committer.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final committer = PublishingWorkflowCommitter(
+///   delegate: sqlite_committer,
+///   publisher: commit_channel,
+///   os_user_id: trusted_os_user_id,
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> commit_and_publish(
-///     WorkflowCommitter sqlite_committer,
-///     WorkflowCommitPublisher commit_channel,
-///     String trusted_os_user_id,
-///     WorkflowProcessingPlan plan,
-///   ) async {
-///     final committer = PublishingWorkflowCommitter(
-///       delegate: sqlite_committer,
-///       publisher: commit_channel,
-///       os_user_id: trusted_os_user_id,
-///     ); // returns: PublishingWorkflowCommitter
-///
-///     await committer.commit(plan);
-///   }
-/// }
+/// await committer.commit(plan);
 /// ```
 final class PublishingWorkflowCommitter implements WorkflowCommitter {
   /// Creates a post-commit publishing decorator.

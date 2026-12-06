@@ -9,8 +9,6 @@ import 'workflow_history_store.dart';
 ///
 /// A failed restoration cannot be interpreted as an absent workflow.
 ///
-/// Example
-///
 /// A stale or contradictory projection can produce a structured restoration
 /// failure instead of being displayed as an empty workflow list.
 enum WorkflowStateReadErrorCode {
@@ -38,10 +36,18 @@ enum WorkflowStateReadErrorCode {
 /// The snapshot and outcomes originate from consistent persistence evidence.
 /// Reading or constructing the result never authorizes a workflow mutation.
 ///
-/// Example
-///
 /// The processing layer can use the validated active snapshot and authoritative
 /// outcome history without sending journal rows to the frontend.
+///
+/// `reader` is a WorkflowStateReader composed for the trusted owner. Read the
+/// replayed state and its original outcomes together.
+///
+/// Example:
+/// ```dart
+/// final history = await reader.current(); // returns: WorkflowUnfinishedHistory or null
+/// final current_workflow_id = history?.state.identity.workflow_id;
+/// final committed_events = history?.events;
+/// ```
 final class WorkflowUnfinishedHistory {
   /// Freezes an authoritative snapshot and ordered domain outcomes.
   WorkflowUnfinishedHistory({
@@ -68,10 +74,21 @@ final class WorkflowUnfinishedHistory {
 ///
 /// Restoration failures are read-only and never trigger automatic repair.
 ///
-/// Example
-///
 /// When replay contradicts stored owner evidence, a host can stop authoritative
 /// publication with the specific restoration failure.
+///
+/// `reader` is the owner-scoped WorkflowStateReader. A restoration failure
+/// exposes a typed code and any failing event index.
+///
+/// Example:
+/// ```dart
+/// try {
+///   final history = await reader.current(); // returns: WorkflowUnfinishedHistory or null
+/// } on WorkflowStateReadException catch (error) {
+///   final failure = (code: error.code, event_index: error.event_index);
+///   rethrow;
+/// }
+/// ```
 final class WorkflowStateReadException implements Exception {
   /// Creates an integrity failure, optionally referencing a journal event.
   const WorkflowStateReadException({
@@ -102,10 +119,21 @@ final class WorkflowStateReadException implements Exception {
 /// Corrupt, foreign, stale and orphaned histories fail closed.
 /// The reader performs no writes or command processing.
 ///
-/// Example
-///
 /// Construct with the same [WorkflowRuntime] as the persistence codecs, then
 /// validate the requested owner’s evidence before publishing application state.
+///
+/// Use the `runtime` and `history_store` from persistence composition and the
+/// `owner_id` resolved by the host.
+///
+/// Example:
+/// ```dart
+/// final reader = WorkflowStateReader(
+///   runtime: runtime,
+///   history_store: history_store,
+///   os_user_id: owner_id,
+/// );
+/// final current = await reader.current(); // returns: WorkflowUnfinishedHistory or null
+/// ```
 final class WorkflowStateReader {
   /// Creates a reader for an authenticated OS-user identity.
   ///

@@ -9,26 +9,21 @@ import '../state_read_response.dart';
 /// Delegates domain-state representation and concrete slice
 /// reconstruction to the owned application state codec.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/state/messaging/read/codecs/state_read_response_codec.dart';
-///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///   final state_codec = RudraStateCodec(
-///     codecs: [const TelemetryStateCodec().slice_codec],
-///   ); // returns: RudraStateCodec
-///   final codec = StateReadResponseCodec(state_codec: state_codec);
-///   // returns: StateReadResponseCodec
-///   final response = StateReadResponse(state: state); // returns: StateReadResponse
-///   assert(
-///     codec.decode(codec.encode(response)).state.telemetry.execution == null,
-///   ); // expected: true
-/// }
+/// const telemetry = TelemetryState(execution: null);
+/// final state = RudraState(
+///   required_slices: [TelemetryState.key],
+///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+/// );
+/// final state_codec = RudraStateCodec(
+///   codecs: [const TelemetryStateCodec().slice_codec],
+/// );
+/// final codec = StateReadResponseCodec(state_codec: state_codec);
+/// final response = StateReadResponse(state: state);
+/// assert(
+///   codec.decode(codec.encode(response)).state.telemetry.execution == null,
+/// );
 /// ```
 final class StateReadResponseCodec implements MessageCodec<StateReadResponse> {
   /// Creates a State Read response codec using the configured [state_codec].

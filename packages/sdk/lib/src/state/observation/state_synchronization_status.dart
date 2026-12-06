@@ -2,17 +2,6 @@
 ///
 /// Synchronization status describes the observation infrastructure,
 /// independently of workflow lifecycle and immutable domain state.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final status = StateSynchronizationStatus.synchronized;
-///   // returns: StateSynchronizationStatus.synchronized
-///   assert(status.name == 'synchronized'); // expected: true
-/// }
-/// ```
 enum StateSynchronizationStatus {
   /// No authenticated host connection is available.
   disconnected,

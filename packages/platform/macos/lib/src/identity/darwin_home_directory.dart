@@ -15,18 +15,14 @@ import 'darwin_directory_services.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final services = DarwinDirectoryServices();
+/// final user = await services.resolve_user('alice'); // returns: DarwinUserIdentity
 ///
-/// Future<void> main() async {
-///   final services = DarwinDirectoryServices(); // returns: DarwinDirectoryServices
-///   final user = await services.resolve_user('alice');
+/// final resolver = DarwinHomeDirectory();
+/// final home = await resolver.resolve(user);
+/// // returns: the selected user’s validated home directory
 ///
-///   final resolver = DarwinHomeDirectory(); // returns: DarwinHomeDirectory
-///   final home = await resolver.resolve(user);
-///   // returns: the selected user’s validated home directory
-///
-///   print(home); // prints: the resolved home directory
-/// }
+/// print(home); // prints: the resolved home directory
 /// ```
 final class DarwinHomeDirectory {
   /// Creates an inactive native home directory resolver.

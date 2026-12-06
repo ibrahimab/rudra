@@ -12,21 +12,14 @@ import '../filesystem_list_messages.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final request = FilesystemListOpenRequest(
+///   inspection_id: 'inspection-001',
+///   directory: TargetPath('/workspace'),
+/// );
 ///
-/// void main() {
-///   final request = FilesystemListOpenRequest(
-///     inspection_id: 'inspection-001',
-///     directory: TargetPath('/workspace'),
-///   ); // returns: FilesystemListOpenRequest
-///
-///   const codec = FilesystemListOpenRequestCodec(); // returns: FilesystemListOpenRequestCodec
-///   final restored = codec.decode(codec.encode(request));
-///   // returns: FilesystemListOpenRequest
-///   print(restored.directory.value); // prints: /workspace
-/// }
+/// const codec = FilesystemListOpenRequestCodec();
+/// final restored = codec.decode(codec.encode(request)); // returns: FilesystemListOpenRequest
+/// print(restored.directory.value); // prints: /workspace
 /// ```
 final class FilesystemListOpenRequestCodec
     implements MessageCodec<FilesystemListOpenRequest> {
@@ -67,20 +60,14 @@ final class FilesystemListOpenRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final response = FilesystemListOpenResponse(
+///   inspection_id: 'inspection-001',
+///   target_id: 'host-filesystem',
+/// );
 ///
-/// void main() {
-///   final response = FilesystemListOpenResponse(
-///     inspection_id: 'inspection-001',
-///     target_id: 'host-filesystem',
-///   ); // returns: FilesystemListOpenResponse
-///
-///   const codec = FilesystemListOpenResponseCodec();
-///   // returns: FilesystemListOpenResponseCodec
-///   final payload = codec.encode(response);
-///   // returns: {"inspection_id": "inspection-001", "target_id": "host-filesystem"}
-/// }
+/// const codec = FilesystemListOpenResponseCodec();
+/// final payload = codec.encode(response);
+/// // returns: {"inspection_id": "inspection-001", "target_id": "host-filesystem"}
 /// ```
 final class FilesystemListOpenResponseCodec
     implements MessageCodec<FilesystemListOpenResponse> {
@@ -120,20 +107,14 @@ final class FilesystemListOpenResponseCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final request = FilesystemListNextRequest(
+///   inspection_id: 'inspection-001',
+///   sequence: 1,
+/// );
 ///
-/// void main() {
-///   final request = FilesystemListNextRequest(
-///     inspection_id: 'inspection-001',
-///     sequence: 1,
-///   ); // returns: FilesystemListNextRequest
-///
-///   const codec = FilesystemListNextRequestCodec(); // returns: FilesystemListNextRequestCodec
-///   final restored = codec.decode(codec.encode(request));
-///   // returns: FilesystemListNextRequest
-///   print(restored.sequence); // prints: 1
-/// }
+/// const codec = FilesystemListNextRequestCodec();
+/// final restored = codec.decode(codec.encode(request)); // returns: FilesystemListNextRequest
+/// print(restored.sequence); // prints: 1
 /// ```
 final class FilesystemListNextRequestCodec
     implements MessageCodec<FilesystemListNextRequest> {
@@ -178,26 +159,20 @@ final class FilesystemListNextRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final response = FilesystemListBatchResponse(
+///   inspection_id: 'inspection-001',
+///   sequence: 1,
+///   status: FilesystemListBatchStatus.complete,
+///   entries: [],
+///   issues: [],
+/// );
 ///
-/// void main() {
-///   final response = FilesystemListBatchResponse(
-///     inspection_id: 'inspection-001',
-///     sequence: 1,
-///     status: FilesystemListBatchStatus.complete,
-///     entries: [],
-///     issues: [],
-///   ); // returns: FilesystemListBatchResponse
-///
-///   const codec = FilesystemListBatchResponseCodec();
-///   // returns: FilesystemListBatchResponseCodec
-///   final size = codec.payload_size(response); // returns: 92
-///   final payload = codec.encode(response);
-///   // returns: {"inspection_id": "inspection-001", "sequence": 1, "status": "complete",
-///   //   "entries": [], "issues": []}
-///   print(size); // prints: 92
-/// }
+/// const codec = FilesystemListBatchResponseCodec();
+/// final size = codec.payload_size(response); // returns: 92
+/// final payload = codec.encode(response);
+/// // returns: {"inspection_id": "inspection-001", "sequence": 1, "status": "complete",
+/// //   "entries": [], "issues": []}
+/// print(size); // prints: 92
 /// ```
 final class FilesystemListBatchResponseCodec
     implements MessageCodec<FilesystemListBatchResponse> {
@@ -331,17 +306,10 @@ final class FilesystemListBatchResponseCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final request = FilesystemListCancelRequest(inspection_id: 'inspection-001');
 ///
-/// void main() {
-///   final request = FilesystemListCancelRequest(inspection_id: 'inspection-001');
-///   // returns: FilesystemListCancelRequest
-///
-///   const codec = FilesystemListCancelRequestCodec();
-///   // returns: FilesystemListCancelRequestCodec
-///   final payload = codec.encode(request); // returns: {"inspection_id": "inspection-001"}
-/// }
+/// const codec = FilesystemListCancelRequestCodec();
+/// final payload = codec.encode(request); // returns: {"inspection_id": "inspection-001"}
 /// ```
 final class FilesystemListCancelRequestCodec
     implements MessageCodec<FilesystemListCancelRequest> {
@@ -377,20 +345,14 @@ final class FilesystemListCancelRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/codecs/filesystem_list_codecs.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final response = FilesystemListCancelResponse(
+///   inspection_id: 'inspection-001',
+/// );
 ///
-/// void main() {
-///   final response = FilesystemListCancelResponse(
-///     inspection_id: 'inspection-001',
-///   ); // returns: FilesystemListCancelResponse
-///
-///   const codec = FilesystemListCancelResponseCodec();
-///   // returns: FilesystemListCancelResponseCodec
-///   final restored = codec.decode(codec.encode(response));
-///   // returns: FilesystemListCancelResponse
-///   print(restored.inspection_id); // prints: inspection-001
-/// }
+/// const codec = FilesystemListCancelResponseCodec();
+/// final restored = codec.decode(codec.encode(response));
+/// // returns: FilesystemListCancelResponse
+/// print(restored.inspection_id); // prints: inspection-001
 /// ```
 final class FilesystemListCancelResponseCodec
     implements MessageCodec<FilesystemListCancelResponse> {

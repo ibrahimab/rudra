@@ -12,24 +12,20 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// No filesystem operations occur during construction.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final listing = DirectoryListing(
+///   target_id: 'fixture',
+///   directory: TargetPath('/workspace'),
+///   entries: [],
+///   is_complete: true,
+/// );
+/// final explorer_model = ExplorerModel(
+///   root_directory: listing.directory,
+///   listing: listing,
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
-///     entries: [],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   assert(!explorer_model.can_go_back); // expected: true
-/// }
+/// assert(!explorer_model.can_go_back);
 /// ```
 final class ExplorerModel {
   /// Creates interaction state for an inspected directory.
@@ -44,27 +40,6 @@ final class ExplorerModel {
   ///
   /// Throws [ArgumentError] when the navigation history does
   /// not agree with the configured exploration root.
-  ///
-  /// Example:
-  /// ```dart
-  /// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-  /// import 'package:rudra_sdk/rudra_sdk.dart';
-  ///
-  /// void main() {
-  ///   final listing = DirectoryListing(
-  ///     target_id: 'fixture',
-  ///     directory: TargetPath('/workspace'),
-  ///     entries: [],
-  ///     is_complete: true,
-  ///   ); // returns: DirectoryListing
-  ///   final explorer_model = ExplorerModel(
-  ///     root_directory: listing.directory,
-  ///     listing: listing,
-  ///   ); // returns: ExplorerModel
-  ///
-  ///   assert(!explorer_model.can_go_back); // expected: true
-  /// }
-  /// ```
   ExplorerModel({
     required this.root_directory,
     required this.listing,

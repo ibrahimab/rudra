@@ -5,10 +5,22 @@
 /// A traversal producing this exception must not be represented
 /// as successfully completed or successfully cancelled.
 ///
-/// Example
-///
 /// If traversal fails and release also fails, inspect the disposal exception
 /// for both facts before making another attempt.
+///
+/// `execution` is the active TraversalExecution. Handle resource release
+/// failures separately from a successful traversal result.
+///
+/// Example:
+/// ```dart
+/// try {
+///   final result = await execution.run(); // returns: TraversalResult
+/// } on TraversalDisposalException catch (error) {
+///   final release_failures = error.failures;
+///   final earlier_failure = error.execution_error;
+///   rethrow;
+/// }
+/// ```
 final class TraversalDisposalException implements Exception {
   /// Creates a traversal disposal failure.
   ///

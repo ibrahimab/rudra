@@ -12,23 +12,19 @@ import '../filesystem_entry.dart';
 /// Operations must verify applicable ancestor relationships
 /// before accepting filesystem observations or further descent.
 ///
-/// Supply an acquired directory handle and finish using it before closing it.
+/// `directory` is the TraversalDirectory handle acquired from the established
+/// root or opened from its parent directory.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final entry = await directory.inspect_child('projects'); // returns: FilesystemEntry
+/// final child = await directory.open_directory('projects', expected: entry);
+/// // returns: TraversalDirectory
 ///
-/// Future<void> main() async {
-///   Future<void> read_directory(TraversalDirectory directory) async {
-///     final entry = await directory.inspect_child('projects'); // returns: FilesystemEntry
-///     final child = await directory.open_directory('projects', expected: entry);
-///     // returns: TraversalDirectory
-///
-///     try {
-///       print(await child.next_name()); // prints: the next child name or null at exhaustion
-///     } finally {
-///       await child.dispose();
-///     }
-///   }
+/// try {
+///   print(await child.next_name()); // prints: the next child name or null at exhaustion
+/// } finally {
+///   await child.dispose();
 /// }
 /// ```
 abstract interface class TraversalDirectory {

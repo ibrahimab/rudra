@@ -18,17 +18,13 @@ import 'playground_command.dart';
 /// The original traversal experiment remains the default operation.
 ///
 /// Example:
-/// ```bash
+/// ```sh
 /// ./rudra playground
 /// ./rudra playground traversal
 /// ./rudra playground largest-files /absolute/path
 /// ```
 ///
-/// Example
-///
-/// Register the module in development composition to expose standalone
-/// traversal and largest-files experiments. It acquires nothing during
-/// registration.
+/// Registration exposes the experiments without acquiring resources.
 final class PlaygroundCliModule implements RudraCliModule {
   /// Borrows [output] for rendering experiment results.
   ///

@@ -41,18 +41,14 @@
 /// Run on macOS against an existing readable directory. This inspects the
 /// entry and its capability evidence without enumerating its children.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
-///
-/// Future<void> main() async {
-///   final TargetInspector inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
-///   final path = TargetPath('/private/tmp'); // returns: TargetPath
-///   print((await inspector.inspect(path)).kind);
-///   // prints: the observed kind of the selected directory
-///   print((await inspector.capabilities_for(path)).statuses);
-///   // prints: the feature statuses available for the selected path
-/// }
+/// final TargetInspector inspector = MacOsTargetInspector();
+/// final path = TargetPath('/private/tmp');
+/// print((await inspector.inspect(path)).kind);
+/// // prints: the observed kind of the selected directory
+/// print((await inspector.capabilities_for(path)).statuses);
+/// // prints: the feature statuses available for the selected path
 /// ```
 ///
 /// No cleanup execution functionality is exposed by this package.

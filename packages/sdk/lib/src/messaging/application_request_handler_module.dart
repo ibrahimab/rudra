@@ -11,10 +11,19 @@ import 'application_request_context.dart';
 ///
 /// Hosts register both capabilities from the same feature contribution.
 ///
-/// Example
-///
 /// An application feature registers codecs on both ends and adds its request
 /// handlers only in the trusted host composition.
+///
+/// During trusted host composition, use the same `module` that registered the
+/// message codecs. Supply the shared `context` and the matching frozen
+/// `codecs`.
+///
+/// Example:
+/// ```dart
+/// final handlers = RequestHandlerRegistry();
+/// module.register_handlers(handlers, context);
+/// handlers.freeze(codecs: codecs);
+/// ```
 abstract interface class ApplicationRequestHandlerModule
     implements ApplicationMessagingModule {
   /// Contributes local request handlers to [registry].

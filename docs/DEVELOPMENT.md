@@ -916,8 +916,6 @@ after shutdown and the kernel releases the held lock at process termination.
 #### SDK connectivity
 
 ```dart
-import 'package:rudra_sdk/rudra_sdk.dart';
-
 final sdk = RudraSdk();
 try {
   await sdk.connect();
@@ -954,9 +952,6 @@ Trusted host composition can enable a registered endpoint while preserving the
 machine-wide database and effective-user ownership.
 
 ```dart
-import 'package:rudra_communication/rudra_communication.dart';
-import 'package:rudra_host/rudra_host.dart';
-
 await run_local_host(
   on_ready: (owner, workflow) => print('Ready for $owner'),
   transport_configuration: TransportConfiguration.enabled([
@@ -1187,40 +1182,8 @@ Every public type must include DartDoc describing:
 - Responsibility.
 - Important invariants.
 - Relevant limitations.
-- Usage examples.
 
 Public constructors, methods, fields, and functions must be documented.
-
-Examples should be self-contained wherever reasonably practical. Include
-necessary imports, initialization, dependencies and composition steps.
-Use a small deterministic fixture or explain explicit external prerequisites
-and ownership boundaries when complete setup would obscure intended usage.
-
-Annotate meaningful example calls with their expected observable results:
-
-- Output-producing calls: `// prints: <result>`.
-- Calls returning primitive values or small collections:
-  `// returns: <value>`.
-- Calls returning complex objects: `// returns: <ClassName>`, using the actual
-  result type. Show significant property values where useful.
-- Assertions: `// expected: true`, referring to the assertion condition,
-  not a return value from `assert`.
-- Demonstrations of thrown exceptions: `// throws: <ExceptionType>`.
-
-For awaited calls, annotate the resolved value or type. For unawaited calls,
-describe the actual returned future or stream, not an eventual result.
-Do not invent deterministic results for environment-dependent examples.
-Use a preceding or following comment block for multiline output or when an
-inline annotation would make the example difficult to read. A void call
-without meaningful observable output does not require a return annotation.
-
-For example:
-
-```dart
-final result = int.tryParse('42'); // returns: 42
-print(result); // prints: 42
-assert(result == 42); // expected: true
-```
 
 Use DartDoc symbol references such as `[ValidationException]` and
 `[ArgumentError]` for resolvable types, members and exception contracts.
@@ -1235,6 +1198,47 @@ contracts. Use annotated ASCII diagrams, variable comparisons or sequence
 diagrams when non-obvious calculations, layout, state transitions or
 asynchronous behavior benefit from a visual explanation. Diagrams and
 expected results must agree with the implementation.
+
+#### Usage examples
+
+Give each hand-written public Dart class a short example that shows how to use,
+compose, or implement it. Add method and property examples when they clarify
+specific behavior. Document enums through their purpose, value meanings, and
+shared behavior. Put examples that use enum values on the operation or type
+that consumes them.
+
+Start a DartDoc example section with `Example:` immediately followed by a
+fenced `dart` or `sh` block. Leave a blank DartDoc line before the label and
+put prerequisites above it. Use a short sentence to introduce any subsequent
+snippet in the section. Keep contract explanations and illustrative prose in
+the main description.
+
+Show the call being documented and the smallest amount of initialization
+needed to understand it. Use real constructors or factory calls with simple
+values. Reserve imports, `main()`, and full application setup for runnable
+source files.
+
+Initialize the values used by the example inside the block. Use a short
+fixture or the API that produces the value. For a live session, configured
+adapter, or other caller-owned dependency, name the dependency and where the
+caller obtains it. Show resource cleanup when the example acquires a resource.
+
+Use assertions to demonstrate significant properties. Add `// returns:`
+when a call returns an object whose type is unclear from the expression.
+For awaited calls, give the resolved type or value. Use `// prints:` for
+useful output and `// throws:` for a demonstrated failure. For
+environment-dependent output, explain what the reader will see. Show useful
+data from returned objects, such as an ID or a count.
+Choose inputs that exercise the behavior the example describes. When a
+subscription demonstrates delivery, await a value before cancelling it.
+
+A renderer example shows how to create the view model and the renderer.
+
+```dart
+final view_model = const AboutPresenter().present(product_name: 'Rudra');
+final renderer = BareAboutRenderer(output: stdout);
+renderer.render(view_model);
+```
 
 ### 6.2 Constructor documentation
 
@@ -1261,7 +1265,8 @@ Public methods must explain:
 Start each parameter description on its own DartDoc line using `[parameter]`.
 Wrap longer descriptions below that line.
 
-When appropriate, include an `Example` section or DartDoc code example.
+Use the usage example convention in section 6.1 when a method benefits from
+showing a call.
 
 ### 6.4 Interface documentation
 
@@ -1413,21 +1418,16 @@ test runner's console. Inject separate presentation and diagnostic sinks and
 assert captured content whenever it is part of the behavior under test.
 
 ```dart
-import 'package:rudra_cli/rudra_cli_composition.dart';
-import 'package:test/test.dart';
+test('root help lists the about command', () async {
+  final output = StringBuffer();
+  final errors = StringBuffer();
+  final cli = compose_cli(output: output, error_output: errors);
+  final status = await cli.run(['--help']);
 
-void main() {
-  test('root help lists the about command', () async {
-    final output = StringBuffer();
-    final errors = StringBuffer();
-    final cli = compose_cli(output: output, error_output: errors);
-    final status = await cli.run(['--help']); // returns: 0
-
-    expect(status, 0, reason: '$output$errors');
-    expect(output.toString(), contains('  about '));
-    expect(errors.toString(), isEmpty);
-  });
-}
+  expect(status, 0, reason: '$output$errors');
+  expect(output.toString(), contains('  about '));
+  expect(errors.toString(), isEmpty);
+});
 ```
 
 Capture subprocess stdout and stderr. Drain both streams concurrently for

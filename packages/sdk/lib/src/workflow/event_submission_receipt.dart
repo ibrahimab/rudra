@@ -11,14 +11,10 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-/// }
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
 /// ```
 final class EventSubmissionReceipt {
   /// Creates a validated submission acknowledgment.

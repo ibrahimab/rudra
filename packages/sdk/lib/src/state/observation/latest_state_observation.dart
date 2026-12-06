@@ -10,18 +10,13 @@ import 'latest_state_subscription.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/observation/latest_state_observation.dart';
+/// final observation = LatestStateObservation<int>(0);
 ///
-/// Future<void> main() async {
-///   final observation = LatestStateObservation<int>(0);
-///   // returns: LatestStateObservation<int>
+/// observation.publish(10);
 ///
-///   observation.publish(10);
+/// print(await observation.observe().first); // prints: 10
 ///
-///   print(await observation.observe().first); // prints: 10
-///
-///   await observation.close();
-/// }
+/// await observation.close();
 /// ```
 ///
 /// Each call to [observe] creates a single-subscription stream. Delivery is

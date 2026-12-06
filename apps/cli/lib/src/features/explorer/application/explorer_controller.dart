@@ -20,38 +20,32 @@ import 'explorer_model.dart';
 /// The example requires a running Rudra host and a readable /workspace
 /// directory on its target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_controller.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/bare_explorer_renderer.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final sdk = RudraSdk();
+/// final renderer = BareExplorerRenderer(
+///   output: StringBuffer(),
+///   terminal_columns: () => 80,
+/// );
+/// await sdk.connect();
 ///
-/// Future<void> main() async {
-///   final sdk = RudraSdk(); // returns: RudraSdk
-///   final renderer = BareExplorerRenderer(
-///     output: StringBuffer(),
-///     terminal_columns: () => 80,
-///   ); // returns: BareExplorerRenderer
-///   await sdk.connect();
+/// final explorer = ExplorerController(
+///   sdk: sdk,
+///   starting_directory: TargetPath('/workspace'),
+/// );
 ///
-///   final explorer = ExplorerController(
-///     sdk: sdk,
-///     starting_directory: TargetPath('/workspace'),
-///   ); // returns: ExplorerController
-///
+/// try {
+///   await explorer.start();
+///   await explorer.handle_key(TerminalSpecialKey.down);
+///   // returns: whether handling Down changed the displayed state
+///   final view = explorer.view_model(visible_row_limit: 12); // returns: ExplorerViewModel
+///   renderer.render(view);
+///   explorer.acknowledge_render(view);
+/// } finally {
 ///   try {
-///     await explorer.start(); // returns: ExplorerModel
-///     await explorer.handle_key(TerminalSpecialKey.down);
-///     // returns: whether handling Down changed the displayed state
-///     final view = explorer.view_model(visible_row_limit: 12); // returns: ExplorerViewModel
-///     renderer.render(view);
-///     explorer.acknowledge_render(view);
+///     await explorer.dispose();
 ///   } finally {
-///     try {
-///       await explorer.dispose();
-///     } finally {
-///       await sdk.close();
-///     }
+///     await sdk.close();
 ///   }
 /// }
 /// ```

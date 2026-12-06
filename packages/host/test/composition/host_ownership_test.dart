@@ -231,10 +231,9 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final owner = await _TestIdentityProvider().resolve(); // returns: 'test-owner'
-/// }
+/// final owner = await _TestIdentityProvider().resolve(); // returns: 'test-owner'
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Creates a deterministic test identity provider.

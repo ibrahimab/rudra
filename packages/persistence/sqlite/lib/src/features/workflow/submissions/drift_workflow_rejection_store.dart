@@ -12,11 +12,26 @@ import '../../../database/rudra_database.dart';
 /// Only pending commands belonging to this trusted scope
 /// can be rejected.
 ///
-/// Example
-///
 /// An already active workflow can cause a second Start submission to be
 /// rejected. Persist the rejection for receipt lookup without appending an
 /// establishment outcome.
+///
+/// Use the open `database`, trusted `scope_id`, and workflow event `codec`
+/// from persistence composition. `submission` is the inbox command whose
+/// owner already has an unfinished workflow.
+///
+/// Example:
+/// ```dart
+/// final rejector = DriftWorkflowRejectionStore(
+///   database: database,
+///   scope_id: scope_id,
+///   codec: codec,
+/// );
+/// await rejector.reject(
+///   submission: submission,
+///   code: WorkflowRejectionCode.ownership_conflict,
+/// );
+/// ```
 final class DriftWorkflowRejectionStore implements WorkflowSubmissionRejector {
   /// Creates a rejection writer using shared persistence.
   ///

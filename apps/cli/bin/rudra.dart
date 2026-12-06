@@ -10,7 +10,7 @@ import 'package:rudra_host/rudra_host.dart';
 /// repository launcher selects the development profile from the checkout.
 ///
 /// Example:
-/// ```bash
+/// ```sh
 /// ./rudra playground
 /// dart run apps/cli/bin/rudra.dart about
 /// ```

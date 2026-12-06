@@ -10,8 +10,6 @@ import 'contracts/transport.dart';
 /// `create` constructs an inactive transport from endpoint options.
 /// The factory must acquire no resources and validate the options it accepts.
 ///
-/// Example
-///
 /// Register MacOsUnixTransport.registration in a TransportRegistry and resolve
 /// its default for macos to obtain an inactive native transport.
 typedef TransportRegistration = ({

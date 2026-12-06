@@ -7,21 +7,6 @@
 /// Error codes describe the observed failure. They do not prescribe
 /// whether an SDK workflow should retry, stop, or preserve partial
 /// results.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final code = TargetInspectionErrorCode.permissionDenied;
-///   // returns: TargetInspectionErrorCode.permissionDenied
-///
-///   if (code == TargetInspectionErrorCode.permissionDenied) {
-///     print('Access to the filesystem entry was denied.');
-///     // prints: Access to the filesystem entry was denied.
-///   }
-/// }
-/// ```
 enum TargetInspectionErrorCode {
   /// The requested filesystem entry does not exist.
   ///

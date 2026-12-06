@@ -23,18 +23,14 @@ import 'target_path.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final error = TargetInspectionException(
+///   code: TargetInspectionErrorCode.permissionDenied,
+///   operation: TargetInspectionOperation.listDirectory,
+///   path: TargetPath('/Users/example/private'),
+///   message: 'Directory enumeration was denied.',
+/// );
 ///
-/// void main() {
-///   final error = TargetInspectionException(
-///     code: TargetInspectionErrorCode.permissionDenied,
-///     operation: TargetInspectionOperation.listDirectory,
-///     path: TargetPath('/Users/example/private'),
-///     message: 'Directory enumeration was denied.',
-///   ); // returns: TargetInspectionException
-///
-///   print(error.code); // prints: TargetInspectionErrorCode.permissionDenied
-/// }
+/// print(error.code); // prints: TargetInspectionErrorCode.permissionDenied
 /// ```
 final class TargetInspectionException implements Exception {
   /// Creates a typed filesystem inspection failure.
@@ -49,16 +45,12 @@ final class TargetInspectionException implements Exception {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  ///
-  /// void main() {
-  ///   final error = TargetInspectionException(
-  ///     code: TargetInspectionErrorCode.notFound,
-  ///     operation: TargetInspectionOperation.inspect,
-  ///     path: TargetPath('/tmp/missing'),
-  ///     message: 'The filesystem entry was not found.',
-  ///   ); // returns: TargetInspectionException
-  /// }
+  /// final error = TargetInspectionException(
+  ///   code: TargetInspectionErrorCode.notFound,
+  ///   operation: TargetInspectionOperation.inspect,
+  ///   path: TargetPath('/tmp/missing'),
+  ///   message: 'The filesystem entry was not found.',
+  /// );
   /// ```
   TargetInspectionException({
     required this.code,
@@ -113,18 +105,14 @@ final class TargetInspectionException implements Exception {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+  /// final error = TargetInspectionException(
+  ///   code: TargetInspectionErrorCode.notFound,
+  ///   operation: TargetInspectionOperation.inspect,
+  ///   path: TargetPath('/tmp/missing'),
+  ///   message: 'Entry not found.',
+  /// );
   ///
-  /// void main() {
-  ///   final error = TargetInspectionException(
-  ///     code: TargetInspectionErrorCode.notFound,
-  ///     operation: TargetInspectionOperation.inspect,
-  ///     path: TargetPath('/tmp/missing'),
-  ///     message: 'Entry not found.',
-  ///   ); // returns: TargetInspectionException
-  ///
-  ///   print(error.toString().contains('notFound')); // prints: true
-  /// }
+  /// print(error.toString().contains('notFound')); // prints: true
   /// ```
   @override
   String toString() {

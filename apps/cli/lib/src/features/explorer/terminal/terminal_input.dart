@@ -30,24 +30,19 @@ import 'terminal_key.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+/// final input = TerminalInput(
+///   source: Stream<List<int>>.fromIterable([
+///     [0x1B],
+///     [0x5B, 0x41],
+///     [0x73],
+///   ]),
+/// );
 ///
-/// Future<void> main() async {
-///   final input = TerminalInput(
-///     source: Stream<List<int>>.fromIterable([
-///       [0x1B],
-///       [0x5B, 0x41],
-///       [0x73],
-///     ]),
-///   ); // returns: TerminalInput
+/// final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
 ///
-///   final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
-///
-///   // Up arrow followed by the physical character 's'.
-///   assert(keys.first == TerminalSpecialKey.up); // expected: true
-///   assert(keys.last == const TerminalCharacterKey('s')); // expected: true
-/// }
+/// // Up arrow followed by the physical character 's'.
+/// assert(keys.first == TerminalSpecialKey.up);
+/// assert(keys.last == const TerminalCharacterKey('s'));
 /// ```
 final class TerminalInput {
   /// Creates a decoder using an injected raw byte stream.
@@ -91,17 +86,11 @@ final class TerminalInput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
-  /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+  /// final input = TerminalInput(source: Stream<List<int>>.value([0x70]));
   ///
-  /// Future<void> main() async {
-  ///   final input = TerminalInput(source: Stream<List<int>>.value([0x70]));
-  ///   // returns: TerminalInput
+  /// final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
   ///
-  ///   final keys = await input.read_keys().toList(); // returns: List<TerminalKey>
-  ///
-  ///   assert(keys.single == const TerminalCharacterKey('p')); // expected: true
-  /// }
+  /// assert(keys.single == const TerminalCharacterKey('p'));
   /// ```
   Stream<TerminalKey> read_keys() {
     var state = _EscapeState.idle;

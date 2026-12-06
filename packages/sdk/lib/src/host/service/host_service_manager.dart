@@ -3,11 +3,21 @@
 /// Installation remains a separate operation. Implementations may offer
 /// provisioning during startup and must confirm authenticated readiness.
 ///
-/// Example
-///
 /// The CLI delegates a user-confirmed host start with callbacks for decisions
 /// and diagnostics. The platform implementation owns provisioning and
 /// authenticated readiness.
+///
+/// `service` is the HostServiceManager resolved from the host platform
+/// registry. Supply the interactive `confirm_provisioning` callback and call
+/// start after the user requests it.
+///
+/// Example:
+/// ```dart
+/// final ready = await service.start(
+///   confirm: confirm_provisioning,
+///   report: stdout.writeln,
+/// );
+/// ```
 abstract interface class HostServiceManager {
   /// Starts the host or confirms an existing compatible host is ready.
   ///

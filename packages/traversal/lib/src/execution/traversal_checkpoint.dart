@@ -5,10 +5,21 @@ import 'traversal_cancellation.dart';
 /// This exception is consumed by the traversal execution.
 /// It is not a filesystem inspection failure.
 ///
-/// Example
-///
 /// A checkpoint raises this internal signal. The traversal owner releases
 /// native resources before returning a cancelled result.
+///
+/// `cancellation` is the execution's TraversalCancellation. A checkpoint
+/// surfaces the requested cancellation before the next operation.
+///
+/// Example:
+/// ```dart
+/// final cancellation = TraversalCancellation()..request();
+/// final checkpoint = TraversalCheckpoint(
+///   cancellation: cancellation,
+///   yield_interval: 32,
+/// );
+/// await checkpoint.check(); // throws: TraversalCancelled
+/// ```
 final class TraversalCancelled implements Exception {
   /// Creates the internal cancellation control signal.
   const TraversalCancelled();
@@ -22,19 +33,14 @@ final class TraversalCancelled implements Exception {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_traversal/rudra_traversal.dart';
-/// import 'package:rudra_traversal/src/execution/traversal_checkpoint.dart';
+/// final cancellation = TraversalCancellation();
 ///
-/// Future<void> main() async {
-///   final cancellation = TraversalCancellation(); // returns: TraversalCancellation
+/// final checkpoint = TraversalCheckpoint(
+///   cancellation: cancellation,
+///   yield_interval: 32,
+/// );
 ///
-///   final checkpoint = TraversalCheckpoint(
-///     cancellation: cancellation,
-///     yield_interval: 32,
-///   ); // returns: TraversalCheckpoint
-///
-///   await checkpoint.check();
-/// }
+/// await checkpoint.check();
 /// ```
 final class TraversalCheckpoint {
   /// Creates an operation-local checkpoint coordinator.

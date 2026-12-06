@@ -5,14 +5,9 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header_view_model.dart';
+/// final model = WelcomeHeaderViewModel(product_title: 'RUDRA');
 ///
-/// void main() {
-///   final model = WelcomeHeaderViewModel(product_title: 'RUDRA');
-///   // returns: WelcomeHeaderViewModel
-///
-///   print(model.product_title); // prints: RUDRA
-/// }
+/// print(model.product_title); // prints: RUDRA
 /// ```
 final class WelcomeHeaderViewModel {
   /// Creates a header with a nonblank application title.

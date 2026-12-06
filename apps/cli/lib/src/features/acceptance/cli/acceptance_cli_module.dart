@@ -9,10 +9,18 @@ import '../application/macos_host_installation_flow.dart';
 ///
 /// Run `rudra flow list` to see the registered flow names.
 ///
-/// Example
-///
 /// In the development profile, register the acceptance module and ask for
 /// acceptance help to discover the available native flows without starting one.
+///
+/// `tasks` is the checkout's DevTasks from development CLI composition. List
+/// the registered flows without starting one.
+///
+/// Example:
+/// ```dart
+/// final cli = RudraCli(profile: CliBuildProfile.development);
+/// cli.register_module(AcceptanceCliModule(tasks, stdout));
+/// await cli.run(['flow', 'list']);
+/// ```
 final class AcceptanceCliModule implements RudraCliModule {
   /// Borrows the checkout tasks and a sink for acceptance summaries.
   const AcceptanceCliModule(this._tasks, this._output);

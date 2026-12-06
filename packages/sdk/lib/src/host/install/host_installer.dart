@@ -11,19 +11,14 @@ import 'host_install_step.dart';
 ///
 /// Native resource mutation remains the responsibility of each step.
 ///
-/// Supply the inactive steps in a trusted platform composition. This example
-/// builds a read-only plan.
+/// `native_steps` is the collection of inactive HostInstallStep
+/// implementations selected by trusted native composition.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> plan_installation(Iterable<HostInstallStep> native_steps) async {
-///     final installer = HostInstaller(steps: native_steps); // returns: HostInstaller
-///     final plan = await installer.plan(); // returns: HostInstallPlan
-///     print(plan.can_execute); // prints: whether the current plan permits execution
-///   }
-/// }
+/// final installer = HostInstaller(steps: native_steps);
+/// final plan = await installer.plan(); // returns: HostInstallPlan
+/// print(plan.can_execute); // prints: whether the current plan permits execution
 /// ```
 final class HostInstaller {
   /// Creates an inactive installer from the supplied [steps].

@@ -9,19 +9,13 @@ import '../workflow_start_request.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/start/codecs/workflow_start_request_codec.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final request = WorkflowStartRequest(
+///   root: TargetPath('/workspace'),
+///   idempotency_key: 'operation-001',
+/// );
 ///
-/// void main() {
-///   final request = WorkflowStartRequest(
-///     root: TargetPath('/workspace'),
-///     idempotency_key: 'operation-001',
-///   ); // returns: WorkflowStartRequest
-///
-///   const codec = WorkflowStartRequestCodec(); // returns: WorkflowStartRequestCodec
-///   final decoded = codec.decode(codec.encode(request)); // returns: WorkflowStartRequest
-/// }
+/// const codec = WorkflowStartRequestCodec();
+/// final decoded = codec.decode(codec.encode(request)); // returns: WorkflowStartRequest
 /// ```
 final class WorkflowStartRequestCodec
     implements MessageCodec<WorkflowStartRequest> {

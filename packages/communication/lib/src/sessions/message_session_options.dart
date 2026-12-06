@@ -13,14 +13,10 @@ import 'serialized_writer.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   const options = MessageSessionOptions(
-///     maximum_pending: 16,
-///     request_timeout: Duration(seconds: 15),
-///   ); // returns: MessageSessionOptions
-/// }
+/// const options = MessageSessionOptions(
+///   maximum_pending: 16,
+///   request_timeout: Duration(seconds: 15),
+/// );
 /// ```
 final class MessageSessionOptions {
   /// Creates immutable session execution configuration.

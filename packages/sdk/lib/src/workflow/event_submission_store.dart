@@ -29,10 +29,21 @@ import 'event_submission_exception.dart';
 ///
 /// This SDK interface does not access SQLite or filesystem APIs.
 ///
-/// Example
-///
 /// A workflow application passes its owner-bound store to EventManager. A
 /// successful trigger returns the durable receipt.
+///
+/// `store` is the durable EventSubmissionStore for the authenticated owner.
+/// Reuse an idempotency key when retrying the same command.
+///
+/// Example:
+/// ```dart
+/// final command = WorkflowStartEvent(
+///   target_id: 'local-macos',
+///   root: TargetPath('/workspace'),
+/// );
+/// final receipt = await store.accept(command, idempotency_key: 'start-001');
+/// // returns: EventSubmissionReceipt
+/// ```
 abstract interface class EventSubmissionStore {
   /// Atomically accepts a typed workflow command.
   ///

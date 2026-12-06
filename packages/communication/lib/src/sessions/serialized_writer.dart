@@ -11,28 +11,20 @@ import 'message_session_exception.dart';
 /// The writer borrows a sending capability from its owning session.
 /// Native connection ownership remains with that session.
 ///
-/// The caller supplies an open transport connection and a complete encoded
-/// frame. The helper owns shutdown for this example.
+/// Use the open `connection` from the transport and a complete encoded
+/// `frame` from the framing layer. The example closes the connection after
+/// writing the frame.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:typed_data';
+/// final writer = SerializedWriter(send: connection.send);
 ///
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_communication/src/sessions/serialized_writer.dart';
-///
-/// Future<void> main() async {
-///   Future<void> send_frame(
-///     TransportConnection connection,
-///     Uint8List frame,
-///   ) async {
-///     final writer = SerializedWriter(send: connection.send); // returns: SerializedWriter
-///
-///     await writer.write(frame);
-///
-///     writer.stop();
-///     await connection.close();
-///     await writer.done;
-///   }
+/// try {
+///   await writer.write(frame);
+/// } finally {
+///   writer.stop();
+///   await connection.close();
+///   await writer.done;
 /// }
 /// ```
 final class SerializedWriter {

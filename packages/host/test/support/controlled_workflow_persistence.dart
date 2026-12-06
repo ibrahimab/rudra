@@ -9,6 +9,15 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// transaction validation.
 ///
 /// The caller retains ownership of the delegate's resource lifecycle.
+///
+/// Wrap the test persistence `delegate` before composing the processor. The
+/// barrier lets the test inspect a proposal before committing it.
+///
+/// Example:
+/// ```dart
+/// final persistence = ControlledWorkflowPersistence(delegate);
+/// final barrier = persistence.hold_next_commit(); // returns: WorkflowCommitBarrier
+/// ```
 final class ControlledWorkflowPersistence
     implements WorkflowApplicationPersistence, EventSubmissionStore {
   /// Creates a fixture around authoritative [delegate] persistence.
@@ -158,6 +167,21 @@ final class ControlledWorkflowPersistence
 /// Suspends one validated processing proposal before commitment.
 ///
 /// The proposal remains uncommitted until the fixture releases the barrier.
+///
+/// Create `barrier` with `persistence.hold_next_commit()` before invoking the
+/// processor that shares that persistence.
+///
+/// Example:
+/// ```dart
+/// final attempt = processor.process_next(); // returns: Future<WorkflowProcessingResult>
+/// try {
+///   final proposed = await barrier.entered; // returns: WorkflowProcessingPlan
+///   assert(proposed.events_to_append.isNotEmpty);
+/// } finally {
+///   barrier.release();
+///   await attempt;
+/// }
+/// ```
 final class WorkflowCommitBarrier {
   /// Retains the first processing proposal reaching this barrier.
   final Completer<WorkflowProcessingPlan> _entered =

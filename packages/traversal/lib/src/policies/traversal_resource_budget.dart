@@ -5,14 +5,10 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_traversal/rudra_traversal.dart';
-///
-/// void main() {
-///   final budget = TraversalResourceBudget(
-///     max_open_directories: 32,
-///     max_directory_depth: 30,
-///   ); // returns: TraversalResourceBudget
-/// }
+/// final budget = TraversalResourceBudget(
+///   max_open_directories: 32,
+///   max_directory_depth: 30,
+/// );
 /// ```
 final class TraversalResourceBudget {
   /// Default maximum number of concurrently owned directories.

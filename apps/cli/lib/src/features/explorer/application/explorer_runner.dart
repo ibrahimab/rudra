@@ -15,34 +15,19 @@ import 'explorer_controller.dart';
 /// The runner checks terminal capabilities, decodes input, and renders the
 /// controller's view models inside the terminal host's restoration scope.
 ///
-/// The composition caller supplies the controller, terminal and renderer for
-/// the same Explorer invocation. Run on a terminal supported by the supplied
-/// host.
+/// `controller`, `terminal`, and `renderer` are the ExplorerController,
+/// ExplorerTerminalHost, and ViewportRenderer supplied by CLI composition for
+/// the same invocation.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_cli/src/core/rendering/renderer.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_controller.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_runner.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_host.dart';
-///
-/// Future<void> main() async {
-///   Future<int> run_explorer(
-///     ExplorerController controller,
-///     ExplorerTerminalHost terminal,
-///     ViewportRenderer<ExplorerViewModel> renderer,
-///   ) async {
-///     final runner = ExplorerRunner(
-///       controller: controller,
-///       terminal: terminal,
-///       renderer: renderer,
-///       error_output: stderr,
-///     ); // returns: ExplorerRunner
-///     return await runner.run(); // returns: the Explorer process exit code
-///   }
-/// }
+/// final runner = ExplorerRunner(
+///   controller: controller,
+///   terminal: terminal,
+///   renderer: renderer,
+///   error_output: stderr,
+/// );
+/// final status = await runner.run(); // returns: the Explorer process exit code
 /// ```
 final class ExplorerRunner {
   /// Creates the runner without starting the interaction.

@@ -1,14 +1,4 @@
 /// Identifies the type portion of a Darwin filesystem mode.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-///
-/// void main() {
-///   final directory = DarwinLStat().inspect('/private/tmp'); // returns: DarwinStatSnapshot
-///   assert(directory.type == DarwinFileType.directory); // expected: true
-/// }
-/// ```
 enum DarwinFileType {
   /// Named pipe.
   fifo(0x1000),
@@ -60,13 +50,9 @@ enum DarwinFileType {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-///
-/// void main() {
-///   const private_directory =
-///       DarwinMode.owner_read_write | DarwinMode.owner_execute; // returns: 448
-///   assert(private_directory.toRadixString(8) == '700'); // expected: true
-/// }
+/// const private_directory =
+///     DarwinMode.owner_read_write | DarwinMode.owner_execute; // returns: 448
+/// assert(private_directory.toRadixString(8) == '700');
 /// ```
 abstract final class DarwinMode {
   /// Mask for permission and special bits, equivalent to POSIX 07777.

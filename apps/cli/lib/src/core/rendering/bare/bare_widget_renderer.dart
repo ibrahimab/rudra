@@ -30,16 +30,9 @@ import 'helpers/ansi_text.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
+/// final renderer = BareWidgetRenderer(output: stdout);
 ///
-/// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
-///
-/// void main() {
-///   final renderer = BareWidgetRenderer(output: stdout); // returns: BareWidgetRenderer
-///
-///   renderer.render(const TerminalLabel('RUDRA')); // prints: RUDRA
-/// }
+/// renderer.render(const TerminalLabel('RUDRA')); // prints: RUDRA
 /// ```
 final class BareWidgetRenderer {
   /// Creates a shared bare terminal rendering backend.

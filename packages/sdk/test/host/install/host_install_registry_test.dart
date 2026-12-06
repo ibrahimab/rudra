@@ -124,6 +124,18 @@ void main() {
 /// Synthetic contribution exposing registration metadata only.
 ///
 /// Resource operations fail if invoked during registry construction.
+///
+/// Supply the steps out of order to exercise the registry's dependency
+/// ordering.
+///
+/// Example:
+/// ```dart
+/// final registry = HostInstallRegistry([
+///   RegistryStep('runtime', prerequisites: {'storage'}),
+///   RegistryStep('storage'),
+/// ]);
+/// assert(registry.installation_order.first.id == 'storage');
+/// ```
 final class RegistryStep implements HostInstallStep {
   /// Creates an inert step with [id] and optional prerequisite IDs for ordering
   /// tests.

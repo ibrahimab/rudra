@@ -16,16 +16,11 @@ import 'workflow_snapshot_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final workflows = WorkflowsState(current_workflow: null);
 ///
-/// void main() {
-///   final workflows = WorkflowsState(current_workflow: null); // returns: WorkflowsState
+/// final codec = WorkflowsStateCodec(runtime: WorkflowRuntime.standard());
 ///
-///   final codec = WorkflowsStateCodec(runtime: WorkflowRuntime.standard());
-///   // returns: WorkflowsStateCodec
-///
-///   final restored = codec.decode(codec.encode(workflows)); // returns: WorkflowsState
-/// }
+/// final restored = codec.decode(codec.encode(workflows)); // returns: WorkflowsState
 /// ```
 final class WorkflowsStateCodec {
   /// Creates a workflow collection codec using [runtime].

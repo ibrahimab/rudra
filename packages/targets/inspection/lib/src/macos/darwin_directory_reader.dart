@@ -125,21 +125,17 @@ FileSystemException _native_failure(
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
+/// final reader = DarwinDirectoryReader();
+/// final cursor = reader.open('/tmp'); // returns: DarwinDirectoryCursor
 ///
-/// void main() {
-///   final reader = DarwinDirectoryReader(); // returns: DarwinDirectoryReader
-///   final cursor = reader.open('/tmp'); // returns: DarwinDirectoryCursor
+/// try {
+///   String? name;
 ///
-///   try {
-///     String? name;
-///
-///     while ((name = cursor.next_name()) != null) {
-///       print(name); // prints: each immediate entry name yielded by the cursor
-///     }
-///   } finally {
-///     cursor.close();
+///   while ((name = cursor.next_name()) != null) {
+///     print(name); // prints: each immediate entry name yielded by the cursor
 ///   }
+/// } finally {
+///   cursor.close();
 /// }
 /// ```
 final class DarwinDirectoryReader {
@@ -215,16 +211,12 @@ final class DarwinDirectoryReader {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
-  ///
-  /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
-  ///   try {
-  ///     print(cursor.next_name());
-  ///     // prints: the next immediate entry name or null at exhaustion
-  ///   } finally {
-  ///     cursor.close();
-  ///   }
+  /// final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
+  /// try {
+  ///   print(cursor.next_name());
+  ///   // prints: the next immediate entry name or null at exhaustion
+  /// } finally {
+  ///   cursor.close();
   /// }
   /// ```
   DarwinDirectoryCursor open(String path) {
@@ -275,22 +267,19 @@ final class DarwinDirectoryReader {
   /// Throws [FileSystemException] on failure. Descriptor ownership
   /// then remains with the caller.
   ///
-  /// Supply a native directory descriptor with ownership transferred to the
-  /// reader. The filesystem setup must run on macOS.
+  /// `reader` is the DarwinDirectoryReader for the native target. Transfer
+  /// ownership of the open directory `descriptor` to it on macOS.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
+  /// final cursor = reader.adopt_descriptor(descriptor, path: '/workspace');
+  /// // returns: DarwinDirectoryCursor
   ///
-  /// void read_owned_descriptor(DarwinDirectoryReader reader, int descriptor) {
-  ///   final cursor = reader.adopt_descriptor(descriptor, path: '/workspace');
-  ///   // returns: DarwinDirectoryCursor
-  ///
-  ///   try {
-  ///     print(cursor.next_name());
-  ///     // prints: the next immediate entry name or null at exhaustion
-  ///   } finally {
-  ///     cursor.close();
-  ///   }
+  /// try {
+  ///   print(cursor.next_name());
+  ///   // prints: the next immediate entry name or null at exhaustion
+  /// } finally {
+  ///   cursor.close();
   /// }
   /// ```
   DarwinDirectoryCursor adopt_descriptor(
@@ -334,18 +323,14 @@ final class DarwinDirectoryReader {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
+/// final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
 ///
-/// void main() {
-///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
-///
-///   try {
-///     final name = cursor.next_name();
-///     // returns: the next immediate entry name or null at exhaustion
-///     print(name); // prints: the name when one is available
-///   } finally {
-///     cursor.close();
-///   }
+/// try {
+///   final name = cursor.next_name();
+///   // returns: the next immediate entry name or null at exhaustion
+///   print(name); // prints: the name when one is available
+/// } finally {
+///   cursor.close();
 /// }
 /// ```
 final class DarwinDirectoryCursor {
@@ -398,21 +383,17 @@ final class DarwinDirectoryCursor {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
+  /// final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
   ///
-  /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
-  ///
-  ///   try {
-  ///     while (true) {
-  ///       final name = cursor.next_name();
-  ///       // returns: the next immediate entry name or null at exhaustion
-  ///       if (name == null) break;
-  ///       print(name); // prints: the name when one is available
-  ///     }
-  ///   } finally {
-  ///     cursor.close();
+  /// try {
+  ///   while (true) {
+  ///     final name = cursor.next_name();
+  ///     // returns: the next immediate entry name or null at exhaustion
+  ///     if (name == null) break;
+  ///     print(name); // prints: the name when one is available
   ///   }
+  /// } finally {
+  ///   cursor.close();
   /// }
   /// ```
   String? next_name() {
@@ -497,13 +478,9 @@ final class DarwinDirectoryCursor {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_inspection/src/macos/darwin_directory_reader.dart';
-  ///
-  /// void main() {
-  ///   final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
-  ///   cursor.close();
-  ///   assert(cursor.is_closed); // expected: true
-  /// }
+  /// final cursor = DarwinDirectoryReader().open('/tmp'); // returns: DarwinDirectoryCursor
+  /// cursor.close();
+  /// assert(cursor.is_closed);
   /// ```
   void close() {
     if (is_closed) {

@@ -254,12 +254,30 @@ void main() {
 }
 
 /// Synthetic service capability used to verify explicit activation.
+///
+/// Use the test registry's service contract to exercise activation through
+/// its interface.
+///
+/// Example:
+/// ```dart
+/// final ServiceCapability service = ServiceImplementation();
+/// service.activate();
+/// ```
 abstract interface class ServiceCapability {
   /// Activates the fixture capability so tests can detect eager activation.
   void activate();
 }
 
 /// Inactive service implementation recording activation requests.
+///
+/// The test can inspect how many times the capability was activated.
+///
+/// Example:
+/// ```dart
+/// final service = ServiceImplementation();
+/// service.activate();
+/// assert(service.activation_count == 1);
+/// ```
 final class ServiceImplementation implements ServiceCapability {
   /// Number of explicit activations recorded by this fixture.
   int activation_count = 0;
@@ -272,15 +290,59 @@ final class ServiceImplementation implements ServiceCapability {
 }
 
 /// Independent synthetic capability used to verify typed registration.
+///
+/// Register the test implementation under its declared interface.
+///
+/// Example:
+/// ```dart
+/// final registry = HostPlatformRegistry([
+///   TestPlugin(
+///     id: 'power',
+///     contribute: (registration) {
+///       registration.add<PowerCapability>(const PowerImplementation());
+///     },
+///   ),
+/// ]);
+/// final capability = registry.require<PowerCapability>();
+/// ```
 abstract interface class PowerCapability {}
 
 /// Inactive implementation of the synthetic power capability.
+///
+/// A registry returns the instance registered under the power capability
+/// contract.
+///
+/// Example:
+/// ```dart
+/// const power = PowerImplementation();
+/// final registry = HostPlatformRegistry([
+///   TestPlugin(
+///     id: 'power',
+///     contribute: (registration) => registration.add<PowerCapability>(power),
+///   ),
+/// ]);
+/// assert(identical(registry.require<PowerCapability>(), power));
+/// ```
 final class PowerImplementation implements PowerCapability {
   /// Creates the inert power capability used for typed lookup.
   const PowerImplementation();
 }
 
 /// Synthetic plugin delegating registration to a test-owned callback.
+///
+/// Supply a registration callback to populate the test capability registry.
+///
+/// Example:
+/// ```dart
+/// final plugin = TestPlugin(
+///   id: 'service',
+///   contribute: (registration) {
+///     registration.add<ServiceCapability>(ServiceImplementation());
+///   },
+/// );
+/// final registry = HostPlatformRegistry([plugin]);
+/// final service = registry.require<ServiceCapability>();
+/// ```
 final class TestPlugin implements HostPlatformPlugin {
   /// Creates a plugin with [id] and a test-supplied [contribute] callback.
   const TestPlugin({required this.id, required this.contribute});

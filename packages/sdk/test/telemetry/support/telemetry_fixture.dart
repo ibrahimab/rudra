@@ -6,6 +6,21 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Advances time only when requested by the test. No wall-clock
 /// timers or filesystem operations are required.
+///
+/// Advance the fake clock and deliver an active sample without a wall-clock
+/// timer.
+///
+/// Example:
+/// ```dart
+/// final fixture = TelemetryFixture();
+/// try {
+///   fixture.source.begin();
+///   fixture.advance(const Duration(seconds: 1));
+///   assert(fixture.source.current.execution!.elapsed == const Duration(seconds: 1));
+/// } finally {
+///   await fixture.close();
+/// }
+/// ```
 final class TelemetryFixture {
   /// Creates an initially empty telemetry fixture.
   TelemetryFixture() {
@@ -44,6 +59,19 @@ final class TelemetryFixture {
 }
 
 /// Implements a deterministic manually triggered periodic timer.
+///
+/// Manually deliver one tick, then confirm that cancellation prevents later
+/// ticks.
+///
+/// Example:
+/// ```dart
+/// var deliveries = 0;
+/// final timer = ManualTimer((_) => deliveries++);
+/// timer.fire();
+/// timer.cancel();
+/// timer.fire();
+/// assert(deliveries == 1);
+/// ```
 final class ManualTimer implements Timer {
   /// Creates a timer invoking [callback] on each manual tick.
   ManualTimer(this.callback);

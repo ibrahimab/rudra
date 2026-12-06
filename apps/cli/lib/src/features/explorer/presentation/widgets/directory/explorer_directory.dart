@@ -29,30 +29,22 @@ import 'explorer_directory_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/directory/explorer_directory.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/directory/explorer_directory_view_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final view_model = ExplorerDirectoryViewModel(
-///     explorer: explorer_model,
-///     visible_row_limit: 12,
-///   ); // returns: ExplorerDirectoryViewModel
-///   assert(ExplorerDirectory(view_model).height == 13); // expected: true
-/// }
+///   ),
+/// );
+/// final view_model = ExplorerDirectoryViewModel(
+///   explorer: explorer_model,
+///   visible_row_limit: 12,
+/// );
+/// final widget = ExplorerDirectory(view_model);
+/// assert(widget.height == 13);
 /// ```
 final class ExplorerDirectory implements TerminalWidget {
   /// Creates a directory widget from its dedicated viewport model.

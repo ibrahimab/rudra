@@ -5,10 +5,8 @@ import 'dart:io';
 ///
 /// Signals represent process interruption, not filesystem operations.
 ///
-/// Example
-///
-/// The Dart device exposes catchable interrupt and termination signals for a
-/// terminal host to translate into its interactive lifecycle.
+/// The terminal host translates interrupt and termination signals into
+/// Explorer lifecycle events.
 enum ExplorerTerminalSignal {
   /// Interrupt requested, normally through Ctrl+C.
   interrupt,
@@ -31,14 +29,10 @@ enum ExplorerTerminalSignal {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
+/// const device = DartExplorerTerminalDevice();
 ///
-/// void main() {
-///   const device = DartExplorerTerminalDevice(); // returns: DartExplorerTerminalDevice
-///
-///   if (device.has_input_terminal && device.has_output_terminal) {
-///     print(device.columns); // prints: the attached terminal’s current column count
-///   }
+/// if (device.has_input_terminal && device.has_output_terminal) {
+///   print(device.columns); // prints: the attached terminal’s current column count
 /// }
 /// ```
 abstract interface class ExplorerTerminalDevice {
@@ -105,15 +99,12 @@ abstract interface class ExplorerTerminalDevice {
 ///
 /// Run in a terminal with interactive input and output available.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
+/// const device = DartExplorerTerminalDevice();
 ///
-/// void main() {
-///   const device = DartExplorerTerminalDevice(); // returns: DartExplorerTerminalDevice
-///
-///   print(device.has_input_terminal);
-///   // prints: true for terminal input, false for redirected input
-/// }
+/// print(device.has_input_terminal);
+/// // prints: true for terminal input, false for redirected input
 /// ```
 final class DartExplorerTerminalDevice implements ExplorerTerminalDevice {
   /// Creates a terminal device without changing process state.

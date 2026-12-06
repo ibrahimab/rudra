@@ -8,21 +8,16 @@ import '../../../serialization/workflow_event_serializer.dart';
 /// Preserves the original target identifier and target-native
 /// filesystem path without normalization.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_start_serializer.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final serializer = WorkflowStartSerializer(); // returns: WorkflowStartSerializer
-///   final command = WorkflowStartEvent(
-///     target_id: 'fixture',
-///     root: TargetPath('/workspace'),
-///   ); // returns: WorkflowStartEvent
-///   assert(
-///     serializer.decode(serializer.encode(command)).root.value == '/workspace',
-///   ); // expected: true
-/// }
+/// final serializer = WorkflowStartSerializer();
+/// final command = WorkflowStartEvent(
+///   target_id: 'fixture',
+///   root: TargetPath('/workspace'),
+/// );
+/// assert(
+///   serializer.decode(serializer.encode(command)).root.value == '/workspace',
+/// );
 /// ```
 final class WorkflowStartSerializer
     extends WorkflowTypedEventSerializer<WorkflowStartEvent> {

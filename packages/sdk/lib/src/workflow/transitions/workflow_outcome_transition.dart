@@ -13,10 +13,22 @@ import '../states/workflow_snapshot.dart';
 /// identity preservation, version advancement, and construction
 /// of the resulting immutable snapshot.
 ///
-/// Example
-///
 /// The registry stores the Start transition behind this contract, while its
 /// typed implementation handles the matching concrete outcome.
+///
+/// `active` is the established WorkflowSnapshot. Define the allowed End
+/// transition for its active lifecycle.
+///
+/// Example:
+/// ```dart
+/// final WorkflowOutcomeTransitionDefinition transition =
+///     WorkflowOutcomeTransition<WorkflowEndedEvent>(
+///       source_lifecycle_id: 'rudra.workflow.active',
+///       destination_lifecycle_id: 'rudra.workflow.ended',
+///     );
+/// final ended = WorkflowEndedEvent(workflow_id: active.identity.workflow_id);
+/// transition.validate(active, ended);
+/// ```
 sealed class WorkflowOutcomeTransitionDefinition {
   /// Creates an outcome-transition definition.
   const WorkflowOutcomeTransitionDefinition();
@@ -50,19 +62,15 @@ sealed class WorkflowOutcomeTransitionDefinition {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final transition = WorkflowOutcomeTransition<WorkflowEndedEvent>(
-///     source_lifecycle_id: 'rudra.workflow.active',
-///     destination_lifecycle_id: 'rudra.workflow.ended',
-///     guard: (previous, event) {
-///       if (previous?.identity.workflow_id != event.workflow_id) {
-///         throw StateError('Workflow identity mismatch.'); // throws: StateError
-///       }
-///     },
-///   ); // returns: WorkflowOutcomeTransition<WorkflowEndedEvent>
-/// }
+/// final transition = WorkflowOutcomeTransition<WorkflowEndedEvent>(
+///   source_lifecycle_id: 'rudra.workflow.active',
+///   destination_lifecycle_id: 'rudra.workflow.ended',
+///   guard: (previous, event) {
+///     if (previous?.identity.workflow_id != event.workflow_id) {
+///       throw StateError('Workflow identity mismatch.'); // throws: StateError
+///     }
+///   },
+/// );
 /// ```
 final class WorkflowOutcomeTransition<E extends WorkflowOutcomeEvent>
     extends WorkflowOutcomeTransitionDefinition {

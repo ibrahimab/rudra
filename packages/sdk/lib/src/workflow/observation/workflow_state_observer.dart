@@ -13,32 +13,20 @@ import 'workflow_commit_channel.dart';
 ///
 /// Observation never processes commands or modifies persistence.
 ///
-/// Use the application and commit subscriber scoped to the same trusted owner.
+/// Use the owner-scoped `application` and `persistence` supplied by the same
+/// host composition. `trusted_os_user_id` is that composition's resolved OS
+/// user ID.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/observation/workflow_state_observer.dart';
+/// final observer = WorkflowStateObserver(
+///   read_state: application.read_state,
+///   commits: persistence.workflow_commit_subscriber,
+///   os_user_id: trusted_os_user_id,
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> observe_committed_state(
-///     WorkflowApplication application,
-///     WorkflowApplicationPersistence persistence,
-///     String trusted_os_user_id,
-///   ) async {
-///     final observer = WorkflowStateObserver(
-///       read_state: application.read_state,
-///       commits: persistence.workflow_commit_subscriber,
-///       os_user_id: trusted_os_user_id,
-///     ); // returns: WorkflowStateObserver
-///
-///     final subscription = observer.observe().listen((state) {
-///       print(state.current_workflow?.identity.workflow_id);
-///       // prints: the owner’s currently observed workflow ID or null
-///     }); // returns: StreamSubscription<WorkflowsState>
-///
-///     await subscription.cancel();
-///   }
-/// }
+/// final state = await observer.observe().first; // returns: WorkflowsState
+/// final workflow_id = state.current_workflow?.identity.workflow_id;
 /// ```
 final class WorkflowStateObserver {
   /// Creates an owner-scoped workflow-state observer.
@@ -276,10 +264,23 @@ final class WorkflowStateObserver {
 /// cancellation before releasing workflow persistence. Refreshing and listening
 /// use one owner-scoped reconciliation lane.
 ///
-/// Example
-///
 /// Host composition can refresh the workflow input before serving a composite
 /// state read, then release the observation at publication shutdown.
+///
+/// `observer` is the owner-scoped WorkflowStateObserver. `on_state` accepts
+/// its snapshots. Keep the listener active while requesting a fresh read.
+///
+/// Example:
+/// ```dart
+/// final observation = observer.create_observation(); // returns: WorkflowStateObservation
+/// final subscription = observation.states.listen(on_state);
+/// // returns: StreamSubscription<WorkflowsState>
+/// try {
+///   await observation.refresh();
+/// } finally {
+///   await subscription.cancel();
+/// }
+/// ```
 final class WorkflowStateObservation {
   /// Creates an inactive observation from the configured [_observer].
   WorkflowStateObservation._(this._observer);

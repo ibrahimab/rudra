@@ -4,15 +4,6 @@ import 'dart:io';
 import 'package:rudra_cli/rudra_cli.dart';
 
 /// Outcomes shared by acceptance reports and terminal summaries.
-///
-/// ```dart
-/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
-///
-/// void main() {
-///   final stage = FlowStage('install'); // returns: FlowStage
-///   assert(stage.status == FlowStatus.notAttempted); // expected: true
-/// }
-/// ```
 enum FlowStatus {
   /// All checks for the stage or scenario succeeded.
   passed,
@@ -38,13 +29,10 @@ enum FlowStatus {
 
 /// Stops a stage because the native environment cannot support the check.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
-///
-/// void main() {
-///   const failure = FlowBlocked('Intended account is unavailable.'); // returns: FlowBlocked
-///   assert(failure.reason.contains('account')); // expected: true
-/// }
+/// const failure = FlowBlocked('Intended account is unavailable.');
+/// assert(failure.reason.contains('account'));
 /// ```
 final class FlowBlocked implements Exception {
   /// Captures [reason] for an environmental or prerequisite blocker.
@@ -60,14 +48,10 @@ final class FlowBlocked implements Exception {
 
 /// Stops a stage whose safety guard prevents execution.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
-///
-/// void main() {
-///   const skipped = FlowSkipped('No disposable installed bundle was supplied.');
-///   // returns: FlowSkipped
-///   assert(skipped.toString().startsWith('No disposable')); // expected: true
-/// }
+/// const skipped = FlowSkipped('No disposable installed bundle was supplied.');
+/// assert(skipped.toString().startsWith('No disposable'));
 /// ```
 final class FlowSkipped implements Exception {
   /// Captures [reason] for an intentionally unexecuted required stage.
@@ -83,17 +67,14 @@ final class FlowSkipped implements Exception {
 
 /// Evidence collected for a single acceptance stage.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/acceptance/application/flow_report.dart';
-///
-/// void main() {
-///   final stage = FlowStage(
-///     'login',
-///     not_applicable_reason: 'Excluded by this scenario.',
-///   ); // returns: FlowStage
-///   assert(stage.status == FlowStatus.notApplicable); // expected: true
-///   assert(!stage.is_required); // expected: true
-/// }
+/// final stage = FlowStage(
+///   'login',
+///   not_applicable_reason: 'Excluded by this scenario.',
+/// );
+/// assert(stage.status == FlowStatus.notApplicable);
+/// assert(!stage.is_required);
 /// ```
 final class FlowStage {
   /// Creates an inactive stage identified by [name].
@@ -145,11 +126,24 @@ final class FlowStage {
 
 /// Owns one acceptance run's terminal summary and durable JSON evidence.
 ///
-/// Example
-///
 /// A preview with a skipped native installation step writes its evidence and
 /// remains incomplete. An authorized finalized run passes only after its
 /// required checks succeed.
+///
+/// `run_directory` is the existing directory created for this preview.
+///
+/// Example:
+/// ```dart
+/// final report = FlowReport(
+///   id: 'macos-host-installation',
+///   scenario: 'fresh-installation',
+///   directory: run_directory,
+///   allow_system_changes: false,
+///   stages: ['preflight', 'planning'],
+///   output: StringBuffer(),
+/// );
+/// await report.save();
+/// ```
 final class FlowReport {
   /// Creates ordered stages and records the UTC start time.
   ///

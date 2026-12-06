@@ -25,34 +25,24 @@ import 'transport/transport_registry.dart';
 /// Each instance owns one execution lifecycle, either a listening
 /// endpoint or an independently connected client session.
 ///
-/// Configure matching request and response codecs at both peers before
-/// connecting. The default local transport requires a compatible authenticated
-/// host.
+/// Use the frozen `codecs` and `handlers` from application messaging
+/// composition and a `request` whose request and response types are
+/// registered at both peers. The local transport requires a compatible
+/// listening host.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
+/// final communication = Communication(codecs: codecs, handlers: handlers);
 ///
-/// Future<void> main() async {
-///   Future<void> request_response(
-///     MessageCodecRegistry codecs,
-///     RequestHandlerRegistry handlers,
-///     Request<Response> request,
-///   ) async {
-///     final communication = Communication(codecs: codecs, handlers: handlers);
-///     // returns: Communication
+/// final session = await communication.connect(); // returns: MessageSession
 ///
-///     final session = await communication.connect(); // returns: MessageSession
-///
-///     try {
-///       final response = await session.request(request); // returns: Response
-///       print(response); // prints: the peer’s response using its string representation
-///     } finally {
-///       try {
-///         await session.close();
-///       } finally {
-///         await communication.done;
-///       }
-///     }
+/// try {
+///   final response = await session.request(request); // returns: Response
+/// } finally {
+///   try {
+///     await session.close();
+///   } finally {
+///     await communication.done;
 ///   }
 /// }
 /// ```

@@ -24,34 +24,24 @@ import 'traversal_result.dart';
 ///
 /// Instances belong to one execution only.
 ///
-/// Supply a traversal adapter for the bound target and an effective scope
-/// produced by running TreeShaker with that target’s path semantics.
+/// `target` is the TargetTraversal adapter for the bound target.
+/// `effective_scope` comes from `TreeShaker.shake()` using that target's path
+/// semantics.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_traversal/rudra_traversal.dart';
-/// import 'package:rudra_traversal/src/execution/traversal_execution.dart';
+/// final execution = TraversalExecution(
+///   target: target,
+///   scope: effective_scope,
+///   policy: TraversalPolicy(),
+///   cancellation: TraversalCancellation(),
+///   on_observation: (observation) {
+///     print(observation.entry?.path.value);
+///     // prints: the observed entry’s path or null for an issue
+///   },
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> run_traversal(
-///     TargetTraversal target,
-///     EffectiveScope effective_scope,
-///   ) async {
-///     final execution = TraversalExecution(
-///       target: target,
-///       scope: effective_scope,
-///       policy: TraversalPolicy(),
-///       cancellation: TraversalCancellation(),
-///       on_observation: (observation) {
-///         print(observation.entry?.path.value);
-///         // prints: the observed entry’s path or null for an issue
-///       },
-///     ); // returns: TraversalExecution
-///
-///     final result = await execution.run(); // returns: TraversalResult
-///   }
-/// }
+/// final result = await execution.run(); // returns: TraversalResult
 /// ```
 final class TraversalExecution {
   /// Creates an inactive traversal execution.

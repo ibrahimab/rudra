@@ -11,6 +11,21 @@ import 'telemetry_validation_facts.dart';
 /// For example, a negative regular_files count yields
 /// telemetry.negative_counter for that field. Derived counts are checked after
 /// all four counters have passed their nonnegative checks.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final counter_issues = const TelemetryCounterValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(counter_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetryCounterValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless observation counter validator.

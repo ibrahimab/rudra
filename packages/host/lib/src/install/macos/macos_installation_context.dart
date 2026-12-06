@@ -9,17 +9,12 @@ import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/macos/macos_installation_context.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final context = await MacOsInstallationContext.resolve(
+///   username: 'alice',
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// Future<void> main() async {
-///   final context = await MacOsInstallationContext.resolve(
-///     username: 'alice',
-///     directory_services: DarwinDirectoryServices(),
-///   ); // returns: MacOsInstallationContext
-///
-///   print(context.user.uid); // prints: the selected account’s numeric UID
-/// }
+/// print(context.user.uid); // prints: the selected account’s numeric UID
 /// ```
 final class MacOsInstallationContext {
   /// Creates a context for an already resolved native [user].

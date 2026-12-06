@@ -6,8 +6,6 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
 /// abstract interface class ExampleCapability {}
 ///
 /// final class ExampleImplementation implements ExampleCapability {}
@@ -42,10 +40,16 @@ abstract interface class HostPlatformPlugin {
 /// Each capability is registered against its declared Dart contract
 /// type. A contract has at most one provider within a registry.
 ///
-/// Example
-///
 /// A plugin contributes a single inactive implementation under the capability
 /// contract its consumer later requests from the registry.
+///
+/// Inside HostPlatformPlugin.register, use the supplied `registration` and
+/// the capability types from that class’s example.
+///
+/// Example:
+/// ```dart
+/// registration.add<ExampleCapability>(ExampleImplementation());
+/// ```
 abstract interface class HostPlatformRegistration {
   /// Registers [capability] against the declared contract [T].
   ///

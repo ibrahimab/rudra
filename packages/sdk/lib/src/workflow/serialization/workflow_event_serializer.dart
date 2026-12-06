@@ -11,10 +11,20 @@ import '../events/workflow_event.dart';
 /// Event-specific payload encoding and decoding are delegated
 /// through [encode_event] and [decode_event].
 ///
-/// Example
-///
 /// The registry associates the event identifier and schema version with a codec
 /// for that exact event representation.
+///
+/// The lifecycle module uses a serializer to describe one event type. Encode
+/// the command using that serializer's structured format.
+///
+/// Example:
+/// ```dart
+/// const WorkflowEventSerializer serializer = WorkflowStopSerializer();
+/// final command = WorkflowStopEvent(workflow_id: 'workflow-1');
+/// final restored = serializer.decode_event(serializer.encode_event(command));
+/// // returns: WorkflowEvent
+/// assert(restored is WorkflowStopEvent && restored.workflow_id == 'workflow-1');
+/// ```
 abstract interface class WorkflowEventSerializer {
   /// Concrete Dart event type handled by this serializer.
   Type get dart_type;
@@ -50,20 +60,14 @@ abstract interface class WorkflowEventSerializer {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_start_serializer.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final serializer = WorkflowStartSerializer(); // returns: WorkflowStartSerializer
-///   final event = WorkflowStartEvent(
-///     target_id: 'fixture',
-///     root: TargetPath('/workspace'),
-///   ); // returns: WorkflowStartEvent
-///   final restored = serializer.decode(serializer.encode(event));
-///   // returns: WorkflowStartEvent
-///   assert(restored.root.value == '/workspace'); // expected: true
-/// }
+/// final serializer = WorkflowStartSerializer();
+/// final event = WorkflowStartEvent(
+///   target_id: 'fixture',
+///   root: TargetPath('/workspace'),
+/// );
+/// final restored = serializer.decode(serializer.encode(event));
+/// // returns: WorkflowStartEvent
+/// assert(restored.root.value == '/workspace');
 /// ```
 abstract base class WorkflowTypedEventSerializer<E extends WorkflowEvent>
     implements WorkflowEventSerializer {

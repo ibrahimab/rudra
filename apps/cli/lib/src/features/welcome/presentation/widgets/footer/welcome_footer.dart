@@ -8,21 +8,16 @@ import 'welcome_footer_view_model.dart';
 /// The footer performs no authorization, filesystem operations,
 /// or terminal I/O.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/footer/welcome_footer.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/footer/welcome_footer_view_model.dart';
-///
-/// void main() {
-///   final widget = WelcomeFooter(
-///     WelcomeFooterViewModel(safety_statement: 'Exploration is read-only.'),
-///   ); // returns: WelcomeFooter
-///   assert(
-///     widget
-///         .build(TerminalConstraints())
-///         .any((line) => line.text.contains('read-only')),
-///   ); // expected: true
-/// }
+/// final widget = WelcomeFooter(
+///   WelcomeFooterViewModel(safety_statement: 'Exploration is read-only.'),
+/// );
+/// assert(
+///   widget
+///       .build(TerminalConstraints())
+///       .any((line) => line.text.contains('read-only')),
+/// );
 /// ```
 final class WelcomeFooter implements TerminalWidget {
   /// Creates a safety footer from its own presentation model.

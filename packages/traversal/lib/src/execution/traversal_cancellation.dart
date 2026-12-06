@@ -6,14 +6,10 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_traversal/rudra_traversal.dart';
+/// final cancellation = TraversalCancellation();
 ///
-/// void main() {
-///   final cancellation = TraversalCancellation(); // returns: TraversalCancellation
-///
-///   cancellation.request();
-///   assert(cancellation.is_requested); // expected: true
-/// }
+/// cancellation.request();
+/// assert(cancellation.is_requested);
 /// ```
 final class TraversalCancellation {
   /// Creates an initially inactive cancellation signal.

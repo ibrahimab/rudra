@@ -28,13 +28,9 @@ import 'submission/codecs/workflow_submission_response_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final codecs = create_application_message_codecs(
-///     modules: [const WorkflowMessagingModule()],
-///   ); // returns: MessageCodecRegistry
-/// }
+/// final codecs = create_application_message_codecs(
+///   modules: [const WorkflowMessagingModule()],
+/// ); // returns: MessageCodecRegistry
 /// ```
 final class WorkflowMessagingModule implements ApplicationRequestHandlerModule {
   /// Creates the stateless workflow messaging module.

@@ -10,27 +10,22 @@ import 'traversal_root.dart';
 /// Implementations do not resolve selections, perform recursive
 /// traversal or execute analytical operations.
 ///
-/// Supply the adapter selected for the target. An opened root owns native
-/// resources and must be released.
+/// `target` is the TargetTraversal adapter for the selected filesystem
+/// target. Release the opened root after use.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final root = await target.establish_root(
+///   TargetPath('/workspace'),
+///   directory_budget: 64,
+/// ); // returns: TraversalRoot
 ///
-/// Future<void> main() async {
-///   Future<void> open_root(TargetTraversal target) async {
-///     final root = await target.establish_root(
-///       TargetPath('/workspace'),
-///       directory_budget: 64,
-///     ); // returns: TraversalRoot
-///
-///     try {
-///       await root.verify();
-///       print(root.entry.metadata.identity);
-///       // prints: the established root’s observed filesystem identity or null
-///     } finally {
-///       await root.dispose();
-///     }
-///   }
+/// try {
+///   await root.verify();
+///   print(root.entry.metadata.identity);
+///   // prints: the established root’s observed filesystem identity or null
+/// } finally {
+///   await root.dispose();
 /// }
 /// ```
 abstract interface class TargetTraversal {

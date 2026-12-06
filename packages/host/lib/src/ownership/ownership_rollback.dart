@@ -7,27 +7,19 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Nested failures retain earlier operation and disposal evidence when
 /// several acquired ownership scopes fail to release.
 ///
-/// Supply an acquired lease and the checks required before using it. On failure
-/// this reports both errors if release also fails.
+/// `lease` is the acquired HostOwnershipLease. The caller supplies
+/// `validate_acquired_ownership` to check the resources protected by that
+/// lease.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/ownership/ownership_rollback.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> validate_lease(
-///     HostOwnershipLease lease,
-///     Future<void> Function() validate_acquired_ownership,
-///   ) async {
-///     try {
-///       await run_with_ownership_rollback(lease, validate_acquired_ownership);
-///     } on OwnershipDisposalException catch (error) {
-///       print(error.operation_error); // prints: the operation error retained by the exception
-///       print(error.disposal_error);
-///       // prints: the lease disposal error retained by the exception
-///       rethrow;
-///     }
-///   }
+/// try {
+///   await run_with_ownership_rollback(lease, validate_acquired_ownership);
+/// } on OwnershipDisposalException catch (error) {
+///   print(error.operation_error); // prints: the operation error retained by the exception
+///   print(error.disposal_error);
+///   // prints: the lease disposal error retained by the exception
+///   rethrow;
 /// }
 /// ```
 base class OwnershipDisposalException implements Exception {
@@ -69,22 +61,17 @@ base class OwnershipDisposalException implements Exception {
 /// independent ownership boundary and validation for the exact resource
 /// acquired.
 ///
-/// ```dart
-/// import 'package:rudra_host/src/ownership/ownership_rollback.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// `acquire_lease` creates the HostOwnershipLease for the intended resource,
+/// and `validate_acquired_ownership` checks that resource. The caller owns
+/// the returned lease.
 ///
-/// Future<void> main() async {
-///   Future<HostOwnershipLease> acquire_validated(
-///     Future<HostOwnershipLease> Function() acquire_lease,
-///     Future<void> Function() validate_acquired_ownership,
-///   ) async {
-///     final lease = await acquire_lease(); // returns: HostOwnershipLease
-///     return run_with_ownership_rollback(lease, () async {
-///       await validate_acquired_ownership();
-///       return lease;
-///     }); // returns: Future<HostOwnershipLease>
-///   }
-/// }
+/// Example:
+/// ```dart
+/// final lease = await acquire_lease(); // returns: HostOwnershipLease
+/// final validated_lease = run_with_ownership_rollback(lease, () async {
+///   await validate_acquired_ownership();
+///   return lease;
+/// });
 /// ```
 Future<T> run_with_ownership_rollback<T>(
   HostOwnershipLease lease,

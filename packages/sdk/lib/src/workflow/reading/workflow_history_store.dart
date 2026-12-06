@@ -9,10 +9,24 @@ import '../workflow_identity.dart';
 /// The payload remains encoded until the SDK reader decodes
 /// it using its configured WorkflowRuntime.
 ///
-/// Example
-///
 /// During restoration, replay an entry at its recorded workflow version and
 /// check that versions form the expected order.
+///
+/// The journal's sequence orders committed entries globally. This End outcome
+/// is the second committed version of its workflow.
+///
+/// Example:
+/// ```dart
+/// final outcome = WorkflowEndedEvent(workflow_id: 'workflow-1');
+/// final entry = WorkflowJournalEntry(
+///   sequence: 12,
+///   event_id: 'event-12',
+///   workflow_id: outcome.workflow_id,
+///   version: 2,
+///   event_type: outcome.event_type,
+///   payload_json: WorkflowEventCodec.standard().encode(outcome),
+/// );
+/// ```
 final class WorkflowJournalEntry {
   /// Creates an immutable committed journal entry.
   const WorkflowJournalEntry({
@@ -54,10 +68,15 @@ final class WorkflowJournalEntry {
 ///
 /// Construction performs no validation or persistence I/O.
 ///
-/// Example
-///
 /// A restored unfinished projection is compared with the state reconstructed
 /// from that workflow’s committed outcomes.
+///
+/// Example:
+/// ```dart
+/// final evidence = WorkflowRestorationEvidence(projected: null, other_histories: []);
+/// final projected = evidence.projected;
+/// assert(projected == null);
+/// ```
 final class WorkflowHistorySnapshot {
   /// Creates an immutable history snapshot.
   WorkflowHistorySnapshot({
@@ -82,10 +101,20 @@ final class WorkflowHistorySnapshot {
 /// inconsistent workflow. Its lifecycle is determined only
 /// by replaying events through the SDK state machine.
 ///
-/// Example
-///
 /// When restoring one workflow, use its entire committed sequence to establish
 /// the original immutable binding and current phase.
+///
+/// `state` is the workflow snapshot and `journal_entries` are its committed
+/// entries read from persistence in version order.
+///
+/// Example:
+/// ```dart
+/// final journal = WorkflowHistoryJournal(
+///   workflow_id: state.identity.workflow_id,
+///   journal: journal_entries,
+/// );
+/// final last_version = journal.journal.lastOrNull?.version;
+/// ```
 final class WorkflowHistoryJournal {
   /// Creates an immutable journal snapshot.
   WorkflowHistoryJournal({
@@ -121,10 +150,17 @@ final class WorkflowHistoryJournal {
 ///
 /// The store does not reconstruct lifecycle state.
 ///
-/// Example
-///
 /// The state reader uses the owner’s unfinished projection and relevant journal
 /// evidence together to distinguish empty state from an invalid projection.
+///
+/// The history store returns evidence for one owner. A new owner has neither
+/// a projection nor another journal to reconcile.
+///
+/// Example:
+/// ```dart
+/// final evidence = WorkflowRestorationEvidence(projected: null, other_histories: []);
+/// assert(evidence.projected == null && evidence.other_histories.isEmpty);
+/// ```
 final class WorkflowRestorationEvidence {
   /// Creates immutable restoration evidence.
   WorkflowRestorationEvidence({
@@ -155,10 +191,18 @@ final class WorkflowRestorationEvidence {
 /// The identity is supplied by trusted application composition.
 /// Submission scopes are not authenticated OS-user identities.
 ///
-/// Example
-///
 /// A persistence adapter returns owner-scoped consistent restoration evidence
 /// so portable SDK replay can validate it.
+///
+/// `history` is the WorkflowHistoryStore supplied by persistence and
+/// `owner_id` is the trusted host identity.
+///
+/// Example:
+/// ```dart
+/// final evidence = await history.load_restoration_evidence(os_user_id: owner_id);
+/// // returns: WorkflowRestorationEvidence
+/// final claimed_version = evidence.projected?.projected_version;
+/// ```
 abstract interface class WorkflowHistoryStore {
   /// Loads consistent restoration evidence for [os_user_id].
   ///

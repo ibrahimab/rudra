@@ -7,27 +7,18 @@ import '../../publication/state_publication_snapshot.dart';
 /// The client prepares its receiver before sending this request,
 /// because initial delivery may precede the acceptance response.
 ///
-/// Before requesting subscription, install the delivery handler and prepare the
-/// matching ID locally. This allows delivery to race the subscribe
-/// acknowledgment.
+/// `session` is the authenticated MessageSession. The client registers its
+/// delivery handler and prepares `prepared_subscription_id` before sending
+/// the request, so delivery can race the acknowledgment.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final response = await session.request(
+///   StateSubscribeRequest(subscription_id: prepared_subscription_id),
+/// ); // returns: StateSubscribeResponse
 ///
-/// Future<void> main() async {
-///   Future<void> request_subscription(
-///     MessageSession session,
-///     String prepared_subscription_id,
-///   ) async {
-///     final response = await session.request(
-///       StateSubscribeRequest(subscription_id: prepared_subscription_id),
-///     ); // returns: StateSubscribeResponse
-///
-///     print(response.generation);
-///     // prints: the host publication generation acknowledged for this subscription
-///   }
-/// }
+/// print(response.generation);
+/// // prints: the host publication generation acknowledged for this subscription
 /// ```
 final class StateSubscribeRequest implements Request<StateSubscribeResponse> {
   /// Creates a subscription request identified by [subscription_id].
@@ -49,17 +40,12 @@ final class StateSubscribeRequest implements Request<StateSubscribeResponse> {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final request = StateSubscribeRequest(subscription_id: 'subscription-1');
 ///
-/// void main() {
-///   final request = StateSubscribeRequest(subscription_id: 'subscription-1');
-///   // returns: StateSubscribeRequest
-///
-///   final response = StateSubscribeResponse(
-///     subscription_id: request.subscription_id,
-///     generation: 'fixture-generation',
-///   ); // returns: StateSubscribeResponse
-/// }
+/// final response = StateSubscribeResponse(
+///   subscription_id: request.subscription_id,
+///   generation: 'fixture-generation',
+/// );
 /// ```
 final class StateSubscribeResponse implements Response {
   /// Confirms admission of [subscription_id] to [generation].
@@ -88,26 +74,16 @@ final class StateSubscribeResponse implements Response {
 /// Use the authenticated session and ID returned from subscription admission.
 /// The snapshot comes from that subscription’s publication.
 ///
+/// `request` is the incoming [StateDeliveryRequest] whose publication the
+/// consumer accepted.
+///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> deliver_state(
-///     MessageSession session,
-///     String subscription_id,
-///     StatePublicationSnapshot snapshot,
-///   ) async {
-///     final response = await session.request(
-///       StateDeliveryRequest(
-///         subscription_id: subscription_id,
-///         publication: snapshot,
-///       ),
-///     ); // returns: StateDeliveryResponse
-///
-///     assert(response.revision == snapshot.revision); // expected: true
-///   }
-/// }
+/// final acknowledgment = StateDeliveryResponse(
+///   subscription_id: request.subscription_id,
+///   generation: request.publication.generation,
+///   revision: request.publication.revision,
+/// );
 /// ```
 final class StateDeliveryRequest implements Request<StateDeliveryResponse> {
   /// Creates a delivery of [publication] to [subscription_id].
@@ -134,32 +110,28 @@ final class StateDeliveryRequest implements Request<StateDeliveryResponse> {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// const telemetry = TelemetryState(execution: null);
+/// final state = RudraState(
+///   required_slices: [TelemetryState.key],
+///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+/// );
 ///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
+/// final snapshot = StatePublicationSnapshot(
+///   generation: 'fixture-generation',
+///   revision: 1,
+///   state: state,
+/// );
 ///
-///   final snapshot = StatePublicationSnapshot(
-///     generation: 'fixture-generation',
-///     revision: 1,
-///     state: state,
-///   ); // returns: StatePublicationSnapshot
+/// final request = StateDeliveryRequest(
+///   subscription_id: 'subscription-1',
+///   publication: snapshot,
+/// );
 ///
-///   final request = StateDeliveryRequest(
-///     subscription_id: 'subscription-1',
-///     publication: snapshot,
-///   ); // returns: StateDeliveryRequest
-///
-///   final acknowledgment = StateDeliveryResponse(
-///     subscription_id: request.subscription_id,
-///     generation: request.publication.generation,
-///     revision: request.publication.revision,
-///   ); // returns: StateDeliveryResponse
-/// }
+/// final acknowledgment = StateDeliveryResponse(
+///   subscription_id: request.subscription_id,
+///   generation: request.publication.generation,
+///   revision: request.publication.revision,
+/// );
 /// ```
 final class StateDeliveryResponse implements Response {
   /// Acknowledges [revision] within [generation] for [subscription_id].
@@ -195,23 +167,14 @@ final class StateDeliveryResponse implements Response {
 /// cancellation. Valid outstanding deliveries remain acknowledged
 /// until the host confirms cancellation.
 ///
-/// Supply the same session and ID used for subscription admission. Await its
-/// acknowledgment when draining the remote subscription.
+/// `session` is the authenticated session used for admission.
+/// `retired_subscription_id` is the ID from the accepted subscription.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> retire_subscription(
-///     MessageSession session,
-///     String retired_subscription_id,
-///   ) async {
-///     final response = await session.request(
-///       StateUnsubscribeRequest(subscription_id: retired_subscription_id),
-///     ); // returns: StateUnsubscribeResponse
-///   }
-/// }
+/// final response = await session.request(
+///   StateUnsubscribeRequest(subscription_id: retired_subscription_id),
+/// ); // returns: StateUnsubscribeResponse
 /// ```
 final class StateUnsubscribeRequest
     implements Request<StateUnsubscribeResponse> {
@@ -230,15 +193,11 @@ final class StateUnsubscribeRequest
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// const drained_subscription_id = 'subscription-1';
 ///
-/// void main() {
-///   const drained_subscription_id = 'subscription-1';
-///
-///   final response = StateUnsubscribeResponse(
-///     subscription_id: drained_subscription_id,
-///   ); // returns: StateUnsubscribeResponse
-/// }
+/// final response = StateUnsubscribeResponse(
+///   subscription_id: drained_subscription_id,
+/// );
 /// ```
 final class StateUnsubscribeResponse implements Response {
   /// Confirms cancellation of [subscription_id].

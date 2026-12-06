@@ -2,15 +2,10 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
+/// const socket_path = '/private/tmp/fixture/rudra.sock';
 ///
-/// void main() {
-///   const socket_path = '/private/tmp/fixture/rudra.sock';
-///
-///   final endpoint = MacOsUnixTransport.endpoint(socket_path: socket_path);
-///   // returns: TransportEndpoint
-///   print(endpoint.transport_id); // prints: macos-unix
-/// }
+/// final endpoint = MacOsUnixTransport.endpoint(socket_path: socket_path);
+/// print(endpoint.transport_id); // prints: macos-unix
 /// ```
 final class TransportEndpoint {
   /// Captures [transport_id] and a snapshot of its implementation [options].
@@ -37,13 +32,9 @@ final class TransportEndpoint {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   final configuration = TransportConfiguration.enabled([
-///     MacOsUnixTransport.endpoint(),
-///   ]); // returns: TransportConfiguration
-/// }
+/// final configuration = TransportConfiguration.enabled([
+///   MacOsUnixTransport.endpoint(),
+/// ]);
 /// ```
 final class TransportConfiguration {
   /// Enables only the native local default for the current platform.

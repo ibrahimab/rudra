@@ -13,30 +13,24 @@ import 'event_submission_receipt_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/serialization/workflow_submission_resolution_codec.dart';
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
+/// final resolution = WorkflowSubmissionResolution(
+///   receipt: receipt,
+///   state: WorkflowSubmissionState.pending,
+/// );
 ///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-///   final resolution = WorkflowSubmissionResolution(
-///     receipt: receipt,
-///     state: WorkflowSubmissionState.pending,
-///   ); // returns: WorkflowSubmissionResolution
+/// print(resolution.state); // prints: WorkflowSubmissionState.pending
+/// const codec = WorkflowSubmissionResolutionCodec();
 ///
-///   print(resolution.state); // prints: WorkflowSubmissionState.pending
-///   const codec = WorkflowSubmissionResolutionCodec();
-///   // returns: WorkflowSubmissionResolutionCodec
+/// final payload = codec.encode(resolution);
+/// // returns: {"receipt": {"event_id": "event-001", "correlation_id":
+/// //   "correlation-001"}, "state": "pending"}
+/// final restored = codec.decode(payload); // returns: WorkflowSubmissionResolution
 ///
-///   final payload = codec.encode(resolution);
-///   // returns: {"receipt": {"event_id": "event-001", "correlation_id":
-///   //   "correlation-001"}, "state": "pending"}
-///   final restored = codec.decode(payload); // returns: WorkflowSubmissionResolution
-///
-///   print(restored.state); // prints: WorkflowSubmissionState.pending
-/// }
+/// print(restored.state); // prints: WorkflowSubmissionState.pending
 /// ```
 final class WorkflowSubmissionResolutionCodec {
   /// Creates the stateless resolution codec.

@@ -14,19 +14,15 @@ import 'ansi_sgr.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+/// final output = TerminalOutput();
 ///
-/// void main() {
-///   final output = TerminalOutput(); // returns: TerminalOutput
+/// output.heading('Verification'); // prints: VERIFICATION with blank lines
+/// // prints: Status followed by the aligned value Passed
+/// output.field('Status', 'Passed', TerminalOutput.green);
+/// output.field('Tests', 128); // prints: Tests followed by the aligned value 128
 ///
-///   output.heading('Verification'); // prints: VERIFICATION with blank lines
-///   // prints: Status followed by the aligned value Passed
-///   output.field('Status', 'Passed', TerminalOutput.green);
-///   output.field('Tests', 128); // prints: Tests followed by the aligned value 128
-///
-///   // prints: All checks passed. (green on ANSI-capable output)
-///   output.writeln(output.color('All checks passed.', TerminalOutput.green));
-/// }
+/// // prints: All checks passed. (green on ANSI-capable output)
+/// output.writeln(output.color('All checks passed.', TerminalOutput.green));
 /// ```
 final class TerminalOutput {
   /// Creates a terminal report writer.
@@ -91,13 +87,9 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  /// final output = TerminalOutput();
   ///
-  /// void main() {
-  ///   final output = TerminalOutput(); // returns: TerminalOutput
-  ///
-  ///   output.color('Success', TerminalOutput.bold + TerminalOutput.green);
-  /// }
+  /// output.color('Success', TerminalOutput.bold + TerminalOutput.green);
   /// ```
   String color(String value, String style) {
     if (!_supports_ansi || style.isEmpty) {
@@ -114,14 +106,10 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  /// final output = TerminalOutput();
   ///
-  /// void main() {
-  ///   final output = TerminalOutput(); // returns: TerminalOutput
-  ///
-  ///   final name = output.safe('example\nfile.txt'); // returns: "example\\x0afile.txt"
-  ///   assert(name == r'example\x0afile.txt'); // expected: true
-  /// }
+  /// final name = output.safe('example\nfile.txt'); // returns: "example\\x0afile.txt"
+  /// assert(name == r'example\x0afile.txt');
   /// ```
   String safe(String value) => TerminalText.escape_controls(value);
 
@@ -142,13 +130,9 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  /// final output = TerminalOutput();
   ///
-  /// void main() {
-  ///   final output = TerminalOutput(); // returns: TerminalOutput
-  ///
-  ///   output.heading('Traversal result'); // prints: TRAVERSAL RESULT with blank lines
-  /// }
+  /// output.heading('Traversal result'); // prints: TRAVERSAL RESULT with blank lines
   /// ```
   void heading(String value, {String style = '$bold$cyan'}) {
     writeln();
@@ -167,14 +151,10 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  /// final output = TerminalOutput();
   ///
-  /// void main() {
-  ///   final output = TerminalOutput(); // returns: TerminalOutput
-  ///
-  ///   // prints: Observed entries followed by the aligned value 128
-  ///   output.field('Observed entries', 128, TerminalOutput.green);
-  /// }
+  /// // prints: Observed entries followed by the aligned value 128
+  /// output.field('Observed entries', 128, TerminalOutput.green);
   /// ```
   void field(
     String name,
@@ -195,14 +175,10 @@ final class TerminalOutput {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/bare/helpers/terminal_output.dart';
+  /// final output = TerminalOutput();
   ///
-  /// void main() {
-  ///   final output = TerminalOutput(); // returns: TerminalOutput
-  ///
-  ///   assert(output.format_size(1024) == '1.00 KiB'); // expected: true
-  ///   assert(output.format_size(512) == '512 B'); // expected: true
-  /// }
+  /// assert(output.format_size(1024) == '1.00 KiB');
+  /// assert(output.format_size(512) == '512 B');
   /// ```
   String format_size(int? bytes) => ByteSizeFormatter.format(bytes);
 }

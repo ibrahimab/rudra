@@ -8,18 +8,6 @@
 ///
 /// The availability of a feature does not guarantee that the
 /// corresponding metadata exists for every filesystem entry.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final feature = TargetInspectionFeature.allocatedSize;
-///   // returns: TargetInspectionFeature.allocatedSize
-///
-///   print(feature.name); // prints: allocatedSize
-/// }
-/// ```
 enum TargetInspectionFeature {
   /// Reporting the apparent size of an individual file.
   logicalFileSize,

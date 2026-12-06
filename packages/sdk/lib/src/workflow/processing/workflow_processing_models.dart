@@ -16,10 +16,22 @@ import '../states/workflow_snapshot.dart';
 ///
 /// This object does not reserve the submission for processing.
 ///
-/// Example
-///
 /// The processor receives the original stored command with its receipt and any
 /// associated workflow evidence before deciding an outcome.
+///
+/// Example:
+/// ```dart
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-1',
+///   correlation_id: 'operation-1',
+/// );
+/// final submission = PendingWorkflowCommand(
+///   receipt: receipt,
+///   scope_id: 'user-1',
+///   command: WorkflowStopEvent(workflow_id: 'workflow-1'),
+/// );
+/// assert(submission.committed_events.isEmpty);
+/// ```
 final class PendingWorkflowCommand {
   /// Creates an immutable pending command snapshot.
   ///
@@ -85,10 +97,24 @@ final class PendingWorkflowCommand {
 /// ownership, prior journal state, identity, expected version,
 /// and the proposed outcomes inside its transaction.
 ///
-/// Example
-///
 /// A successful Start proposal carries the outcome and resulting snapshot to
 /// the committer. It remains a proposal until that commit succeeds.
+///
+/// Use the accepted `submission`, the previously committed `active` snapshot,
+/// and a validated End outcome to prepare the next plan.
+///
+/// Example:
+/// ```dart
+/// final ended = WorkflowEndedEvent(workflow_id: active.identity.workflow_id);
+/// final result = WorkflowStateMachine().transition(state: active, event: ended);
+/// // returns: WorkflowSnapshot
+/// final plan = WorkflowProcessingPlan(
+///   submission: submission,
+///   previous_state: active,
+///   resulting_state: result,
+///   events_to_append: [ended],
+/// );
+/// ```
 final class WorkflowProcessingPlan {
   /// Creates an immutable workflow processing proposal.
   ///

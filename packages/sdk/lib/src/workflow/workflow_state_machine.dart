@@ -16,10 +16,24 @@ import 'workflow_transition_exception.dart';
 /// Domain lifecycle rules and slice reducers originate from one frozen
 /// [WorkflowRuntime]; no I/O, persistence, or command handling happens here.
 ///
-/// Example
-///
 /// Restore a workflow by applying committed outcomes in order under one
 /// configured runtime. This reproduces the original bindings and lifecycle.
+///
+/// Example:
+/// ```dart
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/workspace'),
+/// );
+/// final machine = WorkflowStateMachine();
+/// final active = machine.transition(
+///   state: null,
+///   event: WorkflowStartedEvent(identity: identity),
+/// ); // returns: WorkflowSnapshot
+/// assert(!active.is_terminal && active.version == 1);
+/// ```
 final class WorkflowStateMachine {
   /// Builds the authoritative machine from a completed runtime configuration.
   ///

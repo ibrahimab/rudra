@@ -12,22 +12,17 @@ import 'protocol_exception.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/src/messaging/protocol/json_envelope_encoding.dart';
-/// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
+/// final envelope = MessageEnvelope(
+///   kind: MessageKind.request,
+///   request_id: '1',
+///   message_type: 'example.echo.request.v1',
+///   payload: 'Hello',
+/// );
 ///
-/// void main() {
-///   final envelope = MessageEnvelope(
-///     kind: MessageKind.request,
-///     request_id: '1',
-///     message_type: 'example.echo.request.v1',
-///     payload: 'Hello',
-///   ); // returns: MessageEnvelope
-///
-///   const encoding = JsonEnvelopeEncoding(); // returns: JsonEnvelopeEncoding
-///   final bytes = encoding.encode(envelope); // returns: Uint8List
-///   final decoded = encoding.decode(bytes); // returns: MessageEnvelope
-///   assert(decoded.request_id == '1'); // expected: true
-/// }
+/// const encoding = JsonEnvelopeEncoding();
+/// final bytes = encoding.encode(envelope); // returns: Uint8List
+/// final decoded = encoding.decode(bytes); // returns: MessageEnvelope
+/// assert(decoded.request_id == '1');
 /// ```
 final class JsonEnvelopeEncoding implements EnvelopeEncoding {
   /// Creates a stateless JSON envelope encoder.

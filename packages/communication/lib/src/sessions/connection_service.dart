@@ -13,31 +13,21 @@ import 'default_message_session.dart';
 /// clients. Listener and resource disposal failures terminate the
 /// coordinator and prevent confirmation of successful release.
 ///
-/// Supply a bound listener, a session factory for each accepted connection and
-/// a future that completes when shutdown is requested.
+/// The transport supplies the bound `listener`. The caller provides
+/// `open_session`, a factory that opens one session per connection, and the
+/// `shutdown` future that completes when the process requests termination.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_communication/src/sessions/connection_service.dart';
-/// import 'package:rudra_communication/src/sessions/default_message_session.dart';
+/// final service = ConnectionService();
 ///
-/// Future<void> main() async {
-///   Future<void> serve(
-///     TransportListener listener,
-///     Future<void> shutdown,
-///     DefaultMessageSession Function(TransportConnection) open_session,
-///   ) async {
-///     final service = ConnectionService(); // returns: ConnectionService
+/// await service.run(
+///   listeners: [listener],
+///   shutdown: shutdown,
+///   open_session: open_session,
+/// );
 ///
-///     await service.run(
-///       listeners: [listener],
-///       shutdown: shutdown,
-///       open_session: open_session,
-///     );
-///
-///     assert(service.resources_released); // expected: true
-///   }
-/// }
+/// assert(service.resources_released);
 /// ```
 final class ConnectionService {
   /// Creates an inactive session lifecycle coordinator.

@@ -25,11 +25,7 @@ const Map<String, String> _package_aliases = {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/dev_tools/cli/verify_command.dart';
-///
-/// void main() {
-///   assert(resolve_verify_target('sqlite') == 'rudra_persistence_sqlite'); // expected: true
-/// }
+/// assert(resolve_verify_target('sqlite') == 'rudra_persistence_sqlite');
 /// ```
 String? resolve_verify_target(String target) {
   if (target == 'all') {
@@ -44,10 +40,15 @@ String? resolve_verify_target(String target) {
 /// This development-only command delegates execution to
 /// [DevTasks] and never performs filesystem cleanup.
 ///
-/// Example
-///
 /// From a Rudra checkout, run ./rudra verify sdk to format the SDK and then
 /// execute the quality gate for that package.
+///
+/// From the repository, verify the analysis workspace package.
+///
+/// Example:
+/// ```sh
+/// ./rudra verify rudra_analysis
+/// ```
 final class VerifyCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.
   static const command_name = 'verify';

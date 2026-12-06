@@ -39,10 +39,25 @@ import 'workflow_submission_resolution.dart';
 /// This class performs no filesystem operations and contains
 /// no SQL or frontend-specific behavior.
 ///
-/// Example
-///
 /// A host drains one pending command through decoding, validation, outcome
 /// construction and durable commit or rejection before processing another.
+///
+/// The host supplies the owner-scoped `inbox`, `identity_provider`,
+/// `committer`, `rejector`, and `quarantiner`. Use the same `runtime` as
+/// persistence.
+///
+/// Example:
+/// ```dart
+/// final processor = WorkflowProcessor(
+///   runtime: runtime,
+///   inbox: inbox,
+///   identity_provider: identity_provider,
+///   committer: committer,
+///   rejector: rejector,
+///   quarantiner: quarantiner,
+/// );
+/// final result = await processor.process_next(); // returns: WorkflowProcessingResult
+/// ```
 final class WorkflowProcessor {
   /// Creates a processor sharing one authoritative workflow runtime.
   ///

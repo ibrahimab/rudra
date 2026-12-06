@@ -30,13 +30,10 @@ const _target_id = 'local-macos';
 /// Run on macOS with provisioned host resources and the intended trusted user.
 /// This runs the host in the foreground.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/composition/macos/macos_host_composition.dart';
-///
-/// Future<void> main() async {
-///   // prints: the authenticated OS user ID after host initialization
-///   await run_macos_host(on_ready: (owner, workflow) => print(owner));
-/// }
+/// // prints: the authenticated OS user ID after host initialization
+/// await run_macos_host(on_ready: (owner, workflow) => print(owner));
 /// ```
 Future<void> run_macos_host({
   required HostReadyCallback on_ready,

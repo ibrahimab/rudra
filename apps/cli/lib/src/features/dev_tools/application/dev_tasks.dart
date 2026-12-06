@@ -12,15 +12,12 @@ import 'package:rudra_cli/rudra_cli.dart';
 /// This object contains discovery metadata only. It does not indicate
 /// that a package supports a particular target or has runnable tests.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
-///
-/// void main() {
-///   final packages = parse_workspace_packages(
-///     'Package  Path\nrudra_cli  apps/cli/\n',
-///   ); // returns: List<WorkspacePackage>
-///   assert(packages.single.path == 'apps/cli/'); // expected: true
-/// }
+/// final packages = parse_workspace_packages(
+///   'Package  Path\nrudra_cli  apps/cli/\n',
+/// ); // returns: List<WorkspacePackage>
+/// assert(packages.single.path == 'apps/cli/');
 /// ```
 final class WorkspacePackage {
   /// Creates an immutable workspace package description.
@@ -46,17 +43,13 @@ final class WorkspacePackage {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+/// final packages = parse_workspace_packages(
+///   'Package     Path\n'
+///   'rudra_cli   apps/cli/\n',
+/// ); // returns: List<WorkspacePackage>
 ///
-/// void main() {
-///   final packages = parse_workspace_packages(
-///     'Package     Path\n'
-///     'rudra_cli   apps/cli/\n',
-///   ); // returns: List<WorkspacePackage>
-///
-///   assert(packages.first.name == 'rudra_cli'); // expected: true
-///   assert(packages.first.path == 'apps/cli/'); // expected: true
-/// }
+/// assert(packages.first.name == 'rudra_cli');
+/// assert(packages.first.path == 'apps/cli/');
 /// ```
 List<WorkspacePackage> parse_workspace_packages(String output) {
   final lines = output.split(RegExp(r'\r?\n'));
@@ -113,16 +106,12 @@ List<String> parse_workspace_paths(String output) {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
+/// final arguments = build_test_arguments(
+///   test_name: 'TargetDescriptor',
+///   exclude_tags: 'slow',
+/// ); // returns: List<String>
 ///
-/// void main() {
-///   final arguments = build_test_arguments(
-///     test_name: 'TargetDescriptor',
-///     exclude_tags: 'slow',
-///   ); // returns: List<String>
-///
-///   assert(arguments.first == 'test'); // expected: true
-/// }
+/// assert(arguments.first == 'test');
 /// ```
 List<String> build_test_arguments({
   String? test_name,
@@ -157,15 +146,12 @@ List<String> build_test_arguments({
 /// The development composition owns this service. Construction retains
 /// the checkout and metadata provider without discovering workspace resources.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
-///
-/// void main() {
-///   final packages = parse_workspace_packages(
-///     'Package  Path\nrudra_sdk  packages/sdk/\n',
-///   ); // returns: List<WorkspacePackage>
-///   assert(packages.single.name == 'rudra_sdk'); // expected: true
-/// }
+/// final packages = parse_workspace_packages(
+///   'Package  Path\nrudra_sdk  packages/sdk/\n',
+/// ); // returns: List<WorkspacePackage>
+/// assert(packages.single.name == 'rudra_sdk');
 /// ```
 final class DevTasks {
   /// Creates an inactive development task service for the repository.
@@ -265,18 +251,12 @@ final class DevTasks {
   ///
   /// Run from a Rudra checkout with the workspace toolchain available on PATH.
   ///
+  /// Example:
   /// ```dart
-  /// import 'dart:io';
+  /// final tasks = DevTasks(Directory.current, command_contributions: () => []);
   ///
-  /// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
-  ///
-  /// Future<void> main() async {
-  ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
-  ///   // returns: DevTasks
-  ///
-  ///   await tasks.verify(package_name: 'rudra_persistence_sqlite');
-  ///   // returns: the verification process exit code, 0 when all stages pass
-  /// }
+  /// await tasks.verify(package_name: 'rudra_persistence_sqlite');
+  /// // returns: the verification process exit code, 0 when all stages pass
   /// ```
   Future<int> verify({String? package_name}) async {
     final format_status = await format(package_name: package_name);
@@ -383,20 +363,14 @@ final class DevTasks {
   ///
   /// Run from a Rudra checkout with the workspace toolchain available on PATH.
   ///
+  /// Example:
   /// ```dart
-  /// import 'dart:io';
+  /// final tasks = DevTasks(Directory.current, command_contributions: () => []);
   ///
-  /// import 'package:rudra_cli/src/features/dev_tools/application/dev_tasks.dart';
-  ///
-  /// Future<void> main() async {
-  ///   final tasks = DevTasks(Directory.current, command_contributions: () => []);
-  ///   // returns: DevTasks
-  ///
-  ///   final status = await tasks.test(
-  ///     package_name: 'rudra_target_contracts',
-  ///     test_name: 'TargetDescriptor',
-  ///   ); // returns: the test process exit code, 0 when the selected tests pass
-  /// }
+  /// final status = await tasks.test(
+  ///   package_name: 'rudra_target_contracts',
+  ///   test_name: 'TargetDescriptor',
+  /// ); // returns: the test process exit code, 0 when the selected tests pass
   /// ```
   Future<int> test({
     String? package_name,

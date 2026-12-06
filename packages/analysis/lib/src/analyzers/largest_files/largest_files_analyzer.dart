@@ -21,29 +21,22 @@ import 'ranked_file.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// final entry = FilesystemEntry(
+///   path: TargetPath('/workspace/example.txt'),
+///   kind: FilesystemEntryKind.regularFile,
+///   metadata: FilesystemMetadata(logical_size_bytes: 4096),
+/// );
 ///
-/// void main() {
-///   final entry = FilesystemEntry(
-///     path: TargetPath('/workspace/example.txt'),
-///     kind: FilesystemEntryKind.regularFile,
-///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
+/// final observation = FilesystemObservation.success(entry);
 ///
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
+/// final analyzer = LargestFilesAnalyzer(limit: 5);
 ///
-///   final analyzer = LargestFilesAnalyzer(limit: 5); // returns: LargestFilesAnalyzer
+/// analyzer.analyze(observation);
 ///
-///   analyzer.analyze(observation);
+/// final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
 ///
-///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
-///
-///   print(artifact.files.length); // prints: 1
-///   print(artifact.is_complete); // prints: true
-/// }
+/// print(artifact.files.length); // prints: 1
+/// print(artifact.is_complete); // prints: true
 /// ```
 final class LargestFilesAnalyzer implements Analyzer<LargestFilesArtifact> {
   /// Creates an independent largest-files analytical execution.

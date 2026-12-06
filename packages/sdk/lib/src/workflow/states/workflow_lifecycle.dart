@@ -12,16 +12,13 @@
 /// agree. Registration must reject conflicting definitions
 /// sharing the same identifier.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final phase = WorkflowLifecycle(
-///     id: 'example.workflow.finished',
-///     is_terminal: true,
-///   ); // returns: WorkflowLifecycle
-///   assert(phase.is_terminal); // expected: true
-/// }
+/// final phase = WorkflowLifecycle(
+///   id: 'example.workflow.finished',
+///   is_terminal: true,
+/// );
+/// assert(phase.is_terminal);
 /// ```
 final class WorkflowLifecycle {
   /// Creates a lifecycle value with a stable identifier.

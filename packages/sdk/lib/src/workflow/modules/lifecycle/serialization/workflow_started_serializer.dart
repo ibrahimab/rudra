@@ -10,29 +10,24 @@ import '../../../workflow_identity.dart';
 /// Trust in the owner identity is established by the processor
 /// and commit boundary, not by deserialization.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_started_serializer.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/Users/example/Downloads'),
+/// );
 ///
-/// void main() {
-///   final identity = WorkflowIdentity(
-///     workflow_id: 'workflow-1',
-///     os_user_id: 'user-1',
-///     target_id: 'local-macos',
-///     root: TargetPath('/Users/example/Downloads'),
-///   ); // returns: WorkflowIdentity
-///
-///   print(identity.workflow_id); // prints: workflow-1
-///   final serializer = WorkflowStartedSerializer(); // returns: WorkflowStartedSerializer
-///   final event = WorkflowStartedEvent(identity: identity); // returns: WorkflowStartedEvent
-///   final restored = serializer.decode(serializer.encode(event)).identity;
-///   // returns: WorkflowIdentity
-///   assert(restored.workflow_id == identity.workflow_id); // expected: true
-///   assert(restored.os_user_id == identity.os_user_id); // expected: true
-///   assert(restored.target_id == identity.target_id); // expected: true
-///   assert(restored.root.value == identity.root.value); // expected: true
-/// }
+/// print(identity.workflow_id); // prints: workflow-1
+/// final serializer = WorkflowStartedSerializer();
+/// final event = WorkflowStartedEvent(identity: identity);
+/// final restored = serializer.decode(serializer.encode(event)).identity;
+/// // returns: WorkflowIdentity
+/// assert(restored.workflow_id == identity.workflow_id);
+/// assert(restored.os_user_id == identity.os_user_id);
+/// assert(restored.target_id == identity.target_id);
+/// assert(restored.root.value == identity.root.value);
 /// ```
 final class WorkflowStartedSerializer
     extends WorkflowTypedEventSerializer<WorkflowStartedEvent> {

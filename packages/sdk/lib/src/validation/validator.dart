@@ -10,8 +10,6 @@ import 'validation_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
 /// final class PositiveIntegerValidator implements Validator<int> {
 ///   @override
 ///   Iterable<ValidationIssue> validate(int value) sync* {
@@ -22,12 +20,6 @@ import 'validation_issue.dart';
 ///       );
 ///     }
 ///   }
-/// }
-///
-/// void main() {
-///   final validator = PositiveIntegerValidator(); // returns: PositiveIntegerValidator
-///   assert(validator.validate(1).isEmpty); // expected: true
-///   assert(validator.validate(0).length == 1); // expected: true
 /// }
 /// ```
 abstract interface class Validator<T> {

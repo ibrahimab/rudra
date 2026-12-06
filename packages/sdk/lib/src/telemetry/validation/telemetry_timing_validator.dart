@@ -6,6 +6,21 @@ import '../sampling/execution_telemetry_snapshot.dart';
 ///
 /// A 250 ms sample is valid at 1 s elapsed. A sample longer than 1 s would span
 /// time before the execution began.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final timing_issues = const TelemetryTimingValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(timing_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetryTimingValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless telemetry timing validator.

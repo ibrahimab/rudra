@@ -11,19 +11,14 @@ import '../target_path.dart';
 /// Implementations must provide immutable, deterministic
 /// semantics throughout their lifetime.
 ///
-/// Use the lexical path semantics of the target whose paths are being compared.
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void test_ancestry(TargetPathSemantics semantics) {
-///   final components = semantics.relative_components(
-///     TargetPath('/workspace'),
-///     TargetPath('/workspace/projects/app'),
-///   ); // returns: List<String>
-///
-///   assert(components.length == 2); // expected: true
-/// }
+/// const TargetPathSemantics semantics = PosixTargetPathSemantics();
+/// final components = semantics.relative_components(
+///   TargetPath('/workspace'),
+///   TargetPath('/workspace/src'),
+/// ); // returns: List<String>
+/// assert(components?.single == 'src');
 /// ```
 abstract interface class TargetPathSemantics {
   /// Stable identifier of the implemented lexical semantics.

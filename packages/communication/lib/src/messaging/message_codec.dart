@@ -12,8 +12,6 @@ import 'message.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
 /// final class EchoResponse implements Response {
 ///   const EchoResponse(this.value);
 ///   final String value;

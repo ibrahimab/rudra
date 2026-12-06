@@ -450,10 +450,9 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
-/// }
+/// const response = _EchoResponse('Hello');
 /// ```
 final class _EchoResponse implements Response {
   /// Creates a response containing [value].
@@ -467,10 +466,9 @@ final class _EchoResponse implements Response {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = _OtherResponse(); // returns: _OtherResponse
-/// }
+/// const response = _OtherResponse();
 /// ```
 final class _OtherResponse implements Response {
   /// Creates an empty synthetic response.
@@ -484,13 +482,12 @@ final class _OtherResponse implements Response {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   var expirations = 0;
-///   final timer = _ControlledTimer(() => expirations++); // returns: _ControlledTimer
-///   timer.fire();
-///   assert(expirations == 1); // expected: true
-/// }
+/// var expirations = 0;
+/// final timer = _ControlledTimer(() => expirations++);
+/// timer.fire();
+/// assert(expirations == 1);
 /// ```
 final class _ControlledTimer implements Timer {
   /// Creates an active timer retaining [_callback].

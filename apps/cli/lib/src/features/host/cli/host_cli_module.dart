@@ -16,22 +16,17 @@ import 'host_start_command.dart';
 /// Registering declares commands. Executing native host commands requires their
 /// documented macOS installation prerequisites.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/src/features/host/cli/host_cli_module.dart';
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// void main() {
-///   final cli = RudraCli(); // returns: RudraCli
-///   cli.register_module(
-///     HostCliModule(
-///       run_host: run_local_host,
-///       compose_installation: compose_local_host_installation,
-///       output: StringBuffer(),
-///       error_output: StringBuffer(),
-///     ),
-///   );
-/// }
+/// final cli = RudraCli();
+/// cli.register_module(
+///   HostCliModule(
+///     run_host: run_local_host,
+///     compose_installation: compose_local_host_installation,
+///     output: StringBuffer(),
+///     error_output: StringBuffer(),
+///   ),
+/// );
 /// ```
 final class HostCliModule implements RudraCliModule {
   /// Creates a host command contribution.

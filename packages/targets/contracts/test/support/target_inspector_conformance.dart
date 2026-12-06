@@ -21,20 +21,19 @@ import 'package:test/test.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final fixture = TargetInspectorConformanceFixture(
-///     root_directory: TargetPath('/fixture'),
-///     regular_file: TargetPath('/fixture/file.bin'),
-///     child_directory: TargetPath('/fixture/empty'),
-///     directory_symbolic_link: TargetPath('/fixture/link'),
-///     dangling_symbolic_link: TargetPath('/fixture/broken'),
-///     directory_link_target: TargetPath('empty'),
-///     dangling_link_target: TargetPath('missing-target'),
-///     missing_path: TargetPath('/fixture/missing'),
-///     relative_path: TargetPath('relative-entry'),
-///   ); // returns: TargetInspectorConformanceFixture
-/// }
+/// final fixture = TargetInspectorConformanceFixture(
+///   root_directory: TargetPath('/fixture'),
+///   regular_file: TargetPath('/fixture/file.bin'),
+///   child_directory: TargetPath('/fixture/empty'),
+///   directory_symbolic_link: TargetPath('/fixture/link'),
+///   dangling_symbolic_link: TargetPath('/fixture/broken'),
+///   directory_link_target: TargetPath('empty'),
+///   dangling_link_target: TargetPath('missing-target'),
+///   missing_path: TargetPath('/fixture/missing'),
+///   relative_path: TargetPath('relative-entry'),
+/// );
 /// ```
 final class TargetInspectorConformanceFixture {
   /// Creates a fixture specification without performing filesystem I/O.
@@ -94,15 +93,15 @@ final class TargetInspectorConformanceFixture {
 /// The tests validate observable contract behavior rather than
 /// platform-specific implementation details.
 ///
-/// Supply the adapter factory and the paths it exposes in a prepared test fixture.
+/// `create_inspector` supplies the platform TargetInspector for the
+/// conformance test. `fixture` describes the paths prepared for that test.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture(TargetInspector Function() create_inspector, TargetInspectorConformanceFixture fixture) {
-///   run_target_inspector_conformance_tests(
-///     create_inspector: create_inspector,
-///     fixture: fixture,
-///   );
-/// }
+/// run_target_inspector_conformance_tests(
+///   create_inspector: create_inspector,
+///   fixture: fixture,
+/// );
 /// ```
 ///
 /// The caller must construct [fixture] before registering the tests.

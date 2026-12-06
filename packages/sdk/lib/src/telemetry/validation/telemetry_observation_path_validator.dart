@@ -8,6 +8,21 @@ import 'telemetry_validation_facts.dart';
 ///
 /// An execution that consumed only a permission-denied issue still has a latest
 /// path. An execution with no successes or issues must use null.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final path_issues = const TelemetryObservationPathValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(path_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetryObservationPathValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless latest-path validator.

@@ -249,13 +249,12 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final registry = _registry_with_lifecycle(); // returns: WorkflowModuleRegistry
+/// final registry = _registry_with_lifecycle();
 ///
-///   expect(registry.lifecycles, hasLength(2)); // expected: matcher succeeds
-///   expect(registry.outcome_transitions, isEmpty); // expected: matcher succeeds
-/// }
+/// expect(registry.lifecycles, hasLength(2));
+/// expect(registry.outcome_transitions, isEmpty);
 /// ```
 WorkflowModuleRegistry _registry_with_lifecycle() {
   final registry = WorkflowModuleRegistry();

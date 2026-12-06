@@ -6,8 +6,6 @@ import '../../../ownership/ownership_rollback.dart';
 ///
 /// The returned lease belongs to the consuming lifetime wrapper.
 ///
-/// Example
-///
 /// Compose machine coordination before user service ownership. The lifetime
 /// releases the acquired leases in reverse order when the operation settles.
 typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
@@ -19,25 +17,18 @@ typedef ServiceOwnershipAcquisition = Future<HostOwnershipLease> Function();
 /// A disposal failure must not silently replace the primary
 /// native operation failure.
 ///
-/// Supply the configured service operation lifetime and the operation it must
-/// protect.
+/// `lifetime` is the ServiceOperationLifetime configured by native
+/// composition. The caller supplies `execute_service_operation`, the
+/// operation that runs under its leases.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/plugins/service/lifecycle/service_operation_lifetime.dart';
-///
-/// Future<void> main() async {
-///   Future<void> report_service_failure(
-///     ServiceOperationLifetime lifetime,
-///     Future<void> Function() execute_service_operation,
-///   ) async {
-///     try {
-///       await lifetime.run(execute_service_operation);
-///     } on ServiceOperationDisposalException catch (error) {
-///       print(error.operation_error); // prints: the service operation error
-///       print(error.disposal_error); // prints: the service ownership disposal error
-///       rethrow;
-///     }
-///   }
+/// try {
+///   await lifetime.run(execute_service_operation);
+/// } on ServiceOperationDisposalException catch (error) {
+///   print(error.operation_error); // prints: the service operation error
+///   print(error.disposal_error); // prints: the service ownership disposal error
+///   rethrow;
 /// }
 /// ```
 final class ServiceOperationDisposalException
@@ -70,27 +61,18 @@ final class ServiceOperationDisposalException
 ///
 /// Construction performs no resource acquisition.
 ///
-/// Compose the machine coordination acquisition first so the service lease is
-/// released before machine coordination.
+/// Native composition supplies the `acquire_machine_coordination` and
+/// `acquire_service_ownership` callbacks and the `execute_service_operation`
+/// callback. List machine coordination first so it is released last.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/plugins/service/lifecycle/service_operation_lifetime.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final lifetime = ServiceOperationLifetime([
+///   acquire_machine_coordination,
+///   acquire_service_ownership,
+/// ]);
 ///
-/// Future<void> main() async {
-///   Future<void> run_service_operation(
-///     Future<HostOwnershipLease> Function() acquire_machine_coordination,
-///     Future<HostOwnershipLease> Function() acquire_service_ownership,
-///     Future<void> Function() execute_service_operation,
-///   ) async {
-///     final lifetime = ServiceOperationLifetime([
-///       acquire_machine_coordination,
-///       acquire_service_ownership,
-///     ]); // returns: ServiceOperationLifetime
-///
-///     await lifetime.run(execute_service_operation);
-///   }
-/// }
+/// await lifetime.run(execute_service_operation);
 /// ```
 final class ServiceOperationLifetime {
   /// Creates a lifetime using the ordered [acquisitions].

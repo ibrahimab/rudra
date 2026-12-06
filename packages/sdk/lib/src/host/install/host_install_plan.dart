@@ -2,10 +2,18 @@ import 'host_install_step.dart';
 
 /// Inspection of one registered installation responsibility.
 ///
-/// Example
-///
 /// An entry can report that the managed app requires provisioning while showing
 /// its own reason independently of other steps.
+///
+/// `step` is a HostInstallStep supplied by the platform installer. This entry
+/// records its decision for a read-only installation plan.
+///
+/// Example:
+/// ```dart
+/// final inspection = await step.inspect(HostInstallOperation.install);
+/// // returns: HostInstallInspection
+/// final entry = HostInstallPlanEntry(step_id: step.id, inspection: inspection);
+/// ```
 final class HostInstallPlanEntry {
   /// Associates [inspection] with the registered [step_id].
   const HostInstallPlanEntry({required this.step_id, required this.inspection});
@@ -22,22 +30,17 @@ final class HostInstallPlanEntry {
 /// Plans describe resource conditions at inspection time.
 /// Execution performs fresh inspection before mutation.
 ///
-/// Supply an installer configured with its platform’s steps. Planning inspects
-/// current evidence without applying the plan.
+/// `installer` is the HostInstaller configured by native composition with its
+/// platform's steps. Planning inspects current evidence.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final plan = await installer.plan(); // returns: HostInstallPlan
 ///
-/// Future<void> main() async {
-///   Future<void> print_plan(HostInstaller installer) async {
-///     final plan = await installer.plan(); // returns: HostInstallPlan
-///
-///     if (plan.can_execute) {
-///       for (final entry in plan.entries) {
-///         print(entry.inspection.description);
-///         // prints: each applicable step’s inspection description
-///       }
-///     }
+/// if (plan.can_execute) {
+///   for (final entry in plan.entries) {
+///     print(entry.inspection.description);
+///     // prints: each applicable step’s inspection description
 ///   }
 /// }
 /// ```

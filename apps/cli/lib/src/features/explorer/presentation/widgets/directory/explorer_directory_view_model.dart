@@ -17,30 +17,24 @@ import '../../../application/explorer_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/directory/explorer_directory_view_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final listing = DirectoryListing(
+///   target_id: 'fixture',
+///   directory: TargetPath('/workspace'),
+///   entries: [],
+///   is_complete: true,
+/// );
+/// final explorer_model = ExplorerModel(
+///   root_directory: listing.directory,
+///   listing: listing,
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
-///     entries: [],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
+/// final directory = ExplorerDirectoryViewModel(
+///   explorer: explorer_model,
+///   visible_row_limit: 12,
+/// );
 ///
-///   final directory = ExplorerDirectoryViewModel(
-///     explorer: explorer_model,
-///     visible_row_limit: 12,
-///   ); // returns: ExplorerDirectoryViewModel
-///
-///   print(directory.visible_rows.length); // prints: 0
-///   print(directory.first_visible_index); // prints: 0
-/// }
+/// print(directory.visible_rows.length); // prints: 0
+/// print(directory.first_visible_index); // prints: 0
 /// ```
 final class ExplorerDirectoryViewModel {
   /// Creates a directory viewport from the Explorer navigation state.

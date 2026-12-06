@@ -310,10 +310,9 @@ MessageCodecRegistry _create_codecs() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const request = _EchoRequest('Hello'); // returns: _EchoRequest
-/// }
+/// const request = _EchoRequest('Hello');
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
   /// Creates a request containing [value].
@@ -327,10 +326,9 @@ final class _EchoRequest implements Request<_EchoResponse> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
-/// }
+/// const response = _EchoResponse('Hello');
 /// ```
 class _EchoResponse implements Response {
   /// Creates a response containing [value].
@@ -344,10 +342,9 @@ class _EchoResponse implements Response {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = _DerivedEchoResponse('Hello'); // returns: _DerivedEchoResponse
-/// }
+/// const response = _DerivedEchoResponse('Hello');
 /// ```
 final class _DerivedEchoResponse extends _EchoResponse {
   /// Creates a derived response containing [value].
@@ -358,10 +355,9 @@ final class _DerivedEchoResponse extends _EchoResponse {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const request = _UnregisteredRequest(); // returns: _UnregisteredRequest
-/// }
+/// const request = _UnregisteredRequest();
 /// ```
 final class _UnregisteredRequest implements Request<_EchoResponse> {
   /// Creates an unregistered synthetic request.
@@ -372,11 +368,10 @@ final class _UnregisteredRequest implements Request<_EchoResponse> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const codec = _EchoRequestCodec(); // returns: _EchoRequestCodec
-///   final request = codec.decode('Hello'); // returns: _EchoRequest
-/// }
+/// const codec = _EchoRequestCodec();
+/// final request = codec.decode('Hello');
 /// ```
 final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
   /// Creates the synthetic request codec.
@@ -407,11 +402,10 @@ final class _EchoRequestCodec implements MessageCodec<_EchoRequest> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const codec = _EchoResponseCodec(); // returns: _EchoResponseCodec
-///   final response = codec.decode('Hello'); // returns: _EchoResponse
-/// }
+/// const codec = _EchoResponseCodec();
+/// final response = codec.decode('Hello');
 /// ```
 final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
   /// Creates the synthetic response codec.
@@ -445,11 +439,10 @@ final class _EchoResponseCodec implements MessageCodec<_EchoResponse> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final session = _TestSession(); // returns: _TestSession
-///   assert(session.os_user_id == 'test-peer'); // expected: true
-/// }
+/// final session = _TestSession();
+/// assert(session.os_user_id == 'test-peer');
 /// ```
 final class _TestSession implements MessageSession {
   /// Creates a synthetic authenticated session.

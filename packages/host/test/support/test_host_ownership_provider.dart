@@ -7,13 +7,12 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final provider = TestHostOwnershipProvider(); // returns: TestHostOwnershipProvider
-///   final lease = await provider.acquire(); // returns: HostOwnershipLease
+/// final provider = TestHostOwnershipProvider();
+/// final lease = await provider.acquire(); // returns: HostOwnershipLease
 ///
-///   await lease.release();
-/// }
+/// await lease.release();
 /// ```
 final class TestHostOwnershipProvider implements HostOwnershipProvider {
   /// Creates an initially unowned test fixture.
@@ -52,11 +51,10 @@ final class TestHostOwnershipProvider implements HostOwnershipProvider {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final lease = _TestHostOwnershipLease(() {}); // returns: _TestHostOwnershipLease
-///   await lease.release();
-/// }
+/// final lease = _TestHostOwnershipLease(() {});
+/// await lease.release();
 /// ```
 final class _TestHostOwnershipLease implements HostOwnershipLease {
   /// Creates a lease with its injected disposal callback.

@@ -9,24 +9,20 @@ import '../../application/outcomes/workflow_operation_outcome.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
+/// final resolution = WorkflowSubmissionResolution(
+///   receipt: receipt,
+///   state: WorkflowSubmissionState.pending,
+/// );
 ///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-///   final resolution = WorkflowSubmissionResolution(
-///     receipt: receipt,
-///     state: WorkflowSubmissionState.pending,
-///   ); // returns: WorkflowSubmissionResolution
+/// print(resolution.state); // prints: WorkflowSubmissionState.pending
 ///
-///   print(resolution.state); // prints: WorkflowSubmissionState.pending
-///
-///   final response = WorkflowStartResponse(
-///     outcome: WorkflowOperationResolved(resolution: resolution),
-///   ); // returns: WorkflowStartResponse
-/// }
+/// final response = WorkflowStartResponse(
+///   outcome: WorkflowOperationResolved(resolution: resolution),
+/// );
 /// ```
 final class WorkflowStartResponse implements Response {
   /// Creates a Start response containing [outcome].

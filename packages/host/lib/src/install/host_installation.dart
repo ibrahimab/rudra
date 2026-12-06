@@ -8,19 +8,14 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// This application boundary retains native exclusive ownership around
 /// installation and uninstallation, including final verification.
 ///
-/// Supply the configured native installation application. This example only
-/// inspects the plan.
+/// `installation` is the configured HostInstallation returned by native
+/// installation composition. Planning inspects current evidence.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// Future<void> main() async {
-///   Future<void> inspect_installation(HostInstallation installation) async {
-///     final plan = await installation.plan(); // returns: HostInstallPlan
-///     print(plan.is_satisfied);
-///     // prints: whether the selected installation plan is already satisfied
-///   }
-/// }
+/// final plan = await installation.plan(); // returns: HostInstallPlan
+/// print(plan.is_satisfied);
+/// // prints: whether the selected installation plan is already satisfied
 /// ```
 final class HostInstallation {
   /// Creates an inactive coordinated installation application.

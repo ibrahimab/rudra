@@ -6,20 +6,17 @@
 ///
 /// Implementations must expose immutable analytical results.
 ///
+/// A largest-files artifact is incomplete when an observed regular file's
+/// logical size was unavailable.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-///
-/// void main() {
-///   final analyzer = LargestFilesAnalyzer(limit: 1); // returns: LargestFilesAnalyzer
-///
-///   final artifact = analyzer.finalize(); // returns: LargestFilesArtifact
-///
-///   if (!artifact.is_complete) {
-///     print('Some required analytical information was unavailable.');
-///     // prints: Some required analytical information was unavailable.
-///   }
-/// }
+/// final artifact = LargestFilesArtifact(
+///   limit: 1,
+///   files: [],
+///   missing_logical_size_count: 1,
+/// );
+/// assert(!artifact.is_complete);
 /// ```
 abstract interface class AnalyticalArtifact {
   /// Whether the supplied successful observations contained

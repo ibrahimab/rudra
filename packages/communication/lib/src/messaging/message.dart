@@ -4,15 +4,16 @@
 /// Their wire representation, correlation and delivery are maintained
 /// independently by the communication infrastructure.
 ///
+/// Implement [Request] or [Response] to declare each message's role.
+///
+/// Use `EchoRequest` from the [Request] example. The frozen `codecs` registry
+/// supplies the message's wire representation.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// final class EchoResponse implements Response {
-///   const EchoResponse(this.value);
-///
-///   final String value;
-/// }
+/// const Message message = EchoRequest('Hello');
+/// final envelope_data = codecs.encode(message);
+/// // returns: ({Object? payload, String type_id})
 /// ```
 abstract interface class Message {}
 
@@ -23,8 +24,6 @@ abstract interface class Message {}
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
 /// final class EchoResponse implements Response {
 ///   const EchoResponse(this.value);
 ///
@@ -41,15 +40,10 @@ abstract interface class Response implements Message {}
 /// Communication uses this relationship to provide typed request
 /// execution without embedding protocol metadata in application objects.
 ///
+/// Pair the request with `EchoResponse` from the [Response] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// final class EchoResponse implements Response {
-///   const EchoResponse(this.value);
-///   final String value;
-/// }
-///
 /// final class EchoRequest implements Request<EchoResponse> {
 ///   const EchoRequest(this.value);
 ///   final String value;

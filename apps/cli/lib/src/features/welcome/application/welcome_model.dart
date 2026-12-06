@@ -7,11 +7,18 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// This model does not inspect the filesystem or manage sessions.
 ///
-/// Example
-///
 /// If target inspection is unavailable, the controller supplies a model without
 /// a starting directory listing and the presenter renders the unavailable
 /// target state.
+///
+/// With just the product name, the model describes a welcome screen without a
+/// configured inspection target.
+///
+/// Example:
+/// ```dart
+/// final model = WelcomeModel(product_name: 'Rudra');
+/// assert(!model.can_inspect);
+/// ```
 final class WelcomeModel {
   /// Creates a validated welcome presentation model.
   ///

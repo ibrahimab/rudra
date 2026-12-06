@@ -6,11 +6,20 @@ import 'flow_report.dart';
 
 /// Explicit subprocess arguments and execution requirements.
 ///
-/// Example
-///
 /// An acceptance stage can run the exact compiled CLI with argument vector
 /// [host, verify]. An argument containing spaces remains a single process
 /// argument.
+///
+/// Each argument remains one argv entry, including a path with spaces.
+///
+/// Example:
+/// ```dart
+/// const invocation = FlowInvocation(
+///   '/usr/bin/stat',
+///   ['-f', '%N', '/private/tmp/Acceptance Bundle'],
+///   timeout: Duration(seconds: 5),
+/// );
+/// ```
 final class FlowInvocation {
   /// Defines one executable and its exact argument vector.
   ///
@@ -55,8 +64,6 @@ final class FlowInvocation {
 /// [expected] is the expected exit code, or null if the caller interprets it.
 /// A spawn failure propagates after the supervisor records it.
 ///
-/// Example
-///
 /// The foreground-host acceptance stage supplies an invocation and its own
 /// [FlowStage] so the launcher can attach the supervised child's diagnostics to
 /// that stage.
@@ -68,11 +75,18 @@ typedef StartFlowChild = Future<FlowChild> Function(
 
 /// A child owned by this acceptance run.
 ///
-/// Example
-///
 /// After a supervised host becomes ready, use its exit future to distinguish
 /// process exit from a wait deadline. On cleanup call stop and record whether
 /// it forced termination.
+///
+/// `child` is the foreground process returned by FlowProcesses.start. Check
+/// whether cleanup needed to force termination.
+///
+/// Example:
+/// ```dart
+/// final termination = await child.stop(); // returns: ({bool forced, ProcessResult result})
+/// final stopped_gracefully = !termination.forced;
+/// ```
 abstract interface class FlowChild {
   /// PID of the child, kept across any exec replacement.
   int get pid;
@@ -91,11 +105,29 @@ abstract interface class FlowChild {
 
 /// Supervises subprocesses with bounded output, waits and termination.
 ///
-/// Example
-///
 /// A stage submits its invocation and deadline. Supervision captures bounded
 /// stdout and stderr separately, so a verbose child cannot cause unbounded
 /// diagnostic retention.
+///
+/// Run from the checkout. The stage records the child invocation and its exit
+/// status.
+///
+/// Example:
+/// ```dart
+/// final processes = FlowProcesses(Directory.current);
+/// final stage = FlowStage('echo');
+/// final child = await processes.start(
+///   const FlowInvocation('/bin/echo', ['ready']),
+///   stage,
+///   0,
+/// ); // returns: FlowChild
+/// try {
+///   final result = await child.wait(const Duration(seconds: 5)); // returns: ProcessResult
+///   assert(result.stdout.toString().trim() == 'ready');
+/// } finally {
+///   if (!child.exited) await child.stop();
+/// }
+/// ```
 final class FlowProcesses {
   /// Creates an idle supervisor for children running from [repo_root].
   FlowProcesses(this.repo_root);

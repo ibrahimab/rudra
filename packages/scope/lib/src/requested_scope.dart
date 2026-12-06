@@ -13,19 +13,14 @@ import 'scope_selection.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final scope = RequestedScope.explicit(
-///     base: TargetPath('/workspace'),
-///     path_semantics: const PosixTargetPathSemantics(),
-///     selections: [
-///       ScopeSelection.include(TargetPath('/workspace/projects')),
-///       ScopeSelection.exclude(TargetPath('/workspace/projects/cache')),
-///     ],
-///   ); // returns: RequestedScope
-/// }
+/// final scope = RequestedScope.explicit(
+///   base: TargetPath('/workspace'),
+///   path_semantics: const PosixTargetPathSemantics(),
+///   selections: [
+///     ScopeSelection.include(TargetPath('/workspace/projects')),
+///     ScopeSelection.exclude(TargetPath('/workspace/projects/cache')),
+///   ],
+/// );
 /// ```
 final class RequestedScope {
   /// Creates an entire-base selection.

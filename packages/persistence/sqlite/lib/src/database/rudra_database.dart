@@ -21,19 +21,11 @@ part 'rudra_database.g.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_persistence_sqlite/src/database/rudra_database.dart';
-///
-/// Future<void> main() async {
-///   final database = RudraDatabase.file(File('/workspace/fixture.sqlite'));
-///   // returns: RudraDatabase
-///   try {
-///     await database.select(database.unfinishedWorkflows).get();
-///     // returns: List<UnfinishedWorkflow>
-///   } finally {
-///     await database.close();
-///   }
+/// final database = RudraDatabase.file(File('/workspace/fixture.sqlite'));
+/// try {
+///   await database.select(database.unfinishedWorkflows).get();
+/// } finally {
+///   await database.close();
 /// }
 /// ```
 @DriftDatabase(

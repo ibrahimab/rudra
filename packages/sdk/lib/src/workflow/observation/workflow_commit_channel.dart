@@ -5,10 +5,18 @@ import 'dart:async';
 /// A publication indicates that authoritative persisted evidence changed.
 /// It does not contain a proposed transition or a workflow snapshot.
 ///
-/// Example
-///
 /// After a successful SQLite commit, publish a hint for the same trusted owner
 /// so observation knows to restore fresh evidence.
+///
+/// The persistence adapter supplies `database`, `publisher`, and the trusted
+/// `owner_id`. `write_workflow_changes` is the transaction callback that
+/// commits the validated proposal.
+///
+/// Example:
+/// ```dart
+/// await database.transaction(write_workflow_changes);
+/// publisher.publish(os_user_id: owner_id);
+/// ```
 abstract interface class WorkflowCommitPublisher {
   /// Publishes a committed change for trusted [os_user_id].
   ///
@@ -26,10 +34,18 @@ abstract interface class WorkflowCommitPublisher {
 /// A signal is a request to reconcile authoritative persistence, not
 /// authorization to advance a domain state machine directly.
 ///
-/// Example
-///
 /// An owner-scoped observer subscribes before restoring state so it can notice
 /// a commit that overtakes the read.
+///
+/// `commits` is the WorkflowCommitSubscriber supplied by persistence. Trusted
+/// host composition supplies the `owner_id` and its WorkflowApplication as
+/// `application`.
+///
+/// Example:
+/// ```dart
+/// await commits.watch(os_user_id: owner_id).first;
+/// final state = await application.read_state(); // returns: WorkflowsState
+/// ```
 abstract interface class WorkflowCommitSubscriber {
   /// Watches committed changes for trusted [os_user_id].
   ///
@@ -52,10 +68,22 @@ abstract interface class WorkflowCommitSubscriber {
 /// Notifications are not durable. Restoring authoritative state remains
 /// the SDK application's responsibility.
 ///
-/// Example
-///
 /// An in-process host shares the channel between its committer and observer.
 /// Close it once those consumers have released it.
+///
+/// Register the listener before publishing an owner-specific notification.
+///
+/// Example:
+/// ```dart
+/// final channel = LocalWorkflowCommitChannel();
+/// try {
+///   final next_commit = channel.watch(os_user_id: 'user-1').first; // returns: Future<void>
+///   channel.publish(os_user_id: 'user-1');
+///   await next_commit;
+/// } finally {
+///   await channel.close();
+/// }
+/// ```
 final class LocalWorkflowCommitChannel
     implements WorkflowCommitPublisher, WorkflowCommitSubscriber {
   /// Creates a channel without performing persistence operations.

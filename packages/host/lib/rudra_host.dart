@@ -11,15 +11,12 @@
 /// shared installation resources already provisioned. The call stays
 /// active until the host receives its shutdown signal.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// Future<void> main() async {
-///   await run_local_host(
-///     // prints: Ready for <trusted OS user ID> after host initialization
-///     on_ready: (owner, workflow) => print('Ready for $owner'),
-///   );
-/// }
+/// await run_local_host(
+///   // prints: Ready for <trusted OS user ID> after host initialization
+///   on_ready: (owner, workflow) => print('Ready for $owner'),
+/// );
 /// ```
 library;
 

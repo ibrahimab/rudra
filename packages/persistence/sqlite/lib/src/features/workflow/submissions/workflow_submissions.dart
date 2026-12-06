@@ -11,10 +11,18 @@ import 'package:drift/drift.dart';
 /// Ordering is established by [sequence], never timestamps.
 /// Idempotency keys are unique within their trusted scope.
 ///
-/// Example
-///
 /// An accepted Start proceeds from pending to a persisted processing outcome.
 /// The same receipt identifies both states in the owner’s scope.
+///
+/// Use the open RudraDatabase from host persistence composition. A receipt's
+/// event ID identifies the durable submission.
+///
+/// Example:
+/// ```dart
+/// final query = database.select(database.workflowSubmissions)
+///   ..where((row) => row.event_id.equals(receipt.event_id));
+/// final submission = await query.getSingleOrNull(); // returns: WorkflowSubmission or null
+/// ```
 class WorkflowSubmissions extends Table {
   /// Monotonically increasing database-local submission position.
   IntColumn get sequence => integer().autoIncrement()();

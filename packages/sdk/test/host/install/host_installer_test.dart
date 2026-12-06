@@ -447,6 +447,17 @@ void main() {
 ///
 /// Supports controlled inspection failures, execution failures,
 /// retained resources and delayed execution without native I/O.
+///
+/// Run the fake step and confirm that it updates both its observable state
+/// and the test's mutation log.
+///
+/// Example:
+/// ```dart
+/// final mutations = <String>[];
+/// final step = InstallStep('storage', mutations);
+/// await step.install();
+/// assert(step.installed && mutations.isNotEmpty);
+/// ```
 final class InstallStep implements HostInstallStep {
   /// Builds a configurable fake step sharing the supplied mutation log with the
   /// test.

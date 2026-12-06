@@ -8,25 +8,19 @@ import 'host_install_step.dart';
 /// Registration inspects contribution metadata without invoking
 /// resource inspection or mutation methods.
 ///
-/// Supply configured steps with distinct identifiers and prerequisites that
-/// name steps in this registry.
+/// Native installation composition provides `storage_step`,
+/// `executable_step`, and `service_step` with distinct IDs and prerequisites
+/// that name steps in the registry.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final registry = HostInstallRegistry([
+///   storage_step,
+///   executable_step,
+///   service_step,
+/// ]);
 ///
-/// void order_steps(
-///   HostInstallStep storage_step,
-///   HostInstallStep executable_step,
-///   HostInstallStep service_step,
-/// ) {
-///   final registry = HostInstallRegistry([
-///     storage_step,
-///     executable_step,
-///     service_step,
-///   ]); // returns: HostInstallRegistry
-///
-///   final ordered = registry.installation_order; // returns: List<HostInstallStep>
-/// }
+/// final ordered = registry.installation_order;
 /// ```
 final class HostInstallRegistry {
   /// Validates and orders the supplied [steps].

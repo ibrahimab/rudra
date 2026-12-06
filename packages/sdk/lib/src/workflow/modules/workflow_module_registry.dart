@@ -30,15 +30,11 @@ import 'workflow_module.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final registry = WorkflowModuleRegistry();
 ///
-/// void main() {
-///   final registry = WorkflowModuleRegistry(); // returns: WorkflowModuleRegistry
+/// registry.register(const LifecycleWorkflowModule());
 ///
-///   registry.register(const LifecycleWorkflowModule());
-///
-///   final runtime = WorkflowRuntime.from_registry(registry); // returns: WorkflowRuntime
-/// }
+/// final runtime = WorkflowRuntime.from_registry(registry);
 /// ```
 final class WorkflowModuleRegistry {
   /// Creates an empty workflow module registry.

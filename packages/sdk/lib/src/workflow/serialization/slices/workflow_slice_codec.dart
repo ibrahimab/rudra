@@ -12,24 +12,19 @@ import '../../states/workflow_slice.dart';
 /// Implementations must be immutable, deterministic and free
 /// of persistence, filesystem and communication side effects.
 ///
+/// Implement a codec for the inspection slice from the [WorkflowSlice] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// final class InspectionSlice extends WorkflowSlice {
-///   const InspectionSlice({required this.count});
-///   static final key = WorkflowSliceKey<InspectionSlice>(
-///     'example.workflow.inspection',
-///   );
-///   final int count;
-/// }
-///
 /// final class InspectionSliceCodec
 ///     implements WorkflowSliceCodec<InspectionSlice> {
 ///   const InspectionSliceCodec();
 ///
+///   static final _key =
+///       WorkflowSliceKey<InspectionSlice>('example.workflow.inspection');
+///
 ///   @override
-///   WorkflowSliceKey<InspectionSlice> get key => InspectionSlice.key;
+///   WorkflowSliceKey<InspectionSlice> get key => _key;
 ///
 ///   @override
 ///   int get schema_version => 1;
@@ -39,14 +34,10 @@ import '../../states/workflow_slice.dart';
 ///
 ///   @override
 ///   InspectionSlice decode(Object? payload) {
-///     if (payload is! Map<String, Object?> ||
-///         payload.length != 1 ||
-///         payload['count'] is! int) {
-///       throw const FormatException('Invalid inspection slice payload.');
-///       // throws: FormatException
+///     if (payload case {'count': final int count}) {
+///       return InspectionSlice(count: count);
 ///     }
-///
-///     return InspectionSlice(count: payload['count'] as int); // returns: InspectionSlice
+///     throw const FormatException('Invalid inspection slice payload.');
 ///   }
 /// }
 /// ```

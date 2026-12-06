@@ -13,15 +13,11 @@ import 'telemetry_state.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// const telemetry = TelemetryState(execution: null);
 ///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///
-///   final codec = TelemetryStateCodec(); // returns: TelemetryStateCodec
-///   final restored = codec.decode(codec.encode(telemetry)); // returns: TelemetryState
-///   assert(restored.execution == null); // expected: true
-/// }
+/// final codec = TelemetryStateCodec();
+/// final restored = codec.decode(codec.encode(telemetry)); // returns: TelemetryState
+/// assert(restored.execution == null);
 /// ```
 ///
 /// On the wire, durations are integer microseconds and status is the enum

@@ -4,15 +4,6 @@ import 'protocol_exception.dart';
 /// Identifies the delivery semantics of a communication envelope.
 ///
 /// Wire values remain stable independently of Dart enum names.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
-///
-/// void main() {
-///   assert(MessageKind.request.wire_value == 'request'); // expected: true
-/// }
-/// ```
 enum MessageKind {
   /// Delivers an application request.
   request('request'),
@@ -34,16 +25,6 @@ enum MessageKind {
 ///
 /// These codes describe communication-owned failures rather than
 /// expected application rejection outcomes.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
-///
-/// void main() {
-///   assert(RequestFailureCode.handler_failed.wire_value == 'handler_failed');
-///   // expected: true
-/// }
-/// ```
 enum RequestFailureCode {
   /// No application handler is registered for the request.
   handler_unavailable('handler_unavailable'),
@@ -69,16 +50,12 @@ enum RequestFailureCode {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/src/messaging/protocol/message_envelope.dart';
-///
-/// void main() {
-///   final envelope = MessageEnvelope(
-///     kind: MessageKind.request,
-///     request_id: '1',
-///     message_type: 'example.echo.request.v1',
-///     payload: {'value': 'Hello'},
-///   ); // returns: MessageEnvelope
-/// }
+/// final envelope = MessageEnvelope(
+///   kind: MessageKind.request,
+///   request_id: '1',
+///   message_type: 'example.echo.request.v1',
+///   payload: {'value': 'Hello'},
+/// );
 /// ```
 final class MessageEnvelope {
   /// Creates an envelope containing the supplied communication data.

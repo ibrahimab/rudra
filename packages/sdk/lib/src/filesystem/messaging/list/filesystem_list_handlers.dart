@@ -15,37 +15,25 @@ import 'filesystem_list_messages.dart';
 /// Authorization is established by the application's request-handler
 /// contribution before invoking these capabilities.
 ///
-/// Host composition supplies the bound filesystem application and authenticated
-/// session. Keep the same session through open, batch requests and
-/// cancellation.
+/// `application` is the host's [FilesystemApplication] and
+/// `authorized_session` is the authenticated session that sent the validated
+/// open `request`. Keep that session for the subsequent batch and
+/// cancellation calls.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_handlers.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final handlers = FilesystemListHandlers(application: application);
 ///
-/// Future<void> main() async {
-///   Future<void> read_first_batch(
-///     FilesystemApplication application,
-///     FilesystemListOpenRequest request,
-///     MessageSession authorized_session,
-///   ) async {
-///     final handlers = FilesystemListHandlers(application: application);
-///     // returns: FilesystemListHandlers
+/// final accepted = handlers.open(request, authorized_session);
+/// // returns: FilesystemListOpenResponse
 ///
-///     final accepted = handlers.open(request, authorized_session);
-///     // returns: FilesystemListOpenResponse
-///
-///     final batch = await handlers.next(
-///       FilesystemListNextRequest(
-///         inspection_id: accepted.inspection_id,
-///         sequence: 1,
-///       ),
-///       authorized_session,
-///     ); // returns: FilesystemListBatchResponse
-///   }
-/// }
+/// final batch = await handlers.next(
+///   FilesystemListNextRequest(
+///     inspection_id: accepted.inspection_id,
+///     sequence: 1,
+///   ),
+///   authorized_session,
+/// ); // returns: FilesystemListBatchResponse
 /// ```
 final class FilesystemListHandlers {
   /// Creates a filesystem inspection resource owner.

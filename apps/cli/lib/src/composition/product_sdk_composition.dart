@@ -7,19 +7,14 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// Run from the intended frontend working directory on a machine with a
 /// reachable Rudra host and permission to inspect that target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli_composition.dart';
-///
-/// Future<void> main() async {
-///   final composition = ProductSdkComposition.for_current_host();
-///   // returns: ProductSdkComposition
-///   try {
-///     final sdk = await composition.connect(); // returns: RudraSdk
-///     await sdk.filesystem.list(directory: composition.working_directory);
-///     // returns: DirectoryListing
-///   } finally {
-///     await composition.sdk.close();
-///   }
+/// final composition = ProductSdkComposition.for_current_host();
+/// try {
+///   final sdk = await composition.connect(); // returns: RudraSdk
+///   await sdk.filesystem.list(directory: composition.working_directory);
+/// } finally {
+///   await composition.sdk.close();
 /// }
 /// ```
 final class ProductSdkComposition {
@@ -64,10 +59,23 @@ final class ProductSdkComposition {
 
 /// Reports that the frontend could not establish an authenticated host session.
 ///
-/// Example
-///
 /// A product command can catch this typed connection failure to present host
 /// startup guidance before it requests filesystem or workflow operations.
+///
+/// Handle this when connecting through ProductSdkComposition. The exception
+/// exposes whether the default local host is absent.
+///
+/// Example:
+/// ```dart
+/// final composition = ProductSdkComposition.for_current_host();
+/// try {
+///   await composition.connect();
+/// } on CliHostUnavailableException catch (error) {
+///   final host_is_absent = error.is_local_absence;
+/// } finally {
+///   await composition.sdk.close();
+/// }
+/// ```
 final class CliHostUnavailableException implements Exception {
   /// Preserves the underlying connection [cause] for diagnostics.
   const CliHostUnavailableException(this.cause);

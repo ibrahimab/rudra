@@ -10,11 +10,19 @@ import '../../storage/macos/macos_storage_validation.dart';
 /// A missing bundle alone is ambiguous. The receipt allows verification and
 /// retries after the app has been retired, including a later data purge.
 ///
-/// Example
-///
 /// A removal retry can read verified account and bundle evidence after the
 /// original bundle has been retired. An existing .tmp sibling instead reports
 /// an interrupted publication.
+///
+/// `receipt_path` is the provisioned receipt path selected by macOS removal
+/// composition.
+///
+/// Example:
+/// ```dart
+/// final receipt = MacOsRemovalReceipt(receipt_path, const MacOsStorageValidation());
+/// final preserved = await receipt.read();
+/// final former_users = preserved?.users ?? {};
+/// ```
 final class MacOsRemovalReceipt {
   /// Configures the receipt without opening or creating a file.
   ///

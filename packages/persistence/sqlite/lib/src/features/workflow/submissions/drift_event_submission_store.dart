@@ -12,11 +12,23 @@ import '../../../database/rudra_database.dart';
 /// The caller owns the database connection and supplies a trusted
 /// submission scope. This store does not authenticate principals.
 ///
-/// Example
-///
 /// Store the Start command and its idempotency key before acknowledging the
 /// receipt. Duplicate logical submission handling stays within the configured
 /// owner scope.
+///
+/// Host persistence composition supplies the open `database` and trusted
+/// `scope_id`. Use the same key for retries of the same submitted command.
+///
+/// Example:
+/// ```dart
+/// final store = DriftEventSubmissionStore(database: database, scope_id: scope_id);
+/// final command = WorkflowStartEvent(
+///   target_id: 'local-macos',
+///   root: TargetPath('/workspace'),
+/// );
+/// final receipt = await store.accept(command, idempotency_key: 'start-001');
+/// // returns: EventSubmissionReceipt
+/// ```
 final class DriftEventSubmissionStore implements EventSubmissionStore {
   /// Creates a durable submission store.
   ///

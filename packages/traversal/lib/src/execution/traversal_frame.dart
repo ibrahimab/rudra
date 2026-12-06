@@ -9,30 +9,20 @@ import 'traversal_candidate.dart';
 /// general enumeration. Partially selected directories never
 /// enter general enumeration.
 ///
-/// Supply the open directory and the effective selection node for that same
-/// branch.
+/// `directory` is the open TraversalDirectory handle. `selected_branch` is
+/// the effective scope branch for that same directory.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_traversal/src/execution/traversal_frame.dart';
+/// final frame = TraversalFrame(
+///   directory: directory,
+///   branch: selected_branch,
+///   depth: 0,
+///   owns_directory: false,
+///   declared_names: const [],
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> visit_frame(
-///     TraversalDirectory directory,
-///     ScopeBranch selected_branch,
-///   ) async {
-///     final frame = TraversalFrame(
-///       directory: directory,
-///       branch: selected_branch,
-///       depth: 0,
-///       owns_directory: false,
-///       declared_names: const [],
-///     ); // returns: TraversalFrame
-///
-///     final candidate = await frame.next_candidate(); // returns: TraversalCandidate or null
-///   }
-/// }
+/// final candidate = await frame.next_candidate(); // returns: TraversalCandidate or null
 /// ```
 final class TraversalFrame {
   /// Creates a directory traversal frame.

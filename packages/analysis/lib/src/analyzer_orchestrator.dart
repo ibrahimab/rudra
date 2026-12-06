@@ -18,31 +18,24 @@ import 'analyzer.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_analysis/rudra_analysis.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// final entry = FilesystemEntry(
+///   path: TargetPath('/workspace/example.txt'),
+///   kind: FilesystemEntryKind.regularFile,
+///   metadata: FilesystemMetadata(logical_size_bytes: 4096),
+/// );
 ///
-/// Future<void> main() async {
-///   final entry = FilesystemEntry(
-///     path: TargetPath('/workspace/example.txt'),
-///     kind: FilesystemEntryKind.regularFile,
-///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
+/// final observation = FilesystemObservation.success(entry);
 ///
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
+/// final orchestrator = AnalyzerOrchestrator([
+///   LargestFilesAnalyzer(limit: 10),
+///   LargestFilesAnalyzer(limit: 100),
+/// ]);
 ///
-///   final orchestrator = AnalyzerOrchestrator([
-///     LargestFilesAnalyzer(limit: 10),
-///     LargestFilesAnalyzer(limit: 100),
-///   ]); // returns: AnalyzerOrchestrator
+/// await orchestrator.analyze(observation);
 ///
-///   await orchestrator.analyze(observation);
+/// final report = orchestrator.finalize(); // returns: AnalysisReport
 ///
-///   final report = orchestrator.finalize(); // returns: AnalysisReport
-///
-///   print(report.artifacts.length); // prints: 2
-/// }
+/// print(report.artifacts.length); // prints: 2
 /// ```
 final class AnalyzerOrchestrator {
   /// Takes exclusive ownership of [analyzers] in composition order.

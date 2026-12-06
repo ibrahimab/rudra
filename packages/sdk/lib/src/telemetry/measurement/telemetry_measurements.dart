@@ -2,25 +2,22 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 /// Immutable capture of execution-local observation measurements.
 ///
-/// Contains no timing, execution lifecycle or publication information.
+/// Contains no timing, execution lifecycle, detailed inspection
+/// diagnostics or publication information.
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/telemetry/measurement/telemetry_measurements.dart';
+/// const measurements = TelemetryMeasurements(
+///   regular_files: 0,
+///   directories: 0,
+///   other_entries: 0,
+///   inspection_issues: 0,
+///   logical_bytes: 0,
+///   missing_logical_sizes: 0,
+///   latest_path: null,
+/// );
 ///
-/// void main() {
-///   const measurements = TelemetryMeasurements(
-///     regular_files: 0,
-///     directories: 0,
-///     other_entries: 0,
-///     inspection_issues: 0,
-///     logical_bytes: 0,
-///     missing_logical_sizes: 0,
-///     latest_path: null,
-///   ); // returns: TelemetryMeasurements
-///
-///   assert(measurements.total_observations == 0); // expected: true
-/// }
+/// assert(measurements.total_observations == 0);
 /// ```
 final class TelemetryMeasurements {
   /// Captures accumulated measurement values.
@@ -31,8 +28,7 @@ final class TelemetryMeasurements {
   /// [missing_logical_sizes] counts unavailable regular-file sizes.
   /// [latest_path] retains the latest consumed observation's path.
   ///
-  /// This internal representation is produced by the accumulator.
-  /// Authoritative snapshot validation remains at the snapshot boundary.
+  /// Authoritative validation remains at the snapshot boundary.
   const TelemetryMeasurements({
     required this.regular_files,
     required this.directories,
@@ -55,7 +51,7 @@ final class TelemetryMeasurements {
   /// Number of consumed unsuccessful inspection observations.
   final int inspection_issues;
 
-  /// Sum of known observed regular-file logical sizes.
+  /// Sum of known observed regular-file logical sizes, in bytes.
   final int logical_bytes;
 
   /// Number of regular files without observed logical size information.

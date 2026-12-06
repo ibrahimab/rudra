@@ -42,49 +42,21 @@ import 'telemetry_view_model.dart';
 /// Intermediate active frames are not queued. The terminal snapshot
 /// remains retained until its rendering operation has been acknowledged.
 ///
+/// `sdk` is a connected RudraSdk observing an execution through its terminal
+/// state.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/telemetry/presentation/bare_telemetry_renderer.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presentation.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final source = TelemetrySource(); // returns: TelemetrySource
-///
-///   final contribution = StateSliceSource(
-///     codec: const TelemetryStateCodec().slice_codec,
-///     observe: source.observe,
-///   ); // returns: StateSliceSource<TelemetryState>
-///
-///   final states = coordinate_state<RudraState>((inputs) {
-///     final retain = contribution.retain(inputs);
-///
-///     return () =>
-///         RudraState(required_slices: [TelemetryState.key], slices: [retain()]);
-///   }); // returns: Stream<RudraState>
-///
-///   final renderer = BareTelemetryRenderer(output: StringBuffer());
-///   // returns: BareTelemetryRenderer
-///
-///   final presentation = TelemetryPresentation(
-///     renderer: renderer,
-///     release: renderer.close,
-///   ); // returns: TelemetryPresentation
-///
-///   try {
-///     await presentation.start(states);
-///
-///     final execution = source.begin(); // returns: OwnedExecutionTelemetry
-///     execution.finish(ExecutionTelemetryStatus.completed);
-///
-///     await presentation.wait_for_terminal();
-///   } finally {
-///     try {
-///       await presentation.close();
-///     } finally {
-///       await source.close();
-///     }
-///   }
+/// final renderer = BareTelemetryRenderer(output: stdout);
+/// final presentation = TelemetryPresentation(
+///   renderer: renderer,
+///   release: renderer.close,
+/// );
+/// try {
+///   await presentation.start(sdk.observe_state());
+///   await presentation.wait_for_terminal();
+/// } finally {
+///   await presentation.close();
 /// }
 /// ```
 final class TelemetryPresentation {

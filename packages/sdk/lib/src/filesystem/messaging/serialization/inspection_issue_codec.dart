@@ -9,24 +9,18 @@ import '../../inspection_issue.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/serialization/inspection_issue_codec.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final issue = InspectionIssue(
+///   path: TargetPath('/workspace/private'),
+///   code: TargetInspectionErrorCode.permissionDenied,
+///   operation: TargetInspectionOperation.inspect,
+///   message: 'Fixture inspection was denied.',
+/// );
 ///
-/// void main() {
-///   final issue = InspectionIssue(
-///     path: TargetPath('/workspace/private'),
-///     code: TargetInspectionErrorCode.permissionDenied,
-///     operation: TargetInspectionOperation.inspect,
-///     message: 'Fixture inspection was denied.',
-///   ); // returns: InspectionIssue
+/// const codec = InspectionIssueCodec();
+/// final payload = codec.encode(issue); // returns: Map<String, Object?>
+/// final restored = codec.decode(payload); // returns: InspectionIssue
 ///
-///   const codec = InspectionIssueCodec(); // returns: InspectionIssueCodec
-///   final payload = codec.encode(issue); // returns: Map<String, Object?>
-///   final restored = codec.decode(payload); // returns: InspectionIssue
-///
-///   print(restored.code.name); // prints: permissionDenied
-/// }
+/// print(restored.code.name); // prints: permissionDenied
 /// ```
 final class InspectionIssueCodec {
   /// Creates the stateless inspection issue codec.

@@ -9,24 +9,15 @@ import 'package:uuid/uuid.dart';
 /// The proposed identity becomes authoritative only after
 /// successful validation and durable commitment by the SDK.
 ///
-/// Supply the durably submitted workflow start from the owner’s inbox.
+/// `submission` is the durably submitted workflow start read from the trusted
+/// owner's inbox.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/composition/host_workflow_identity_provider.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final provider = HostWorkflowIdentityProvider(os_user_id: 'macos-uid:501');
 ///
-/// Future<void> main() async {
-///   Future<void> report_proposed_identity(
-///     PendingWorkflowCommand submission,
-///   ) async {
-///     final provider = HostWorkflowIdentityProvider(os_user_id: 'macos-uid:501');
-///     // returns: HostWorkflowIdentityProvider
-///
-///     final identity = await provider.propose_identity(submission);
-///     // returns: WorkflowIdentity
-///     print(identity.workflow_id); // prints: the proposed workflow ID
-///   }
-/// }
+/// final identity = await provider.propose_identity(submission); // returns: WorkflowIdentity
+/// print(identity.workflow_id); // prints: the proposed workflow ID
 /// ```
 final class HostWorkflowIdentityProvider implements WorkflowIdentityProvider {
   /// Creates a provider bound to the trusted [os_user_id].

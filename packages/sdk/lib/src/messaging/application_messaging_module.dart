@@ -13,6 +13,17 @@ import 'package:rudra_communication/rudra_communication.dart';
 /// codec for that response. On the host, register the handler under the same
 /// request type. The codec registry resolves incoming message identifiers
 /// before dispatch.
+///
+/// `feature_module` is the feature's module. Use it alongside the standard
+/// modules to build a frozen codec registry.
+///
+/// Example:
+/// ```dart
+/// final codecs = create_application_message_codecs(
+///   modules: [...standard_messaging_modules(), feature_module],
+/// ); // returns: MessageCodecRegistry
+/// assert(codecs.is_frozen);
+/// ```
 abstract interface class ApplicationMessagingModule {
   /// Stable identifier of the contributing messaging module.
   ///

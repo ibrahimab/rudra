@@ -15,11 +15,20 @@ import 'macos_removal_receipt.dart';
 
 /// Composes native removal responsibilities in the installation registry.
 ///
-/// Example
-///
 /// For per-user removal, the installer selects step contributions for one
 /// trusted installation context and executes applicable steps in reverse
 /// dependency order under installation coordination.
+///
+/// `removal` is the MacOsHostRemoval for the requested scope supplied by
+/// native installer composition. Inspect its ordered steps before applying a
+/// removal.
+///
+/// Example:
+/// ```dart
+/// final registry = HostInstallRegistry(removal.contributions);
+/// final step_ids = registry.uninstallation_order.map((step) => step.id).toList();
+/// // returns: List<String>
+/// ```
 final class MacOsHostRemoval {
   /// Retains inactive collaborators for a native removal registry.
   ///

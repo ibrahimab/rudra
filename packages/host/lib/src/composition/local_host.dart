@@ -23,17 +23,14 @@ import 'macos/macos_host_composition.dart';
 /// Run on macOS with the intended user’s host resources provisioned. The host
 /// runs until its shutdown condition is reached.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// Future<void> main() async {
-///   await run_local_host(
-///     on_ready: (os_user_id, workflow) {
-///       print(os_user_id); // prints: the authenticated OS user ID
-///       print(workflow?.identity.workflow_id); // prints: the restored workflow ID or null
-///     },
-///   );
-/// }
+/// await run_local_host(
+///   on_ready: (os_user_id, workflow) {
+///     print(os_user_id); // prints: the authenticated OS user ID
+///     print(workflow?.identity.workflow_id); // prints: the restored workflow ID or null
+///   },
+/// );
 /// ```
 Future<void> run_local_host({
   required HostReadyCallback on_ready,

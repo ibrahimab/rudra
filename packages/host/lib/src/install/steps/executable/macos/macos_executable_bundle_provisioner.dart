@@ -24,22 +24,14 @@ import '../host_executable_bundle.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
+/// const provisioner = MacOsExecutableBundleProvisioner();
 ///
-/// import 'package:rudra_host/src/install/steps/executable/host_executable_bundle.dart';
-/// import 'package:rudra_host/src/install/steps/executable/macos/macos_executable_bundle_provisioner.dart';
+/// final bundle = HostExecutableBundle(
+///   directory: Directory('/workspace/rudra/build/rudra-cli/bundle'),
+/// );
 ///
-/// Future<void> main() async {
-///   const provisioner = MacOsExecutableBundleProvisioner();
-///   // returns: MacOsExecutableBundleProvisioner
-///
-///   final bundle = HostExecutableBundle(
-///     directory: Directory('/workspace/rudra/build/rudra-cli/bundle'),
-///   ); // returns: HostExecutableBundle
-///
-///   final installed = await provisioner.is_satisfied(bundle);
-///   // returns: whether the installed app matches the supplied bundle
-/// }
+/// final installed = await provisioner.is_satisfied(bundle);
+/// // returns: whether the installed app matches the supplied bundle
 /// ```
 final class MacOsExecutableBundleProvisioner {
   /// Creates an inactive native executable bundle provisioner.

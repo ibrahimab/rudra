@@ -9,11 +9,18 @@ import 'verify_command.dart';
 
 /// Contributes workspace quality, source generation and build commands.
 ///
-/// Example
-///
 /// A development invocation supplies its checkout’s [DevTasks] to expose
 /// workspace check, test and build commands. Production registration filters
 /// those contributions.
+///
+/// `tasks` is the checkout's DevTasks from development CLI composition.
+///
+/// Example:
+/// ```dart
+/// final cli = RudraCli(profile: CliBuildProfile.development);
+/// cli.register_module(DevToolsCliModule(tasks));
+/// await cli.run(['verify', '--help']);
+/// ```
 final class DevToolsCliModule implements RudraCliModule {
   /// Retains [_tasks] for the registered commands.
   const DevToolsCliModule(this._tasks);

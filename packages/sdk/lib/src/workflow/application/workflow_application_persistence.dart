@@ -13,47 +13,34 @@ import '../observation/workflow_commit_channel.dart';
 /// responsibility for its connection lifetime and submission scope. All
 /// readers, processors and committers must share the same committed history.
 ///
-/// Supply persistence and the identity provider for the same trusted OS user.
-/// Use matching runtime registrations throughout that composition.
+/// Use the owner-scoped `persistence` and `identity_provider` assembled by
+/// the host and the `trusted_os_user_id` resolved by the native identity
+/// provider. The runtime registrations must match persistence.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void compose_workflow(
-///   WorkflowApplicationPersistence persistence,
-///   WorkflowIdentityProvider identity_provider,
-///   String trusted_os_user_id,
-/// ) {
-///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
-///   final application = WorkflowApplication(
-///     runtime: runtime,
-///     persistence: persistence,
-///     identity_provider: identity_provider,
-///     os_user_id: trusted_os_user_id,
-///   ); // returns: WorkflowApplication
-/// }
+/// final runtime = WorkflowRuntime.standard();
+/// final application = WorkflowApplication(
+///   runtime: runtime,
+///   persistence: persistence,
+///   identity_provider: identity_provider,
+///   os_user_id: trusted_os_user_id,
+/// );
 /// ```
 ///
-/// Supply persistence and the identity provider for the same trusted OS user.
-/// Use matching runtime registrations throughout that composition.
+/// `configured_persistence` is the persistence adapter already configured for
+/// the trusted owner and runtime. Reuse that owner's identity provider and
+/// trusted user ID.
 ///
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void compose_workflow(
-///   WorkflowApplicationPersistence configured_persistence,
-///   WorkflowIdentityProvider identity_provider,
-///   String trusted_os_user_id,
-/// ) {
-///   final runtime = WorkflowRuntime.standard(); // returns: WorkflowRuntime
-///   final WorkflowApplicationPersistence persistence = configured_persistence;
-///   final application = WorkflowApplication(
-///     runtime: runtime,
-///     persistence: persistence,
-///     identity_provider: identity_provider,
-///     os_user_id: trusted_os_user_id,
-///   ); // returns: WorkflowApplication
-/// }
+/// final runtime = WorkflowRuntime.standard();
+/// final WorkflowApplicationPersistence persistence = configured_persistence;
+/// final application = WorkflowApplication(
+///   runtime: runtime,
+///   persistence: persistence,
+///   identity_provider: identity_provider,
+///   os_user_id: trusted_os_user_id,
+/// );
 /// ```
 abstract interface class WorkflowApplicationPersistence {
   /// Store that durably accepts explicit workflow commands.

@@ -21,12 +21,8 @@ import 'workflow_snapshot.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final workflows = WorkflowsState(current_workflow: null); // returns: WorkflowsState
-///   assert(workflows.current_workflow == null); // expected: true
-/// }
+/// final workflows = WorkflowsState(current_workflow: null);
+/// assert(workflows.current_workflow == null);
 /// ```
 final class WorkflowsState extends StateSlice {
   /// Stable application-state identity owned by the workflow feature.
@@ -71,17 +67,14 @@ final class WorkflowsState extends StateSlice {
 
 /// Typed workflow selectors for a composite SDK snapshot.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final workflows = WorkflowsState(current_workflow: null); // returns: WorkflowsState
-///   final state = RudraState(
-///     required_slices: [WorkflowsState.key],
-///     slices: [StateSliceBinding(key: WorkflowsState.key, value: workflows)],
-///   ); // returns: RudraState
-///   assert(state.workflows.current_workflow == null); // expected: true
-/// }
+/// final workflows = WorkflowsState(current_workflow: null);
+/// final state = RudraState(
+///   required_slices: [WorkflowsState.key],
+///   slices: [StateSliceBinding(key: WorkflowsState.key, value: workflows)],
+/// );
+/// assert(state.workflows.current_workflow == null);
 /// ```
 extension WorkflowsStateAccess on RudraState {
   /// Returns the required owner-scoped workflow contribution.

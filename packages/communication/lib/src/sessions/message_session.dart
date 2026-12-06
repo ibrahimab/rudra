@@ -10,25 +10,16 @@ import '../messaging/message.dart';
 /// Each session represents one established connection and cannot be
 /// reused after termination.
 ///
-/// Supply an open session and a request registered at both ends. This helper
-/// takes responsibility for closing that session.
+/// Use the open `session` returned by the communication subsystem and a
+/// `request` whose types are registered at both peers. The example closes the
+/// session after the request.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// Future<void> main() async {
-///   Future<void> use_session(
-///     MessageSession session,
-///     Request<Response> request,
-///   ) async {
-///     try {
-///       final response = await session.request(request); // returns: Response
-///
-///       print(response); // prints: the peer’s response using its string representation
-///     } finally {
-///       await session.close();
-///     }
-///   }
+/// try {
+///   final response = await session.request(request); // returns: Response
+/// } finally {
+///   await session.close();
 /// }
 /// ```
 abstract interface class MessageSession {

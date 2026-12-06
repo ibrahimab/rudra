@@ -15,6 +15,18 @@ import '../../../../packages/host/test/support/host_test_transport_registry.dart
 ///
 /// Each consumer receives a fresh SDK and the host starts on first connection.
 /// The inspector and SQLite connection reside on the host side of messaging.
+///
+/// `inspector` is the test's in-memory TargetInspector. The fixture owns the
+/// client lifecycle.
+///
+/// Example:
+/// ```dart
+/// final host = CliHostFixture(inspector: inspector);
+/// final workflow_id = await host.using_client((sdk) async {
+///   final state = await sdk.read_state(); // returns: RudraState
+///   return state.workflows.current_workflow?.identity.workflow_id;
+/// });
+/// ```
 final class CliHostFixture implements Transport {
   /// Composes a test-owned host. [inspector] supplies synthetic observations,
   /// [target_id] identifies their target, and [database_file] optionally

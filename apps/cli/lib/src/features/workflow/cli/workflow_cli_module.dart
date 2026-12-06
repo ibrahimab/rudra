@@ -15,10 +15,23 @@ import '../../../core/cli/rudra_exit_code.dart';
 /// The commands select operation inputs, identify new user intentions,
 /// and present durable application outcomes.
 ///
-/// Example
-///
 /// Invoke workflow help to discover the explicit workflow commands registered
 /// for the current CLI invocation.
+///
+/// The composition supplies the connection and working directory used by the
+/// registered workflow commands.
+///
+/// Example:
+/// ```dart
+/// final composition = ProductSdkComposition.for_current_host();
+/// final cli = RudraCli();
+/// cli.register_module(WorkflowCliModule.product(
+///   sdk_composition: composition,
+///   output: stdout,
+///   error_output: stderr,
+/// ));
+/// await cli.run(['workflow', '--help']);
+/// ```
 final class WorkflowCliModule implements RudraCliModule {
   /// Assembles workflow commands against the invocation's SDK.
   ///

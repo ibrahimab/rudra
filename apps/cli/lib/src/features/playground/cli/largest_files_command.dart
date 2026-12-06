@@ -21,16 +21,13 @@ import '../../telemetry/presentation/telemetry_presentation.dart';
 /// No observations or analytical artifacts are persisted.
 ///
 /// Example:
-/// ```bash
+/// ```sh
 /// ./rudra playground largest-files /absolute/path
 /// ./rudra playground largest-files --limit 20 /absolute/path
 /// ```
 ///
-/// Example
-///
-/// On macOS, run ./rudra playground largest-files /absolute/path --limit 3
-/// against a readable root to display up to three ranked files and terminal
-/// telemetry.
+/// On macOS, use a readable root. The command displays ranked files and
+/// terminal telemetry.
 final class LargestFilesCommand extends Command<int> {
   /// Canonical name within the playground command group.
   static const command_name = 'largest-files';

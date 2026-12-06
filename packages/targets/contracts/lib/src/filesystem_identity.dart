@@ -18,21 +18,17 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final first = FilesystemIdentity(
+///   filesystem_id: 'volume-a',
+///   entry_id: '12345',
+/// );
 ///
-/// void main() {
-///   final first = FilesystemIdentity(
-///     filesystem_id: 'volume-a',
-///     entry_id: '12345',
-///   ); // returns: FilesystemIdentity
+/// final second = FilesystemIdentity(
+///   filesystem_id: 'volume-a',
+///   entry_id: '12345',
+/// );
 ///
-///   final second = FilesystemIdentity(
-///     filesystem_id: 'volume-a',
-///     entry_id: '12345',
-///   ); // returns: FilesystemIdentity
-///
-///   print(first == second); // prints: true
-/// }
+/// print(first == second); // prints: true
 /// ```
 final class FilesystemIdentity {
   /// Creates a filesystem identity.
@@ -44,14 +40,10 @@ final class FilesystemIdentity {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  ///
-  /// void main() {
-  ///   final identity = FilesystemIdentity(
-  ///     filesystem_id: 'volume-a',
-  ///     entry_id: '42',
-  ///   ); // returns: FilesystemIdentity
-  /// }
+  /// final identity = FilesystemIdentity(
+  ///   filesystem_id: 'volume-a',
+  ///   entry_id: '42',
+  /// );
   /// ```
   FilesystemIdentity({required this.filesystem_id, required this.entry_id}) {
     if (filesystem_id.trim().isEmpty) {

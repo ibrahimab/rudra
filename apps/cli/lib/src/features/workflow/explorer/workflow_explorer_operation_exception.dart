@@ -8,11 +8,17 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Infrastructure failures are propagated separately.
 ///
-/// Example
-///
 /// An unsuccessful workflow Start or Stop action raises this error for Explorer
 /// to present. The next authoritative observation still determines what the
 /// screen shows.
+///
+/// `outcome` is a non-success result returned by an Explorer workflow action.
+///
+/// Example:
+/// ```dart
+/// final error = WorkflowExplorerOperationException(outcome: outcome);
+/// final action_outcome = error.outcome;
+/// ```
 final class WorkflowExplorerOperationException implements Exception {
   /// Creates an unsuccessful action result containing [outcome].
   ///

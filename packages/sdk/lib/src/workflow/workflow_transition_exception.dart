@@ -3,8 +3,6 @@ import 'states/workflow_snapshot.dart';
 
 /// Stable reasons a domain outcome cannot produce the next workflow snapshot.
 ///
-/// Example
-///
 /// An unregistered transition or incompatible lifecycle is reported as a typed
 /// outcome rejection.
 enum WorkflowTransitionErrorCode {
@@ -32,10 +30,17 @@ enum WorkflowTransitionErrorCode {
 /// [state] may be null only for initial establishment. A failure cannot
 /// mutate the previous snapshot or authorize persistence.
 ///
-/// Example
-///
 /// If an End outcome refers to the wrong workflow, the state machine rejects
 /// the transition and the previous snapshot remains authoritative.
+///
+/// The workflow must be established before an End outcome can be applied.
+///
+/// Example:
+/// ```dart
+/// final event = WorkflowEndedEvent(workflow_id: 'workflow-1');
+/// WorkflowStateMachine().transition(state: null, event: event);
+/// // throws: WorkflowTransitionException
+/// ```
 final class WorkflowTransitionException implements Exception {
   /// Creates a classified transition failure.
   const WorkflowTransitionException({
@@ -69,10 +74,20 @@ final class WorkflowTransitionException implements Exception {
 ///
 /// Replay never returns a partially reconstructed authoritative state.
 ///
-/// Example
-///
 /// An invalid committed journal entry prevents restoration. The host can report
 /// its failing version instead of publishing an incomplete workflow.
+///
+/// An End outcome as the first journal entry fails replay at index zero.
+///
+/// Example:
+/// ```dart
+/// final journal = [WorkflowEndedEvent(workflow_id: 'workflow-1')];
+/// try {
+///   WorkflowStateMachine().replay(journal);
+/// } on WorkflowReplayException catch (error) {
+///   assert(error.event_index == 0);
+/// }
+/// ```
 final class WorkflowReplayException implements Exception {
   /// Creates a failure at the zero-based [event_index].
   const WorkflowReplayException({

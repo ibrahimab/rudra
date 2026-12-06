@@ -9,36 +9,19 @@ import 'explorer_header_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/header/explorer_header.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final view_model = ExplorerViewModel.from_navigation(
-///     explorer: explorer_model,
-///     contributions: [],
-///     visible_row_limit: 12,
-///   ); // returns: ExplorerViewModel
-///
-///   final header_view_model = view_model.header; // returns: ExplorerHeaderViewModel
-///
-///   final header = ExplorerHeader(header_view_model); // returns: ExplorerHeader
-///
-///   print(header.height); // prints: 3
-/// }
+///   ),
+/// );
+/// final view_model = ExplorerHeaderViewModel(explorer: explorer_model);
+/// final header = ExplorerHeader(view_model);
+/// print(header.height); // prints: 3
 /// ```
 final class ExplorerHeader implements TerminalWidget {
   /// Creates a header from its presentation state.

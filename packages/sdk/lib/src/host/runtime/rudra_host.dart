@@ -34,8 +34,6 @@ import '../../filesystem/messaging/list/filesystem_list_handlers.dart';
 ///
 /// The factory must not bind endpoints or execute application handlers.
 ///
-/// Example
-///
 /// An isolated host test can substitute communication while using exactly the
 /// host-provided codec and request registries.
 typedef HostCommunicationFactory = Communication Function({
@@ -54,30 +52,29 @@ typedef HostCommunicationFactory = Communication Function({
 ///
 /// The caller retains ownership of the application's persistence resources.
 ///
-/// Supply the apps composed for one trusted OS user, the matching root
-/// validator, and a shutdown signal. Host startup owns publication and
-/// communication until run returns.
+/// Host composition supplies the shared workflow `runtime`, owner-scoped
+/// `persistence`, `identity_provider`, and `trusted_os_user_id`. Use
+/// `target_id`, `inspector`, and `validate_target_root` from the same target
+/// configuration. The process lifecycle supplies `shutdown`.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// Future<void> main() async {
-///   Future<void> serve_host(
-///     WorkflowApplication application,
-///     FilesystemApplication filesystem_application,
-///     Future<void> Function(TargetPath) validate_target_root,
-///     Future<void> shutdown,
-///   ) async {
-///     final host = RudraHost(
-///       application: application,
-///       filesystem_application: filesystem_application,
-///       validate_start: validate_target_root,
-///     ); // returns: RudraHost
-///
-///     await host.run(shutdown: shutdown);
-///   }
-/// }
+/// final workflow_application = WorkflowApplication(
+///   runtime: runtime,
+///   persistence: persistence,
+///   identity_provider: identity_provider,
+///   os_user_id: trusted_os_user_id,
+/// );
+/// final filesystem_application = FilesystemApplication(
+///   target_id: target_id,
+///   inspector: inspector,
+/// );
+/// final host = RudraHost(
+///   application: workflow_application,
+///   filesystem_application: filesystem_application,
+///   validate_start: validate_target_root,
+/// );
+/// await host.run(shutdown: shutdown);
 /// ```
 final class RudraHost {
   /// Creates a host bound to the configured [application].

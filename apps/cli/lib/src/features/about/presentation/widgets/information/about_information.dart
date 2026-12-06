@@ -17,19 +17,14 @@ import 'about_information_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information.dart';
-/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information_view_model.dart';
+/// final widget = AboutInformation(
+///   AboutInformationViewModel(
+///     product_name: 'Rudra',
+///     description: 'User-directed filesystem exploration.',
+///   ),
+/// );
 ///
-/// void main() {
-///   final widget = AboutInformation(
-///     AboutInformationViewModel(
-///       product_name: 'Rudra',
-///       description: 'User-directed filesystem exploration.',
-///     ),
-///   ); // returns: AboutInformation
-///
-///   print(widget.height); // prints: 1
-/// }
+/// print(widget.height); // prints: 1
 /// ```
 final class AboutInformation implements TerminalWidget {
   /// Creates a presentation widget from prepared application data.

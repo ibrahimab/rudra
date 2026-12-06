@@ -9,12 +9,11 @@ import 'package:rudra_communication/rudra_communication.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final transport = TestHostTransport(); // returns: TestHostTransport
-///   final listener = await transport.listen(); // returns: TransportListener
-///   await listener.close();
-/// }
+/// final transport = TestHostTransport();
+/// final listener = await transport.listen(); // returns: TransportListener
+/// await listener.close();
 /// ```
 final class TestHostTransport implements Transport {
   /// Creates an initially inactive transport fixture.
@@ -63,11 +62,10 @@ final class TestHostTransport implements Transport {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final listener = _TestTransportListener(() {}); // returns: _TestTransportListener
-///   await listener.close();
-/// }
+/// final listener = _TestTransportListener(() {});
+/// await listener.close();
 /// ```
 final class _TestTransportListener implements TransportListener {
   /// Creates a listener with its disposal callback.

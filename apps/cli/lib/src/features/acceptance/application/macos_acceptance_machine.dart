@@ -16,8 +16,6 @@ import 'flow_report.dart';
 
 /// Identity and contents of a known managed entry, without following links.
 ///
-/// Example
-///
 /// Compare evidence for the same managed path before and after a rejected
 /// installation. Identity and content observations help distinguish a preserved
 /// resource from a replacement.
@@ -32,11 +30,19 @@ typedef ResourceEvidence = ({
 
 /// Read-only observations used around native operations.
 ///
-/// Example
-///
 /// Capture the selected user's runtime and shared installation observations
 /// around a native acceptance stage, then compare them under that scenario's
 /// contract.
+///
+/// A null entry records that the managed path was observed to be absent.
+///
+/// Example:
+/// ```dart
+/// const evidence = InstallationEvidence(null, false, {
+///   MacOsResourceLayout.executable_path: null,
+/// });
+/// assert(evidence.fresh);
+/// ```
 final class InstallationEvidence {
   /// Records [group], intended user [member] status, and managed [paths].
   /// A null entry means native observation established absence.
@@ -68,11 +74,20 @@ final class InstallationEvidence {
 
 /// Native observations for the concrete macOS installation acceptance flow.
 ///
-/// Example
-///
 /// On a disposable supported machine, the flow calls the native observer around
 /// product commands to check filesystem and account evidence that exit codes
 /// cannot establish.
+///
+/// Run preflight as the intended non-root macOS user before reading the
+/// machine's runtime path.
+///
+/// Example:
+/// ```dart
+/// final processes = FlowProcesses(Directory.current);
+/// final machine = MacOsAcceptanceMachine(processes.start);
+/// await machine.preflight(FlowStage('preflight'), authorized: false);
+/// final runtime_path = machine.runtime;
+/// ```
 class MacOsAcceptanceMachine {
   /// Creates a read-only macOS observer using [_start] for bounded native
   /// commands. Call [preflight] before requesting user-specific paths.

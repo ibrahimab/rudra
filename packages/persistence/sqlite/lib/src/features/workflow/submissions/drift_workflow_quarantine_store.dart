@@ -15,10 +15,20 @@ import '../../../database/rudra_database.dart';
 ///
 /// Only an exact matching pending row can be updated.
 ///
-/// Example
-///
 /// An unreadable accepted inbox row can be quarantined durably, so it remains
 /// diagnosable without being retried indefinitely as a pending command.
+///
+/// The workflow inbox reports `issue` when a durable submission cannot be
+/// decoded. Use the same database and trusted scope that own that submission.
+///
+/// Example:
+/// ```dart
+/// final quarantine = DriftWorkflowQuarantineStore(
+///   database: database,
+///   scope_id: scope_id,
+/// );
+/// await quarantine.quarantine(issue);
+/// ```
 final class DriftWorkflowQuarantineStore
     implements WorkflowSubmissionQuarantiner {
   /// Creates a scoped quarantine persistence boundary.

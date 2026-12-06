@@ -11,10 +11,22 @@ import 'macos_installation_lease.dart';
 ///
 /// Contention is reported immediately rather than blocking indefinitely.
 ///
-/// Example
-///
 /// A shared host lease and an exclusive installer lease cannot coexist. The
 /// conflicting acquisition reports the lock path for diagnostics.
+///
+/// On a provisioned macOS host, the installer ownership boundary reports the
+/// lock path when it cannot acquire the lease.
+///
+/// Example:
+/// ```dart
+/// try {
+///   final lease = await const MacOsInstallationOwnership().acquire_installer();
+///   // returns: MacOsInstallationLease
+///   await lease.release();
+/// } on MacOsInstallationBusyException catch (error) {
+///   final contested_lock = error.path;
+/// }
+/// ```
 final class MacOsInstallationBusyException
     implements HostInstallationBusyException {
   /// Describes contention at [path] for the requested [mode].
@@ -48,25 +60,19 @@ final class MacOsInstallationBusyException
 /// Production uses an administrator-controlled lock location.
 /// Alternative locations are intended for trusted isolated composition.
 ///
-/// Supply the host operation that owns all resources until it returns. Run
-/// against provisioned macOS runtime resources.
+/// `run_owned_application` is the host operation supplied by composition. It
+/// must dispose of its resources before it returns. Run against provisioned
+/// macOS runtime resources.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/ownership/macos/macos_installation_ownership.dart';
+/// const ownership = MacOsInstallationOwnership();
+/// final lease = await ownership.acquire_host(); // returns: MacOsInstallationLease
 ///
-/// Future<void> main() async {
-///   Future<void> with_ownership(
-///     Future<void> Function() run_owned_application,
-///   ) async {
-///     const ownership = MacOsInstallationOwnership(); // returns: MacOsInstallationOwnership
-///     final lease = await ownership.acquire_host(); // returns: MacOsInstallationLease
-///
-///     try {
-///       await run_owned_application();
-///     } finally {
-///       await lease.release();
-///     }
-///   }
+/// try {
+///   await run_owned_application();
+/// } finally {
+///   await lease.release();
 /// }
 /// ```
 final class MacOsInstallationOwnership {

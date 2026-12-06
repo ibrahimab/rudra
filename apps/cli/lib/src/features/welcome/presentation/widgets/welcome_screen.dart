@@ -28,18 +28,14 @@ import 'target/welcome_target.dart';
 /// The screen never performs filesystem operations, manages
 /// terminal modes, or changes application state.
 ///
-/// Pass the view model from WelcomePresenter.present to obtain the screen and
-/// its row count.
+/// The example builds the screen before a target is available.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/welcome/presentation/welcome_view_model.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/welcome_screen.dart';
-///
-/// void build_welcome(WelcomeViewModel welcome_view_model) {
-///   final screen = WelcomeScreen(welcome_view_model); // returns: WelcomeScreen
-///
-///   print(screen.height); // prints: the number of rows in the supplied welcome view
-/// }
+/// final model = WelcomeModel(product_name: 'Rudra');
+/// final view_model = const WelcomePresenter().present(model); // returns: WelcomeViewModel
+/// final screen = WelcomeScreen(view_model);
+/// final rows = screen.height;
 /// ```
 final class WelcomeScreen implements TerminalWidget {
   /// Composes the header, target, optional listing, commands,

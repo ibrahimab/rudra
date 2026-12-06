@@ -14,21 +14,17 @@ import 'target_capability.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final target = TargetDescriptor(
+///   target_id: 'local-macos',
+///   display_name: 'Local macOS filesystem',
+///   platform: TargetPlatform.macos,
+///   capabilities: {
+///     TargetCapability.list_directory,
+///     TargetCapability.inspect_metadata,
+///   },
+/// );
 ///
-/// void main() {
-///   final target = TargetDescriptor(
-///     target_id: 'local-macos',
-///     display_name: 'Local macOS filesystem',
-///     platform: TargetPlatform.macos,
-///     capabilities: {
-///       TargetCapability.list_directory,
-///       TargetCapability.inspect_metadata,
-///     },
-///   ); // returns: TargetDescriptor
-///
-///   assert(target.supports(TargetCapability.list_directory)); // expected: true
-/// }
+/// assert(target.supports(TargetCapability.list_directory));
 /// ```
 final class TargetDescriptor {
   /// Creates an immutable description of a filesystem target.
@@ -78,18 +74,15 @@ final class TargetDescriptor {
   /// A return value of `true` does not guarantee that an individual
   /// filesystem operation will succeed.
   ///
-  /// Use the descriptor returned by TargetInspector.descriptor for the
-  /// directory’s target.
-  ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  ///
-  /// void inspect_capability(TargetDescriptor target) {
-  ///   // returns: true if the supplied descriptor advertises measure_usage
-  ///   if (target.supports(TargetCapability.measure_usage)) {
-  ///     // The application may offer the user a disk usage scan.
-  ///   }
-  /// }
+  /// final target = TargetDescriptor(
+  ///   target_id: 'local',
+  ///   display_name: 'Local filesystem',
+  ///   platform: TargetPlatform.macos,
+  ///   capabilities: {TargetCapability.inspect_metadata},
+  /// );
+  /// assert(!target.supports(TargetCapability.measure_usage));
   /// ```
   bool supports(TargetCapability capability) {
     return capabilities.contains(capability);

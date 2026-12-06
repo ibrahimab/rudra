@@ -23,44 +23,22 @@ import 'widgets/explorer_screen.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_cli/src/core/rendering/bare/helpers/ansi_text.dart';
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/bare_explorer_renderer.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final view_model = ExplorerViewModel.from_navigation(
-///     explorer: explorer_model,
-///     contributions: [],
-///     visible_row_limit: 12,
-///   ); // returns: ExplorerViewModel
-///
-///   final renderer = BareExplorerRenderer(
-///     output: stdout,
-///     terminal_columns: () => stdout.terminalColumns,
-///     theme: TerminalTheme.ansi,
-///     ansi_text: const AnsiText(enabled: true),
-///     redraw_screen: true,
-///   ); // returns: BareExplorerRenderer
-///
-///   renderer.render(view_model);
-/// }
+///   ),
+/// );
+/// final view_model = ExplorerViewModel.from_navigation(
+///   explorer: explorer_model,
+///   visible_row_limit: 12,
+/// );
+/// final renderer = BareExplorerRenderer(output: StringBuffer(), terminal_columns: () => 80);
+/// renderer.render(view_model);
 /// ```
 final class BareExplorerRenderer
     implements ViewportRenderer<ExplorerViewModel> {

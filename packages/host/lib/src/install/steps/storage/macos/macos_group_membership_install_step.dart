@@ -15,23 +15,17 @@ import 'macos_authorized_group_install_step.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/macos/macos_installation_context.dart';
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_group_membership_install_step.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final directory_services = DarwinDirectoryServices();
 ///
-/// Future<void> main() async {
-///   final directory_services = DarwinDirectoryServices(); // returns: DarwinDirectoryServices
+/// final context = await MacOsInstallationContext.resolve(
+///   username: 'alice',
+///   directory_services: directory_services,
+/// );
 ///
-///   final context = await MacOsInstallationContext.resolve(
-///     username: 'alice',
-///     directory_services: directory_services,
-///   ); // returns: MacOsInstallationContext
-///
-///   final step = MacOsGroupMembershipInstallStep(
-///     context: context,
-///     directory_services: directory_services,
-///   ); // returns: MacOsGroupMembershipInstallStep
-/// }
+/// final step = MacOsGroupMembershipInstallStep(
+///   context: context,
+///   directory_services: directory_services,
+/// );
 /// ```
 final class MacOsGroupMembershipInstallStep implements HostInstallStep {
   /// Creates an inactive membership installation contribution.

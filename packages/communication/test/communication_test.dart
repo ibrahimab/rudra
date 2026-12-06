@@ -278,12 +278,10 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final transport = _TestTransport(); // returns: _TestTransport
-///   final communication = registered_test_communication([transport]);
-///   // returns: Communication
-/// }
+/// final transport = _TestTransport();
+/// final communication = registered_test_communication([transport]); // returns: Communication
 /// ```
 final class _TestTransport implements Transport {
   /// Creates a transport with controlled failure behavior.
@@ -331,13 +329,12 @@ final class _TestTransport implements Transport {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final listener = _TestListener(fail_disposal: false); // returns: _TestListener
+/// final listener = _TestListener(fail_disposal: false);
 ///
-///   await listener.close();
-///   assert(listener.close_calls == 1); // expected: true
-/// }
+/// await listener.close();
+/// assert(listener.close_calls == 1);
 /// ```
 final class _TestListener implements TransportListener {
   /// Creates a listener with the requested [fail_disposal] behavior.

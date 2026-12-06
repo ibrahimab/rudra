@@ -4,6 +4,7 @@ import '../../../core/rendering/helpers/byte_size_formatter.dart';
 import '../../../core/rendering/theme.dart';
 import '../../../core/rendering/widgets/terminal_widget.dart';
 
+import 'telemetry_inspection_issues_presenter.dart';
 import 'telemetry_view_model.dart';
 
 /// Converts authoritative telemetry snapshots into terminal presentation.
@@ -13,28 +14,17 @@ import 'telemetry_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final snapshot = ExecutionTelemetrySnapshot(
-///     execution_id: 1,
-///     status: ExecutionTelemetryStatus.active,
-///     regular_files: 1,
-///     directories: 0,
-///     other_entries: 0,
-///     inspection_issues: 0,
-///     logical_bytes: 1024,
-///     missing_logical_sizes: 0,
-///     elapsed: const Duration(seconds: 2),
-///     sample_elapsed: const Duration(seconds: 1),
-///     sample_observations: 1,
-///     latest_path: TargetPath('/workspace/example'),
-///   ); // returns: ExecutionTelemetrySnapshot
-///
-///   final model = TelemetryPresenter().present(snapshot, animation_phase: 12);
-///   // returns: TelemetryViewModel
-///   assert(model.is_active); // expected: true
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final model = const TelemetryPresenter().present(
+///     snapshot,
+///     animation_phase: 0,
+///   ); // returns: TelemetryViewModel
+///   assert(model.is_active == snapshot.is_active);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 final class TelemetryPresenter {
@@ -109,6 +99,12 @@ final class TelemetryPresenter {
           '$rate_label',
         ),
       ],
+
+      // Diagnostic explanations belong to live presentation.
+      // The existing traversal report provides permanent coverage diagnostics.
+      inspection_diagnostics: active
+          ? const TelemetryInspectionIssuesPresenter().present(snapshot)
+          : const [],
 
       // A permanent analytical report must not include arbitrary unranked
       // candidate paths merely because they were observed last.

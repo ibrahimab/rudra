@@ -25,19 +25,12 @@ import '../presentation/about_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/about/cli/about_command.dart';
-/// import 'package:rudra_cli/src/features/about/presentation/bare_about_renderer.dart';
+/// final renderer = BareAboutRenderer(output: StringBuffer());
 ///
-/// void main() {
-///   final renderer = BareAboutRenderer(output: StringBuffer()); // returns: BareAboutRenderer
-///
-///   final command = AboutCommand(product_name: 'Rudra', renderer: renderer);
-///   // returns: AboutCommand
-/// }
+/// final command = AboutCommand(product_name: 'Rudra', renderer: renderer);
 /// ```
 ///
-/// CLI usage:
-/// ```text
+/// ```sh
 /// rudra about
 /// ```
 final class AboutCommand extends Command<int> {

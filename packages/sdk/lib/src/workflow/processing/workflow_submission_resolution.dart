@@ -4,8 +4,6 @@ import 'workflow_quarantine.dart';
 
 /// Durable processing states of an accepted submission.
 ///
-/// Example
-///
 /// A client may first see pending and later committed or rejected for the same
 /// receipt. A quarantined row exposes a distinct durable outcome.
 enum WorkflowSubmissionState {
@@ -26,8 +24,6 @@ enum WorkflowSubmissionState {
 /// Stable reasons for refusing an accepted workflow command.
 ///
 /// These identifiers are persisted with submission resolutions.
-///
-/// Example
 ///
 /// For a second Start while the owner already has an unfinished workflow, a
 /// stable rejection category lets a frontend avoid parsing the message.
@@ -51,17 +47,13 @@ enum WorkflowRejectionCode {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final outcome = WorkflowCommittedOutcome(
-///     workflow_id: 'workflow-1',
-///     event_type: WorkflowStartedEvent.type_id,
-///     version: 1,
-///     sequence: 42,
-///   ); // returns: WorkflowCommittedOutcome
-///   print(outcome.workflow_id); // prints: workflow-1
-/// }
+/// final outcome = WorkflowCommittedOutcome(
+///   workflow_id: 'workflow-1',
+///   event_type: WorkflowStartedEvent.type_id,
+///   version: 1,
+///   sequence: 42,
+/// );
+/// print(outcome.workflow_id); // prints: workflow-1
 /// ```
 final class WorkflowCommittedOutcome {
   /// Creates a validated reference to a committed outcome.
@@ -109,21 +101,17 @@ final class WorkflowCommittedOutcome {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
 ///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
+/// final resolution = WorkflowSubmissionResolution(
+///   receipt: receipt,
+///   state: WorkflowSubmissionState.pending,
+/// );
 ///
-///   final resolution = WorkflowSubmissionResolution(
-///     receipt: receipt,
-///     state: WorkflowSubmissionState.pending,
-///   ); // returns: WorkflowSubmissionResolution
-///
-///   print(resolution.state); // prints: WorkflowSubmissionState.pending
-/// }
+/// print(resolution.state); // prints: WorkflowSubmissionState.pending
 /// ```
 final class WorkflowSubmissionResolution {
   /// Creates a validated immutable submission resolution.
@@ -203,10 +191,18 @@ final class WorkflowSubmissionResolution {
 /// Frontends can query by receipt after reconnecting and
 /// do not need to have observed a transient notification.
 ///
-/// Example
-///
 /// Given a receipt, read the durable resolution in the current owner scope.
 /// Absence can be represented without replaying presentation state.
+///
+/// `reader` is the scoped persistence status reader. `receipt` was returned
+/// when the earlier workflow command was durably accepted.
+///
+/// Example:
+/// ```dart
+/// final resolution = await reader.status_for(receipt);
+/// // returns: WorkflowSubmissionResolution or null
+/// final current_status = resolution?.state;
+/// ```
 abstract interface class WorkflowSubmissionStatusReader {
   /// Finds a submission's resolution within the trusted scope.
   ///
@@ -225,10 +221,19 @@ abstract interface class WorkflowSubmissionStatusReader {
 /// submission into a rejected submission with its reason.
 /// A stale or completed submission must never be overwritten.
 ///
-/// Example
-///
 /// When a command fails business validation, persist the typed rejection for
 /// its receipt without appending a successful workflow event.
+///
+/// Use the persistence `rejector` and the accepted `submission` whose owner
+/// already has an unfinished workflow.
+///
+/// Example:
+/// ```dart
+/// await rejector.reject(
+///   submission: submission,
+///   code: WorkflowRejectionCode.ownership_conflict,
+/// );
+/// ```
 abstract interface class WorkflowSubmissionRejector {
   /// Persists the confirmed rejection of a pending [submission].
   ///

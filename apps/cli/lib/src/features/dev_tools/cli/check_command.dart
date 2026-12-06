@@ -14,16 +14,11 @@ import '../application/dev_tasks.dart';
 /// Dependency resolution remains workspace-wide because Pub
 /// Workspaces use shared dependency resolution.
 ///
-/// Examples:
-/// ```bash
+/// Example:
+/// ```sh
 /// ./rudra check
 /// ./rudra check --package rudra_target_contracts
 /// ```
-///
-/// Example
-///
-/// From a Rudra checkout, run ./rudra check --package rudra_sdk to check
-/// dependencies, formatting, analysis and the SDK package tests.
 final class CheckCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.
   static const command_name = 'check';

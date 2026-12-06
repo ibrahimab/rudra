@@ -8,22 +8,17 @@ import 'dart:typed_data';
 /// Stream events represent transport chunks rather than application
 /// messages. Higher-level protocols define message boundaries.
 ///
-/// Supply an accepted connection whose peer sends bytes and eventually closes.
-/// The helper owns that connection.
+/// `connection` is a connection accepted by a transport listener whose peer
+/// sends bytes and eventually closes. The example owns the connection.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// Future<void> main() async {
-///   Future<void> echo_bytes(TransportConnection connection) async {
-///     try {
-///       await for (final bytes in connection.incoming) {
-///         await connection.send(bytes);
-///       }
-///     } finally {
-///       await connection.close();
-///     }
+/// try {
+///   await for (final bytes in connection.incoming) {
+///     await connection.send(bytes);
 ///   }
+/// } finally {
+///   await connection.close();
 /// }
 /// ```
 abstract interface class TransportConnection {

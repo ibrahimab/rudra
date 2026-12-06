@@ -11,16 +11,12 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target_view_model.dart';
+/// final model = WelcomeTargetViewModel(
+///   target_id: 'local-macos',
+///   starting_directory: '/workspace',
+/// );
 ///
-/// void main() {
-///   final model = WelcomeTargetViewModel(
-///     target_id: 'local-macos',
-///     starting_directory: '/workspace',
-///   ); // returns: WelcomeTargetViewModel
-///
-///   print(model.can_inspect); // prints: true
-/// }
+/// print(model.can_inspect); // prints: true
 /// ```
 final class WelcomeTargetViewModel {
   /// Creates a validated target presentation.

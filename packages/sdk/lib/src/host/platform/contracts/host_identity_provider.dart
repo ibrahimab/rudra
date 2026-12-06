@@ -7,15 +7,11 @@
 /// Implementations are responsible for defining a stable identity
 /// namespace appropriate to their operating system.
 ///
+/// `provider` is the HostIdentityProvider supplied by platform composition.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<String> resolve_owner(HostIdentityProvider provider) async {
-///     return await provider.resolve(); // returns: the provider’s trusted OS user ID
-///   }
-/// }
+/// final os_user_id = await provider.resolve(); // returns: the provider’s trusted OS user ID
 /// ```
 abstract interface class HostIdentityProvider {
   /// Resolves the trusted identity of the current host process.

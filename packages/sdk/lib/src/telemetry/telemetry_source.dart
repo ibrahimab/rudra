@@ -18,23 +18,18 @@ import 'telemetry_state.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final source = TelemetrySource(monotonic_now: () => Duration.zero);
+/// try {
+///   final execution = source.begin(); // returns: ExecutionTelemetry
+///   execution.finish(ExecutionTelemetryStatus.completed);
 ///
-/// Future<void> main() async {
-///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
-///   // returns: TelemetrySource
-///   try {
-///     final execution = source.begin(); // returns: OwnedExecutionTelemetry
-///     execution.finish(ExecutionTelemetryStatus.completed);
+///   final state = await source.observe().first; // returns: TelemetryState
+///   print(state.execution!.status.name); // prints: completed
 ///
-///     final state = await source.observe().first; // returns: TelemetryState
-///     print(state.execution!.status.name); // prints: completed
-///
-///     source.retire();
-///     assert(source.current.execution == null); // expected: true
-///   } finally {
-///     await source.close();
-///   }
+///   source.retire();
+///   assert(source.current.execution == null);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 ///

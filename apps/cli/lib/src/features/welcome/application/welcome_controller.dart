@@ -29,32 +29,25 @@ import 'welcome_model.dart';
 /// Run on macOS with a readable /workspace directory on the connected target.
 /// The composition owner closes the SDK after presentation.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli_composition.dart';
-/// import 'package:rudra_cli/src/features/welcome/application/welcome_controller.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/bare_welcome_renderer.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final composition = ProductSdkComposition.for_current_host();
+/// final connect_sdk = composition.connect;
+/// final renderer = BareWelcomeRenderer(
+///   output: StringBuffer(),
+///   error_output: StringBuffer(),
+/// );
 ///
-/// Future<void> main() async {
-///   final composition = ProductSdkComposition.for_current_host();
-///   // returns: ProductSdkComposition
-///   final connect_sdk = composition.connect;
-///   final renderer = BareWelcomeRenderer(
-///     output: StringBuffer(),
-///     error_output: StringBuffer(),
-///   ); // returns: BareWelcomeRenderer
+/// final controller = WelcomeController(
+///   connect: connect_sdk,
+///   starting_directory: TargetPath('/workspace'),
+///   renderer: renderer,
+/// );
 ///
-///   final controller = WelcomeController(
-///     connect: connect_sdk,
-///     starting_directory: TargetPath('/workspace'),
-///     renderer: renderer,
-///   ); // returns: WelcomeController
-///
-///   try {
-///     print(await controller.show()); // prints: the welcome command’s exit code
-///   } finally {
-///     await composition.sdk.close();
-///   }
+/// try {
+///   print(await controller.show()); // prints: the welcome command’s exit code
+/// } finally {
+///   await composition.sdk.close();
 /// }
 /// ```
 final class WelcomeController {
@@ -73,38 +66,6 @@ final class WelcomeController {
   ///
   /// Construction performs no filesystem inspection, terminal I/O,
   /// session management, or filesystem mutation.
-  ///
-  /// Run on macOS with a readable /workspace directory on the connected target.
-  /// The composition owner closes the SDK after presentation.
-  ///
-  /// ```dart
-  /// import 'package:rudra_cli/rudra_cli_composition.dart';
-  /// import 'package:rudra_cli/src/features/welcome/application/welcome_controller.dart';
-  /// import 'package:rudra_cli/src/features/welcome/presentation/bare_welcome_renderer.dart';
-  /// import 'package:rudra_sdk/rudra_sdk.dart';
-  ///
-  /// Future<void> main() async {
-  ///   final composition = ProductSdkComposition.for_current_host();
-  ///   // returns: ProductSdkComposition
-  ///   final connect_sdk = composition.connect;
-  ///   final renderer = BareWelcomeRenderer(
-  ///     output: StringBuffer(),
-  ///     error_output: StringBuffer(),
-  ///   ); // returns: BareWelcomeRenderer
-  ///
-  ///   final controller = WelcomeController(
-  ///     connect: connect_sdk,
-  ///     starting_directory: TargetPath('/workspace'),
-  ///     renderer: renderer,
-  ///   ); // returns: WelcomeController
-  ///
-  ///   try {
-  ///     print(await controller.show()); // prints: the welcome command’s exit code
-  ///   } finally {
-  ///     await composition.sdk.close();
-  ///   }
-  /// }
-  /// ```
   WelcomeController({
     required Future<RudraSdk> Function() connect,
     required TargetPath starting_directory,

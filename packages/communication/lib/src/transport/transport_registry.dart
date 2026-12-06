@@ -8,16 +8,10 @@ import 'transport_registration.dart';
 /// Communication enables the native default when the caller supplies no
 /// overrides. The registry itself never binds endpoints or connects to a host.
 ///
-/// ### Example
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   final registry = TransportRegistry([MacOsUnixTransport.registration]);
-///   // returns: TransportRegistry
-///   final transport = registry.create_default('macos'); // returns: MacOsUnixTransport
-/// }
+/// final registry = TransportRegistry([MacOsUnixTransport.registration]);
+/// final transport = registry.create_default('macos'); // returns: MacOsUnixTransport
 /// ```
 final class TransportRegistry {
   /// Validates and retains [registrations] without invoking their factories.

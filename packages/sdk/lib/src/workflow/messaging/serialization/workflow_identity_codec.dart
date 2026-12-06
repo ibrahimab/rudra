@@ -12,26 +12,20 @@ import '../../workflow_identity.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/serialization/workflow_identity_codec.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/Users/example/Downloads'),
+/// );
 ///
-/// void main() {
-///   final identity = WorkflowIdentity(
-///     workflow_id: 'workflow-1',
-///     os_user_id: 'user-1',
-///     target_id: 'local-macos',
-///     root: TargetPath('/Users/example/Downloads'),
-///   ); // returns: WorkflowIdentity
+/// print(identity.workflow_id); // prints: workflow-1
 ///
-///   print(identity.workflow_id); // prints: workflow-1
+/// const codec = WorkflowIdentityCodec();
 ///
-///   const codec = WorkflowIdentityCodec(); // returns: WorkflowIdentityCodec
+/// final restored = codec.decode(codec.encode(identity)); // returns: WorkflowIdentity
 ///
-///   final restored = codec.decode(codec.encode(identity)); // returns: WorkflowIdentity
-///
-///   print(restored.workflow_id); // prints: workflow-1
-/// }
+/// print(restored.workflow_id); // prints: workflow-1
 /// ```
 final class WorkflowIdentityCodec {
   /// Creates the stateless workflow identity codec.

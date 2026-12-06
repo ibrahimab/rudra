@@ -8,19 +8,6 @@
 ///
 /// New roles should be introduced only when an actual
 /// presentation requirement justifies them.
-///
-/// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-///
-/// void main() {
-///   final line = TerminalLine('Listing incomplete', role: TerminalRole.warning);
-///   // returns: TerminalLine
-///   assert(
-///     TerminalTheme.ansi.style_for(line.role).foreground == TerminalColor.yellow,
-///   ); // expected: true
-/// }
-/// ```
 enum TerminalRole {
   /// Ordinary, unaccented text.
   text,
@@ -68,15 +55,6 @@ enum TerminalRole {
 ///
 /// Additional colors or richer color models can be introduced
 /// when required by an implemented rendering backend.
-///
-/// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-///
-/// void main() {
-///   const style = TerminalStyle(foreground: TerminalColor.cyan); // returns: TerminalStyle
-///   assert(style.foreground == TerminalColor.cyan); // expected: true
-/// }
-/// ```
 enum TerminalColor {
   /// Blue accent.
   blue,
@@ -115,14 +93,9 @@ enum TerminalColor {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// const style = TerminalStyle(foreground: TerminalColor.cyan, bold: true);
 ///
-/// void main() {
-///   const style = TerminalStyle(foreground: TerminalColor.cyan, bold: true);
-///   // returns: TerminalStyle
-///
-///   print(style.bold); // prints: true
-/// }
+/// print(style.bold); // prints: true
 /// ```
 final class TerminalStyle {
   /// Creates an immutable terminal presentation style.
@@ -164,15 +137,11 @@ final class TerminalStyle {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
+/// final theme = TerminalTheme.ansi;
 ///
-/// void main() {
-///   final theme = TerminalTheme.ansi; // returns: TerminalTheme.ansi
+/// final style = theme.style_for(TerminalRole.directory); // returns: TerminalStyle
 ///
-///   final style = theme.style_for(TerminalRole.directory); // returns: TerminalStyle
-///
-///   print(style.foreground); // prints: TerminalColor.blue
-/// }
+/// print(style.foreground); // prints: TerminalColor.blue
 /// ```
 ///
 /// A rendering backend is responsible for applying the style.

@@ -20,23 +20,18 @@ import 'workflow_event.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/Users/example/Downloads'),
+/// );
 ///
-/// void main() {
-///   final identity = WorkflowIdentity(
-///     workflow_id: 'workflow-1',
-///     os_user_id: 'user-1',
-///     target_id: 'local-macos',
-///     root: TargetPath('/Users/example/Downloads'),
-///   ); // returns: WorkflowIdentity
+/// print(identity.workflow_id); // prints: workflow-1
 ///
-///   print(identity.workflow_id); // prints: workflow-1
+/// final outcome = WorkflowStartedEvent(identity: identity);
 ///
-///   final outcome = WorkflowStartedEvent(identity: identity); // returns: WorkflowStartedEvent
-///
-///   print(outcome.identity.workflow_id); // prints: workflow-1
-/// }
+/// print(outcome.identity.workflow_id); // prints: workflow-1
 /// ```
 final class WorkflowStartedEvent implements WorkflowEstablishmentOutcomeEvent {
   /// Creates a proposed workflow establishment outcome.

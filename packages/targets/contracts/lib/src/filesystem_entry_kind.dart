@@ -5,20 +5,6 @@
 ///
 /// A target adapter determines this value using the target
 /// platform's filesystem semantics.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final kind = FilesystemEntryKind.symbolicLink;
-///   // returns: FilesystemEntryKind.symbolicLink
-///
-///   if (kind == FilesystemEntryKind.symbolicLink) {
-///     print('Symbolic link detected.'); // prints: Symbolic link detected.
-///   }
-/// }
-/// ```
 enum FilesystemEntryKind {
   /// A regular filesystem file.
   ///

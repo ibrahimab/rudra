@@ -7,10 +7,9 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final inspector = UnusedTargetInspector(); // returns: UnusedTargetInspector
-/// }
+/// final inspector = UnusedTargetInspector();
 /// ```
 final class UnusedTargetInspector implements TargetInspector {
   /// Creates an inspection fixture that rejects every operation.

@@ -44,17 +44,14 @@ import '../../storage/macos/macos_storage_validation.dart';
 /// Run on macOS and replace the fixture path with a trusted compiled production
 /// bundle for the selected account.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/composition/macos/macos_host_installer.dart';
+/// final installation = await compose_macos_host_installation(
+///   username: 'alice',
+///   bundle_directory: '/workspace/rudra/build/rudra-cli/bundle',
+/// ); // returns: HostInstallation
 ///
-/// Future<void> main() async {
-///   final installation = await compose_macos_host_installation(
-///     username: 'alice',
-///     bundle_directory: '/workspace/rudra/build/rudra-cli/bundle',
-///   ); // returns: HostInstallation
-///
-///   final plan = await installation.plan(); // returns: HostInstallPlan
-/// }
+/// final plan = await installation.plan(); // returns: HostInstallPlan
 /// ```
 Future<HostInstallation> compose_macos_host_installation({
   String? username,

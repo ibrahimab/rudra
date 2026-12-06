@@ -7,11 +7,13 @@ import '../telemetry_view_model.dart';
 
 import 'indeterminate_activity_widget.dart';
 import 'telemetry_measurements_widget.dart';
+import 'telemetry_inspection_issues_widget.dart';
 
 /// Composes the complete execution telemetry presentation.
 ///
-/// Active execution includes an animated activity indicator and the
-/// latest observed path. Terminal execution produces a permanent summary.
+/// Active execution includes an animated activity indicator, the latest
+/// observed path and a fixed-height inspection diagnostic region.
+/// Terminal execution produces a permanent summary.
 ///
 /// The presentation pipeline is:
 ///
@@ -33,79 +35,35 @@ import 'telemetry_measurements_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/widgets/telemetry_widget.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final snapshot = ExecutionTelemetrySnapshot(
-///     execution_id: 1,
-///     status: ExecutionTelemetryStatus.active,
-///     regular_files: 120,
-///     directories: 15,
-///     other_entries: 3,
-///     inspection_issues: 2,
-///     logical_bytes: 1048576,
-///     missing_logical_sizes: 4,
-///     elapsed: const Duration(seconds: 2),
-///     sample_elapsed: const Duration(seconds: 1),
-///     sample_observations: 80,
-///     latest_path: TargetPath('/workspace/example.dart'),
-///   ); // returns: ExecutionTelemetrySnapshot
-///
-///   final presenter = TelemetryPresenter(); // returns: TelemetryPresenter
-///
-///   final view_model = presenter.present(snapshot, animation_phase: 0);
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final model = const TelemetryPresenter().present(snapshot, animation_phase: 0);
 ///   // returns: TelemetryViewModel
-///
-///   final widget = TelemetryWidget(view_model); // returns: TelemetryWidget
-///
-///   final output = StringBuffer();
-///
-///   final renderer = BareWidgetRenderer(output: output); // returns: BareWidgetRenderer
-///
-///   renderer.render(widget);
-///
-///   print(output.toString());
-///   // prints:
-///   //   EXECUTION TELEMETRY
-///   //   Status: ACTIVE
-///   //   [========------------------------]
-///   //   Observed entries: 138
-///   //   Regular files: 120
-///   //   Directories observed: 15
-///   //   Other entries: 3
-///   //   Logical bytes observed: 1.00 MiB
-///   //   Known logical sizes: 116
-///   //   Missing logical sizes: 4
-///   //   Inspection issues: 2
-///   //   Elapsed: 2.000 s
-///   //   Observations/sec: 80
-///   //   Latest observed path: /workspace/example.dart
-///   //   Logical sizes do not represent reclaimable storage.
+///   final renderer = BareWidgetRenderer(output: stdout);
+///   renderer.render(TelemetryWidget(model));
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 ///
-/// Output:
+/// Active layout:
 /// ```text
-/// EXECUTION TELEMETRY
-/// Status: ACTIVE
-/// [========------------------------]
-/// Observed entries: 138
-/// Regular files: 120
-/// Directories observed: 15
-/// Other entries: 3
-/// Logical bytes observed: 1.00 MiB
-/// Known logical sizes: 116
-/// Missing logical sizes: 4
-/// Inspection issues: 2
-/// Elapsed: 2.000 s
-/// Observations/sec: 80
-/// Latest observed path: /workspace/example.dart
-/// Logical sizes do not represent reclaimable storage.
+/// Execution heading                  1 row
+/// Execution status                   1 row
+/// Activity indicator                 1 row
+/// Measurements                      10 rows
+/// Latest observed path               1 row
+/// Inspection diagnostics             8 rows
+/// Logical size disclaimer            1 row
+///                                   -------
+/// Total                             23 rows
 /// ```
+///
+/// The inline renderer additionally reserves one terminal row for
+/// cursor safety. A complete active display therefore requires at
+/// least 24 terminal rows.
 final class TelemetryWidget implements TerminalWidget {
   /// Creates the telemetry widget from an immutable [view_model].
   TelemetryWidget(TelemetryViewModel view_model)
@@ -128,6 +86,7 @@ final class TelemetryWidget implements TerminalWidget {
               '${view_model.latest_path ?? 'Awaiting observations'}',
               role: TerminalRole.path,
             ),
+          if (view_model.is_active) TelemetryInspectionIssuesWidget(view_model),
           const TerminalLabel(
             'Logical sizes do not represent reclaimable storage.',
             role: TerminalRole.muted,

@@ -16,32 +16,22 @@ import 'filesystem_list_messages.dart';
 /// Session ownership and inspection admission capacity belong to
 /// the surrounding request-handler lifecycle.
 ///
-/// Supply the bound filesystem application and an admitted request. Close the
+/// `application` is the host's [FilesystemApplication] and `request` is the
+/// FilesystemListOpenRequest already admitted by the host. Close the
 /// inspection when done consuming batches.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_inspection.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_messages.dart';
+/// final inspection = FilesystemListInspection(
+///   request: request,
+///   observations: application.observe_directory(directory: request.directory),
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> read_first_batch(
-///     FilesystemApplication application,
-///     FilesystemListOpenRequest request,
-///   ) async {
-///     final inspection = FilesystemListInspection(
-///       request: request,
-///       observations: application.observe_directory(directory: request.directory),
-///     ); // returns: FilesystemListInspection
-///
-///     try {
-///       final batch = await inspection.next(sequence: 1);
-///       // returns: FilesystemListBatchResponse
-///       print(batch.observation_count); // prints: the number of observations in this batch
-///     } finally {
-///       await inspection.close();
-///     }
-///   }
+/// try {
+///   final batch = await inspection.next(sequence: 1); // returns: FilesystemListBatchResponse
+///   print(batch.observation_count); // prints: the number of observations in this batch
+/// } finally {
+///   await inspection.close();
 /// }
 /// ```
 final class FilesystemListInspection {

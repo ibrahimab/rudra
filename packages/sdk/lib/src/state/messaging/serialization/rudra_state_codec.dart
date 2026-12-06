@@ -9,20 +9,16 @@ import 'state_slice_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///   final state_codec = RudraStateCodec(
-///     codecs: [const TelemetryStateCodec().slice_codec],
-///   ); // returns: RudraStateCodec
-///   final restored = state_codec.decode(state_codec.encode(state)); // returns: RudraState
-///   assert(restored.telemetry.execution == null); // expected: true
-/// }
+/// const telemetry = TelemetryState(execution: null);
+/// final state = RudraState(
+///   required_slices: [TelemetryState.key],
+///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+/// );
+/// final state_codec = RudraStateCodec(
+///   codecs: [const TelemetryStateCodec().slice_codec],
+/// );
+/// final restored = state_codec.decode(state_codec.encode(state)); // returns: RudraState
+/// assert(restored.telemetry.execution == null);
 /// ```
 final class RudraStateCodec {
   /// Captures the required [codecs] in deterministic wire-field order.

@@ -9,31 +9,24 @@ import 'message_session_exception.dart';
 /// Owns correlation identifiers, response completion and deadline
 /// timers. Requests are removed when completed or terminated.
 ///
+/// This example correlates a request with an application-defined
+/// `EchoResponse`.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_communication/src/sessions/pending_requests.dart';
+/// final pending = PendingRequests(
+///   on_timeout: () => throw StateError('Unexpected timeout.'),
+/// );
 ///
-/// final class EchoResponse implements Response {
-///   const EchoResponse(this.value);
-///   final String value;
-/// }
+/// final request = pending.register<EchoResponse>(
+///   expected_response_type: EchoResponse,
+/// ); // returns: ({String request_id, Future<EchoResponse> response})
 ///
-/// Future<void> main() async {
-///   final pending = PendingRequests(
-///     on_timeout: () => throw StateError('Unexpected timeout.'),
-///   ); // returns: PendingRequests
+/// pending.mark_transmission_started(request.request_id);
+/// pending.complete_response(request.request_id, const EchoResponse('Hello'));
 ///
-///   final request = pending.register<EchoResponse>(
-///     expected_response_type: EchoResponse,
-///   );
-///
-///   pending.mark_transmission_started(request.request_id);
-///   pending.complete_response(request.request_id, const EchoResponse('Hello'));
-///
-///   final response = await request.response; // returns: EchoResponse
-///   assert(response.value == 'Hello'); // expected: true
-/// }
+/// final response = await request.response; // returns: EchoResponse
+/// assert(response.value == 'Hello');
 /// ```
 final class PendingRequests {
   /// Creates an empty pending request coordinator.

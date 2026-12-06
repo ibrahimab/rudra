@@ -20,23 +20,17 @@ import 'widgets/directory_listing/directory_listing_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/filesystem/presentation/directory_listing_presenter.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final listing = DirectoryListing(
+///   target_id: 'fixture',
+///   directory: TargetPath('/workspace'),
+///   entries: [],
+///   is_complete: true,
+/// );
 ///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
-///     entries: [],
-///     is_complete: true,
-///   ); // returns: DirectoryListing
-///
-///   final model = const DirectoryListingPresenter().present(listing);
-///   // returns: FilesystemViewModel
-///   assert(model.listing.observed_count == 0); // expected: true
-///   assert(!model.inspection_issues.is_incomplete); // expected: true
-/// }
+/// final model = const DirectoryListingPresenter().present(listing);
+/// // returns: FilesystemViewModel
+/// assert(model.listing.observed_count == 0);
+/// assert(!model.inspection_issues.is_incomplete);
 /// ```
 final class FilesystemViewModel {
   /// Creates a validated filesystem presentation composition.

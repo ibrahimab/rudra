@@ -24,17 +24,12 @@ import 'core/cli/rudra_exit_code.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
+/// final output = StringBuffer();
+/// final module = AboutCliModule.product(output: output);
 ///
-/// Future<void> main() async {
-///   final output = StringBuffer();
-///   final module = AboutCliModule.product(output: output); // returns: AboutCliModule
-///
-///   final cli = RudraCli(output: output)..register_module(module); // returns: RudraCli
-///   final status = await cli.run(['help']); // returns: 0
-///   assert(output.toString().contains('  about ')); // expected: true
-/// }
+/// final cli = RudraCli(output: output)..register_module(module);
+/// final status = await cli.run(['help']); // returns: 0
+/// assert(output.toString().contains('  about '));
 /// ```
 final class RudraCli {
   /// Creates a CLI framework.

@@ -25,26 +25,18 @@ import '../../storage/macos/macos_shared_storage_install_steps.dart';
 /// Uninstallation removes only an empty runtime directory or one
 /// containing a validated inactive lock and an abandoned Rudra socket.
 ///
-/// Resolve the intended macOS user with [MacOsInstallationContext.resolve] before
-/// inspecting their runtime provision.
+/// `context` is the intended user's context returned by
+/// [MacOsInstallationContext.resolve].
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/macos/macos_installation_context.dart';
-/// import 'package:rudra_host/src/install/steps/runtime/macos/macos_user_runtime_install_step.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final step = MacOsUserRuntimeInstallStep(
+///   context: context,
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> inspect_runtime_step(MacOsInstallationContext context) async {
-///     final step = MacOsUserRuntimeInstallStep(
-///       context: context,
-///       directory_services: DarwinDirectoryServices(),
-///     ); // returns: MacOsUserRuntimeInstallStep
-///
-///     final inspection = await step.inspect(HostInstallOperation.install);
-///     // returns: HostInstallInspection
-///   }
-/// }
+/// final inspection = await step.inspect(HostInstallOperation.install);
+/// // returns: HostInstallInspection
 /// ```
 final class MacOsUserRuntimeInstallStep implements HostInstallStep {
   /// Creates an inactive private runtime installation contribution.

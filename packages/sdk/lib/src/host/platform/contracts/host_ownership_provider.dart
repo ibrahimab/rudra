@@ -2,24 +2,17 @@ import 'host_ownership_lease.dart';
 
 /// Acquires exclusive host ownership for the trusted operating-system user.
 ///
-/// Supply a platform ownership provider and work whose resources are quiescent
+/// The platform supplies `ownership_provider`. The caller supplies
+/// `run_owned_application`, which settles its work and disposes resources
 /// before the lease is released.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> with_host_lease(
-///     HostOwnershipProvider ownership_provider,
-///     Future<void> Function() run_owned_application,
-///   ) async {
-///     final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
-///     try {
-///       await run_owned_application();
-///     } finally {
-///       await lease.release();
-///     }
-///   }
+/// final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
+/// try {
+///   await run_owned_application();
+/// } finally {
+///   await lease.release();
 /// }
 /// ```
 abstract interface class HostOwnershipProvider {
@@ -33,21 +26,17 @@ abstract interface class HostOwnershipProvider {
 
 /// Indicates another Rudra host is running for the same operating-system user.
 ///
-/// Supply a platform provider for the trusted owner.
+/// `ownership_provider` is the native HostOwnershipProvider configured for
+/// the trusted owner.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   Future<void> probe_ownership(HostOwnershipProvider ownership_provider) async {
-///     try {
-///       final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
-///       await lease.release();
-///     } on HostAlreadyOwnedException catch (error) {
-///       print(error.os_user_id);
-///       // prints: the identity of the user whose host lease is contested
-///     }
-///   }
+/// try {
+///   final lease = await ownership_provider.acquire(); // returns: HostOwnershipLease
+///   await lease.release();
+/// } on HostAlreadyOwnedException catch (error) {
+///   print(error.os_user_id);
+///   // prints: the identity of the user whose host lease is contested
 /// }
 /// ```
 final class HostAlreadyOwnedException implements Exception {

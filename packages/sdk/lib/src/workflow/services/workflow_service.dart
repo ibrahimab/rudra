@@ -22,25 +22,21 @@ import '../messaging/submission/workflow_submission_request.dart';
 /// connect. Submit only for an explicitly selected root. Reuse an operation ID
 /// only when retrying the same logical submission.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final sdk = RudraSdk();
+/// await sdk.connect();
+/// try {
+///   final outcome = await sdk.workflows.start(
+///     root: TargetPath('/workspace'),
+///     idempotency_key: 'start-example-001',
+///   ); // returns: WorkflowOperationOutcome
 ///
-/// Future<void> main() async {
-///   final sdk = RudraSdk(); // returns: RudraSdk
-///   await sdk.connect();
-///   try {
-///     final outcome = await sdk.workflows.start(
-///       root: TargetPath('/workspace'),
-///       idempotency_key: 'start-example-001',
-///     ); // returns: WorkflowOperationOutcome
-///
-///     if (outcome is WorkflowOperationResolved) {
-///       print(outcome.resolution.state); // prints: the resolved submission state
-///     }
-///   } finally {
-///     await sdk.close();
+///   if (outcome is WorkflowOperationResolved) {
+///     print(outcome.resolution.state); // prints: the resolved submission state
 ///   }
+/// } finally {
+///   await sdk.close();
 /// }
 /// ```
 final class WorkflowService {
@@ -79,21 +75,17 @@ final class WorkflowService {
   /// connect. Submit only for an explicitly selected root. Reuse an operation
   /// ID only when retrying the same logical submission.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_sdk/rudra_sdk.dart';
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  ///
-  /// Future<void> main() async {
-  ///   final sdk = RudraSdk(); // returns: RudraSdk
-  ///   await sdk.connect();
-  ///   try {
-  ///     final outcome = await sdk.workflows.start(
-  ///       root: TargetPath('/workspace'),
-  ///       idempotency_key: 'start-example-001',
-  ///     ); // returns: WorkflowOperationOutcome
-  ///   } finally {
-  ///     await sdk.close();
-  ///   }
+  /// final sdk = RudraSdk();
+  /// await sdk.connect();
+  /// try {
+  ///   final outcome = await sdk.workflows.start(
+  ///     root: TargetPath('/workspace'),
+  ///     idempotency_key: 'start-example-001',
+  ///   ); // returns: WorkflowOperationOutcome
+  /// } finally {
+  ///   await sdk.close();
   /// }
   /// ```
   Future<WorkflowOperationOutcome> start({
@@ -125,23 +117,16 @@ final class WorkflowService {
   /// Explicit retries within the same durable scope must preserve
   /// both the original operation key and workflow identity.
   ///
-  /// Use the connected SDK that supplied the displayed authoritative workflow.
-  /// Submit only after the user selects Stop.
+  /// `sdk` is the connected RudraSdk. `displayed_workflow` is the snapshot
+  /// the user selected from its current state. Submit after the user selects
+  /// Stop.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_sdk/rudra_sdk.dart';
-  ///
-  /// Future<void> main() async {
-  ///   Future<void> stop_selected_workflow(
-  ///     RudraSdk sdk,
-  ///     WorkflowSnapshot displayed_workflow,
-  ///   ) async {
-  ///     final outcome = await sdk.workflows.stop(
-  ///       workflow_id: displayed_workflow.identity.workflow_id,
-  ///       idempotency_key: 'stop-example-001',
-  ///     ); // returns: WorkflowOperationOutcome
-  ///   }
-  /// }
+  /// final outcome = await sdk.workflows.stop(
+  ///   workflow_id: displayed_workflow.identity.workflow_id,
+  ///   idempotency_key: 'stop-example-001',
+  /// ); // returns: WorkflowOperationOutcome
   /// ```
   Future<WorkflowOperationOutcome> stop({
     required String workflow_id,
@@ -167,24 +152,16 @@ final class WorkflowService {
   ///
   /// Querying does not submit or repeat an application operation.
   ///
-  /// Run with a reachable Rudra host and a frontend identity permitted to
-  /// connect. Use the receipt from that owner’s earlier submission.
+  /// `sdk` is connected to the Rudra host as the trusted owner. `receipt` is
+  /// the EventSubmissionReceipt from the earlier submission.
   ///
+  /// Example:
   /// ```dart
-  /// import 'package:rudra_sdk/rudra_sdk.dart';
+  /// final resolution = await sdk.workflows.status_for(receipt);
+  /// // returns: WorkflowSubmissionResolution or null
   ///
-  /// Future<void> main() async {
-  ///   Future<void> read_outcome(
-  ///     RudraSdk sdk,
-  ///     EventSubmissionReceipt receipt,
-  ///   ) async {
-  ///     final resolution = await sdk.workflows.status_for(receipt);
-  ///     // returns: WorkflowSubmissionResolution or null
-  ///
-  ///     print(resolution?.state);
-  ///     // prints: the durable submission state or null when no resolution is available
-  ///   }
-  /// }
+  /// print(resolution?.state);
+  /// // prints: the durable submission state or null when no resolution is available
   /// ```
   Future<WorkflowSubmissionResolution?> status_for(
     EventSubmissionReceipt receipt,

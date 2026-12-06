@@ -18,15 +18,11 @@ import 'widgets/information/about_information_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/about/presentation/about_presenter.dart';
+/// final view_model = const AboutPresenter().present(product_name: 'Rudra');
+/// // returns: AboutViewModel
 ///
-/// void main() {
-///   final view_model = const AboutPresenter().present(product_name: 'Rudra');
-///   // returns: AboutViewModel
-///
-///   print(view_model.information.description);
-///   // prints: User-directed filesystem exploration.
-/// }
+/// print(view_model.information.description);
+/// // prints: User-directed filesystem exploration.
 /// ```
 final class AboutPresenter {
   /// Creates a stateless application-information presenter.

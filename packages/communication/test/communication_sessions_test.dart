@@ -584,10 +584,9 @@ RequestHandlerRegistry _create_handlers(
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const request = _EchoRequest('Hello'); // returns: _EchoRequest
-/// }
+/// const request = _EchoRequest('Hello');
 /// ```
 final class _EchoRequest implements Request<_EchoResponse> {
   /// Creates a request containing [value].
@@ -601,10 +600,9 @@ final class _EchoRequest implements Request<_EchoResponse> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = _EchoResponse('Hello'); // returns: _EchoResponse
-/// }
+/// const response = _EchoResponse('Hello');
 /// ```
 final class _EchoResponse implements Response {
   /// Creates a response containing [value].

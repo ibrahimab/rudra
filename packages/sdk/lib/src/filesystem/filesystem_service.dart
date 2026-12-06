@@ -19,23 +19,19 @@ import 'messaging/list/filesystem_list_messages.dart';
 /// Run with a reachable Rudra host and a frontend identity permitted to
 /// connect. The example directory must exist on the host’s target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final sdk = RudraSdk();
+/// await sdk.connect();
+/// try {
+///   final listing = await sdk.filesystem.list(
+///     directory: TargetPath('/workspace'),
+///   ); // returns: DirectoryListing
 ///
-/// Future<void> main() async {
-///   final sdk = RudraSdk(); // returns: RudraSdk
-///   await sdk.connect();
-///   try {
-///     final listing = await sdk.filesystem.list(
-///       directory: TargetPath('/workspace'),
-///     ); // returns: DirectoryListing
-///
-///     print(listing.entries.length); // prints: the number of immediate entries observed
-///     print(listing.is_complete); // prints: whether the directory inspection completed
-///   } finally {
-///     await sdk.close();
-///   }
+///   print(listing.entries.length); // prints: the number of immediate entries observed
+///   print(listing.is_complete); // prints: whether the directory inspection completed
+/// } finally {
+///   await sdk.close();
 /// }
 /// ```
 final class FilesystemService {

@@ -9,14 +9,10 @@ import 'traversal_resource_budget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_traversal/rudra_traversal.dart';
-///
-/// void main() {
-///   final policy = TraversalPolicy(
-///     resources: TraversalResourceBudget(max_open_directories: 32),
-///     diagnostic_limit: 16,
-///   ); // returns: TraversalPolicy
-/// }
+/// final policy = TraversalPolicy(
+///   resources: TraversalResourceBudget(max_open_directories: 32),
+///   diagnostic_limit: 16,
+/// );
 /// ```
 final class TraversalPolicy {
   /// Default maximum retained samples per diagnostic category.

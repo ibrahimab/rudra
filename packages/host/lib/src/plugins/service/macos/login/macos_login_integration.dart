@@ -8,8 +8,6 @@ import 'service_management.g.dart';
 
 /// Public registration and authorization observations from Service Management.
 ///
-/// Example
-///
 /// requires_approval means Service Management reports a registration that needs user approval. Authenticated host readiness is checked independently.
 enum MacOsLoginStatus {
   /// Service Management reports no registration.
@@ -26,8 +24,6 @@ enum MacOsLoginStatus {
 }
 
 /// Explicit operations on Rudra's bundled, per-user login agent.
-///
-/// Example
 ///
 /// Use status to inspect the bundled agent before offering login configuration.
 /// Register or unregister only for the selected user operation.

@@ -17,37 +17,14 @@ import 'workflow_identity_codec.dart';
 /// Slice bindings are encoded in stable identifier order.
 /// Unknown or incompatible representations fail explicitly.
 ///
+/// `snapshot` is the [WorkflowSnapshot] read from workflow state. Its
+/// lifecycle and slices must be registered in the codec's runtime.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/serialization/workflow_snapshot_codec.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final identity = WorkflowIdentity(
-///     workflow_id: 'workflow-1',
-///     os_user_id: 'user-1',
-///     target_id: 'local-macos',
-///     root: TargetPath('/Users/example/Downloads'),
-///   ); // returns: WorkflowIdentity
-///
-///   print(identity.workflow_id); // prints: workflow-1
-///   final snapshot = WorkflowSnapshot(
-///     identity: identity,
-///     version: 1,
-///     lifecycle: WorkflowLifecycle(
-///       id: 'rudra.workflow.active',
-///       is_terminal: false,
-///     ),
-///   ); // returns: WorkflowSnapshot
-///
-///   final codec = WorkflowSnapshotCodec(runtime: WorkflowRuntime.standard());
-///   // returns: WorkflowSnapshotCodec
-///
-///   final restored = codec.decode(codec.encode(snapshot)); // returns: WorkflowSnapshot
-///
-///   print(restored.version); // prints: 1
-/// }
+/// final codec = WorkflowSnapshotCodec(runtime: WorkflowRuntime.standard());
+/// final restored = codec.decode(codec.encode(snapshot)); // returns: WorkflowSnapshot
+/// assert(restored.version == snapshot.version);
 /// ```
 final class WorkflowSnapshotCodec {
   /// Creates a snapshot codec using the supplied [runtime].

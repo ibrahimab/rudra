@@ -9,21 +9,15 @@ import '../workflow_submission_request.dart';
 /// Delegates the nested receipt representation to the shared
 /// event submission receipt codec.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/submission/codecs/workflow_submission_request_codec.dart';
-///
-/// void main() {
-///   final receipt = EventSubmissionReceipt(
-///     event_id: 'event-001',
-///     correlation_id: 'correlation-001',
-///   ); // returns: EventSubmissionReceipt
-///   const codec = WorkflowSubmissionRequestCodec(); // returns: WorkflowSubmissionRequestCodec
-///   final request = WorkflowSubmissionRequest(receipt: receipt);
-///   // returns: WorkflowSubmissionRequest
-///   assert(codec.decode(codec.encode(request)).receipt.event_id == 'event-001');
-///   // expected: true
-/// }
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-001',
+///   correlation_id: 'correlation-001',
+/// );
+/// const codec = WorkflowSubmissionRequestCodec();
+/// final request = WorkflowSubmissionRequest(receipt: receipt);
+/// assert(codec.decode(codec.encode(request)).receipt.event_id == 'event-001');
 /// ```
 final class WorkflowSubmissionRequestCodec
     implements MessageCodec<WorkflowSubmissionRequest> {

@@ -11,8 +11,6 @@ import 'state_publication_snapshot.dart';
 /// Delivery implementations must eventually settle admitted operations,
 /// including when their underlying resources are terminated.
 ///
-/// Example
-///
 /// A delivery adapter completes its future after the remote consumer
 /// acknowledges the matching generation and revision. Until then its
 /// subscription retains one pending publication.
@@ -30,40 +28,24 @@ typedef StateDelivery = Future<void> Function(
 /// The caller owns the application and its persistence resources.
 /// Those resources must remain available until [close] completes.
 ///
+/// `observe_state` is the host's callback that opens the authoritative
+/// composite state stream. The process lifecycle supplies `shutdown`. Use a
+/// unique generation for the publication.
+///
 /// Example:
 /// ```dart
-/// import 'dart:async';
-///
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///
-///   const generation = 'fixture-generation';
-///   final controller = StreamController<RudraState>();
-///   Stream<RudraState> observe_composite_state() => controller.stream;
-///   controller.add(state);
-///
-///   final publication = StatePublication(
-///     generation: generation,
-///     observe_state: observe_composite_state,
-///   ); // returns: StatePublication
-///
-///   final ready = publication.start(); // returns: Future<void>
-///   final subscription = publication.subscribe(
-///     deliver: (snapshot) async {
-///       print(snapshot.revision); // prints: 1
-///     },
-///   ); // returns: StateSubscription
-///
-///   await ready;
-///   await subscription.cancel();
+/// final publication = StatePublication(
+///   generation: 'generation-1',
+///   observe_state: observe_state,
+/// );
+/// try {
+///   await publication.start();
+///   publication.subscribe(
+///     deliver: (snapshot) async => print(snapshot.revision),
+///   );
+///   await shutdown;
+/// } finally {
 ///   await publication.close();
-///   await controller.close();
 /// }
 /// ```
 final class StatePublication {
@@ -336,11 +318,22 @@ final class StatePublication {
 /// Terminating a subscription prevents additional delivery admission
 /// but does not retract an already executing delivery operation.
 ///
-/// Example
-///
 /// If revision 1 is in flight and revisions 2 and 3 arrive before
 /// acknowledgment, the pending slot contains revision 3. Cancellation drops
 /// that slot and drains in-flight delivery.
+///
+/// `publication` is the started StatePublication. `deliver` acknowledges one
+/// state delivery, and the process lifecycle supplies `shutdown`.
+///
+/// Example:
+/// ```dart
+/// final subscription = publication.subscribe(deliver: deliver); // returns: StateSubscription
+/// try {
+///   await shutdown;
+/// } finally {
+///   await subscription.cancel();
+/// }
+/// ```
 final class StateSubscription {
   /// Creates a subscription owned by its enclosing publication.
   ///

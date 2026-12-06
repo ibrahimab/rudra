@@ -10,18 +10,12 @@ import 'scope_builder.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// const composer = ScopeComposer(path_semantics: PosixTargetPathSemantics());
 ///
-/// void main() {
-///   const composer = ScopeComposer(path_semantics: PosixTargetPathSemantics());
-///   // returns: ScopeComposer
-///
-///   final scope = composer
-///       .compose(base: TargetPath('/workspace'))
-///       .include(TargetPath('/workspace/projects'))
-///       .build(); // returns: RequestedScope
-/// }
+/// final scope = composer
+///     .compose(base: TargetPath('/workspace'))
+///     .include(TargetPath('/workspace/projects'))
+///     .build(); // returns: RequestedScope
 /// ```
 final class ScopeComposer {
   /// Creates a scope composition capability.

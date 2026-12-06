@@ -10,22 +10,17 @@ import 'transport_listener.dart';
 /// configured endpoint. Outbound connectivity establishes an
 /// authenticated connection to an existing endpoint.
 ///
-/// Supply an inactive transport configured for a disposable endpoint with all
-/// prerequisites satisfied.
+/// `transport` is the inactive adapter configured by composition for a
+/// disposable endpoint.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// Future<void> main() async {
-///   Future<void> probe_transport(Transport transport) async {
-///     final listener = await transport.listen(); // returns: TransportListener
-///     try {
-///       final connection = await transport.connect(); // returns: TransportConnection
-///       await connection.close();
-///     } finally {
-///       await listener.close();
-///     }
-///   }
+/// final listener = await transport.listen(); // returns: TransportListener
+/// try {
+///   final connection = await transport.connect(); // returns: TransportConnection
+///   await connection.close();
+/// } finally {
+///   await listener.close();
 /// }
 /// ```
 abstract interface class Transport {
@@ -68,14 +63,10 @@ abstract interface class Transport {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   throw TransportDisposalException(
-///     StateError('Startup failed.'),
-///     StateError('Close failed.'),
-///   ); // throws: TransportDisposalException
-/// }
+/// throw TransportDisposalException(
+///   StateError('Startup failed.'),
+///   StateError('Close failed.'),
+/// ); // throws: TransportDisposalException
 /// ```
 final class TransportDisposalException implements Exception {
   /// Records both failures from one unsuccessful transport startup.

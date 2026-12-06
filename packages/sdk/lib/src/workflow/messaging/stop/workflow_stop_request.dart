@@ -10,14 +10,10 @@ import 'workflow_stop_response.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void main() {
-///   final request = WorkflowStopRequest(
-///     workflow_id: 'workflow-001',
-///     idempotency_key: 'operation-002',
-///   ); // returns: WorkflowStopRequest
-/// }
+/// final request = WorkflowStopRequest(
+///   workflow_id: 'workflow-001',
+///   idempotency_key: 'operation-002',
+/// );
 /// ```
 final class WorkflowStopRequest implements Request<WorkflowStopResponse> {
   /// Creates a workflow termination request.

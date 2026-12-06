@@ -7,6 +7,20 @@ import 'package:rudra_communication/rudra_communication.dart';
 ///
 /// Allows tests to distinguish completed application execution from
 /// successful delivery of its communication response.
+///
+/// Arm `barrier` with the loopback transport before sending the registered
+/// `request` on its client `session`.
+///
+/// Example:
+/// ```dart
+/// final pending = session.request(request); // returns: Future<Response>
+/// try {
+///   await barrier.entered;
+/// } finally {
+///   barrier.release();
+///   await pending;
+/// }
+/// ```
 final class LoopbackResponseBarrier {
   /// Signals that outbound transmission has reached the barrier.
   final Completer<void> _entered = Completer<void>();
@@ -46,18 +60,17 @@ final class LoopbackResponseBarrier {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final transport = LoopbackHostTransport(
-///     os_user_id: 'trusted-owner',
-///   ); // returns: LoopbackHostTransport
+/// final transport = LoopbackHostTransport(
+///   os_user_id: 'trusted-owner',
+/// );
 ///
-///   final listener = await transport.listen(); // returns: TransportListener
-///   final connection = await transport.connect(); // returns: TransportConnection
+/// final listener = await transport.listen(); // returns: TransportListener
+/// final connection = await transport.connect(); // returns: TransportConnection
 ///
-///   await connection.close();
-///   await listener.close();
-/// }
+/// await connection.close();
+/// await listener.close();
 /// ```
 final class LoopbackHostTransport implements Transport {
   /// Creates a configured inactive loopback transport.

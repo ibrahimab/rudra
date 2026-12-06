@@ -10,20 +10,6 @@
 /// An unknown feature has not been reliably classified.
 ///
 /// Capability states are observations, not authorization guarantees.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final status = TargetCapabilityStatus.unknown; // returns: TargetCapabilityStatus.unknown
-///
-///   if (status == TargetCapabilityStatus.unknown) {
-///     print('Capability support has not been established.');
-///     // prints: Capability support has not been established.
-///   }
-/// }
-/// ```
 enum TargetCapabilityStatus {
   /// The adapter can provide the feature where applicable.
   ///

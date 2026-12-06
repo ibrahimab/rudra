@@ -9,42 +9,24 @@ import '../directory/explorer_directory_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/explorer_view_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/actions/explorer_actions_view_model.dart';
-/// import 'package:rudra_cli/src/features/explorer/presentation/widgets/footer/explorer_footer_view_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final listing = DirectoryListing(
-///     target_id: 'fixture',
-///     directory: TargetPath('/workspace'),
+/// final directory = TargetPath('/workspace');
+/// final explorer_model = ExplorerModel(
+///   root_directory: directory,
+///   listing: DirectoryListing(
+///     target_id: 'local',
+///     directory: directory,
 ///     entries: [],
 ///     is_complete: true,
-///   ); // returns: DirectoryListing
-///   final explorer_model = ExplorerModel(
-///     root_directory: listing.directory,
-///     listing: listing,
-///   ); // returns: ExplorerModel
-///
-///   final view_model = ExplorerViewModel.from_navigation(
+///   ),
+/// );
+/// final footer = ExplorerFooterViewModel(
+///   directory: ExplorerDirectoryViewModel(
 ///     explorer: explorer_model,
-///     contributions: [],
 ///     visible_row_limit: 12,
-///   ); // returns: ExplorerViewModel
-///
-///   final directory_view_model = view_model.directory; // returns: ExplorerDirectoryViewModel
-///   final actions_view_model = ExplorerActionsViewModel(explorer: explorer_model);
-///   // returns: ExplorerActionsViewModel
-///
-///   final footer = ExplorerFooterViewModel(
-///     directory: directory_view_model,
-///     actions: actions_view_model,
-///   ); // returns: ExplorerFooterViewModel
-///
-///   print(footer.selected_label); // prints: none
-/// }
+///   ),
+///   actions: ExplorerActionsViewModel(explorer: explorer_model),
+/// );
+/// final selected = footer.selected_label;
 /// ```
 final class ExplorerFooterViewModel {
   /// Creates the footer presentation state.

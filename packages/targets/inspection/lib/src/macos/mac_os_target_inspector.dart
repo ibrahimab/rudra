@@ -41,17 +41,12 @@ const int _errno_symbolic_link_loop = 62;
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+/// final inspector = MacOsTargetInspector();
 ///
-/// Future<void> main() async {
-///   final inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
+/// final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
+/// // returns: FilesystemEntry
 ///
-///   final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
-///   // returns: FilesystemEntry
-///
-///   print(entry.kind); // prints: the inspected entry’s kind
-/// }
+/// print(entry.kind); // prints: the inspected entry’s kind
 /// ```
 final class MacOsTargetInspector implements TargetInspector {
   /// Creates a macOS filesystem inspector.
@@ -171,21 +166,16 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+  /// final inspector = MacOsTargetInspector();
   ///
-  /// Future<void> main() async {
-  ///   final inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
+  /// final capabilities = await inspector.capabilities_for(TargetPath('/tmp'));
+  /// // returns: TargetCapabilities
   ///
-  ///   final capabilities = await inspector.capabilities_for(TargetPath('/tmp'));
-  ///   // returns: TargetCapabilities
+  /// final status = capabilities.status_for(TargetInspectionFeature.allocatedSize);
+  /// // returns: TargetCapabilityStatus
   ///
-  ///   final status = capabilities.status_for(TargetInspectionFeature.allocatedSize);
-  ///   // returns: TargetCapabilityStatus
-  ///
-  ///   print(status); // prints: the path-specific capability status for allocated size
-  ///   // TargetCapabilityStatus.supported
-  /// }
+  /// print(status); // prints: the path-specific capability status for allocated size
+  /// // TargetCapabilityStatus.supported
   /// ```
   @override
   Future<TargetCapabilities> capabilities_for(TargetPath path) async {
@@ -244,18 +234,13 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+  /// final inspector = MacOsTargetInspector();
   ///
-  /// Future<void> main() async {
-  ///   final inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
+  /// final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
+  /// // returns: FilesystemEntry
   ///
-  ///   final entry = await inspector.inspect(TargetPath('/tmp/example.txt'));
-  ///   // returns: FilesystemEntry
-  ///
-  ///   print(entry.metadata.logical_size_bytes);
-  ///   // prints: the entry’s logical size in bytes or null when unavailable
-  /// }
+  /// print(entry.metadata.logical_size_bytes);
+  /// // prints: the entry’s logical size in bytes or null when unavailable
   /// ```
   @override
   Future<FilesystemEntry> inspect(TargetPath path) async {
@@ -316,15 +301,10 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+  /// final inspector = MacOsTargetInspector();
   ///
-  /// Future<void> main() async {
-  ///   final inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
-  ///
-  ///   await for (final child in inspector.list_directory(TargetPath('/tmp'))) {
-  ///     print(child.value); // prints: each immediate child’s target-native path
-  ///   }
+  /// await for (final child in inspector.list_directory(TargetPath('/tmp'))) {
+  ///   print(child.value); // prints: each immediate child’s target-native path
   /// }
   /// ```
   @override
@@ -438,18 +418,13 @@ final class MacOsTargetInspector implements TargetInspector {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  /// import 'package:rudra_target_inspection/rudra_target_inspection.dart';
+  /// final inspector = MacOsTargetInspector();
   ///
-  /// Future<void> main() async {
-  ///   final inspector = MacOsTargetInspector(); // returns: MacOsTargetInspector
+  /// final destination = await inspector.read_symbolic_link(
+  ///   TargetPath('/tmp/cache-link'),
+  /// ); // returns: TargetPath
   ///
-  ///   final destination = await inspector.read_symbolic_link(
-  ///     TargetPath('/tmp/cache-link'),
-  ///   ); // returns: TargetPath
-  ///
-  ///   print(destination.value); // prints: the observed stored symbolic-link destination
-  /// }
+  /// print(destination.value); // prints: the observed stored symbolic-link destination
   /// ```
   @override
   Future<TargetPath> read_symbolic_link(TargetPath path) async {

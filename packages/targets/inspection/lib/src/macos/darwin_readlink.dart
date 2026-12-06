@@ -42,16 +42,12 @@ const int _maximum_target_capacity_bytes = 65536;
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_inspection/src/macos/darwin_readlink.dart';
+/// final reader = DarwinReadLink();
 ///
-/// void main() {
-///   final reader = DarwinReadLink(); // returns: DarwinReadLink
+/// final destination = reader.read_target('/tmp/example-link');
+/// // returns: the link’s stored destination string
 ///
-///   final destination = reader.read_target('/tmp/example-link');
-///   // returns: the link’s stored destination string
-///
-///   print(destination); // prints: the link’s stored destination string
-/// }
+/// print(destination); // prints: the link’s stored destination string
 /// ```
 final class DarwinReadLink {
   /// Initializes the native readlink and errno bindings.
@@ -106,14 +102,10 @@ final class DarwinReadLink {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_inspection/src/macos/darwin_readlink.dart';
+  /// final target = DarwinReadLink().read_target('/tmp/cache-shortcut');
+  /// // returns: the stored destination string when the fixture link exists
   ///
-  /// void main() {
-  ///   final target = DarwinReadLink().read_target('/tmp/cache-shortcut');
-  ///   // returns: the stored destination string when the fixture link exists
-  ///
-  ///   print(target); // prints: the fixture link’s stored destination
-  /// }
+  /// print(target); // prints: the fixture link’s stored destination
   /// ```
   String read_target(String path) {
     if (path.isEmpty ||

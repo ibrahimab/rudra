@@ -14,28 +14,23 @@ import 'widgets/telemetry_widget.dart';
 /// is available. Noninteractive destinations receive terminal summaries
 /// without repeated activity frames or animation escape sequences.
 ///
+/// For a terminal summary, use a completed execution snapshot from
+/// `state.telemetry.execution`.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/telemetry/presentation/bare_telemetry_renderer.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final source = TelemetrySource(monotonic_now: () => Duration.zero);
-///   // returns: TelemetrySource
-///   final output = StringBuffer();
-///   final renderer = BareTelemetryRenderer(output: output); // returns: BareTelemetryRenderer
-///   try {
-///     source.begin().finish(ExecutionTelemetryStatus.completed);
-///     final snapshot = source.current.execution!; // returns: ExecutionTelemetrySnapshot
-///     renderer.render(
-///       const TelemetryPresenter().present(snapshot, animation_phase: 0),
-///     );
-///     assert(output.toString().contains('COMPLETED')); // expected: true
-///   } finally {
-///     renderer.close();
-///     await source.close();
-///   }
+/// final source = TelemetrySource();
+/// try {
+///   source.begin().finish(ExecutionTelemetryStatus.completed);
+///   final snapshot = source.current.execution!;
+///   final view_model = const TelemetryPresenter().present(
+///     snapshot,
+///     animation_phase: 0,
+///   ); // returns: TelemetryViewModel
+///   final renderer = BareTelemetryRenderer(output: stdout);
+///   renderer.render(view_model);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 final class BareTelemetryRenderer implements Renderer<TelemetryViewModel> {

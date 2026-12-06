@@ -7,25 +7,17 @@
 /// A lease represents runtime ownership, independently of any
 /// established workflow or its domain lifecycle.
 ///
-/// Supply a platform ownership provider and an operation that disposes its
-/// resources before it returns.
+/// The platform supplies `provider`, a HostOwnershipProvider. The caller
+/// supplies `run_application`, which disposes its resources before returning.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final lease = await provider.acquire(); // returns: HostOwnershipLease
 ///
-/// Future<void> main() async {
-///   Future<void> with_host_lease(
-///     HostOwnershipProvider provider,
-///     Future<void> Function() run_application,
-///   ) async {
-///     final lease = await provider.acquire(); // returns: HostOwnershipLease
-///
-///     try {
-///       await run_application();
-///     } finally {
-///       await lease.release();
-///     }
-///   }
+/// try {
+///   await run_application();
+/// } finally {
+///   await lease.release();
 /// }
 /// ```
 abstract interface class HostOwnershipLease {

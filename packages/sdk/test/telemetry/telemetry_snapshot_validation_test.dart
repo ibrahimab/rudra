@@ -180,6 +180,22 @@ ExecutionTelemetrySnapshot _snapshot({
     directories: directories,
     other_entries: other_entries,
     inspection_issues: inspection_issues,
+    inspection_issue_groups: [
+      if (inspection_issues > 0)
+        TelemetryInspectionIssueGroup(
+          code: TargetInspectionErrorCode.permissionDenied,
+          operation: TargetInspectionOperation.inspect,
+          count: inspection_issues,
+          samples: [
+            InspectionIssue(
+              code: TargetInspectionErrorCode.permissionDenied,
+              operation: TargetInspectionOperation.inspect,
+              path: TargetPath('/workspace/private'),
+              message: 'Injected inspection failure.',
+            ),
+          ],
+        ),
+    ],
     logical_bytes: logical_bytes,
     missing_logical_sizes: missing_logical_sizes,
     elapsed: elapsed,

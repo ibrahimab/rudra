@@ -15,25 +15,21 @@ import 'target_path_semantics.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// const semantics = PosixTargetPathSemantics();
 ///
-/// void main() {
-///   const semantics = PosixTargetPathSemantics(); // returns: PosixTargetPathSemantics
+/// assert(
+///   semantics.is_ancestor(
+///     TargetPath('/workspace/app'),
+///     TargetPath('/workspace/app/src'),
+///   ),
+/// );
 ///
-///   assert(
-///     semantics.is_ancestor(
-///       TargetPath('/workspace/app'),
-///       TargetPath('/workspace/app/src'),
-///     ),
-///   ); // expected: true
-///
-///   assert(
-///     !semantics.is_ancestor(
-///       TargetPath('/workspace/app'),
-///       TargetPath('/workspace/application'),
-///     ),
-///   ); // expected: true
-/// }
+/// assert(
+///   !semantics.is_ancestor(
+///     TargetPath('/workspace/app'),
+///     TargetPath('/workspace/application'),
+///   ),
+/// );
 /// ```
 final class PosixTargetPathSemantics implements TargetPathSemantics {
   /// Creates stateless POSIX path semantics.

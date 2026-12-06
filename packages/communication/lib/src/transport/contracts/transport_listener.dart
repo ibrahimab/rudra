@@ -5,30 +5,22 @@ import 'transport_connection.dart';
 /// Retains the native listener and its outstanding connections
 /// until the owning consumer releases the listener.
 ///
-/// Supply a configured transport, an owner for each accepted connection and a
-/// future that completes on shutdown.
+/// `transport` is the configured adapter, `handle_connection` is the callback
+/// taking ownership of each accepted connection, and `shutdown` is the
+/// process shutdown future.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// Future<void> main() async {
-///   Future<void> consume_connections(
-///     Transport transport,
-///     void Function(TransportConnection) handle_connection,
-///     Future<void> shutdown,
-///   ) async {
-///     final listener = await transport.listen(); // returns: TransportListener
-///     final subscription = listener.connections.listen(handle_connection);
-///     // returns: StreamSubscription<TransportConnection>
-///     try {
-///       await shutdown;
-///     } finally {
-///       try {
-///         await subscription.cancel();
-///       } finally {
-///         await listener.close();
-///       }
-///     }
+/// final listener = await transport.listen(); // returns: TransportListener
+/// final subscription = listener.connections.listen(handle_connection);
+/// // returns: StreamSubscription<TransportConnection>
+/// try {
+///   await shutdown;
+/// } finally {
+///   try {
+///     await subscription.cancel();
+///   } finally {
+///     await listener.close();
 ///   }
 /// }
 /// ```

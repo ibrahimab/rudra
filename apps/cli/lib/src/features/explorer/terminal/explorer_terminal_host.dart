@@ -29,28 +29,22 @@ import 'terminal_input.dart' show TerminalInput;
 /// Run in an interactive terminal. Press q or Ctrl-C to leave and restore the
 /// terminal modes.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_input.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+/// final host = DartExplorerTerminalHost();
 ///
-/// Future<void> main() async {
-///   final host = DartExplorerTerminalHost(); // returns: DartExplorerTerminalHost
+/// final result = await host.run_interactive(() async {
+///   final input = TerminalInput(source: host.input_bytes);
 ///
-///   final result = await host.run_interactive(() async {
-///     final input = TerminalInput(source: host.input_bytes); // returns: TerminalInput
-///
-///     await for (final key in input.read_keys()) {
-///       if (key == TerminalSpecialKey.interrupt ||
-///           key == const TerminalCharacterKey('q')) {
-///         break;
-///       }
+///   await for (final key in input.read_keys()) {
+///     if (key == TerminalSpecialKey.interrupt ||
+///         key == const TerminalCharacterKey('q')) {
+///       break;
 ///     }
+///   }
 ///
-///     return RudraExitCode.success.value; // returns: 0
-///   }); // returns: 0 when q or the interrupt key ends input normally
-/// }
+///   return RudraExitCode.success.value; // returns: 0
+/// }); // returns: 0 when q or the interrupt key ends input normally
 /// ```
 ///
 /// [TerminalInput], terminal key types, and RudraExitCode

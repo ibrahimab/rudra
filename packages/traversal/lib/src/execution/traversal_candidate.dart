@@ -5,10 +5,17 @@
 ///
 /// It contains no inspected metadata or native resources.
 ///
-/// Example
-///
 /// Validate one observed child against its immediate parent and the effective
 /// selection before opening or consuming it.
+///
+/// An explicit branch can be inspected even when enumeration yielded no
+/// matching name.
+///
+/// Example:
+/// ```dart
+/// const candidate = TraversalCandidate.selected('projects');
+/// assert(candidate.is_explicit);
+/// ```
 final class TraversalCandidate {
   /// Creates a candidate discovered through explicit selection.
   ///

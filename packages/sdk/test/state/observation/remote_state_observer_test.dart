@@ -499,15 +499,14 @@ typedef _UnsubscribeCall = ({
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final fixture = _Fixture(); // returns: _Fixture
+/// final fixture = _Fixture();
 ///
-///   try {
-///     final listener = fixture.listen(); // returns: StreamIterator<RudraState>
-///   } finally {
-///     await fixture.dispose();
-///   }
+/// try {
+///   final listener = fixture.listen();
+/// } finally {
+///   await fixture.dispose();
 /// }
 /// ```
 final class _Fixture {
@@ -608,18 +607,17 @@ final class _Fixture {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final observer = RemoteStateObserver(); // returns: RemoteStateObserver
-///   final peer = _Peer(observer); // returns: _Peer
-///   try {
-///     observer.attach_session(peer);
-///     assert(observer.status == StateSynchronizationStatus.idle); // expected: true
-///     assert(peer.os_user_id == 'trusted-owner'); // expected: true
-///   } finally {
-///     observer.close();
-///     await peer.close();
-///   }
+/// final observer = RemoteStateObserver();
+/// final peer = _Peer(observer);
+/// try {
+///   observer.attach_session(peer);
+///   assert(observer.status == StateSynchronizationStatus.idle);
+///   assert(peer.os_user_id == 'trusted-owner');
+/// } finally {
+///   observer.close();
+///   await peer.close();
 /// }
 /// ```
 final class _Peer implements MessageSession {

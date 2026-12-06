@@ -11,19 +11,14 @@ import 'dart:io';
 /// supplied operation, keeping the process available while the
 /// host awaits termination.
 ///
+/// Use the `host` constructed by trusted host composition. On macOS, send
+/// SIGINT or SIGTERM to let the host finish its shutdown sequence.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// Future<void> main() async {
-///   final lifecycle = MacOsHostShutdown(); // returns: MacOsHostShutdown
-///
-///   await lifecycle.run((shutdown) async {
-///     print('Host ready'); // prints: Host ready
-///     await shutdown;
-///     print('Host shutting down'); // prints: Host shutting down
-///   });
-/// }
+/// await const MacOsHostShutdown().run(
+///   (shutdown) => host.run(shutdown: shutdown),
+/// );
 /// ```
 final class MacOsHostShutdown {
   /// Creates a macOS process shutdown coordinator.

@@ -10,26 +10,21 @@ import 'filesystem_observation.dart';
 /// inspection capability. Observations are produced lazily in
 /// native enumeration order.
 ///
-/// Use an inspector authorized for the target containing /workspace.
+/// `inspector` is the TargetInspector supplied by host composition for the
+/// target containing `/workspace`.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final application = FilesystemApplication(
+///   target_id: 'local-macos',
+///   inspector: inspector,
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> observe_fixture(TargetInspector inspector) async {
-///     final application = FilesystemApplication(
-///       target_id: 'local-macos',
-///       inspector: inspector,
-///     ); // returns: FilesystemApplication
-///
-///     await for (final observation in application.observe_directory(
-///       directory: TargetPath('/workspace'),
-///     )) {
-///       print(observation.entry?.path.value);
-///       // prints: the observed entry’s path, or null for an inspection issue
-///     }
-///   }
+/// await for (final observation in application.observe_directory(
+///   directory: TargetPath('/workspace'),
+/// )) {
+///   print(observation.entry?.path.value);
+///   // prints: the observed entry’s path, or null for an inspection issue
 /// }
 /// ```
 final class FilesystemApplication {

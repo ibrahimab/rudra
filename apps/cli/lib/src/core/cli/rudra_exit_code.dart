@@ -14,15 +14,6 @@
 ///
 /// External subprocess exit codes are not represented by this enum.
 /// Those codes must be preserved when reporting subprocess failures.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-///
-/// void main() {
-///   assert(RudraExitCode.success.value == 0); // expected: true
-/// }
-/// ```
 enum RudraExitCode {
   /// The requested command completed successfully.
   success(0),

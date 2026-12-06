@@ -27,23 +27,18 @@ import '../application/explorer_runner.dart';
 /// Explorer remains independent of the filesystem feature's
 /// command implementation.
 ///
-/// The composition caller supplies a runner factory for the target directory.
+/// In CLI composition, `create_explorer` is the factory that builds an
+/// ExplorerRunner for the requested target directory.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_runner.dart';
-/// import 'package:rudra_cli/src/features/explorer/cli/explorer_cli_module.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// void register_explorer(ExplorerRunner Function(TargetPath) create_explorer) {
-///   final cli = RudraCli(); // returns: RudraCli
-///   cli.register_module(
-///     ExplorerCliModule(
-///       working_directory: TargetPath('/workspace'),
-///       create_runner: create_explorer,
-///     ),
-///   );
-/// }
+/// final cli = RudraCli();
+/// cli.register_module(
+///   ExplorerCliModule(
+///     working_directory: TargetPath('/workspace'),
+///     create_runner: create_explorer,
+///   ),
+/// );
 /// ```
 final class ExplorerCliModule implements RudraCliModule {
   /// Creates an Explorer module with injected dependencies.

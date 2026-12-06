@@ -6,27 +6,20 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/bare/bare_widget_renderer.dart';
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/widgets/telemetry_measurements_widget.dart';
+/// final widget = TelemetryMeasurementsWidget([
+///   const TerminalLine('Regular files: 120'),
+///   const TerminalLine('Directories observed: 15'),
+///   const TerminalLine('Inspection issues: 2', role: TerminalRole.warning),
+/// ]);
 ///
-/// void main() {
-///   final widget = TelemetryMeasurementsWidget([
-///     const TerminalLine('Regular files: 120'),
-///     const TerminalLine('Directories observed: 15'),
-///     const TerminalLine('Inspection issues: 2', role: TerminalRole.warning),
-///   ]); // returns: TelemetryMeasurementsWidget
+/// final output = StringBuffer();
 ///
-///   final output = StringBuffer();
+/// final renderer = BareWidgetRenderer(output: output);
 ///
-///   final renderer = BareWidgetRenderer(output: output); // returns: BareWidgetRenderer
+/// renderer.render(widget);
 ///
-///   renderer.render(widget);
-///
-///   print(output.toString());
-///   // prints: Regular files: 120\nDirectories observed: 15\nInspection issues: 2\n
-/// }
+/// print(output.toString());
+/// // prints: Regular files: 120\nDirectories observed: 15\nInspection issues: 2\n
 /// ```
 ///
 /// Output:

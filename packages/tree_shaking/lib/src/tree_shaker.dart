@@ -11,20 +11,18 @@ import 'declaration_node.dart';
 /// It performs no filesystem I/O and does not construct an
 /// inventory of actual filesystem contents.
 ///
-/// Use a requested scope built with the lexical path semantics of the chosen
-/// target.
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
+/// final requested_scope = RequestedScope.explicit(
+///   base: TargetPath('/workspace'),
+///   path_semantics: const PosixTargetPathSemantics(),
+///   selections: [],
+/// );
+/// const shaker = TreeShaker();
+/// final effective_scope = shaker.shake(requested_scope); // returns: EffectiveScope
 ///
-/// void resolve_scope(RequestedScope requested_scope) {
-///   const shaker = TreeShaker(); // returns: TreeShaker
-///   final effective_scope = shaker.shake(requested_scope); // returns: EffectiveScope
-///
-///   print(effective_scope.declarations.length);
-///   // prints: the number of effective selection declarations
-/// }
+/// print(effective_scope.declarations.length);
+/// // prints: the number of effective selection declarations
 /// ```
 final class TreeShaker {
   /// Creates a stateless filesystem tree-shaking capability.

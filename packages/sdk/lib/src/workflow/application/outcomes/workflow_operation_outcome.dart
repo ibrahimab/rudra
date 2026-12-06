@@ -8,10 +8,18 @@ import '../../processing/workflow_submission_resolution.dart';
 /// Operation outcomes remain independent of communication
 /// delivery and the currently established workflow.
 ///
-/// Example
-///
 /// A caller can handle a resolved submission separately from conflicting
 /// idempotency-key reuse. A receipt’s resolution can still be pending.
+///
+/// Example:
+/// ```dart
+/// const WorkflowOperationOutcome outcome = WorkflowOperationIdempotencyConflict();
+/// final status = switch (outcome) {
+///   WorkflowOperationResolved(:final resolution) => resolution.state.name,
+///   WorkflowOperationIdempotencyConflict() => 'idempotency conflict',
+/// };
+/// assert(status == 'idempotency conflict');
+/// ```
 sealed class WorkflowOperationOutcome {
   /// Creates a workflow operation outcome.
   const WorkflowOperationOutcome();
@@ -24,15 +32,14 @@ sealed class WorkflowOperationOutcome {
 ///
 /// Use the resolution returned for a durably submitted command.
 ///
+/// `resolution` is the durable status returned for a submitted workflow
+/// command.
+///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final outcome = WorkflowOperationResolved(resolution: resolution);
 ///
-/// void describe_outcome(WorkflowSubmissionResolution resolution) {
-///   final outcome = WorkflowOperationResolved(resolution: resolution);
-///   // returns: WorkflowOperationResolved
-///
-///   print(outcome.resolution.state); // prints: the resolution’s recorded submission state
-/// }
+/// print(outcome.resolution.state); // prints: the resolution’s recorded submission state
 /// ```
 final class WorkflowOperationResolved extends WorkflowOperationOutcome {
   /// Creates an outcome containing the supplied [resolution].
@@ -51,18 +58,13 @@ final class WorkflowOperationResolved extends WorkflowOperationOutcome {
 /// The original submission remains unchanged and no new
 /// submission receipt is established.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/outcomes/workflow_operation_outcome_codec.dart';
-///
-/// void main() {
-///   const outcome = WorkflowOperationIdempotencyConflict();
-///   // returns: WorkflowOperationIdempotencyConflict
-///   const codec = WorkflowOperationOutcomeCodec(); // returns: WorkflowOperationOutcomeCodec
-///   assert(
-///     codec.decode(codec.encode(outcome)) is WorkflowOperationIdempotencyConflict,
-///   ); // expected: true
-/// }
+/// const outcome = WorkflowOperationIdempotencyConflict();
+/// const codec = WorkflowOperationOutcomeCodec();
+/// assert(
+///   codec.decode(codec.encode(outcome)) is WorkflowOperationIdempotencyConflict,
+/// );
 /// ```
 final class WorkflowOperationIdempotencyConflict
     extends WorkflowOperationOutcome {

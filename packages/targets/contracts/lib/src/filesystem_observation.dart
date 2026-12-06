@@ -5,18 +5,15 @@ import 'inspection_issue.dart';
 ///
 /// Contains exactly one successful entry or typed inspection issue.
 ///
-/// Supply an entry returned by a target inspector, including any optional
-/// metadata it could establish.
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
-///
-/// void measure(FilesystemEntry entry) {
-///   final observation = FilesystemObservation.success(entry);
-///   // returns: FilesystemObservation
-///   print(observation.entry?.path.value); // prints: the supplied entry’s target-native path
-/// }
+/// final entry = FilesystemEntry(
+///   path: TargetPath('/workspace/example.txt'),
+///   kind: FilesystemEntryKind.regularFile,
+///   metadata: FilesystemMetadata(logical_size_bytes: 4096),
+/// );
+/// final observation = FilesystemObservation.success(entry);
+/// assert(observation.entry?.metadata.logical_size_bytes == 4096);
 /// ```
 final class FilesystemObservation {
   /// Creates a successful observation containing [entry].

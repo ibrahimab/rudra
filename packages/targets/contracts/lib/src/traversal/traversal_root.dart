@@ -9,21 +9,16 @@ import 'traversal_directory.dart';
 ///
 /// A regular-file root does not supply directory enumeration.
 ///
-/// Supply a root returned by TargetTraversal.open_root. Its owner must release
-/// it even when inspection fails.
+/// `root` is the TraversalRoot returned by `TargetTraversal.establish_root`.
+/// Release it even when verification fails.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// Future<void> main() async {
-///   Future<void> close_root(TraversalRoot root) async {
-///     try {
-///       await root.verify();
-///       print(root.established_path.value); // prints: the established native root path
-///     } finally {
-///       await root.dispose();
-///     }
-///   }
+/// try {
+///   await root.verify();
+///   print(root.established_path.value); // prints: the established native root path
+/// } finally {
+///   await root.dispose();
 /// }
 /// ```
 abstract interface class TraversalRoot {

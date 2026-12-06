@@ -9,13 +9,9 @@ import 'macos_storage_validation.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/storage/macos/macos_host_storage.dart';
-///
-/// Future<void> main() async {
-///   const storage = MacOsHostStorage(); // returns: MacOsHostStorage
-///   final database = await storage.resolve(); // returns: File
-///   print(database.path); // prints: the validated database path
-/// }
+/// const storage = MacOsHostStorage();
+/// final database = await storage.resolve(); // returns: File
+/// print(database.path); // prints: the validated database path
 /// ```
 final class MacOsHostStorage {
   /// Creates an inactive native storage capability.
@@ -86,27 +82,18 @@ final class MacOsHostStorage {
 /// Throws [FileSystemException] for missing or unsafe resources.
 /// Native membership resolution failures propagate.
 ///
-/// Supply the path of a provisioned data directory and its trusted
-/// administrator and authorized group IDs. The injected group resolver
-/// represents controlled membership evidence.
+/// `provisioned_directory`, `uid`, and `gid` come from trusted storage
+/// provisioning for the data directory, administrator, and authorized group.
+/// The injected group resolver represents controlled membership evidence.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/src/storage/macos/macos_host_storage.dart';
-///
-/// Future<void> main() async {
-///   Future<void> validate_storage_fixture(
-///     String provisioned_directory,
-///     int uid,
-///     int gid,
-///   ) async {
-///     final database = await validate_macos_storage(
-///       data_directory: provisioned_directory,
-///       administrator_uid: uid,
-///       authorized_gid: gid,
-///       resolve_groups: () async => {gid},
-///     ); // returns: File
-///   }
-/// }
+/// final database = await validate_macos_storage(
+///   data_directory: provisioned_directory,
+///   administrator_uid: uid,
+///   authorized_gid: gid,
+///   resolve_groups: () async => {gid},
+/// ); // returns: File
 /// ```
 Future<File> validate_macos_storage({
   required String data_directory,

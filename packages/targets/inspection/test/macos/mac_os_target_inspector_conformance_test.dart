@@ -316,14 +316,13 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   final matcher = _contract_error(
-///     TargetInspectionErrorCode.notFound,
-///     TargetInspectionOperation.inspect,
-///     TargetPath('/tmp/missing'),
-///   ); // returns: TypeMatcher<TargetInspectionException>
-/// }
+/// final matcher = _contract_error(
+///   TargetInspectionErrorCode.notFound,
+///   TargetInspectionOperation.inspect,
+///   TargetPath('/tmp/missing'),
+/// );
 /// ```
 TypeMatcher<TargetInspectionException> _contract_error(
   TargetInspectionErrorCode code,

@@ -1,7 +1,5 @@
 /// Stable reasons why a workflow proposal cannot be committed.
 ///
-/// Example
-///
 /// If another transaction has changed the unfinished-owner projection, the
 /// commit error gives the processor a stable category for the conflict.
 enum WorkflowCommitErrorCode {
@@ -27,10 +25,21 @@ enum WorkflowCommitErrorCode {
 /// was committed. The persistence adapter must roll back
 /// all writes when commitment fails.
 ///
-/// Example
-///
 /// A processing proposal can fail to commit after concurrent state change.
 /// Report the typed failure without treating the proposed outcome as durable.
+///
+/// `committer` is the persistence adapter and `plan` is the proposed
+/// WorkflowProcessingPlan. A commit can reject a plan that became stale.
+///
+/// Example:
+/// ```dart
+/// try {
+///   await committer.commit(plan);
+/// } on WorkflowCommitException catch (error) {
+///   final conflict = error.code == WorkflowCommitErrorCode.ownership_conflict;
+///   rethrow;
+/// }
+/// ```
 final class WorkflowCommitException implements Exception {
   /// Creates a classified commitment failure.
   const WorkflowCommitException({required this.code, required this.message});

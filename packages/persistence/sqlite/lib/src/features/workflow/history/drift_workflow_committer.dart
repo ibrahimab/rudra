@@ -14,11 +14,24 @@ import 'drift_workflow_history_store.dart';
 /// Submission completion, journal appends and unfinished ownership changes
 /// share a single SQLite transaction. No filesystem operation occurs here.
 ///
-/// Example
-///
 /// A validated Start plan updates the unfinished-owner projection and appends
 /// its outcome within the same transaction. The submission receipt remains the
 /// lookup key for the resolved result.
+///
+/// The host persistence composition supplies the open `database`, owner
+/// `scope_id` and `os_user_id`, and `runtime`. Workflow processing supplies
+/// the validated `plan`.
+///
+/// Example:
+/// ```dart
+/// final committer = DriftWorkflowCommitter(
+///   database: database,
+///   scope_id: scope_id,
+///   os_user_id: os_user_id,
+///   runtime: runtime,
+/// );
+/// await committer.commit(plan);
+/// ```
 final class DriftWorkflowCommitter implements WorkflowCommitter {
   /// Creates a committer with one shared immutable workflow runtime.
   ///

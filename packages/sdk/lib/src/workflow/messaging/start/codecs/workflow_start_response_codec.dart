@@ -9,20 +9,16 @@ import '../workflow_start_response.dart';
 /// Delegates operation outcome representation to the shared
 /// workflow operation outcome codec.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/messaging/start/codecs/workflow_start_response_codec.dart';
-///
-/// void main() {
-///   const codec = WorkflowStartResponseCodec(); // returns: WorkflowStartResponseCodec
-///   const response = WorkflowStartResponse(
-///     outcome: WorkflowOperationIdempotencyConflict(),
-///   ); // returns: WorkflowStartResponse
-///   assert(
-///     codec.decode(codec.encode(response)).outcome
-///         is WorkflowOperationIdempotencyConflict,
-///   ); // expected: true
-/// }
+/// const codec = WorkflowStartResponseCodec();
+/// const response = WorkflowStartResponse(
+///   outcome: WorkflowOperationIdempotencyConflict(),
+/// );
+/// assert(
+///   codec.decode(codec.encode(response)).outcome
+///       is WorkflowOperationIdempotencyConflict,
+/// );
 /// ```
 final class WorkflowStartResponseCodec
     implements MessageCodec<WorkflowStartResponse> {

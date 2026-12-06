@@ -10,22 +10,17 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/filesystem/messaging/serialization/filesystem_entry_codec.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final entry = FilesystemEntry(
+///   path: TargetPath('/workspace/example.txt'),
+///   kind: FilesystemEntryKind.regularFile,
+///   metadata: FilesystemMetadata(logical_size_bytes: 4096),
+/// );
 ///
-/// void main() {
-///   final entry = FilesystemEntry(
-///     path: TargetPath('/workspace/example.txt'),
-///     kind: FilesystemEntryKind.regularFile,
-///     metadata: FilesystemMetadata(logical_size_bytes: 4096),
-///   ); // returns: FilesystemEntry
+/// const codec = FilesystemEntryCodec();
+/// final payload = codec.encode(entry); // returns: Map<String, Object?>
+/// final restored = codec.decode(payload); // returns: FilesystemEntry
 ///
-///   const codec = FilesystemEntryCodec(); // returns: FilesystemEntryCodec
-///   final payload = codec.encode(entry); // returns: Map<String, Object?>
-///   final restored = codec.decode(payload); // returns: FilesystemEntry
-///
-///   print(restored.path.value); // prints: /workspace/example.txt
-/// }
+/// print(restored.path.value); // prints: /workspace/example.txt
 /// ```
 final class FilesystemEntryCodec {
   /// Creates the stateless filesystem entry codec.

@@ -9,16 +9,12 @@ import 'dart:async';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/observation/latest_state_subscription.dart';
+/// final subscription = LatestStateSubscription<int>(
+///   attach: (listener) => listener.offer(10),
+///   detach: (_) {},
+/// );
 ///
-/// Future<void> main() async {
-///   final subscription = LatestStateSubscription<int>(
-///     attach: (listener) => listener.offer(10),
-///     detach: (_) {},
-///   ); // returns: LatestStateSubscription<int>
-///
-///   print(await subscription.stream.first); // prints: 10
-/// }
+/// print(await subscription.stream.first); // prints: 10
 /// ```
 final class LatestStateSubscription<T extends Object> {
   /// Creates a subscription with explicit ownership callbacks.

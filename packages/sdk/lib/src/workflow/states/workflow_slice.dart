@@ -9,23 +9,12 @@
 /// Concrete implementations extend this base class.
 /// They must not expose mutable collections or fields.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
 /// final class InspectionSlice extends WorkflowSlice {
 ///   const InspectionSlice({required this.count});
-///   static final key = WorkflowSliceKey<InspectionSlice>(
-///     'example.workflow.inspection',
-///   );
-///   final int count;
-/// }
 ///
-/// void main() {
-///   final binding = WorkflowSliceBinding(
-///     key: InspectionSlice.key,
-///     value: const InspectionSlice(count: 2),
-///   ); // returns: WorkflowSliceBinding<InspectionSlice>
-///   assert(binding.value.count == 2); // expected: true
+///   final int count;
 /// }
 /// ```
 abstract base class WorkflowSlice {
@@ -43,21 +32,12 @@ abstract base class WorkflowSlice {
 ///
 /// A key does not own mutable state or perform persistence.
 ///
+/// Use the concrete slice type from the [WorkflowSlice] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// final class InspectionSlice extends WorkflowSlice {
-///   const InspectionSlice({required this.count});
-///   static final key = WorkflowSliceKey<InspectionSlice>(
-///     'example.workflow.inspection',
-///   );
-///   final int count;
-/// }
-///
-/// void main() {
-///   assert(InspectionSlice.key.id == 'example.workflow.inspection'); // expected: true
-/// }
+/// final key = WorkflowSliceKey<InspectionSlice>('example.workflow.inspection');
+/// final slice = key.require_type(const InspectionSlice(count: 2));
 /// ```
 final class WorkflowSliceKey<T extends WorkflowSlice> {
   /// Creates a typed slice key.
@@ -128,25 +108,16 @@ final class WorkflowSliceKey<T extends WorkflowSlice> {
 /// Bindings are used to assemble immutable workflow snapshots.
 /// They do not authorize state transitions or establish persistence.
 ///
+/// Use the concrete slice type from the [WorkflowSlice] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// final class InspectionSlice extends WorkflowSlice {
-///   const InspectionSlice({required this.count});
-///   static final key = WorkflowSliceKey<InspectionSlice>(
-///     'example.workflow.inspection',
-///   );
-///   final int count;
-/// }
-///
-/// void main() {
-///   final binding = WorkflowSliceBinding<InspectionSlice>(
-///     key: InspectionSlice.key,
-///     value: const InspectionSlice(count: 2),
-///   ); // returns: WorkflowSliceBinding<InspectionSlice>
-///   assert(binding.value.count == 2); // expected: true
-/// }
+/// final key = WorkflowSliceKey<InspectionSlice>('example.workflow.inspection');
+/// final binding = WorkflowSliceBinding(
+///   key: key,
+///   value: const InspectionSlice(count: 2),
+/// );
+/// assert(binding.value.count == 2);
 /// ```
 final class WorkflowSliceBinding<T extends WorkflowSlice> {
   /// Creates a typed association between [key] and [value].

@@ -10,20 +10,19 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   final fixture = TraversalFixture({
-///     '/workspace': FilesystemEntryKind.directory,
-///     '/workspace/file': FilesystemEntryKind.regularFile,
-///   }); // returns: TraversalFixture
+/// final fixture = TraversalFixture({
+///   '/workspace': FilesystemEntryKind.directory,
+///   '/workspace/file': FilesystemEntryKind.regularFile,
+/// });
 ///
-///   final root = await fixture.establish_root(
-///     TargetPath('/workspace'),
-///     directory_budget: 8,
-///   ); // returns: TraversalRoot
+/// final root = await fixture.establish_root(
+///   TargetPath('/workspace'),
+///   directory_budget: 8,
+/// ); // returns: TraversalRoot
 ///
-///   await root.dispose();
-/// }
+/// await root.dispose();
 /// ```
 final class TraversalFixture implements TargetTraversal {
   /// Creates a fixture from known filesystem [entries].

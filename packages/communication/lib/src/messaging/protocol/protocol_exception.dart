@@ -2,16 +2,6 @@
 ///
 /// These categories allow session coordination to distinguish
 /// protocol violations from transport and application failures.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   final code = ProtocolErrorCode.incomplete_frame;
-///   // returns: ProtocolErrorCode.incomplete_frame
-/// }
-/// ```
 enum ProtocolErrorCode {
   /// The declared or outgoing frame length violates configured limits.
   invalid_frame_length,
@@ -48,14 +38,10 @@ enum ProtocolErrorCode {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   throw const ProtocolException(
-///     ProtocolErrorCode.incomplete_frame,
-///     'Incoming frame ended prematurely.',
-///   ); // throws: ProtocolException
-/// }
+/// final framing = LengthPrefixedFraming();
+/// final truncated = Uint8List.fromList([0, 0, 0, 2, 7]);
+/// await framing.decode(Stream.value(truncated)).first;
+/// // throws: ProtocolException with code incomplete_frame
 /// ```
 final class ProtocolException implements Exception {
   /// Creates a protocol failure with the supplied [code] and [message].

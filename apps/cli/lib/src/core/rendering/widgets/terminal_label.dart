@@ -8,13 +8,7 @@ import 'terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
-///
-/// void main() {
-///   final title = TerminalLabel('RUDRA / EXPLORER', role: TerminalRole.title);
-///   // returns: TerminalLabel
-/// }
+/// final title = TerminalLabel('RUDRA / EXPLORER', role: TerminalRole.title);
 /// ```
 final class TerminalLabel implements TerminalWidget {
   /// Creates an immutable single-line text widget.

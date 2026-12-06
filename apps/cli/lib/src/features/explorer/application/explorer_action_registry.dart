@@ -15,10 +15,6 @@ import 'explorer_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_model.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
 /// final class InspectAction implements ExplorerAction {
 ///   const InspectAction();
 ///
@@ -71,8 +67,6 @@ abstract interface class ExplorerAction {
 /// A null value omits the corresponding text. [TerminalLine] supplies
 /// semantic styling for status text.
 ///
-/// Example
-///
 /// The workflow contribution can add a current workflow status and shortcut
 /// hints. Explorer lays those out beside its navigation state.
 typedef ExplorerFeaturePresentation = ({
@@ -90,13 +84,8 @@ typedef ExplorerFeaturePresentation = ({
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
-///
-/// void main() {
-///   final contribution = ExplorerFeatureContribution(id: 'workflow', actions: []);
-///   // returns: ExplorerFeatureContribution
-///   assert(contribution.actions.isEmpty); // expected: true
-/// }
+/// final contribution = ExplorerFeatureContribution(id: 'workflow', actions: []);
+/// assert(contribution.actions.isEmpty);
 /// ```
 base class ExplorerFeatureContribution {
   /// Creates a feature contribution.
@@ -144,15 +133,10 @@ base class ExplorerFeatureContribution {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
-///
-/// void main() {
-///   final registry = ExplorerActionRegistry([
-///     ExplorerFeatureContribution(id: 'workflow', actions: []),
-///   ]); // returns: ExplorerActionRegistry
-///   assert(registry.resolve(const TerminalCharacterKey('s')) == null); // expected: true
-/// }
+/// final registry = ExplorerActionRegistry([
+///   ExplorerFeatureContribution(id: 'workflow', actions: []),
+/// ]);
+/// assert(registry.resolve(const TerminalCharacterKey('s')) == null);
 /// ```
 final class ExplorerActionRegistry {
   /// Creates a registry from the supplied feature contributions.
@@ -255,15 +239,10 @@ final class ExplorerActionRegistry {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
-  /// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+  /// final registry = ExplorerActionRegistry([]);
   ///
-  /// void main() {
-  ///   final registry = ExplorerActionRegistry([]); // returns: ExplorerActionRegistry
-  ///
-  ///   final start_action = registry.resolve(const TerminalCharacterKey('S')); // returns: null
-  ///   final unknown_action = registry.resolve(TerminalSpecialKey.enter); // returns: null
-  /// }
+  /// final start_action = registry.resolve(const TerminalCharacterKey('S')); // returns: null
+  /// final unknown_action = registry.resolve(TerminalSpecialKey.enter); // returns: null
   /// ```
   ExplorerAction? resolve(TerminalKey key) => switch (key) {
     TerminalCharacterKey(:final character) =>

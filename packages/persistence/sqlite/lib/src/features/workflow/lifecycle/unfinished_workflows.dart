@@ -11,11 +11,19 @@ import 'package:drift/drift.dart';
 /// Removing a reservation requires a valid committed
 /// terminal workflow transition.
 ///
-/// Example
-///
 /// A successful Start creates one unfinished projection for the trusted OS
 /// user. A committed terminal outcome retires that projection while retaining
 /// the journal.
+///
+/// Use the open RudraDatabase and the `owner_id` resolved by the trusted
+/// host. The owner key selects at most one unfinished projection.
+///
+/// Example:
+/// ```dart
+/// final query = database.select(database.unfinishedWorkflows)
+///   ..where((row) => row.os_user_id.equals(owner_id));
+/// final current = await query.getSingleOrNull(); // returns: UnfinishedWorkflow or null
+/// ```
 class UnfinishedWorkflows extends Table {
   /// Trusted operating-system user identity.
   TextColumn get os_user_id => text()();

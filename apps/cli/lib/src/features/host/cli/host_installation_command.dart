@@ -6,10 +6,8 @@ import '../../../core/cli/rudra_exit_code.dart';
 
 /// Identifies an explicitly requested host installation command.
 ///
-/// Example
-///
-/// A plan contribution inspects the requested installation and reports it. An
-/// install contribution runs the explicitly selected provisioning operation.
+/// Planning inspects the requested installation. Installation runs the
+/// explicitly selected provisioning operation.
 enum HostInstallationCommandKind {
   /// Inspects intended installation changes without mutation.
   plan('Inspect the intended host installation changes.'),
@@ -38,21 +36,17 @@ enum HostInstallationCommandKind {
 /// This only constructs the command. Installing requires administrator
 /// authorization and an explicit production app bundle.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/host/cli/host_installation_command.dart';
-/// import 'package:rudra_host/rudra_host.dart';
+/// final output = StringBuffer();
+/// final error_output = StringBuffer();
 ///
-/// void main() {
-///   final output = StringBuffer();
-///   final error_output = StringBuffer();
-///
-///   final command = HostInstallationCommand(
-///     kind: HostInstallationCommandKind.install,
-///     compose_installation: compose_local_host_installation,
-///     output: output,
-///     error_output: error_output,
-///   ); // returns: HostInstallationCommand
-/// }
+/// final command = HostInstallationCommand(
+///   kind: HostInstallationCommandKind.install,
+///   compose_installation: compose_local_host_installation,
+///   output: output,
+///   error_output: error_output,
+/// );
 /// ```
 final class HostInstallationCommand extends Command<int> {
   /// Creates an inactive host installation command.

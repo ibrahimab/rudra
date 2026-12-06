@@ -18,8 +18,6 @@ import '../filesystem/messaging/list/filesystem_list_handlers.dart';
 /// Validation must not establish workflow state, submit commands
 /// or perform cleanup operations.
 ///
-/// Example
-///
 /// Host composition validates the requested target root before attaching
 /// authoritative target identity to a Start request.
 typedef WorkflowStartValidator = void Function(TargetPath root);
@@ -31,31 +29,35 @@ typedef WorkflowStartValidator = void Function(TargetPath root);
 ///
 /// The context performs no application execution during construction.
 ///
-/// The host supplies dependencies for the same authenticated owner, target and
-/// publication generation.
+/// Host composition supplies the shared workflow `runtime`, owner-scoped
+/// `persistence`, `identity_provider`, and `trusted_os_user_id`. Use
+/// `target_id`, `inspector`, and `validate_target_root` from the same target
+/// configuration. The state publisher and its fresh read callback supply
+/// `publication` and `read_composite_state`.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/filesystem/messaging/list/filesystem_list_handlers.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void make_request_context(
-///   WorkflowApplication application,
-///   StatePublication publication,
-///   Future<RudraState> Function() read_composite_state,
-///   FilesystemApplication filesystem_application,
-///   Future<void> Function(TargetPath) validate_root,
-///   FilesystemListHandlers filesystem_handlers,
-/// ) {
-///   final context = ApplicationRequestContext(
-///     application: application,
-///     publication: publication,
-///     read_state: read_composite_state,
-///     target_id: filesystem_application.target_id,
-///     validate_start: validate_root,
-///     filesystem_handlers: filesystem_handlers,
-///   ); // returns: ApplicationRequestContext
-/// }
+/// final workflow_application = WorkflowApplication(
+///   runtime: runtime,
+///   persistence: persistence,
+///   identity_provider: identity_provider,
+///   os_user_id: trusted_os_user_id,
+/// );
+/// final filesystem_application = FilesystemApplication(
+///   target_id: target_id,
+///   inspector: inspector,
+/// );
+/// final filesystem_handlers = FilesystemListHandlers(
+///   application: filesystem_application,
+/// );
+/// final context = ApplicationRequestContext(
+///   application: workflow_application,
+///   publication: publication,
+///   read_state: read_composite_state,
+///   target_id: filesystem_application.target_id,
+///   validate_start: validate_target_root,
+///   filesystem_handlers: filesystem_handlers,
+/// );
 /// ```
 final class ApplicationRequestContext {
   /// Binds request handlers to trusted application capabilities.

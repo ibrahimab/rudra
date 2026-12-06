@@ -11,10 +11,16 @@ import '../managed_host_messaging.dart';
 
 /// Executes the managed host and observes the application's own lifecycle.
 ///
-/// Example
-///
 /// The service manager delegates independent launch to the managed host
 /// capability and waits for authenticated readiness before reporting success.
+///
+/// Run this read-only probe on macOS as the intended host user.
+///
+/// Example:
+/// ```dart
+/// final host = MacOsManagedHost(macos_effective_uid());
+/// final running = await host.is_owned();
+/// ```
 final class MacOsManagedHost {
   /// Configures the native ownership probe for the managed [uid].
   MacOsManagedHost(int uid) : _ownership = MacOsHostExecutionProbe(uid: uid);

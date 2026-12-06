@@ -5,11 +5,20 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 /// Host process control on the same authenticated session as application IPC.
 ///
-/// Example
-///
 /// The native host adds the managed PID and shutdown handlers to its
 /// authenticated application session. Client composition registers the matching
 /// codecs.
+///
+/// `shutdown` is the owned foreground host's termination callback. Register
+/// the module in that host's transport configuration.
+///
+/// Example:
+/// ```dart
+/// final module = ManagedHostMessaging(shutdown);
+/// final codecs = create_application_message_codecs(
+///   modules: [...standard_messaging_modules(), module],
+/// ); // returns: MessageCodecRegistry
+/// ```
 final class ManagedHostMessaging implements ApplicationRequestHandlerModule {
   /// Supplies [shutdown] only when running the managed host entrypoint.
   const ManagedHostMessaging(this.shutdown);
@@ -58,10 +67,18 @@ final class ManagedHostMessaging implements ApplicationRequestHandlerModule {
 
 /// Reads the managed PID or requests shutdown of that PID on this session.
 ///
-/// Example
-///
 /// A client can ask for process identity before issuing a shutdown request tied
 /// to that concrete managed PID.
+///
+/// `session` is the authenticated host session with the managed-host codecs.
+/// Omitting `stop_pid` requests the host's current PID.
+///
+/// Example:
+/// ```dart
+/// final process = await session.request(const ManagedHostRequest());
+/// // returns: ManagedHostProcess
+/// final pid = process.pid;
+/// ```
 final class ManagedHostRequest implements Request<ManagedHostProcess> {
   /// A missing [stop_pid] requests only process identification.
   const ManagedHostRequest({this.stop_pid});
@@ -72,10 +89,19 @@ final class ManagedHostRequest implements Request<ManagedHostProcess> {
 
 /// Identifies a managed process in an authenticated response.
 ///
-/// Example
-///
 /// A shutdown caller compares the acknowledged PID with the managed process it
 /// contacted before awaiting native exit.
+///
+/// `session` is the authenticated host session with the managed-host codecs.
+/// A PID in the response identifies that running host.
+///
+/// Example:
+/// ```dart
+/// final ManagedHostProcess process = await session.request(
+///   const ManagedHostRequest(),
+/// );
+/// final host_pid = process.pid;
+/// ```
 final class ManagedHostProcess implements Response {
   /// A null [pid] identifies an independently started foreground host.
   const ManagedHostProcess(this.pid);

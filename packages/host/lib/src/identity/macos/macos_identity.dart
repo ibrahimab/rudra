@@ -3,16 +3,11 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 /// Provides the effective operating-system identity of the macOS host.
 ///
-/// ### Example
-///
+/// Example:
 /// ```dart
-/// import 'package:rudra_host/rudra_host.dart';
-///
-/// Future<void> main() async {
-///   final os_user_id = await const MacOsHostIdentity().resolve();
-///   // returns: the current effective macOS user identity
-///   print(os_user_id); // prints: the effective user identity, for example macos-uid:501
-/// }
+/// final os_user_id = await const MacOsHostIdentity().resolve();
+/// // returns: the current effective macOS user identity
+/// print(os_user_id); // prints: the effective user identity, for example macos-uid:501
 /// ```
 final class MacOsHostIdentity implements HostIdentityProvider {
   /// Creates a provider without resolving identity until [resolve].

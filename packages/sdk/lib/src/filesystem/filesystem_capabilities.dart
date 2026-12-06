@@ -15,35 +15,30 @@ import 'package:rudra_tree_shaking/rudra_tree_shaking.dart';
 /// execution. It does not establish an independent frontend
 /// filesystem execution path.
 ///
-/// Supply a traversal adapter for the bound target.
+/// `target` is the TargetTraversal adapter supplied by composition for the
+/// selected filesystem target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final sdk = FilesystemCapabilities(target: target);
 ///
-/// Future<void> main() async {
-///   Future<void> resolve_scope(TargetTraversal target) async {
-///     final sdk = FilesystemCapabilities(target: target); // returns: FilesystemCapabilities
+/// final scope = sdk.scope
+///     .compose(base: TargetPath('/workspace'))
+///     .include(TargetPath('/workspace/projects'))
+///     .exclude(TargetPath('/workspace/projects/cache'))
+///     .build(); // returns: RequestedScope
 ///
-///     final scope = sdk.scope
-///         .compose(base: TargetPath('/workspace'))
-///         .include(TargetPath('/workspace/projects'))
-///         .exclude(TargetPath('/workspace/projects/cache'))
-///         .build(); // returns: RequestedScope
+/// final effective_scope = sdk.tree_shaking.shake(scope); // returns: EffectiveScope
 ///
-///     final effective_scope = sdk.tree_shaking.shake(scope); // returns: EffectiveScope
+/// final result = await sdk.traversal.traverse(
+///   scope: effective_scope,
+///   on_observation: (observation) {
+///     print(observation.entry?.path.value);
+///     // prints: the observed entry’s path, or null for an inspection issue
+///   },
+/// ); // returns: TraversalResult
 ///
-///     final result = await sdk.traversal.traverse(
-///       scope: effective_scope,
-///       on_observation: (observation) {
-///         print(observation.entry?.path.value);
-///         // prints: the observed entry’s path, or null for an inspection issue
-///       },
-///     ); // returns: TraversalResult
-///
-///     print(result.coverage.is_complete); // prints: whether traversal coverage is complete
-///   }
-/// }
+/// print(result.coverage.is_complete); // prints: whether traversal coverage is complete
 /// ```
 final class FilesystemCapabilities {
   /// Creates filesystem capabilities for [target].

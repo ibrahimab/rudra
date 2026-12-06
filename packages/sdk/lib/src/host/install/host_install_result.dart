@@ -2,8 +2,6 @@ import 'host_install_step.dart';
 
 /// Observed execution outcome of an installation step.
 ///
-/// Example
-///
 /// A failed step reports its observed outcome. The caller can still see earlier
 /// applied entries in the result.
 enum HostInstallStepStatus {
@@ -28,10 +26,20 @@ enum HostInstallStepStatus {
 /// A failed step may have partially modified its managed resources.
 /// Its actual condition must be inspected before subsequent execution.
 ///
-/// Example
-///
 /// Record the step identity, execution status and available diagnostic evidence
 /// for a specific attempted installation responsibility.
+///
+/// An unchanged resource already satisfies the requested installation state.
+///
+/// Example:
+/// ```dart
+/// const result = HostInstallStepResult(
+///   step_id: 'storage.shared_directory',
+///   status: HostInstallStepStatus.unchanged,
+///   description: 'Shared directory already satisfies ownership and mode.',
+/// );
+/// assert(result.is_successful);
+/// ```
 final class HostInstallStepResult {
   /// Creates an outcome for [step_id] with the supplied [status].
   ///
@@ -71,21 +79,16 @@ final class HostInstallStepResult {
 /// Contains one outcome for every registered step, including steps
 /// that could not be attempted following an earlier failure.
 ///
-/// Supply a configured installer inside the authorized native installation
-/// operation.
+/// `installer` is the HostInstaller configured by native composition for the
+/// authorized installation operation.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final result = await installer.install(); // returns: HostInstallResult
 ///
-/// Future<void> main() async {
-///   Future<void> report_installation(HostInstaller installer) async {
-///     final result = await installer.install(); // returns: HostInstallResult
-///
-///     for (final entry in result.entries) {
-///       print('${entry.step_id}: ${entry.status.name}');
-///       // prints: each step ID followed by its resulting status
-///     }
-///   }
+/// for (final entry in result.entries) {
+///   print('${entry.step_id}: ${entry.status.name}');
+///   // prints: each step ID followed by its resulting status
 /// }
 /// ```
 final class HostInstallResult {

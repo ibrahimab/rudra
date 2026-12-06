@@ -9,16 +9,12 @@ import '../state_subscription_messages.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
+/// const codec = StateSubscribeRequestCodec();
 ///
-/// void main() {
-///   const codec = StateSubscribeRequestCodec(); // returns: StateSubscribeRequestCodec
+/// final request = codec.decode({'subscription_id': 'subscription-1'});
+/// // returns: StateSubscribeRequest
 ///
-///   final request = codec.decode({'subscription_id': 'subscription-1'});
-///   // returns: StateSubscribeRequest
-///
-///   print(request.subscription_id); // prints: subscription-1
-/// }
+/// print(request.subscription_id); // prints: subscription-1
 /// ```
 final class StateSubscribeRequestCodec
     implements MessageCodec<StateSubscribeRequest> {
@@ -52,18 +48,14 @@ final class StateSubscribeRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
+/// const codec = StateSubscribeResponseCodec();
 ///
-/// void main() {
-///   const codec = StateSubscribeResponseCodec(); // returns: StateSubscribeResponseCodec
+/// final response = codec.decode({
+///   'subscription_id': 'subscription-1',
+///   'generation': 'generation-1',
+/// }); // returns: StateSubscribeResponse
 ///
-///   final response = codec.decode({
-///     'subscription_id': 'subscription-1',
-///     'generation': 'generation-1',
-///   }); // returns: StateSubscribeResponse
-///
-///   print(response.generation); // prints: generation-1
-/// }
+/// print(response.generation); // prints: generation-1
 /// ```
 final class StateSubscribeResponseCodec
     implements MessageCodec<StateSubscribeResponse> {
@@ -101,41 +93,21 @@ final class StateSubscribeResponseCodec
 ///
 /// Domain-state serialization is delegated to [RudraStateCodec].
 ///
+/// `snapshot` is the [StatePublicationSnapshot] received from a publication
+/// containing only the registered telemetry slice.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
-///
-/// void main() {
-///   final state_codec = RudraStateCodec(
-///     codecs: [const TelemetryStateCodec().slice_codec],
-///   ); // returns: RudraStateCodec
-///
-///   const telemetry = TelemetryState(execution: null); // returns: TelemetryState
-///   final state = RudraState(
-///     required_slices: [TelemetryState.key],
-///     slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
-///   ); // returns: RudraState
-///
-///   final snapshot = StatePublicationSnapshot(
-///     generation: 'fixture-generation',
-///     revision: 1,
-///     state: state,
-///   ); // returns: StatePublicationSnapshot
-///
-///   final request = StateDeliveryRequest(
-///     subscription_id: 'subscription-1',
-///     publication: snapshot,
-///   ); // returns: StateDeliveryRequest
-///
-///   final codec = StateDeliveryRequestCodec(state_codec: state_codec);
-///   // returns: StateDeliveryRequestCodec
-///
-///   final payload = codec.encode(request); // returns: Map<String, Object?>
-///   final restored = codec.decode(payload); // returns: StateDeliveryRequest
-///
-///   print(restored.publication.state.telemetry.is_active); // prints: false
-/// }
+/// final state_codec = RudraStateCodec(
+///   codecs: [const TelemetryStateCodec().slice_codec],
+/// );
+/// final codec = StateDeliveryRequestCodec(state_codec: state_codec);
+/// final request = StateDeliveryRequest(
+///   subscription_id: 'subscription-1',
+///   publication: snapshot,
+/// );
+/// final restored = codec.decode(codec.encode(request)); // returns: StateDeliveryRequest
+/// assert(restored.publication.revision == snapshot.revision);
 /// ```
 final class StateDeliveryRequestCodec
     implements MessageCodec<StateDeliveryRequest> {
@@ -202,19 +174,15 @@ final class StateDeliveryRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
+/// const codec = StateDeliveryResponseCodec();
 ///
-/// void main() {
-///   const codec = StateDeliveryResponseCodec(); // returns: StateDeliveryResponseCodec
+/// final acknowledgment = codec.decode({
+///   'subscription_id': 'subscription-1',
+///   'generation': 'generation-1',
+///   'revision': 7,
+/// }); // returns: StateDeliveryResponse
 ///
-///   final acknowledgment = codec.decode({
-///     'subscription_id': 'subscription-1',
-///     'generation': 'generation-1',
-///     'revision': 7,
-///   }); // returns: StateDeliveryResponse
-///
-///   print(acknowledgment.revision); // prints: 7
-/// }
+/// print(acknowledgment.revision); // prints: 7
 /// ```
 final class StateDeliveryResponseCodec
     implements MessageCodec<StateDeliveryResponse> {
@@ -258,16 +226,12 @@ final class StateDeliveryResponseCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
+/// const codec = StateUnsubscribeRequestCodec();
 ///
-/// void main() {
-///   const codec = StateUnsubscribeRequestCodec(); // returns: StateUnsubscribeRequestCodec
+/// final request = codec.decode({'subscription_id': 'subscription-1'});
+/// // returns: StateUnsubscribeRequest
 ///
-///   final request = codec.decode({'subscription_id': 'subscription-1'});
-///   // returns: StateUnsubscribeRequest
-///
-///   print(request.subscription_id); // prints: subscription-1
-/// }
+/// print(request.subscription_id); // prints: subscription-1
 /// ```
 final class StateUnsubscribeRequestCodec
     implements MessageCodec<StateUnsubscribeRequest> {
@@ -301,16 +265,12 @@ final class StateUnsubscribeRequestCodec
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/state/messaging/subscription/codecs/state_subscription_codecs.dart';
+/// const codec = StateUnsubscribeResponseCodec();
 ///
-/// void main() {
-///   const codec = StateUnsubscribeResponseCodec(); // returns: StateUnsubscribeResponseCodec
+/// final response = codec.decode({'subscription_id': 'subscription-1'});
+/// // returns: StateUnsubscribeResponse
 ///
-///   final response = codec.decode({'subscription_id': 'subscription-1'});
-///   // returns: StateUnsubscribeResponse
-///
-///   print(response.subscription_id); // prints: subscription-1
-/// }
+/// print(response.subscription_id); // prints: subscription-1
 /// ```
 final class StateUnsubscribeResponseCodec
     implements MessageCodec<StateUnsubscribeResponse> {

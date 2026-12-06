@@ -33,22 +33,14 @@ import 'target_path.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// final issue = InspectionIssue(
+///   code: TargetInspectionErrorCode.permissionDenied,
+///   operation: TargetInspectionOperation.inspect,
+///   path: TargetPath('/Users/example/private'),
+///   message: 'Permission denied.',
+/// );
 ///
-/// void main() {
-///   final issue = InspectionIssue(
-///     code: TargetInspectionErrorCode.permissionDenied,
-///     operation: TargetInspectionOperation.inspect,
-///     path: TargetPath('/Users/example/private'),
-///     message: 'Permission denied.',
-///   ); // returns: InspectionIssue
-///
-///   if (issue.code == TargetInspectionErrorCode.permissionDenied) {
-///     print('The requested entry is inaccessible.');
-///     // prints: The requested entry is inaccessible.
-///   }
-/// }
+/// final access_denied = issue.code == TargetInspectionErrorCode.permissionDenied;
 /// ```
 final class InspectionIssue {
   /// Creates an immutable inspection issue.
@@ -85,20 +77,14 @@ final class InspectionIssue {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  /// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+  /// final exception = TargetInspectionException(
+  ///   code: TargetInspectionErrorCode.notFound,
+  ///   operation: TargetInspectionOperation.inspect,
+  ///   path: TargetPath('/tmp/missing'),
+  ///   message: 'Entry not found.',
+  /// );
   ///
-  /// void main() {
-  ///   final exception = TargetInspectionException(
-  ///     code: TargetInspectionErrorCode.notFound,
-  ///     operation: TargetInspectionOperation.inspect,
-  ///     path: TargetPath('/tmp/missing'),
-  ///     message: 'Entry not found.',
-  ///   ); // returns: TargetInspectionException
-  ///
-  ///   final issue = InspectionIssue.from_target_exception(exception);
-  ///   // returns: InspectionIssue
-  /// }
+  /// final issue = InspectionIssue.from_target_exception(exception);
   /// ```
   factory InspectionIssue.from_target_exception(
     TargetInspectionException exception,

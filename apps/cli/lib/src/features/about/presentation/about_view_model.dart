@@ -15,19 +15,14 @@ import 'widgets/information/about_information_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/about/presentation/about_view_model.dart';
-/// import 'package:rudra_cli/src/features/about/presentation/widgets/information/about_information_view_model.dart';
+/// final model = AboutViewModel(
+///   information: AboutInformationViewModel(
+///     product_name: 'Rudra',
+///     description: 'User-directed filesystem exploration.',
+///   ),
+/// );
 ///
-/// void main() {
-///   final model = AboutViewModel(
-///     information: AboutInformationViewModel(
-///       product_name: 'Rudra',
-///       description: 'User-directed filesystem exploration.',
-///     ),
-///   ); // returns: AboutViewModel
-///
-///   print(model.information.product_name); // prints: Rudra
-/// }
+/// print(model.information.product_name); // prints: Rudra
 /// ```
 final class AboutViewModel {
   /// Composes the independently prepared application information.

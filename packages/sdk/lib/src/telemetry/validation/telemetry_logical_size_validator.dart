@@ -7,6 +7,21 @@ import '../sampling/execution_telemetry_snapshot.dart';
 /// One file with unknown size and zero logical bytes is valid. The same file
 /// with a positive aggregate yields
 /// telemetry.logical_bytes_without_known_sizes.
+///
+/// Example:
+/// ```dart
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final size_issues = const TelemetryLogicalSizeValidator()
+///       .validate(snapshot)
+///       .toList(); // returns: List<ValidationIssue>
+///   assert(size_issues.isEmpty);
+/// } finally {
+///   await source.close();
+/// }
+/// ```
 final class TelemetryLogicalSizeValidator
     implements Validator<ExecutionTelemetrySnapshot> {
   /// Creates a stateless logical size validator.

@@ -11,10 +11,28 @@ import 'workflow_command_validation_exception.dart';
 /// The request must target the established workflow and cannot alter its
 /// trusted owner, configured target or original filesystem root.
 ///
-/// Example
-///
 /// A Stop request names the workflow the user selected. If that ID is stale,
 /// the behavior cannot terminate a replacement workflow.
+///
+/// Example:
+/// ```dart
+/// final identity = WorkflowIdentity(
+///   workflow_id: 'workflow-1',
+///   os_user_id: 'user-1',
+///   target_id: 'local-macos',
+///   root: TargetPath('/workspace'),
+/// );
+/// final active = WorkflowStateMachine().transition(
+///   state: null,
+///   event: WorkflowStartedEvent(identity: identity),
+/// ); // returns: WorkflowSnapshot
+/// const behavior = WorkflowStopBehavior();
+/// final command = WorkflowStopEvent(workflow_id: identity.workflow_id);
+/// behavior.validate_submission(command, previous: active, identity: identity);
+/// final proposed = behavior.propose_outcomes(command, identity: identity);
+/// // returns: List<WorkflowOutcomeEvent>
+/// assert(proposed.single is WorkflowEndedEvent);
+/// ```
 final class WorkflowStopBehavior
     extends WorkflowCommandBehavior<WorkflowStopEvent> {
   /// Constructs the stateless Stop behavior.

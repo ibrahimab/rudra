@@ -16,10 +16,21 @@ import 'workflow_event_serializer.dart';
 ///
 /// Historical serializers remain available for replay.
 ///
-/// Example
-///
 /// Use the runtime's registered serializer for a stored event type and payload
 /// version. Unsupported representations fail decoding.
+///
+/// Round-trip a command using its stable event type and serialized payload.
+///
+/// Example:
+/// ```dart
+/// final codec = WorkflowEventCodec.standard();
+/// final command = WorkflowStopEvent(workflow_id: 'workflow-1');
+/// final restored = codec.decode(
+///   event_type: command.event_type,
+///   payload_json: codec.encode(command),
+/// ); // returns: WorkflowEvent
+/// assert(restored is WorkflowStopEvent && restored.workflow_id == 'workflow-1');
+/// ```
 final class WorkflowEventCodec {
   /// Builds a codec from explicit serializer contributions.
   ///

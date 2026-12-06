@@ -16,20 +16,16 @@ import 'execution_telemetry_status.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final source = TelemetrySource();
+/// final execution = source.begin(); // returns: ExecutionTelemetry
 ///
-/// Future<void> main() async {
-///   final source = TelemetrySource(); // returns: TelemetrySource
-///   final execution = source.begin(); // returns: OwnedExecutionTelemetry
+/// assert(execution.is_active);
 ///
-///   assert(execution.is_active); // expected: true
+/// execution.finish(ExecutionTelemetryStatus.completed);
 ///
-///   execution.finish(ExecutionTelemetryStatus.completed);
+/// assert(!execution.is_active);
 ///
-///   assert(!execution.is_active); // expected: true
-///
-///   await source.close();
-/// }
+/// await source.close();
 /// ```
 sealed class ExecutionTelemetry {
   /// Source-local execution identifier.
@@ -57,11 +53,30 @@ sealed class ExecutionTelemetry {
 ///
 /// This type is not exported through the public SDK library.
 ///
-/// Example
-///
 /// TelemetrySource creates the execution, starts capture, and lends its
 /// measurement capability. Retiring a terminal execution revokes that
 /// capability and publishes an empty domain.
+///
+/// Only the telemetry owner drives publication and revocation. This fixture
+/// captures an execution that finishes before observing any entries.
+///
+/// Example:
+/// ```dart
+/// final snapshots = <ExecutionTelemetrySnapshot>[];
+/// final execution = OwnedExecutionTelemetry(
+///   execution_id: 1,
+///   snapshot_interval: const Duration(milliseconds: 250),
+///   publish: snapshots.add,
+///   on_failure: Error.throwWithStackTrace,
+/// );
+/// try {
+///   execution.start();
+///   execution.finish(ExecutionTelemetryStatus.completed);
+///   assert(snapshots.last.status == ExecutionTelemetryStatus.completed);
+/// } finally {
+///   execution.revoke();
+/// }
+/// ```
 final class OwnedExecutionTelemetry extends ExecutionTelemetry {
   /// Creates an execution owned by an authoritative telemetry source.
   ///

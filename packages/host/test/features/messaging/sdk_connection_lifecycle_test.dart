@@ -171,12 +171,11 @@ void main() {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// Future<void> exercise_fixture() async {
-///   const provider = _TestIdentityProvider('trusted-owner'); // returns: _TestIdentityProvider
+/// const provider = _TestIdentityProvider('trusted-owner');
 ///
-///   expect(await provider.resolve(), 'trusted-owner'); // expected: matcher succeeds
-/// }
+/// expect(await provider.resolve(), 'trusted-owner');
 /// ```
 final class _TestIdentityProvider implements HostIdentityProvider {
   /// Retains the trusted fixture [os_user_id].

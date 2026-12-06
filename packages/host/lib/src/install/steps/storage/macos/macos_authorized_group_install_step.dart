@@ -13,18 +13,12 @@ import '../../../../storage/macos/macos_authorized_group.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_authorized_group_install_step.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final step = MacOsAuthorizedGroupInstallStep(
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// Future<void> main() async {
-///   final step = MacOsAuthorizedGroupInstallStep(
-///     directory_services: DarwinDirectoryServices(),
-///   ); // returns: MacOsAuthorizedGroupInstallStep
-///
-///   final inspection = await step.inspect(HostInstallOperation.install);
-///   // returns: HostInstallInspection
-/// }
+/// final inspection = await step.inspect(HostInstallOperation.install);
+/// // returns: HostInstallInspection
 /// ```
 final class MacOsAuthorizedGroupInstallStep implements HostInstallStep {
   /// Creates an inactive group installation contribution.

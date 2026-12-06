@@ -10,15 +10,10 @@ import 'workflow_start_response.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final request = WorkflowStartRequest(
-///     root: TargetPath('/workspace'),
-///     idempotency_key: 'operation-001',
-///   ); // returns: WorkflowStartRequest
-/// }
+/// final request = WorkflowStartRequest(
+///   root: TargetPath('/workspace'),
+///   idempotency_key: 'operation-001',
+/// );
 /// ```
 final class WorkflowStartRequest implements Request<WorkflowStartResponse> {
   /// Creates a workflow establishment request.

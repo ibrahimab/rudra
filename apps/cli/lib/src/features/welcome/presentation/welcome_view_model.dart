@@ -24,24 +24,16 @@ import 'widgets/target/welcome_target_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/welcome/presentation/welcome_view_model.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/commands/welcome_commands_view_model.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/footer/welcome_footer_view_model.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/header/welcome_header_view_model.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target_view_model.dart';
+/// final model = WelcomeViewModel(
+///   header: WelcomeHeaderViewModel(product_title: 'RUDRA'),
+///   target: WelcomeTargetViewModel(),
+///   commands: const WelcomeCommandsViewModel(show_filesystem_commands: false),
+///   footer: WelcomeFooterViewModel(
+///     safety_statement: 'Exploration is read-only.',
+///   ),
+/// );
 ///
-/// void main() {
-///   final model = WelcomeViewModel(
-///     header: WelcomeHeaderViewModel(product_title: 'RUDRA'),
-///     target: WelcomeTargetViewModel(),
-///     commands: const WelcomeCommandsViewModel(show_filesystem_commands: false),
-///     footer: WelcomeFooterViewModel(
-///       safety_statement: 'Exploration is read-only.',
-///     ),
-///   ); // returns: WelcomeViewModel
-///
-///   print(model.can_inspect); // prints: false
-/// }
+/// print(model.can_inspect); // prints: false
 /// ```
 final class WelcomeViewModel {
   /// Composes and validates one Welcome presentation snapshot.

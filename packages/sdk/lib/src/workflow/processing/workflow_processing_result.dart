@@ -11,10 +11,15 @@ import 'workflow_quarantine.dart';
 /// This is an immediate operation result, not the durable
 /// submission status queried by frontends after reconnection.
 ///
-/// Example
-///
 /// An independent processor invocation can produce idle, committed, rejected or
 /// quarantined evidence according to what it observed and persisted.
+///
+/// Example:
+/// ```dart
+/// const WorkflowProcessingResult result = WorkflowProcessingIdle();
+/// final should_keep_draining = result is! WorkflowProcessingIdle;
+/// assert(!should_keep_draining);
+/// ```
 sealed class WorkflowProcessingResult {
   /// Creates a processing result.
   const WorkflowProcessingResult();
@@ -22,10 +27,17 @@ sealed class WorkflowProcessingResult {
 
 /// No pending command was available for processing.
 ///
-/// Example
-///
 /// The processing loop can stop draining when there is currently no pending
 /// command to process.
+///
+/// When `processor` is backed by an empty inbox, one processing attempt
+/// returns the idle outcome.
+///
+/// Example:
+/// ```dart
+/// final result = await processor.process_next(); // returns: WorkflowProcessingResult
+/// assert(result is WorkflowProcessingIdle);
+/// ```
 final class WorkflowProcessingIdle extends WorkflowProcessingResult {
   /// Creates an idle processing result.
   const WorkflowProcessingIdle();
@@ -33,10 +45,16 @@ final class WorkflowProcessingIdle extends WorkflowProcessingResult {
 
 /// A workflow processing plan was successfully committed.
 ///
-/// Example
-///
 /// After persistence succeeds, callers can use its outcome evidence to explain
 /// what changed.
+///
+/// `result` is a WorkflowProcessingCommitted returned by the processor after
+/// persistence succeeds. It exposes the version that committed.
+///
+/// Example:
+/// ```dart
+/// final committed_version = result.plan.resulting_state.version;
+/// ```
 final class WorkflowProcessingCommitted extends WorkflowProcessingResult {
   /// Creates a result after authoritative commitment succeeds.
   const WorkflowProcessingCommitted({required this.plan});
@@ -47,10 +65,21 @@ final class WorkflowProcessingCommitted extends WorkflowProcessingResult {
 
 /// A business rejection was successfully persisted.
 ///
-/// Example
-///
 /// A valid submission with a business-rule conflict remains available as a
 /// durable rejection without appending a successful domain outcome.
+///
+/// Example:
+/// ```dart
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-1',
+///   correlation_id: 'operation-1',
+/// );
+/// final result = WorkflowProcessingRejected(
+///   receipt: receipt,
+///   code: WorkflowRejectionCode.ownership_conflict,
+/// );
+/// final rejection_reason = result.code.name;
+/// ```
 final class WorkflowProcessingRejected extends WorkflowProcessingResult {
   /// Creates a result after rejection persistence succeeds.
   const WorkflowProcessingRejected({required this.receipt, required this.code});
@@ -71,10 +100,24 @@ final class WorkflowProcessingRejected extends WorkflowProcessingResult {
 /// Frontends should query [WorkflowSubmissionStatusReader]
 /// for authoritative status after reconnecting.
 ///
-/// Example
-///
 /// A corrupt accepted inbox row is isolated with diagnostics and cannot
 /// continue through normal command handling.
+///
+/// After quarantining an unreadable inbox entry, associate its `receipt` with
+/// the persisted quarantine code.
+///
+/// Example:
+/// ```dart
+/// final receipt = EventSubmissionReceipt(
+///   event_id: 'event-1',
+///   correlation_id: 'operation-1',
+/// );
+/// final result = WorkflowProcessingQuarantined(
+///   receipt: receipt,
+///   code: WorkflowQuarantineCode.undecodable_command,
+/// );
+/// final quarantine_reason = result.code.name;
+/// ```
 final class WorkflowProcessingQuarantined extends WorkflowProcessingResult {
   /// Creates the result of a committed quarantine operation.
   const WorkflowProcessingQuarantined({

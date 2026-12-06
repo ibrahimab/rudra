@@ -25,36 +25,25 @@ import 'serialized_writer.dart';
 /// frame processing, allowing either peer to initiate requests while
 /// previously received application requests remain outstanding.
 ///
-/// Supply an established transport connection and frozen registries matching
-/// the peer. The session owns the connection after it opens.
+/// Use the open `connection` returned by the transport, the frozen `codecs`
+/// and `handlers` from application composition, and a `request` registered at
+/// both peers. The session takes ownership of the connection.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_communication/src/sessions/default_message_session.dart';
+/// final session = DefaultMessageSession.open(
+///   connection: connection,
+///   codecs: codecs,
+///   handlers: handlers,
+/// );
 ///
-/// Future<void> main() async {
-///   Future<void> use_session(
-///     TransportConnection connection,
-///     MessageCodecRegistry codecs,
-///     RequestHandlerRegistry handlers,
-///     Request<Response> request,
-///   ) async {
-///     final session = DefaultMessageSession.open(
-///       connection: connection,
-///       codecs: codecs,
-///       handlers: handlers,
-///     ); // returns: DefaultMessageSession
-///
-///     try {
-///       final response = await session.request(request); // returns: Response
-///       print(response); // prints: the peer’s response using its string representation
-///     } finally {
-///       try {
-///         await session.close();
-///       } finally {
-///         await session.handlers_done;
-///       }
-///     }
+/// try {
+///   final response = await session.request(request); // returns: Response
+/// } finally {
+///   try {
+///     await session.close();
+///   } finally {
+///     await session.handlers_done;
 ///   }
 /// }
 /// ```

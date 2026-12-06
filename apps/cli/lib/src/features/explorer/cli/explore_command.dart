@@ -28,28 +28,20 @@ import '../application/explorer_runner.dart';
 /// Navigation is read-only. Registered features may submit explicit
 /// operations in response to their shortcuts.
 ///
-/// CLI usage:
-/// ```text
+/// Example:
+/// ```sh
 /// rudra explore
 /// rudra explore /absolute/directory
 /// ```
 ///
-/// The composition caller provides a factory that assembles a runner for the
-/// directory selected by the command.
+/// In CLI composition, `create_explorer` is the factory that builds an
+/// ExplorerRunner for the requested target directory.
 ///
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_runner.dart';
-/// import 'package:rudra_cli/src/features/explorer/cli/explore_command.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// ExploreCommand make_explore_command(
-///   ExplorerRunner Function(TargetPath) create_explorer,
-/// ) {
-///   return ExploreCommand(
-///     working_directory: TargetPath('/workspace'),
-///     create_runner: (directory) => create_explorer(directory),
-///   ); // returns: ExploreCommand
-/// }
+/// final command = ExploreCommand(
+///   working_directory: TargetPath('/workspace'),
+///   create_runner: create_explorer,
+/// );
 /// ```
 final class ExploreCommand extends Command<int> {
   /// Canonical CLI name used by the command contribution.

@@ -82,18 +82,11 @@ abstract base class _MacOsSharedStorageInstallStep implements HostInstallStep {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_install_steps.dart';
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_provisioner.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final provisioner = MacOsSharedStorageProvisioner.production(
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// void main() {
-///   final provisioner = MacOsSharedStorageProvisioner.production(
-///     directory_services: DarwinDirectoryServices(),
-///   ); // returns: MacOsSharedStorageProvisioner
-///
-///   final step = MacOsSharedDirectoryInstallStep(provisioner: provisioner);
-///   // returns: MacOsSharedDirectoryInstallStep
-/// }
+/// final step = MacOsSharedDirectoryInstallStep(provisioner: provisioner);
 /// ```
 final class MacOsSharedDirectoryInstallStep
     extends _MacOsSharedStorageInstallStep {
@@ -127,18 +120,11 @@ final class MacOsSharedDirectoryInstallStep
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_install_steps.dart';
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_provisioner.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final provisioner = MacOsSharedStorageProvisioner.production(
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// void main() {
-///   final provisioner = MacOsSharedStorageProvisioner.production(
-///     directory_services: DarwinDirectoryServices(),
-///   ); // returns: MacOsSharedStorageProvisioner
-///
-///   final step = MacOsSharedDatabaseInstallStep(provisioner: provisioner);
-///   // returns: MacOsSharedDatabaseInstallStep
-/// }
+/// final step = MacOsSharedDatabaseInstallStep(provisioner: provisioner);
 /// ```
 final class MacOsSharedDatabaseInstallStep
     extends _MacOsSharedStorageInstallStep {
@@ -172,18 +158,11 @@ final class MacOsSharedDatabaseInstallStep
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_install_steps.dart';
-/// import 'package:rudra_host/src/install/steps/storage/macos/macos_shared_storage_provisioner.dart';
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
+/// final provisioner = MacOsSharedStorageProvisioner.production(
+///   directory_services: DarwinDirectoryServices(),
+/// );
 ///
-/// void main() {
-///   final provisioner = MacOsSharedStorageProvisioner.production(
-///     directory_services: DarwinDirectoryServices(),
-///   ); // returns: MacOsSharedStorageProvisioner
-///
-///   final step = MacOsRuntimeParentInstallStep(provisioner: provisioner);
-///   // returns: MacOsRuntimeParentInstallStep
-/// }
+/// final step = MacOsRuntimeParentInstallStep(provisioner: provisioner);
 /// ```
 final class MacOsRuntimeParentInstallStep
     extends _MacOsSharedStorageInstallStep {

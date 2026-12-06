@@ -11,29 +11,21 @@ import 'macos_unix_connection.dart';
 /// Verifies each peer's native credentials before exposing the
 /// connection through the portable transport contract.
 ///
-/// Supply a bound macOS listener and an owner for each accepted connection.
+/// `listener` is the bound MacOsUnixListener. The caller supplies
+/// `handle_connection` to take ownership of accepted connections and
+/// `shutdown` to signal termination.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-/// import 'package:rudra_communication/src/transport/macos/unix/macos_unix_listener.dart';
-///
-/// Future<void> main() async {
-///   Future<void> consume_connections(
-///     MacOsUnixListener listener,
-///     void Function(TransportConnection) handle_connection,
-///     Future<void> shutdown,
-///   ) async {
-///     final subscription = listener.connections.listen(handle_connection);
-///     // returns: StreamSubscription<TransportConnection>
-///     try {
-///       await shutdown;
-///     } finally {
-///       try {
-///         await subscription.cancel();
-///       } finally {
-///         await listener.close();
-///       }
-///     }
+/// final subscription = listener.connections.listen(handle_connection);
+/// // returns: StreamSubscription<TransportConnection>
+/// try {
+///   await shutdown;
+/// } finally {
+///   try {
+///     await subscription.cancel();
+///   } finally {
+///     await listener.close();
 ///   }
 /// }
 /// ```

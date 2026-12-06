@@ -14,10 +14,19 @@ import '../transitions/workflow_slice_reducer.dart';
 /// Modules register their behavior and domain-state contracts
 /// without executing them or performing I/O.
 ///
-/// Example
-///
 /// Register LifecycleWorkflowModule before building a runtime whose state
 /// machine can apply Start and End outcomes.
+///
+/// `feature` is the WorkflowModule for the domain that contributes its
+/// lifecycle and event contracts.
+///
+/// Example:
+/// ```dart
+/// final registry = WorkflowModuleRegistry()
+///   ..register(const LifecycleWorkflowModule())
+///   ..register(feature);
+/// final runtime = WorkflowRuntime.from_registry(registry);
+/// ```
 abstract interface class WorkflowModule {
   /// Stable identifier unique across registered modules.
   String get module_id;
@@ -33,10 +42,18 @@ abstract interface class WorkflowModule {
 /// Registrations become visible only after the complete module
 /// has passed validation. Duplicate ownership fails closed.
 ///
-/// Example
-///
 /// A workflow module registers its lifecycle definitions, behaviors,
 /// transitions and serializers through this restricted composition boundary.
+///
+/// Inside WorkflowModule.register, the registry supplies `registration`. Pair
+/// a feature slice's key with the codec that refers to that same key.
+///
+/// Example:
+/// ```dart
+/// const codec = InspectionSliceCodec();
+/// registration.add_slice(codec.key);
+/// registration.add_slice_codec(codec);
+/// ```
 abstract interface class WorkflowModuleRegistration {
   /// Registers one typed command behavior.
   void add(WorkflowCommandBehavior<dynamic> behavior);

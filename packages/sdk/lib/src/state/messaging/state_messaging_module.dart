@@ -20,17 +20,13 @@ import 'read/codecs/state_read_response_codec.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final state_codec = RudraStateCodec(
+///   codecs: [const TelemetryStateCodec().slice_codec],
+/// );
 ///
-/// void main() {
-///   final state_codec = RudraStateCodec(
-///     codecs: [const TelemetryStateCodec().slice_codec],
-///   ); // returns: RudraStateCodec
-///
-///   final codecs = create_application_message_codecs(
-///     modules: [StateMessagingModule(state_codec: state_codec)],
-///   ); // returns: MessageCodecRegistry
-/// }
+/// final codecs = create_application_message_codecs(
+///   modules: [StateMessagingModule(state_codec: state_codec)],
+/// ); // returns: MessageCodecRegistry
 /// ```
 final class StateMessagingModule implements ApplicationRequestHandlerModule {
   /// Creates a composite application state messaging module.

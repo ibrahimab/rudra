@@ -10,36 +10,29 @@ import '../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/telemetry/presentation/telemetry_presenter.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-///
-/// void main() {
-///   final snapshot = ExecutionTelemetrySnapshot(
-///     execution_id: 1,
-///     status: ExecutionTelemetryStatus.active,
-///     regular_files: 1,
-///     directories: 0,
-///     other_entries: 0,
-///     inspection_issues: 0,
-///     logical_bytes: 1024,
-///     missing_logical_sizes: 0,
-///     elapsed: const Duration(seconds: 1),
-///     sample_elapsed: const Duration(seconds: 1),
-///     sample_observations: 1,
-///     latest_path: TargetPath('/workspace/example'),
-///   ); // returns: ExecutionTelemetrySnapshot
-///
-///   final presenter = TelemetryPresenter(); // returns: TelemetryPresenter
-///
-///   final view_model = presenter.present(snapshot, animation_phase: 0);
-///   // returns: TelemetryViewModel
-///
-///   assert(view_model.status == 'ACTIVE'); // expected: true
-///   assert(view_model.is_active); // expected: true
+/// final source = TelemetrySource();
+/// try {
+///   source.begin();
+///   final snapshot = source.current.execution!;
+///   final view_model = const TelemetryPresenter().present(
+///     snapshot,
+///     animation_phase: 0,
+///   ); // returns: TelemetryViewModel
+///   final status = view_model.status;
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 final class TelemetryViewModel {
+  /// Number of rows reserved for live inspection diagnostics.
+  ///
+  /// The reservation remains constant throughout active execution,
+  /// including before any issues have been observed.
+  ///
+  /// Changing this value affects terminal space requirements, not
+  /// the SDK's diagnostic retention capacity.
+  static const inspection_diagnostic_rows = 8;
+
   /// Creates a telemetry presentation model.
   ///
   /// [status] describes established execution activity.
@@ -57,13 +50,25 @@ final class TelemetryViewModel {
     required this.is_active,
     required this.animation_phase,
     required Iterable<TerminalLine> measurements,
+    Iterable<TerminalLine> inspection_diagnostics = const [],
     required this.latest_path,
-  }) : measurements = List<TerminalLine>.unmodifiable(measurements) {
+  }) : measurements = List<TerminalLine>.unmodifiable(measurements),
+       inspection_diagnostics = List<TerminalLine>.unmodifiable(
+         inspection_diagnostics,
+       ) {
     if (animation_phase < 0) {
       throw ArgumentError.value(
         animation_phase,
         'animation_phase',
         'Animation phase cannot be negative.',
+      );
+    }
+
+    if (this.inspection_diagnostics.length > inspection_diagnostic_rows) {
+      throw ArgumentError.value(
+        this.inspection_diagnostics.length,
+        'inspection_diagnostics',
+        'Inspection diagnostics exceed the reserved presentation height.',
       );
     }
   }
@@ -92,7 +97,7 @@ final class TelemetryViewModel {
   /// Cycle length depends on available terminal width and segment width.
   /// This value represents neither elapsed time nor execution progress.
   ///
-  /// Example for an eight-column track and two-column segment:
+  /// The table shows an eight-column track with a two-column segment.
   ///
   /// ```text
   /// Phase   Activity indicator
@@ -111,6 +116,12 @@ final class TelemetryViewModel {
 
   /// Immutable measurement presentation lines.
   final List<TerminalLine> measurements;
+
+  /// Immutable human-readable inspection diagnostic lines.
+  ///
+  /// The collection contains at most [inspection_diagnostic_rows] lines.
+  /// Unused presentation rows are reserved by the widget.
+  final List<TerminalLine> inspection_diagnostics;
 
   /// Latest observed path for the live display.
   ///

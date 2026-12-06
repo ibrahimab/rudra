@@ -21,11 +21,20 @@ import 'package:drift/drift.dart';
 /// The SDK remains responsible for validating ownership
 /// against replayed domain events.
 ///
-/// Example
-///
 /// Replay reads the committed outcome history in order for the requested
 /// workflow. An accepted but unprocessed Start command is still in the
 /// submissions table.
+///
+/// Use the open RudraDatabase from host persistence composition. Select the
+/// workflow's journal in committed version order.
+///
+/// Example:
+/// ```dart
+/// final query = database.select(database.workflowEvents)
+///   ..where((row) => row.workflow_id.equals('workflow-1'))
+///   ..orderBy([(row) => OrderingTerm.asc(row.version)]);
+/// final journal = await query.get();
+/// ```
 @TableIndex.sql('''
 CREATE INDEX workflow_events_owner_idx
 ON workflow_events (os_user_id, workflow_id)

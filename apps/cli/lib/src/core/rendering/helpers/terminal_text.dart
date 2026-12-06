@@ -24,19 +24,15 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+/// final safe = TerminalText.sanitize('hello\x1B[31m'); // returns: "hello?[31m"
 ///
-/// void main() {
-///   final safe = TerminalText.sanitize('hello\x1B[31m'); // returns: "hello?[31m"
+/// final clipped = TerminalText.truncate(
+///   'very-long-filename.txt',
+///   max_columns: 12,
+/// ); // returns: "very-long-f…"
 ///
-///   final clipped = TerminalText.truncate(
-///     'very-long-filename.txt',
-///     max_columns: 12,
-///   ); // returns: "very-long-f…"
-///
-///   print(safe); // prints: hello?[31m
-///   print(clipped); // prints: very-long-f…
-/// }
+/// print(safe); // prints: hello?[31m
+/// print(clipped); // prints: very-long-f…
 /// ```
 final class TerminalText {
   /// Prevents construction of this static utility class.
@@ -68,13 +64,9 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+  /// final safe = TerminalText.sanitize('a\nb'); // returns: "a?b"
   ///
-  /// void main() {
-  ///   final safe = TerminalText.sanitize('a\nb'); // returns: "a?b"
-  ///
-  ///   print(safe); // prints: a?b
-  /// }
+  /// print(safe); // prints: a?b
   /// ```
   static String sanitize(String value) {
     final result = StringBuffer();
@@ -110,13 +102,9 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+  /// print(TerminalText.estimated_columns('abc')); // prints: 3
   ///
-  /// void main() {
-  ///   print(TerminalText.estimated_columns('abc')); // prints: 3
-  ///
-  ///   print(TerminalText.estimated_columns('文件')); // prints: 4
-  /// }
+  /// print(TerminalText.estimated_columns('文件')); // prints: 4
   /// ```
   static int estimated_columns(String value) {
     final safe = sanitize(value);
@@ -152,13 +140,9 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+  /// final result = TerminalText.truncate('abcdefghij', max_columns: 6); // returns: "abcde…"
   ///
-  /// void main() {
-  ///   final result = TerminalText.truncate('abcdefghij', max_columns: 6); // returns: "abcde…"
-  ///
-  ///   print(result); // prints: abcde…
-  /// }
+  /// print(result); // prints: abcde…
   /// ```
   static String truncate(String value, {required int max_columns}) {
     _validate_columns(max_columns, 'max_columns');
@@ -208,13 +192,9 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+  /// final result = TerminalText.pad_right('DIR', min_columns: 6); // returns: "DIR   "
   ///
-  /// void main() {
-  ///   final result = TerminalText.pad_right('DIR', min_columns: 6); // returns: "DIR   "
-  ///
-  ///   print('$result|'); // prints: DIR   |
-  /// }
+  /// print('$result|'); // prints: DIR   |
   /// ```
   static String pad_right(String value, {required int min_columns}) {
     _validate_columns(min_columns, 'min_columns');
@@ -240,13 +220,9 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
+  /// final result = TerminalText.pad_left('42', min_columns: 5); // returns: "   42"
   ///
-  /// void main() {
-  ///   final result = TerminalText.pad_left('42', min_columns: 5); // returns: "   42"
-  ///
-  ///   print('|$result'); // prints: |   42
-  /// }
+  /// print('|$result'); // prints: |   42
   /// ```
   static String pad_left(String value, {required int min_columns}) {
     _validate_columns(min_columns, 'min_columns');
@@ -281,11 +257,7 @@ final class TerminalText {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_cli/src/core/rendering/helpers/terminal_text.dart';
-  ///
-  /// void main() {
-  ///   assert(TerminalText.escape_controls('a\nb') == r'a\x0ab'); // expected: true
-  /// }
+  /// assert(TerminalText.escape_controls('a\nb') == r'a\x0ab');
   /// ```
   static String escape_controls(String value) {
     final escaped = StringBuffer();

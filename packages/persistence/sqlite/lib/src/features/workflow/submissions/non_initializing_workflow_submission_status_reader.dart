@@ -9,10 +9,21 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 /// accepted submissions. Unexpected disappearance of previously
 /// observed storage is treated as an integrity failure.
 ///
-/// Example
-///
 /// Before the database exists, a status query can report absence without
 /// creating an empty database during a read-only request.
+///
+/// Supply the scoped DriftWorkflowStatusReader as `delegate`, the file it
+/// reads, and the `receipt` returned by durable submission.
+///
+/// Example:
+/// ```dart
+/// final reader = NonInitializingWorkflowSubmissionStatusReader(
+///   database_file: database_file,
+///   delegate: delegate,
+/// );
+/// final resolution = await reader.status_for(receipt);
+/// // returns: WorkflowSubmissionResolution or null
+/// ```
 final class NonInitializingWorkflowSubmissionStatusReader
     implements WorkflowSubmissionStatusReader {
   /// Creates a non-initializing reader for [database_file].

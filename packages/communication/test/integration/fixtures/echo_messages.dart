@@ -4,10 +4,9 @@ import 'package:rudra_communication/rudra_communication.dart';
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const request = EchoRequest('Hello'); // returns: EchoRequest
-/// }
+/// const request = EchoRequest('Hello');
 /// ```
 final class EchoRequest implements Request<EchoResponse> {
   /// Creates a request containing [value].
@@ -21,10 +20,9 @@ final class EchoRequest implements Request<EchoResponse> {
 ///
 /// Use in this test library with its fixture declarations in scope.
 ///
+/// Example:
 /// ```dart
-/// void exercise_fixture() {
-///   const response = EchoResponse('Hello'); // returns: EchoResponse
-/// }
+/// const response = EchoResponse('Hello');
 /// ```
 final class EchoResponse implements Response {
   /// Creates a response containing [value].
@@ -35,6 +33,16 @@ final class EchoResponse implements Response {
 }
 
 /// Encodes and reconstructs synthetic echo requests.
+///
+/// The fixture codec round-trips the text received from a client.
+///
+/// Example:
+/// ```dart
+/// const codec = EchoRequestCodec();
+/// final request = codec.decode(codec.encode(const EchoRequest('Hello')));
+/// // returns: EchoRequest
+/// assert(request.value == 'Hello');
+/// ```
 final class EchoRequestCodec implements MessageCodec<EchoRequest> {
   /// Creates the request codec.
   const EchoRequestCodec();
@@ -61,6 +69,16 @@ final class EchoRequestCodec implements MessageCodec<EchoRequest> {
 }
 
 /// Encodes and reconstructs synthetic echo responses.
+///
+/// The fixture codec round-trips the text sent back to a client.
+///
+/// Example:
+/// ```dart
+/// const codec = EchoResponseCodec();
+/// final response = codec.decode(codec.encode(const EchoResponse('Hello')));
+/// // returns: EchoResponse
+/// assert(response.value == 'Hello');
+/// ```
 final class EchoResponseCodec implements MessageCodec<EchoResponse> {
   /// Creates the response codec.
   const EchoResponseCodec();

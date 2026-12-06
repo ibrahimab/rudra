@@ -23,20 +23,10 @@ import 'widgets/about_screen.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
-///
-/// import 'package:rudra_cli/src/features/about/presentation/about_presenter.dart';
-/// import 'package:rudra_cli/src/features/about/presentation/bare_about_renderer.dart';
-///
-/// void main() {
-///   final about_view_model = const AboutPresenter().present(
-///     product_name: 'Rudra',
-///   ); // returns: AboutViewModel
-///
-///   final renderer = BareAboutRenderer(output: stdout); // returns: BareAboutRenderer
-///
-///   renderer.render(about_view_model);
-/// }
+/// final view_model = const AboutPresenter().present(product_name: 'Rudra');
+/// // returns: AboutViewModel
+/// final renderer = BareAboutRenderer(output: stdout);
+/// renderer.render(view_model);
 /// ```
 final class BareAboutRenderer implements Renderer<AboutViewModel> {
   /// Creates a bare About renderer.

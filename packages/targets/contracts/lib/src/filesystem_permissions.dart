@@ -21,20 +21,16 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final permissions = FilesystemPermissions(
+///   posix_mode: 0x1A4,
+///   effective_readable: true,
+/// );
 ///
-/// void main() {
-///   final permissions = FilesystemPermissions(
-///     posix_mode: 0x1A4,
-///     effective_readable: true,
-///   ); // returns: FilesystemPermissions
+/// print(permissions.posix_mode); // prints: 420
+/// // 420, equivalent to octal 0644
 ///
-///   print(permissions.posix_mode); // prints: 420
-///   // 420, equivalent to octal 0644
-///
-///   print(permissions.effective_writable); // prints: null
-///   // null: not determined
-/// }
+/// print(permissions.effective_writable); // prints: null
+/// // null: not determined
 /// ```
 final class FilesystemPermissions {
   /// Creates an immutable permission observation.
@@ -49,12 +45,7 @@ final class FilesystemPermissions {
   ///
   /// Example:
   /// ```dart
-  /// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-  ///
-  /// void main() {
-  ///   final permissions = FilesystemPermissions(posix_mode: 0x1A4);
-  ///   // returns: FilesystemPermissions
-  /// }
+  /// final permissions = FilesystemPermissions(posix_mode: 0x1A4);
   /// ```
   FilesystemPermissions({
     this.posix_mode,

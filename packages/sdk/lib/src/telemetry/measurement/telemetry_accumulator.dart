@@ -6,35 +6,32 @@ import 'telemetry_measurements.dart';
 /// Accumulates bounded filesystem observation measurements.
 ///
 /// Repeated observations are counted independently. No filesystem
-/// inventory, identity set or observation history is retained.
+/// inventory or unbounded observation history is retained.
+///
+/// Inspection failures retain exact categorized counts and a bounded
+/// collection of representative diagnostic samples.
 ///
 /// This capability performs no timing, snapshot publication, filesystem
 /// I/O or execution lifecycle management.
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_contracts/rudra_target_observation.dart';
+/// final accumulator = TelemetryAccumulator();
 ///
-/// void main() {
-///   final accumulator = TelemetryAccumulator(); // returns: TelemetryAccumulator
-///
-///   accumulator.consume(
-///     FilesystemObservation.success(
-///       FilesystemEntry(
-///         path: TargetPath('/workspace/example'),
-///         kind: FilesystemEntryKind.regularFile,
-///         metadata: FilesystemMetadata(logical_size_bytes: 1024),
-///       ),
+/// accumulator.consume(
+///   FilesystemObservation.success(
+///     FilesystemEntry(
+///       path: TargetPath('/workspace/example'),
+///       kind: FilesystemEntryKind.regularFile,
+///       metadata: FilesystemMetadata(logical_size_bytes: 1024),
 ///     ),
-///   );
+///   ),
+/// );
 ///
-///   final measurements = accumulator.capture(); // returns: TelemetryMeasurements
+/// final measurements = accumulator.capture(); // returns: TelemetryMeasurements
 ///
-///   assert(measurements.regular_files == 1); // expected: true
-///   assert(measurements.logical_bytes == 1024); // expected: true
-/// }
+/// assert(measurements.regular_files == 1);
+/// assert(measurements.logical_bytes == 1024);
 /// ```
 final class TelemetryAccumulator {
   /// Creates an empty execution-local measurement accumulator.
@@ -71,10 +68,17 @@ final class TelemetryAccumulator {
   void consume(FilesystemObservation observation) {
     final entry = observation.entry;
 
-    // An unsuccessful inspection has no established entry classification
-    // or size. Retain its issue count and path without inventing metadata.
+    // Unsuccessful inspections contribute to activity measurements,
+    // but cannot establish successful entry classifications or sizes.
+    // Detailed diagnostic retention belongs to an independent consumer.
     if (entry == null) {
-      _inspection_issues++;
+      final next_count = _inspection_issues + 1;
+
+      if (next_count <= _inspection_issues) {
+        throw RangeError('Inspection issue count overflowed.');
+      }
+
+      _inspection_issues = next_count;
       _latest_path = observation.issue!.path;
 
       return;
@@ -89,7 +93,8 @@ final class TelemetryAccumulator {
 
   /// Returns an immutable capture of the current accumulated measurements.
   ///
-  /// Subsequent consumption cannot mutate a previously captured value.
+  /// Subsequent consumption cannot mutate a previously captured value,
+  /// including its inspection diagnostic groups.
   TelemetryMeasurements capture() {
     return TelemetryMeasurements(
       regular_files: _regular_files,

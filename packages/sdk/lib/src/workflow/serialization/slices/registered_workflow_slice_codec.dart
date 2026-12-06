@@ -11,53 +11,15 @@ import 'workflow_slice_codec.dart';
 /// The registration captures stable codec metadata and validates
 /// exact concrete types before crossing the serialization boundary.
 ///
+/// Use the inspection codec from the [WorkflowSliceCodec] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// final class InspectionSlice extends WorkflowSlice {
-///   const InspectionSlice({required this.count});
-///   static final key = WorkflowSliceKey<InspectionSlice>(
-///     'example.workflow.inspection',
-///   );
-///   final int count;
-/// }
-///
-/// final class InspectionSliceCodec
-///     implements WorkflowSliceCodec<InspectionSlice> {
-///   const InspectionSliceCodec();
-///
-///   @override
-///   WorkflowSliceKey<InspectionSlice> get key => InspectionSlice.key;
-///
-///   @override
-///   int get schema_version => 1;
-///
-///   @override
-///   Object? encode(InspectionSlice slice) => {'count': slice.count};
-///
-///   @override
-///   InspectionSlice decode(Object? payload) {
-///     if (payload is! Map<String, Object?> ||
-///         payload.length != 1 ||
-///         payload['count'] is! int) {
-///       throw const FormatException('Invalid inspection slice payload.');
-///       // throws: FormatException
-///     }
-///
-///     return InspectionSlice(count: payload['count'] as int); // returns: InspectionSlice
-///   }
-/// }
-///
-/// void main() {
-///   final codec = const InspectionSliceCodec(); // returns: InspectionSliceCodec
-///   final registered = RegisteredWorkflowSliceCodec(codec: codec);
-///   // returns: RegisteredWorkflowSliceCodec<InspectionSlice>
-///   final payload = codec.encode(const InspectionSlice(count: 2)); // returns: {"count": 2}
-///   final binding = registered.decode_binding(payload);
-///   // returns: WorkflowSliceBinding<InspectionSlice>
-///   assert((binding.value as InspectionSlice).count == 2); // expected: true
-/// }
+/// final registered = RegisteredWorkflowSliceCodec<InspectionSlice>(
+///   codec: const InspectionSliceCodec(),
+/// );
+/// final binding = registered.decode_binding({'count': 2});
+/// assert(binding.value.count == 2);
 /// ```
 final class RegisteredWorkflowSliceCodec<T extends WorkflowSlice> {
   /// Creates a validated registration for [codec].

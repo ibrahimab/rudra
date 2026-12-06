@@ -2,16 +2,6 @@
 ///
 /// Session failures are independent of application rejection outcomes
 /// and malformed communication protocol data.
-///
-/// Example:
-/// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   final code = MessageSessionErrorCode.request_timeout;
-///   // returns: MessageSessionErrorCode.request_timeout
-/// }
-/// ```
 enum MessageSessionErrorCode {
   /// The session has terminated and cannot execute further requests.
   session_closed,
@@ -36,12 +26,8 @@ enum MessageSessionErrorCode {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_communication/rudra_communication.dart';
-///
-/// void main() {
-///   throw const MessageSessionException(MessageSessionErrorCode.session_closed);
-///   // throws: MessageSessionException
-/// }
+/// throw const MessageSessionException(MessageSessionErrorCode.session_closed);
+/// // throws: MessageSessionException
 /// ```
 final class MessageSessionException implements Exception {
   /// Creates a session failure identified by [code].

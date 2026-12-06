@@ -42,31 +42,23 @@ import 'list_command.dart';
 /// The example registers the module on a local macOS frontend. The invocation
 /// owner closes the composition's SDK after any command that connects.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/rudra_cli_composition.dart';
-/// import 'package:rudra_cli/src/features/filesystem/cli/filesystem_cli_module.dart';
-/// import 'package:rudra_cli/src/features/filesystem/presentation/bare_filesystem_renderer.dart';
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final cli = RudraCli();
+/// final composition = ProductSdkComposition.for_current_host();
+/// final connect_sdk = composition.connect;
+/// final renderer = BareFilesystemRenderer(
+///   output: StringBuffer(),
+///   error_output: StringBuffer(),
+/// );
 ///
-/// void main() {
-///   final cli = RudraCli(); // returns: RudraCli
-///   final composition = ProductSdkComposition.for_current_host();
-///   // returns: ProductSdkComposition
-///   final connect_sdk = composition.connect;
-///   final renderer = BareFilesystemRenderer(
-///     output: StringBuffer(),
-///     error_output: StringBuffer(),
-///   ); // returns: BareFilesystemRenderer
+/// final module = FilesystemCliModule(
+///   connect: connect_sdk,
+///   working_directory: TargetPath('/workspace'),
+///   renderer: renderer,
+/// );
 ///
-///   final module = FilesystemCliModule(
-///     connect: connect_sdk,
-///     working_directory: TargetPath('/workspace'),
-///     renderer: renderer,
-///   ); // returns: FilesystemCliModule
-///
-///   cli.register_module(module);
-/// }
+/// cli.register_module(module);
 /// ```
 final class FilesystemCliModule implements RudraCliModule {
   /// Assembles filesystem commands with the standard listing renderer.

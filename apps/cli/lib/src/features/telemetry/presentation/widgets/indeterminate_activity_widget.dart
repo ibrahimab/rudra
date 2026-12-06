@@ -48,19 +48,13 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/telemetry/presentation/widgets/indeterminate_activity_widget.dart';
+/// final widget = IndeterminateActivityWidget(phase: 7);
 ///
-/// void main() {
-///   final widget = IndeterminateActivityWidget(phase: 7);
-///   // returns: IndeterminateActivityWidget
+/// final constraints = TerminalConstraints(columns: 10);
 ///
-///   final constraints = TerminalConstraints(columns: 10); // returns: TerminalConstraints
+/// final line = widget.build(constraints).single; // returns: TerminalLine
 ///
-///   final line = widget.build(constraints).single; // returns: TerminalLine
-///
-///   assert(line.text == '[-----==-]'); // expected: true
-/// }
+/// assert(line.text == '[-----==-]');
 /// ```
 ///
 /// With 10 display columns the 8-column track contains a 2-column segment.

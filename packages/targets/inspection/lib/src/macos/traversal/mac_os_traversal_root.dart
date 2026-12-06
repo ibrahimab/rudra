@@ -11,25 +11,20 @@ import 'mac_os_traversal_directory.dart';
 /// Supporting parent descriptors and the root directory
 /// resource remain owned until explicit disposal.
 ///
-/// Supply a configured macOS traversal adapter and an existing directory on its
-/// target.
+/// `target` is the configured macOS TargetTraversal adapter. Use an existing
+/// directory on its target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+/// final root = await target.establish_root(
+///   TargetPath('/workspace'),
+///   directory_budget: 64,
+/// ); // returns: TraversalRoot
 ///
-/// Future<void> main() async {
-///   Future<void> open_root(TargetTraversal target) async {
-///     final root = await target.establish_root(
-///       TargetPath('/workspace'),
-///       directory_budget: 64,
-///     ); // returns: TraversalRoot
-///
-///     try {
-///       await root.verify();
-///     } finally {
-///       await root.dispose();
-///     }
-///   }
+/// try {
+///   await root.verify();
+/// } finally {
+///   await root.dispose();
 /// }
 /// ```
 final class MacOsTraversalRoot implements TraversalRoot {

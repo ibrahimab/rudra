@@ -10,19 +10,13 @@ import 'welcome_target_view_model.dart';
 ///
 /// An unsupported target is represented by an explicit warning.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_widget.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target.dart';
-/// import 'package:rudra_cli/src/features/welcome/presentation/widgets/target/welcome_target_view_model.dart';
-///
-/// void main() {
-///   final widget = WelcomeTarget(WelcomeTargetViewModel()); // returns: WelcomeTarget
-///   assert(widget.height == WelcomeTarget.unsupported_rows); // expected: true
-///   assert(
-///     widget.build(TerminalConstraints()).first.role == TerminalRole.warning,
-///   ); // expected: true
-/// }
+/// final widget = WelcomeTarget(WelcomeTargetViewModel());
+/// assert(widget.height == WelcomeTarget.unsupported_rows);
+/// assert(
+///   widget.build(TerminalConstraints()).first.role == TerminalRole.warning,
+/// );
 /// ```
 final class WelcomeTarget implements TerminalWidget {
   /// Creates a target presentation component.

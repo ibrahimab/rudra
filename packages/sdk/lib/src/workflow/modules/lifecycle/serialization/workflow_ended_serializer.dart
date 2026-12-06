@@ -3,18 +3,13 @@ import '../../../serialization/workflow_event_serializer.dart';
 
 /// Version 1 serializer for terminal workflow outcomes.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-/// import 'package:rudra_sdk/src/workflow/modules/lifecycle/serialization/workflow_ended_serializer.dart';
-///
-/// void main() {
-///   final serializer = WorkflowEndedSerializer(); // returns: WorkflowEndedSerializer
-///   final event = WorkflowEndedEvent(workflow_id: 'workflow-1');
-///   // returns: WorkflowEndedEvent
-///   assert(
-///     serializer.decode(serializer.encode(event)).workflow_id == 'workflow-1',
-///   ); // expected: true
-/// }
+/// final serializer = WorkflowEndedSerializer();
+/// final event = WorkflowEndedEvent(workflow_id: 'workflow-1');
+/// assert(
+///   serializer.decode(serializer.encode(event)).workflow_id == 'workflow-1',
+/// );
 /// ```
 final class WorkflowEndedSerializer
     extends WorkflowTypedEventSerializer<WorkflowEndedEvent> {

@@ -24,28 +24,19 @@ import 'explorer_cli_module.dart';
 /// Create the composition on the local macOS frontend. A running host and
 /// terminal are needed when the registered command executes.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
+/// final cli = RudraCli();
+/// final composition = ProductSdkComposition.for_current_host();
+/// final actions = ExplorerActionRegistry([]);
 ///
-/// import 'package:rudra_cli/rudra_cli.dart';
-/// import 'package:rudra_cli/rudra_cli_composition.dart';
-/// import 'package:rudra_cli/src/features/explorer/application/explorer_action_registry.dart';
-/// import 'package:rudra_cli/src/features/explorer/cli/explorer_cli_composition.dart';
-///
-/// void main() {
-///   final cli = RudraCli(); // returns: RudraCli
-///   final composition = ProductSdkComposition.for_current_host();
-///   // returns: ProductSdkComposition
-///   final actions = ExplorerActionRegistry([]); // returns: ExplorerActionRegistry
-///
-///   cli.register_module(
-///     compose_explorer_cli(
-///       sdk_composition: composition,
-///       action_registry: actions,
-///       error_output: stderr,
-///     ),
-///   );
-/// }
+/// cli.register_module(
+///   compose_explorer_cli(
+///     sdk_composition: composition,
+///     action_registry: actions,
+///     error_output: stderr,
+///   ),
+/// );
 /// ```
 ExplorerCliModule compose_explorer_cli({
   required ProductSdkComposition sdk_composition,

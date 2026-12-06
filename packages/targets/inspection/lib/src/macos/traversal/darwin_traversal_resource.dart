@@ -8,19 +8,17 @@ import '../darwin_directory_reader.dart';
 /// A partially selected ancestor can therefore be used for
 /// descriptor-relative access without beginning enumeration.
 ///
-/// Supply the native traversal binding resolved for the current macOS process.
+/// `native` is the DarwinTraversalIo binding resolved for the current macOS
+/// process.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_target_inspection/src/macos/traversal/darwin_traversal_io.dart';
+/// final resource = native.open_root(); // returns: DarwinTraversalResource
 ///
-/// void own_resource(DarwinTraversalIo native) {
-///   final resource = native.open_root(); // returns: DarwinTraversalResource
-///
-///   try {
-///     print(resource.descriptor); // prints: the acquired native descriptor number
-///   } finally {
-///     resource.close();
-///   }
+/// try {
+///   print(resource.descriptor); // prints: the acquired native descriptor number
+/// } finally {
+///   resource.close();
 /// }
 /// ```
 final class DarwinTraversalResource {

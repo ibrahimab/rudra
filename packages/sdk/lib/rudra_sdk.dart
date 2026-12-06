@@ -24,20 +24,17 @@
 /// Run with a reachable Rudra host and permission to inspect the chosen
 /// directory on that host's target.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final sdk = RudraSdk(); // returns: RudraSdk
-///   try {
-///     await sdk.connect();
-///     final listing = await sdk.filesystem.list(
-///       directory: TargetPath('/Users/example'),
-///     ); // returns: DirectoryListing
-///     print(listing.is_complete); // prints: whether all immediate children were inspected
-///   } finally {
-///     await sdk.close();
-///   }
+/// final sdk = RudraSdk();
+/// try {
+///   await sdk.connect();
+///   final listing = await sdk.filesystem.list(
+///     directory: TargetPath('/Users/example'),
+///   ); // returns: DirectoryListing
+///   print(listing.is_complete); // prints: whether all immediate children were inspected
+/// } finally {
+///   await sdk.close();
 /// }
 /// ```
 library;
@@ -71,6 +68,9 @@ export 'src/filesystem/application/compose_observation_consumers.dart';
 
 /// Execution-local measurement and authoritative telemetry state.
 export 'src/telemetry/telemetry.dart';
+
+/// Execution-local inspection diagnostics and hierarchical grouping.
+export 'src/diagnostics/diagnostics.dart';
 
 /// Structured validation and independently composed validation rules.
 export 'src/validation/validation.dart';

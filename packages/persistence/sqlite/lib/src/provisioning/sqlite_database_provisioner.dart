@@ -12,16 +12,10 @@ import 'package:sqlite3/sqlite3.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'dart:io';
+/// final database = File('/private/installation/rudra.sqlite');
 ///
-/// import 'package:rudra_persistence_sqlite/rudra_persistence_sqlite.dart';
-///
-/// void main() {
-///   final database = File('/private/installation/rudra.sqlite'); // returns: File
-///
-///   SqliteDatabaseProvisioner.create_empty(database);
-///   SqliteDatabaseProvisioner.verify_wal_header(database);
-/// }
+/// SqliteDatabaseProvisioner.create_empty(database);
+/// SqliteDatabaseProvisioner.verify_wal_header(database);
 /// ```
 abstract final class SqliteDatabaseProvisioner {
   /// Number of bytes in the SQLite database file header.

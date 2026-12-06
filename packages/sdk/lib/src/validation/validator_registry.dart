@@ -11,31 +11,16 @@ import 'validator.dart';
 /// Registration is immutable after construction. Validators remain
 /// independently reusable and are borrowed rather than owned.
 ///
+/// Compose the `PositiveIntegerValidator` from the [Validator] example.
+///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
+/// final registry = ValidatorRegistry<int>([PositiveIntegerValidator()]);
 ///
-/// final class PositiveValidator implements Validator<int> {
-///   @override
-///   Iterable<ValidationIssue> validate(int value) sync* {
-///     if (value <= 0) {
-///       yield const ValidationIssue(
-///         code: 'integer.not_positive',
-///         message: 'Expected a positive integer.',
-///       );
-///     }
-///   }
-/// }
+/// final result = registry.evaluate(0); // returns: ValidationResult
+/// assert(result.is_invalid);
 ///
-/// void main() {
-///   final registry = ValidatorRegistry<int>([PositiveValidator()]);
-///   // returns: ValidatorRegistry<int>
-///
-///   final result = registry.evaluate(0); // returns: ValidationResult
-///   assert(result.is_invalid); // expected: true
-///
-///   registry.require_valid(1);
-/// }
+/// registry.require_valid(1);
 /// ```
 final class ValidatorRegistry<T> implements Validator<T> {
   /// Creates an immutable registry from [validators].

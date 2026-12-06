@@ -9,19 +9,15 @@ import 'coordinate_state.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_sdk/rudra_sdk.dart';
-///
-/// Future<void> main() async {
-///   final source = TelemetrySource(); // returns: TelemetrySource
-///   try {
-///     final contribution = StateSliceSource(
-///       codec: const TelemetryStateCodec().slice_codec,
-///       observe: source.observe,
-///     ); // returns: StateSliceSource<TelemetryState>
-///     print(contribution.codec.key); // prints: Instance of 'StateSliceKey<TelemetryState>'
-///   } finally {
-///     await source.close();
-///   }
+/// final source = TelemetrySource();
+/// try {
+///   final contribution = StateSliceSource(
+///     codec: const TelemetryStateCodec().slice_codec,
+///     observe: source.observe,
+///   );
+///   assert(contribution.codec.key == TelemetryState.key);
+/// } finally {
+///   await source.close();
 /// }
 /// ```
 final class StateSliceSource<T extends StateSlice> {

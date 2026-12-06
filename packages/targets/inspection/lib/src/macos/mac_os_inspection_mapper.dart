@@ -8,23 +8,18 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// Ordinary inspection and descriptor-relative traversal share
 /// the same interpretation of filesystem metadata.
 ///
-/// Supply the native metadata snapshot returned by a successful Darwin path
-/// inspection.
+/// `snapshot` is the native metadata snapshot returned by a successful Darwin
+/// path inspection.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_platform_macos/rudra_platform_macos.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_target_inspection/src/macos/mac_os_inspection_mapper.dart';
+/// final entry = MacOsInspectionMapper.entry(
+///   TargetPath('/workspace/example.txt'),
+///   snapshot,
+/// );
 ///
-/// void map_snapshot(DarwinStatSnapshot snapshot) {
-///   final entry = MacOsInspectionMapper.entry(
-///     TargetPath('/workspace/example.txt'),
-///     snapshot,
-///   ); // returns: FilesystemEntry
-///
-///   print(entry.metadata.logical_size_bytes);
-///   // prints: the supplied snapshot’s mapped logical size in bytes or null
-/// }
+/// print(entry.metadata.logical_size_bytes);
+/// // prints: the supplied snapshot’s mapped logical size in bytes or null
 /// ```
 abstract final class MacOsInspectionMapper {
   /// Darwin allocation accounting uses 512-byte block units.

@@ -12,20 +12,14 @@ import 'terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/core/rendering/theme.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_column.dart';
-/// import 'package:rudra_cli/src/core/rendering/widgets/terminal_label.dart';
+/// final screen = TerminalColumn(
+///   children: [
+///     TerminalLabel('RUDRA', role: TerminalRole.title),
+///     TerminalLabel('Ready'),
+///   ],
+/// );
 ///
-/// void main() {
-///   final screen = TerminalColumn(
-///     children: [
-///       TerminalLabel('RUDRA', role: TerminalRole.title),
-///       TerminalLabel('Ready'),
-///     ],
-///   ); // returns: TerminalColumn
-///
-///   print(screen.height); // prints: 2
-/// }
+/// print(screen.height); // prints: 2
 /// ```
 ///
 /// Child widgets must also fulfill their height contracts.

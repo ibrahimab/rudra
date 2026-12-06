@@ -13,14 +13,10 @@
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+/// const key = TerminalCharacterKey('s');
 ///
-/// void main() {
-///   const key = TerminalCharacterKey('s'); // returns: TerminalCharacterKey
-///
-///   // The decoder knows only that the user pressed S.
-///   // A registered action decides what S means.
-/// }
+/// // The decoder knows only that the user pressed S.
+/// // A registered action decides what S means.
 /// ```
 abstract interface class TerminalKey {}
 
@@ -35,8 +31,6 @@ abstract interface class TerminalKey {}
 /// [interrupt] represents a raw ETX byte received through
 /// terminal input. OS-delivered SIGINT remains the
 /// responsibility of the terminal host.
-///
-/// Example
 ///
 /// The escape bytes for the Up arrow decode to [TerminalSpecialKey.up]. The
 /// navigation controller decides what to do with that key.
@@ -71,15 +65,11 @@ enum TerminalSpecialKey implements TerminalKey {
 ///
 /// Example:
 /// ```dart
-/// import 'package:rudra_cli/src/features/explorer/terminal/terminal_key.dart';
+/// const lower = TerminalCharacterKey('s');
+/// const upper = TerminalCharacterKey('S');
 ///
-/// void main() {
-///   const lower = TerminalCharacterKey('s'); // returns: TerminalCharacterKey
-///   const upper = TerminalCharacterKey('S'); // returns: TerminalCharacterKey
-///
-///   assert(lower != upper); // expected: true
-///   assert(lower == const TerminalCharacterKey('s')); // expected: true
-/// }
+/// assert(lower != upper);
+/// assert(lower == const TerminalCharacterKey('s'));
 /// ```
 final class TerminalCharacterKey implements TerminalKey {
   /// Creates a printable character key.

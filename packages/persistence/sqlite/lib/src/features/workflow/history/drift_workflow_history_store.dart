@@ -19,23 +19,16 @@ import '../../../database/rudra_database.dart';
 /// Reading never submits commands, appends events, modifies
 /// projections, or initiates recovery.
 ///
-/// Supply the open database owned by the persistence composition. The store
-/// borrows it.
+/// `database` is the open RudraDatabase owned by SQLite persistence
+/// composition. The store borrows it.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_persistence_sqlite/src/database/rudra_database.dart';
-/// import 'package:rudra_persistence_sqlite/src/features/workflow/history/drift_workflow_history_store.dart';
+/// final store = DriftWorkflowHistoryStore(database: database);
 ///
-/// Future<void> main() async {
-///   Future<void> inspect_restoration(RudraDatabase database) async {
-///     final store = DriftWorkflowHistoryStore(database: database);
-///     // returns: DriftWorkflowHistoryStore
-///
-///     final snapshot = await store.load_restoration_evidence(
-///       os_user_id: 'trusted-os-user',
-///     ); // returns: WorkflowRestorationEvidence
-///   }
-/// }
+/// final snapshot = await store.load_restoration_evidence(
+///   os_user_id: 'trusted-os-user',
+/// ); // returns: WorkflowRestorationEvidence
 /// ```
 final class DriftWorkflowHistoryStore implements WorkflowHistoryStore {
   /// Creates a history store using an existing database owner.

@@ -12,26 +12,19 @@ import '../presentation/bare_welcome_renderer.dart';
 /// Run on the local macOS frontend. The composition owner closes the SDK after
 /// presentation.
 ///
+/// Example:
 /// ```dart
-/// import 'dart:io';
+/// final composition = ProductSdkComposition.for_current_host();
 ///
-/// import 'package:rudra_cli/rudra_cli_composition.dart';
-/// import 'package:rudra_cli/src/features/welcome/composition/welcome_composition.dart';
-///
-/// Future<void> main() async {
-///   final composition = ProductSdkComposition.for_current_host();
-///   // returns: ProductSdkComposition
-///
-///   final welcome = compose_welcome(
-///     sdk_composition: composition,
-///     output: stdout,
-///     error_output: stderr,
-///   ); // returns: WelcomeController
-///   try {
-///     print(await welcome.show()); // prints: the welcome command’s exit code
-///   } finally {
-///     await composition.sdk.close();
-///   }
+/// final welcome = compose_welcome(
+///   sdk_composition: composition,
+///   output: stdout,
+///   error_output: stderr,
+/// ); // returns: WelcomeController
+/// try {
+///   print(await welcome.show()); // prints: the welcome command’s exit code
+/// } finally {
+///   await composition.sdk.close();
 /// }
 /// ```
 WelcomeController compose_welcome({

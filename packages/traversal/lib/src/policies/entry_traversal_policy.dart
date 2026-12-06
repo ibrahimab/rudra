@@ -6,19 +6,15 @@ import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 /// The policy does not interpret analytical relevance or
 /// cleanup potential.
 ///
-/// Use target metadata and the effective selection for the entry’s branch.
+/// `entry` is the metadata observed on the target. `selected_branch` is the
+/// effective scope branch for that entry.
 ///
+/// Example:
 /// ```dart
-/// import 'package:rudra_scope/rudra_scope.dart';
-/// import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-/// import 'package:rudra_traversal/rudra_traversal.dart';
+/// const policy = EntryTraversalPolicy();
 ///
-/// void choose_entry(FilesystemEntry entry, ScopeBranch selected_branch) {
-///   const policy = EntryTraversalPolicy(); // returns: EntryTraversalPolicy
-///
-///   final descend = policy.may_descend(entry, selected_branch);
-///   // returns: whether the entry and the selected branch permit descent
-/// }
+/// final descend = policy.may_descend(entry, selected_branch);
+/// // returns: whether the entry and the selected branch permit descent
 /// ```
 final class EntryTraversalPolicy {
   /// Creates the mandatory filesystem entry policy.
