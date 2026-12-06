@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:args/command_runner.dart';
 import 'package:rudra_cli/rudra_cli.dart';
 import 'package:test/test.dart';
@@ -65,6 +63,66 @@ void main() {
       expect(mixed, contains('status'));
       expect(mixed, isNot(contains(RegExp(r'\b(trace|tr)\b'))));
       expect(development, contains('trace'));
+    },
+  );
+
+  test('root help uses the same destination for every entry point', () async {
+    final usage = await _help(CliBuildProfile.production, []);
+    expect(usage, contains('Usage: rudra <command> [arguments]'));
+    expect(usage, contains(RegExp(r'^  workspace +', multiLine: true)));
+
+    for (final arguments in [
+      ['-h'],
+      ['--help'],
+      ['help'],
+    ]) {
+      expect(await _help(CliBuildProfile.production, arguments), usage);
+    }
+  });
+
+  test('aliased leaf help uses generated usage and skips execution', () async {
+    // Trace returns a nonzero status if executed. All help paths must succeed
+    // and display the canonical invocation of the selected command.
+    const profile = CliBuildProfile.development;
+    final usage = await _help(profile, ['ws', 'tr', '-h']);
+    expect(usage, contains('Usage: rudra workspace trace [arguments]'));
+    expect(usage, startsWith('Run trace.\n\n'));
+
+    expect(await _help(profile, ['--help', 'ws', 'tr']), usage);
+    expect(await _help(profile, ['help', '--', 'ws', 'tr']), usage);
+    expect(
+      await _help(profile, ['help', 'ws']),
+      await _help(profile, ['ws', '--help']),
+    );
+  });
+
+  test(
+    'invalid help keeps parser and lookup diagnostics on the error sink',
+    () async {
+      for (final (arguments, message) in [
+        (['--help', 'ws'], 'Missing subcommand for "rudra ws".'),
+        (
+          ['help', 'ws', 'missing'],
+          'Could not find a subcommand named "missing" for "rudra ws".',
+        ),
+        (
+          ['help', 'ws', 'status', 'extra'],
+          'Command "rudra ws status" does not expect a subcommand.',
+        ),
+      ]) {
+        final output = StringBuffer();
+        final errors = StringBuffer();
+        final cli = RudraCli(output: output, error_output: errors)
+          ..register_module(_Module('workspace', _commands([])));
+
+        expect(
+          await cli.run(arguments),
+          RudraExitCode.invalid_usage.value,
+          reason: '$output$errors',
+        );
+        expect(output.toString(), isEmpty);
+        expect(errors.toString(), contains(message));
+      }
     },
   );
 
@@ -172,19 +230,19 @@ void main() {
   });
 }
 
-/// Exercises the real generated help while capturing its print output.
+/// Returns generated help for [arguments] in the selected [profile].
 Future<String> _help(CliBuildProfile profile, List<String> arguments) async {
   final output = StringBuffer();
-  final cli = RudraCli(profile: profile)
+  final errors = StringBuffer();
+  final cli = RudraCli(profile: profile, output: output, error_output: errors)
     ..register_module(_Module('workspace', _commands([])));
 
-  final status = await runZoned(
-    () => cli.run(arguments),
-    zoneSpecification: ZoneSpecification(
-      print: (_, _, _, text) => output.writeln(text),
-    ),
+  expect(
+    await cli.run(arguments),
+    RudraExitCode.success.value,
+    reason: '$errors',
   );
-  expect(status, 0);
+  expect(errors.toString(), isEmpty);
   return output.toString();
 }
 

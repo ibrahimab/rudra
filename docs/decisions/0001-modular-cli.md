@@ -16,6 +16,12 @@ commands supported for production use.
 lifecycle. Dart's `args` package supplies the command parser, aliases, and
 generated help.
 
+Application composition supplies independent presentation and diagnostic
+destinations. `RudraCli` routes generated root and command help to the
+presentation sink and usage exceptions to the diagnostic sink. The defaults
+are stdout and stderr respectively. Features receive their output dependencies
+at composition.
+
 ### 2. Module contract
 
 A feature implements `RudraCliModule` and supplies `CommandContribution`

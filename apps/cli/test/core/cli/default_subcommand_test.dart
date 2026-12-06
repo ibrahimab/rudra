@@ -6,6 +6,25 @@ import 'package:test/test.dart';
 /// restrictions.
 void main() {
   group('Default subcommands', () {
+    late StringBuffer output;
+    late StringBuffer errors;
+
+    setUp(() {
+      output = StringBuffer();
+      errors = StringBuffer();
+    });
+
+    /// Creates an isolated CLI recording command [executions].
+    ///
+    /// [profile] determines availability of the default operation.
+    /// Returns an independently executable CLI instance.
+    RudraCli create_cli(
+      List<String> executions, {
+      CliBuildProfile profile = CliBuildProfile.development,
+    }) =>
+        RudraCli(profile: profile, output: output, error_output: errors)
+          ..register_module(_Module(executions));
+
     test('bare group invocation selects its default child', () async {
       final executions = <String>[];
 
@@ -15,6 +34,8 @@ void main() {
 
       expect(status, RudraExitCode.success.value);
       expect(executions, ['default']);
+      expect(output.toString(), isEmpty);
+      expect(errors.toString(), isEmpty);
     });
 
     test('explicit default invocation remains supported', () async {
@@ -48,18 +69,40 @@ void main() {
 
       expect(status, RudraExitCode.invalid_usage.value);
       expect(executions, isEmpty);
+      expect(output.toString(), isEmpty);
+      expect(
+        errors.toString(),
+        contains('Could not find a subcommand named "unknown"'),
+      );
     });
 
-    test('help does not execute the default operation', () async {
-      final executions = <String>[];
+    test(
+      'help lists available children without executing the default',
+      () async {
+        final executions = <String>[];
 
-      final cli = create_cli(executions);
+        final cli = create_cli(executions);
 
-      final status = await cli.run(['experiment', '--help']);
+        final status = await cli.run(['experiment', '--help']);
 
-      expect(status, RudraExitCode.success.value);
-      expect(executions, isEmpty);
-    });
+        expect(status, RudraExitCode.success.value);
+        expect(executions, isEmpty);
+        expect(errors.toString(), isEmpty);
+        expect(
+          output.toString(),
+          allOf(
+            contains('Usage: rudra experiment <subcommand> [arguments]'),
+            contains('Available subcommands:'),
+            contains(
+              RegExp(r'^  alternative +Fixture operation\.$', multiLine: true),
+            ),
+            contains(
+              RegExp(r'^  default +Fixture operation\.$', multiLine: true),
+            ),
+          ),
+        );
+      },
+    );
 
     test('default child must be available in the active profile', () async {
       final executions = <String>[];
@@ -70,6 +113,11 @@ void main() {
 
       expect(status, RudraExitCode.invalid_usage.value);
       expect(executions, isEmpty);
+      expect(output.toString(), isEmpty);
+      expect(
+        errors.toString(),
+        contains('Missing subcommand for "rudra experiment"'),
+      );
     });
 
     test('available alternative remains executable in production', () async {
@@ -118,19 +166,6 @@ void main() {
       );
     });
   });
-}
-
-/// Creates an isolated CLI recording command [executions].
-///
-/// [profile] determines availability of the default operation.
-///
-/// Returns an independently executable CLI instance.
-RudraCli create_cli(
-  List<String> executions, {
-  CliBuildProfile profile = CliBuildProfile.development,
-}) {
-  return RudraCli(profile: profile, error_output: StringBuffer())
-    ..register_module(_Module(executions));
 }
 
 /// Supplies a command group with one development-only default.

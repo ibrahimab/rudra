@@ -216,8 +216,8 @@ void main() {
               expect(exit_status, isNot(0));
             } else {
               expect(exit_status, 0);
-              expect(await diagnostics, isEmpty);
             }
+            expect(await diagnostics, isEmpty);
 
             // Reacquisition uses the same persistent lock entry.
             // No lock deletion or repair is performed.
@@ -230,7 +230,8 @@ void main() {
             process.kill(ProcessSignal.sigkill);
 
             await completion.timeout(process_timeout);
-            await diagnostics;
+            final errors = await diagnostics;
+            if (errors.isNotEmpty) printOnFailure(errors);
           }
         },
       );

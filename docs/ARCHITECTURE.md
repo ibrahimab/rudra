@@ -882,6 +882,15 @@ build profile. It owns the SDK lifecycle, starting directory and
 output destinations. The generic `RudraCli` framework registers modules,
 dispatches commands and supports application-owned invocation hooks.
 
+`compose_cli()` supplies its presentation sink to `RudraCli` for root and
+command help, and to features for ordinary command output. Usage errors go to
+the diagnostic sink and keep their typed exit status. These sinks default to
+stdout and stderr respectively. The registered `args` command tree still
+defines help text, aliases, and parser diagnostics. Development tasks forward
+child output to custom sinks when supplied. With the standard streams they
+inherit the terminal, keeping test progress and tool diagnostics visible.
+Interactive Explorer output belongs to its injected terminal host.
+
 The SDK-backed feature compositions receive `ProductSdkComposition`, which
 keeps the working directory, connection configuration and invocation SDK
 together. Features assemble their own commands and presentation. Commands

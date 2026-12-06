@@ -273,6 +273,7 @@ void main() {
           // requiring removal of the persistent lock file.
           expect(process.kill(ProcessSignal.sigkill), isTrue);
           expect(await completion.timeout(process_timeout), isNot(0));
+          expect(await diagnostics, isEmpty);
 
           final replacement = await ownership.acquire_installer();
           await replacement.release();
@@ -281,7 +282,8 @@ void main() {
         } finally {
           process.kill(ProcessSignal.sigkill);
           await completion.timeout(process_timeout);
-          await diagnostics;
+          final errors = await diagnostics;
+          if (errors.isNotEmpty) printOnFailure(errors);
         }
       });
     }

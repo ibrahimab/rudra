@@ -172,7 +172,21 @@ final class DevTasks {
   ///
   /// [command_contributions] supplies the composed command tree at verification
   /// time, after registration has completed.
-  DevTasks(this.repo_root, {required this.command_contributions});
+  /// [output] receives progress and summaries and defaults to [stdout].
+  /// [error_output] receives diagnostics and defaults to [stderr].
+  /// Dart subprocesses inherit the terminal when both destinations are the
+  /// standard streams. With custom destinations, their text is forwarded to the
+  /// corresponding sinks and their input is closed.
+  DevTasks(
+    this.repo_root, {
+    required this.command_contributions,
+    StringSink? output,
+    StringSink? error_output,
+  }) : _output = output ?? stdout,
+       _error_output = error_output ?? stderr;
+
+  final StringSink _output;
+  final StringSink _error_output;
 
   /// Absolute or relative directory containing the workspace pubspec.
   final Directory repo_root;
@@ -403,7 +417,7 @@ final class DevTasks {
         : packages.where((package) => package.name == package_name).toList();
 
     if (selected_packages.isEmpty) {
-      stderr.writeln('Unknown workspace package: $package_name');
+      _error_output.writeln('Unknown workspace package: $package_name');
       return RudraExitCode.invalid_usage.value;
     }
 
@@ -422,7 +436,7 @@ final class DevTasks {
       final test_directory = Directory('${package_directory.path}/test');
 
       if (!test_directory.existsSync()) {
-        stdout.writeln('SKIP ${package.name} (no test directory)');
+        _output.writeln('SKIP ${package.name} (no test directory)');
         skipped++;
         continue;
       }
@@ -435,12 +449,12 @@ final class DevTasks {
           .any((file) => file.path.endsWith('_test.dart'));
 
       if (!has_tests) {
-        stdout.writeln('SKIP ${package.name} (no test files)');
+        _output.writeln('SKIP ${package.name} (no test files)');
         skipped++;
         continue;
       }
 
-      stdout.writeln('TEST ${package.name}');
+      _output.writeln('TEST ${package.name}');
 
       final status = await _run_dart(
         test_arguments,
@@ -454,10 +468,10 @@ final class DevTasks {
       executed++;
     }
 
-    stdout.writeln('Test summary: $executed suites passed, $skipped skipped.');
+    _output.writeln('Test summary: $executed suites passed, $skipped skipped.');
 
     if (executed == 0) {
-      stderr.writeln('No runnable test suites were discovered.');
+      _error_output.writeln('No runnable test suites were discovered.');
       return RudraExitCode.software_error.value;
     }
 
@@ -528,7 +542,7 @@ final class DevTasks {
       final args = ['--force', '--deep', '--sign', '-', bundle.path];
       final signing = await (run ?? Process.run)(codesign, args);
       if (signing.exitCode != 0) {
-        stderr.write(signing.stderr);
+        _error_output.write(signing.stderr);
         return signing.exitCode;
       }
     }
@@ -570,13 +584,15 @@ final class DevTasks {
     try {
       final result = await execute(['--help']);
       if (result.exitCode != RudraExitCode.success.value) {
-        stderr.write(result.stderr);
+        _error_output.write(result.stderr);
         return result.exitCode;
       }
 
       final help = result.stdout as String;
       if (!_lists_command(help, 'about')) {
-        stderr.writeln('Production help does not list the about command.');
+        _error_output.writeln(
+          'Production help does not list the about command.',
+        );
         return _verification_failed;
       }
 
@@ -590,14 +606,17 @@ final class DevTasks {
         if (!help_by_parent.containsKey(parent_key)) {
           final result = await execute([...parent, '--help']);
           if (result.exitCode != RudraExitCode.success.value) {
-            stderr.writeln('Cannot read production help for $parent_key.');
+            _error_output.writeln(
+              'Cannot read production help for $parent_key.',
+            );
+            _error_output.write(result.stderr);
             return result.exitCode;
           }
           help_by_parent[parent_key] = result.stdout as String;
         }
 
         if (_lists_command(help_by_parent[parent_key]!, blocked_name)) {
-          stderr.writeln(
+          _error_output.writeln(
             'Development command listed in production help: ${path.join(' ')}',
           );
           return _verification_failed;
@@ -607,7 +626,7 @@ final class DevTasks {
         // protects literal names and tests resolution before running any action.
         final lookup = await execute(['help', '--', ...path]);
         if (lookup.exitCode != RudraExitCode.invalid_usage.value) {
-          stderr.writeln(
+          _error_output.writeln(
             'Development command exposed in production: ${path.join(' ')}',
           );
           return _verification_failed;
@@ -619,18 +638,18 @@ final class DevTasks {
             !(dispatch.stderr as String).contains(
               'Could not find a $unknown named "$blocked_name"',
             )) {
-          stderr.writeln(
+          _error_output.writeln(
             'Production did not reject development dispatch: ${path.join(' ')}',
           );
           return _verification_failed;
         }
       }
     } on ProcessException catch (error) {
-      stderr.writeln(error);
+      _error_output.writeln(error);
       return _verification_failed;
     }
 
-    stdout.writeln('Production build verified: $binary_path');
+    _output.writeln('Production build verified: $binary_path');
     return RudraExitCode.success.value;
   }
 
@@ -688,7 +707,7 @@ final class DevTasks {
       }
     }
 
-    stderr.writeln('Unknown workspace package: $package_name');
+    _error_output.writeln('Unknown workspace package: $package_name');
 
     return (exit_code: RudraExitCode.invalid_usage.value, path: null);
   }
@@ -717,13 +736,13 @@ final class DevTasks {
         'list',
       ], workingDirectory: repo_root.path);
     } on ProcessException catch (error) {
-      stderr.writeln(error);
+      _error_output.writeln(error);
 
       return (exit_code: RudraExitCode.software_error.value, packages: null);
     }
 
     if (result.exitCode != RudraExitCode.success.value) {
-      stderr.write(result.stderr);
+      _error_output.write(result.stderr);
 
       return (exit_code: result.exitCode, packages: null);
     }
@@ -733,7 +752,7 @@ final class DevTasks {
 
       return (exit_code: RudraExitCode.success.value, packages: packages);
     } on FormatException catch (error) {
-      stderr.writeln(error);
+      _error_output.writeln(error);
 
       return (exit_code: RudraExitCode.software_error.value, packages: null);
     }
@@ -746,25 +765,44 @@ final class DevTasks {
   ///
   /// [working_directory] overrides the repository root when provided.
   ///
-  /// The child process inherits the terminal's standard streams.
-  /// Returns its exit code, or `1` if process startup fails.
+  /// Returns the child's exit code, or `1` if process startup fails.
   Future<int> _run_dart(
     List<String> arguments, {
     Directory? working_directory,
   }) async {
-    stdout.writeln('> dart ${arguments.join(' ')}');
+    _output.writeln('> dart ${arguments.join(' ')}');
 
     try {
+      // Preserve terminal capabilities for regular verification commands. An
+      // injected sink cannot be inherited as a child process file descriptor.
+      final inherit_terminal =
+          identical(_output, stdout) && identical(_error_output, stderr);
       final process = await Process.start(
         'dart',
         arguments,
         workingDirectory: (working_directory ?? repo_root).path,
-        mode: ProcessStartMode.inheritStdio,
+        mode: inherit_terminal
+            ? ProcessStartMode.inheritStdio
+            : ProcessStartMode.normal,
       );
+
+      if (!inherit_terminal) {
+        // Drain both streams concurrently so large diagnostics cannot block
+        // the child while the caller waits for stdout or the exit status.
+        await Future.wait<void>([
+          process.stdout
+              .transform(systemEncoding.decoder)
+              .forEach(_output.write),
+          process.stderr
+              .transform(systemEncoding.decoder)
+              .forEach(_error_output.write),
+          process.stdin.close(),
+        ]);
+      }
 
       return await process.exitCode;
     } on ProcessException catch (error) {
-      stderr.writeln(error);
+      _error_output.writeln(error);
       return 1;
     }
   }

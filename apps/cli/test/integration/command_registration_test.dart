@@ -71,9 +71,15 @@ void main() {
 
   group('RudraCli invocation lifecycle', () {
     test('prevents registration after execution', () async {
-      final cli = compose_cli();
+      final output = StringBuffer();
+      final errors = StringBuffer();
+      final cli = compose_cli(output: output, error_output: errors);
 
-      await cli.run(['about']);
+      expect(
+        await cli.run(['about']),
+        RudraExitCode.success.value,
+        reason: '$errors',
+      );
 
       expect(
         () => cli.register_module(const _StubModule('late', 'late-command')),
@@ -82,9 +88,15 @@ void main() {
     });
 
     test('prevents executing an instance twice', () async {
-      final cli = compose_cli();
+      final output = StringBuffer();
+      final errors = StringBuffer();
+      final cli = compose_cli(output: output, error_output: errors);
 
-      await cli.run(['about']);
+      expect(
+        await cli.run(['about']),
+        RudraExitCode.success.value,
+        reason: '$errors',
+      );
 
       await expectLater(cli.run(['about']), throwsStateError);
     });

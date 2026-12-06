@@ -25,7 +25,7 @@ void main() {
   ///
   /// The installation factory records explicit composition requests.
   RudraCli create_cli() {
-    final cli = RudraCli(error_output: errors);
+    final cli = RudraCli(output: output, error_output: errors);
 
     cli.register_module(
       HostCliModule(
@@ -43,14 +43,43 @@ void main() {
   }
 
   test('production help exposes explicit installation commands', () async {
-    final cli = compose_cli(output: output, error_output: errors);
+    final cli = compose_cli(
+      output: output,
+      error_output: errors,
+      start_host: () async => fail('Help must not start the host.'),
+      confirm_host_action: (_) async => fail('Help must not prompt.'),
+    );
 
     final status = await cli.run(['host', '--help']);
 
     expect(status, RudraExitCode.success.value);
-
-    // Registration and help must not attempt native composition.
     expect(errors.toString(), isEmpty);
+    final help = output.toString();
+    expect(help, contains('Usage: rudra host <subcommand> [arguments]'));
+    expect(help, contains('Available subcommands:'));
+    for (final command in [
+      'install',
+      'login',
+      'plan',
+      'start',
+      'stop',
+      'uninstall',
+      'verify',
+    ]) {
+      expect(help, contains(RegExp('^  $command +', multiLine: true)));
+    }
+  });
+
+  test('host help leaves installation resources untouched', () async {
+    final status = await create_cli().run(['help', 'host']);
+
+    expect(status, RudraExitCode.success.value);
+    expect(output.toString(), contains('Available subcommands:'));
+    expect(errors.toString(), isEmpty);
+    expect(fixture.compositions, 0);
+    expect(fixture.acquisitions, 0);
+    expect(fixture.step.mutations, 0);
+    expect(fixture.prompts, isEmpty);
   });
 
   test('registration does not compose or execute installation', () {

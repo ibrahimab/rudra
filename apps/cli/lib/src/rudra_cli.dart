@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 
 import 'core/cli/cli_build_profile.dart';
@@ -14,6 +15,9 @@ import 'core/cli/rudra_exit_code.dart';
 ///
 /// The build profile determines which contributions reach the command runner.
 ///
+/// Generated help and usage diagnostics have independent output destinations.
+/// Feature commands receive their presentation dependencies from composition.
+///
 /// Registration is allowed only before command execution begins.
 ///
 /// Each instance supports one command invocation.
@@ -24,17 +28,20 @@ import 'core/cli/rudra_exit_code.dart';
 /// import 'package:rudra_cli/src/features/about/cli/about_cli_module.dart';
 ///
 /// Future<void> main() async {
-///   final module = AboutCliModule.product(output: StringBuffer()); // returns: AboutCliModule
+///   final output = StringBuffer();
+///   final module = AboutCliModule.product(output: output); // returns: AboutCliModule
 ///
-///   final cli = RudraCli()..register_module(module); // returns: RudraCli
+///   final cli = RudraCli(output: output)..register_module(module); // returns: RudraCli
 ///   final status = await cli.run(['help']); // returns: 0
+///   assert(output.toString().contains('  about ')); // expected: true
 /// }
 /// ```
 final class RudraCli {
   /// Creates a CLI framework.
   ///
   /// [profile] selects the available command branches.
-  /// [error_output] receives usage diagnostics.
+  /// [output] receives generated help and defaults to [stdout].
+  /// [error_output] receives usage diagnostics and defaults to [stderr].
   ///
   /// [run_default] optionally handles an invocation without arguments.
   /// [invoke] optionally wraps command dispatch in an invocation lifecycle.
@@ -43,13 +50,11 @@ final class RudraCli {
   /// Construction registers no commands and performs no filesystem operations.
   RudraCli({
     CliBuildProfile profile = CliBuildProfile.production,
+    StringSink? output,
     StringSink? error_output,
     Future<int> Function()? run_default,
     Future<int> Function(Future<int> Function() dispatch)? invoke,
-  }) : _runner = CommandRunner<int>(
-         'rudra',
-         'Rudra - Interactive filesystem exploration and cleanup.',
-       ),
+  }) : _runner = _RudraCommandRunner(output ?? stdout),
        _profile = profile,
        _error_output = error_output ?? stderr,
        _run_default = run_default,
@@ -407,5 +412,70 @@ final class RudraCli {
     }
 
     return selected;
+  }
+}
+
+/// Routes generated `args` help to the invocation's presentation sink.
+final class _RudraCommandRunner extends CommandRunner<int> {
+  _RudraCommandRunner(this._output)
+    : super('rudra', 'Rudra - Interactive filesystem exploration and cleanup.');
+
+  final StringSink _output;
+
+  @override
+  void printUsage() => _output.writeln(usage);
+
+  @override
+  Future<int?> runCommand(ArgResults top_level_results) async {
+    // The runner's printUsage hook covers root help. Command.printUsage has
+    // its own print implementation, so route command help using its usage text.
+    final command = _help_target(top_level_results);
+    if (command != null) {
+      _output.writeln(command.usage);
+      return null;
+    }
+
+    return super.runCommand(top_level_results);
+  }
+
+  /// Finds the registered target of a successfully parsed help request.
+  ///
+  /// All other paths go to `args`, including incomplete groups and invalid
+  /// built-in help lookups, so they retain its dispatch and diagnostics.
+  Command<int>? _help_target(ArgResults top_level_results) {
+    var siblings = commands;
+
+    for (
+      var child = top_level_results.command;
+      child != null;
+      child = child.command
+    ) {
+      final command = siblings[child.name]!;
+      if (child.options.contains('help') && child.flag('help')) return command;
+
+      if (command.subcommands.isEmpty) {
+        if (top_level_results.flag('help')) return command;
+        if (identical(command, commands['help'])) {
+          return _lookup_help_path(child.rest);
+        }
+        return null;
+      }
+
+      siblings = command.subcommands;
+    }
+
+    return null;
+  }
+
+  /// Resolves the built-in help command's positional operands, including aliases.
+  Command<int>? _lookup_help_path(List<String> path) {
+    var siblings = commands;
+    Command<int>? command;
+    for (final name in path) {
+      command = siblings[name];
+      if (command == null) return null;
+      siblings = command.subcommands;
+    }
+    return command;
   }
 }

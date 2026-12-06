@@ -26,8 +26,9 @@ import 'product_sdk_composition.dart';
 /// Assembles Rudra features for the immutable CLI build profile.
 ///
 /// [sdk_composition] optionally supplies an isolated SDK, starting directory
-/// and endpoint. [output] and [error_output] receive user-facing presentation
-/// and diagnostics. [explorer_terminal_host_factory] optionally supplies
+/// and endpoint. [output] receives user-facing presentation, including generated
+/// help, and defaults to [stdout]. [error_output] receives diagnostics and
+/// defaults to [stderr]. [explorer_terminal_host_factory] optionally supplies
 /// Explorer's terminal, which owns interactive output.
 /// [confirm_host_action] and [start_host] support isolated CLI composition.
 ///
@@ -40,8 +41,10 @@ import 'product_sdk_composition.dart';
 /// import 'package:rudra_cli/rudra_cli_composition.dart';
 ///
 /// Future<void> main() async {
-///   final cli = compose_cli(); // returns: RudraCli
-///   final status = await cli.run(['about']); // returns: 0 when the about command succeeds
+///   final output = StringBuffer();
+///   final cli = compose_cli(output: output); // returns: RudraCli
+///   final status = await cli.run(['--help']); // returns: 0
+///   assert(output.toString().startsWith('Rudra - ')); // expected: true
 /// }
 /// ```
 RudraCli compose_cli({
@@ -64,6 +67,8 @@ RudraCli compose_cli({
       ? DevTasks(
           Directory.current.absolute,
           command_contributions: () => cli.command_contributions,
+          output: presentation,
+          error_output: diagnostics,
         )
       : null;
 
@@ -119,6 +124,7 @@ RudraCli compose_cli({
   cli =
       RudraCli(
           profile: cli_build_profile,
+          output: presentation,
           error_output: diagnostics,
           run_default: compose_welcome(
             sdk_composition: composition,

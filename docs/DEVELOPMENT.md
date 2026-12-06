@@ -1406,6 +1406,38 @@ SDK tests must cover inspection orchestration, aggregation, planning, session be
 
 Prefer deterministic fake adapters for domain-state tests.
 
+### 8.6 Test output isolation
+
+Successful automated tests must keep application-generated output out of the
+test runner's console. Inject separate presentation and diagnostic sinks and
+assert captured content whenever it is part of the behavior under test.
+
+```dart
+import 'package:rudra_cli/rudra_cli_composition.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('root help lists the about command', () async {
+    final output = StringBuffer();
+    final errors = StringBuffer();
+    final cli = compose_cli(output: output, error_output: errors);
+    final status = await cli.run(['--help']); // returns: 0
+
+    expect(status, 0, reason: '$output$errors');
+    expect(output.toString(), contains('  about '));
+    expect(errors.toString(), isEmpty);
+  });
+}
+```
+
+Capture subprocess stdout and stderr. Drain both streams concurrently for
+running children and retain relevant output for failure diagnostics. Include
+it in an assertion reason or report it with `printOnFailure`. Unexpected
+errors and actionable warnings must remain visible or cause an informative
+failure. Keep test runner progress and top-level verification reporting
+visible, including package summaries and `Production build verified` when a
+development command verifies an actual production build.
+
 ## 9. Persistent Session Testing
 
 The session lifecycle is a safety-sensitive part of Rudra.

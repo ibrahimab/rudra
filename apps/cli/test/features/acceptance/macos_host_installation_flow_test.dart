@@ -18,18 +18,28 @@ import 'package:test/test.dart';
 /// Only the timeout test starts a real process, using an unprivileged sleep.
 void main() {
   test('only the development module registers the flow commands', () async {
+    final output = StringBuffer();
     final errors = StringBuffer();
     RudraCli development() =>
-        RudraCli(profile: CliBuildProfile.development, error_output: errors)
-          ..register_module(
-            AcceptanceCliModule(
-              DevTasks(Directory.current, command_contributions: () => []),
-              StringBuffer(),
+        RudraCli(
+          profile: CliBuildProfile.development,
+          output: output,
+          error_output: errors,
+        )..register_module(
+          AcceptanceCliModule(
+            DevTasks(
+              Directory.current,
+              command_contributions: () => [],
+              output: output,
+              error_output: errors,
             ),
-          );
+            output,
+          ),
+        );
 
     expect(await RudraCli(error_output: errors).run(['flow', 'list']), 64);
     expect(await development().run(['flow', 'list']), 0);
+    expect(output.toString(), contains('macos-host-installation'));
     expect(await development().run(['flow', 'run', 'unknown']), 64);
     expect(errors.toString(), contains('Unknown acceptance flow unknown.'));
     expect(
@@ -58,7 +68,11 @@ void main() {
     fixture = _Fixture(await Directory.systemTemp.createTemp('ruk-flow-test-'));
   });
 
-  tearDown(() => fixture.root.delete(recursive: true));
+  tearDown(() async {
+    if (fixture.diagnostics.isNotEmpty)
+      printOnFailure('${fixture.diagnostics}');
+    await fixture.root.delete(recursive: true);
+  });
 
   test(
     'default run only previews the existing build and writes a report',
@@ -87,6 +101,11 @@ void main() {
     'authorized fresh case runs all stages and records contention',
     () async {
       expect(await fixture.run(authorized: true), 0);
+      expect(
+        fixture.output.toString(),
+        contains('Production build verified: '),
+      );
+      expect(fixture.diagnostics.toString(), isEmpty);
       expect(fixture.commands, [
         'authorize',
         'build',
@@ -528,6 +547,9 @@ final class _Fixture {
   /// Terminal summary captured for assertions.
   final output = StringBuffer();
 
+  /// Captured verification diagnostics available on test failure.
+  final diagnostics = StringBuffer();
+
   /// Executed fixture operations in chronological order.
   final commands = <String>[];
 
@@ -570,7 +592,12 @@ final class _Fixture {
       await write_bundle('${root.path}/build/rudra-cli/bundle/Rudra.app');
     }
     return MacOsHostInstallationFlow(
-      DevTasks(root, command_contributions: () => []),
+      DevTasks(
+        root,
+        command_contributions: () => [],
+        output: output,
+        error_output: diagnostics,
+      ),
       start: _start,
       machine: machine,
     ).run(

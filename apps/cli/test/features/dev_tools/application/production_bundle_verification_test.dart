@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -8,14 +7,27 @@ import 'package:test/test.dart';
 
 /// Tests the compiled command-surface check using simulated process output.
 void main() {
+  late StringBuffer output;
+  late StringBuffer errors;
+
+  setUp(() {
+    output = StringBuffer();
+    errors = StringBuffer();
+  });
+
+  /// Assembles a verifier with independently captured reports and diagnostics.
+  DevTasks verifier_for(_FixtureModule module) => DevTasks(
+    Directory.current,
+    command_contributions: () => module.commands,
+    output: output,
+    error_output: errors,
+  );
+
   test(
     'checks every unavailable path and alias using declared availability',
     () async {
       final module = _FixtureModule();
-      final tasks = DevTasks(
-        Directory.current,
-        command_contributions: () => module.commands,
-      );
+      final tasks = verifier_for(module);
       final calls = <String>[];
 
       final result = await tasks.verify_production_bundle(
@@ -26,7 +38,9 @@ void main() {
         },
       );
 
-      expect(result, 0);
+      expect(result, 0, reason: '$errors');
+      expect(output.toString(), startsWith('Production build verified: '));
+      expect(errors.toString(), isEmpty);
       expect(
         calls,
         containsAll([
@@ -48,10 +62,7 @@ void main() {
     'fails if a development command appears in the parent help table',
     () async {
       final module = _FixtureModule();
-      final tasks = DevTasks(
-        Directory.current,
-        command_contributions: () => module.commands,
-      );
+      final tasks = verifier_for(module);
 
       final result = await tasks.verify_production_bundle(
         Directory.current,
@@ -60,7 +71,14 @@ void main() {
             : _invoke_production(module, arguments),
       );
 
-      expect(result, 1);
+      expect(result, 1, reason: '$output$errors');
+      expect(output.toString(), isEmpty);
+      expect(
+        errors.toString(),
+        contains(
+          'Development command listed in production help: workspace trace',
+        ),
+      );
     },
   );
 
@@ -68,10 +86,7 @@ void main() {
     'fails if a hidden alias resolves and stops before dispatching it',
     () async {
       final module = _FixtureModule();
-      final tasks = DevTasks(
-        Directory.current,
-        command_contributions: () => module.commands,
-      );
+      final tasks = verifier_for(module);
       var dispatched = false;
 
       final result = await tasks.verify_production_bundle(
@@ -85,7 +100,12 @@ void main() {
         },
       );
 
-      expect(result, 1);
+      expect(result, 1, reason: '$output$errors');
+      expect(output.toString(), isEmpty);
+      expect(
+        errors.toString(),
+        contains('Development command exposed in production: workspace tr'),
+      );
       expect(dispatched, isFalse);
     },
   );
@@ -94,10 +114,7 @@ void main() {
     'fails when rejected help lookup disagrees with command dispatch',
     () async {
       final module = _FixtureModule();
-      final tasks = DevTasks(
-        Directory.current,
-        command_contributions: () => module.commands,
-      );
+      final tasks = verifier_for(module);
 
       final result = await tasks.verify_production_bundle(
         Directory.current,
@@ -106,7 +123,14 @@ void main() {
             : _invoke_production(module, arguments),
       );
 
-      expect(result, 1);
+      expect(result, 1, reason: '$output$errors');
+      expect(output.toString(), isEmpty);
+      expect(
+        errors.toString(),
+        contains(
+          'Production did not reject development dispatch: sandbox reset',
+        ),
+      );
     },
   );
 }
@@ -118,13 +142,9 @@ Future<ProcessResult> _invoke_production(
 ) async {
   final output = StringBuffer();
   final errors = StringBuffer();
-  final cli = RudraCli(error_output: errors)..register_module(module);
-  final status = await runZoned(
-    () => cli.run(arguments),
-    zoneSpecification: ZoneSpecification(
-      print: (_, _, _, text) => output.writeln(text),
-    ),
-  );
+  final cli = RudraCli(output: output, error_output: errors)
+    ..register_module(module);
+  final status = await cli.run(arguments);
   return ProcessResult(0, status, output.toString(), errors.toString());
 }
 

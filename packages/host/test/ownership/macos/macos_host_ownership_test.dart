@@ -178,8 +178,8 @@ void main() {
               expect(status, isNot(0));
             } else {
               expect(status, 0);
-              expect(await diagnostics, isEmpty);
             }
+            expect(await diagnostics, isEmpty);
 
             // The kernel must permit a fresh acquisition
             // without deleting or repairing the old lock file.
@@ -190,7 +190,8 @@ void main() {
             process.kill(ProcessSignal.sigkill);
 
             await completion.timeout(process_timeout);
-            await diagnostics;
+            final errors = await diagnostics;
+            if (errors.isNotEmpty) printOnFailure(errors);
           }
         },
       );

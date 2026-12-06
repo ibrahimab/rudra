@@ -120,26 +120,40 @@ void main() {
     () async {
       final transport = _UnavailableTransport();
 
-      for (final arguments in [
-        ['--help'],
-        ['about'],
-        ['ls', '/first', '/second'],
-        ['explore', ''],
-        ['workflow', 'start', 'relative'],
-        ['workflow', 'stop', 'unexpected'],
-        ['host', 'start'],
+      for (final (arguments, expected) in [
+        (['--help'], RudraExitCode.success),
+        (['about'], RudraExitCode.success),
+        (['ls', '/first', '/second'], RudraExitCode.invalid_usage),
+        (['explore', ''], RudraExitCode.invalid_usage),
+        (['workflow', 'start', 'relative'], RudraExitCode.invalid_usage),
+        (['workflow', 'stop', 'unexpected'], RudraExitCode.invalid_usage),
+        (['host', 'start'], RudraExitCode.host_unavailable),
       ]) {
         final composition = ProductSdkComposition(
           sdk: RudraSdk(),
           working_directory: TargetPath('/fixture'),
           connection_params: ConnectionParams(transport: transport),
         );
-        await compose_cli(
+        final output = StringBuffer();
+        final errors = StringBuffer();
+        final status = await compose_cli(
           sdk_composition: composition,
-          output: StringBuffer(),
-          error_output: StringBuffer(),
+          output: output,
+          error_output: errors,
           start_host: () async => RudraExitCode.host_unavailable.value,
         ).run(arguments);
+        expect(
+          status,
+          expected.value,
+          reason: 'rudra ${arguments.join(' ')}\n$output$errors',
+        );
+        if (arguments.singleOrNull == '--help') {
+          expect(
+            output.toString(),
+            contains('Usage: rudra <command> [arguments]'),
+          );
+          expect(errors.toString(), isEmpty);
+        }
         expect(composition.sdk.resources_released, isTrue);
       }
       expect(transport.attempts, 0);
