@@ -4,6 +4,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 
 import 'database/rudra_database.dart';
 
+import 'features/prune/drift_prune_journal.dart';
 import 'features/workflow/history/drift_workflow_committer.dart';
 import 'features/workflow/history/drift_workflow_history_store.dart';
 import 'features/workflow/history/non_initializing_workflow_history_store.dart';
@@ -196,6 +197,13 @@ final class RudraSqlitePersistence implements WorkflowApplicationPersistence {
       ),
     );
   }
+
+  /// Owner-scoped, append-only pruning journal on the shared connection.
+  late final PruneJournal prune_journal = DriftPruneJournal(
+    _database,
+    _database_file,
+    _scope_id,
+  );
 
   /// Releases the database connection and its resources.
   ///

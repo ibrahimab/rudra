@@ -1,6 +1,9 @@
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
+import '../scan/scan_application.dart';
+import '../prune/prune_gatekeeper.dart';
+
 import '../workflow/application/workflow_application.dart';
 
 import '../state/publication/state_publication.dart';
@@ -72,6 +75,7 @@ final class ApplicationRequestContext {
   /// before an explicit workflow establishment is accepted.
   /// [filesystem_handlers] supplies authoritative filesystem request
   /// execution and session-owned inspection coordination.
+  /// [scans] and [pruning] optionally supply authoritative feature operations.
   const ApplicationRequestContext({
     required this.application,
     required this.publication,
@@ -79,6 +83,8 @@ final class ApplicationRequestContext {
     required this.target_id,
     required this.validate_start,
     required this.filesystem_handlers,
+    this.scans,
+    this.pruning,
   });
 
   /// Authoritative owner-scoped workflow application.
@@ -105,6 +111,12 @@ final class ApplicationRequestContext {
   /// Retains inspection resources across authenticated requests
   /// until their disposal has been confirmed.
   final FilesystemListHandlers filesystem_handlers;
+
+  /// Session-owned scanning capability when configured by the host.
+  final ScanApplication? scans;
+
+  /// Owner-scoped pruning gatekeeper when configured by the host.
+  final PruneGatekeeper? pruning;
 
   /// Verifies that [session] belongs to this application's owner.
   ///

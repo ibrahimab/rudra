@@ -113,13 +113,13 @@ final class LargestFilesAnalyzer implements Analyzer<LargestFilesArtifact> {
       return;
     }
 
-    // Retain only the metadata required by the analytical artifact,
-    // rather than retaining the original filesystem observation.
+    // Retain metadata only for the bounded ranking candidates.
     final candidate = RankedFile(
       path: entry.path,
       logical_size_bytes: logical_size,
       allocated_size_bytes: metadata.allocated_size_bytes,
       identity: metadata.identity,
+      observed_metadata: metadata,
     );
 
     // Until the heap reaches capacity, every eligible candidate

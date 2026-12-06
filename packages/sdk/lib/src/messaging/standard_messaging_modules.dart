@@ -1,5 +1,7 @@
 import 'application_messaging_module.dart';
 
+import '../scan/scan_service.dart';
+import '../prune/prune_service.dart';
 import '../filesystem/messaging/filesystem_messaging_module.dart';
 
 import '../state/messaging/serialization/rudra_state_codec.dart';
@@ -42,6 +44,8 @@ List<ApplicationMessagingModule> standard_messaging_modules({
       state_codec ?? standard_state_codec(workflow_runtime: workflow_runtime);
   return [
     const FilesystemMessagingModule(),
+    const ScanMessagingModule(),
+    const PruneMessagingModule(),
     const WorkflowMessagingModule(),
     StateMessagingModule(state_codec: codec),
     StateSubscriptionMessagingModule(state_codec: codec),

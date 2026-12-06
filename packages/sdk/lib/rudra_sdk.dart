@@ -119,5 +119,16 @@ export 'src/client/client_connection.dart' show ClientCommunicationFactory;
 /// Main SDK application facade.
 export 'src/rudra_sdk.dart';
 
+/// Authoritative scanning and its connected, transient results.
+export 'src/scan/scan_analysis.dart';
+export 'src/scan/scan_application.dart';
+export 'src/scan/scan_models.dart';
+export 'src/scan/scan_service.dart' show ScanService;
+export 'src/prune/prune_models.dart';
+export 'src/prune/prune_gatekeeper.dart';
+export 'src/prune/prune_ports.dart';
+export 'src/prune/prune_service.dart' show PruneService;
+export 'src/prune/prune_record_codec.dart';
+
 /// Human-readable application name.
 const String application_name = 'Rudra';

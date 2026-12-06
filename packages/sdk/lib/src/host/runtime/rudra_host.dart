@@ -4,6 +4,9 @@ import 'package:uuid/uuid.dart';
 
 import 'package:rudra_communication/rudra_communication.dart';
 
+import '../../scan/scan_application.dart';
+import '../../prune/prune_gatekeeper.dart';
+
 import '../../state/coordination/coordinate_state.dart';
 import '../../state/coordination/state_slice_source.dart';
 import '../../state/messaging/serialization/rudra_state_codec.dart';
@@ -98,6 +101,9 @@ final class RudraHost {
   /// [filesystem_application] supplies authoritative filesystem
   /// inspection against the configured target environment.
   ///
+  /// [scans] optionally supplies the host-owned scan execution slot.
+  /// [pruning] optionally supplies the owner-scoped execution gatekeeper.
+  ///
   /// Throws [ArgumentError] if listener configuration or a transport registry
   /// is combined with a full communication replacement.
   /// Throws [StateError] for incompatible messaging configuration.
@@ -109,6 +115,8 @@ final class RudraHost {
     required WorkflowApplication application,
     required FilesystemApplication filesystem_application,
     required WorkflowStartValidator validate_start,
+    ScanApplication? scans,
+    PruneGatekeeper? pruning,
     TransportConfiguration? transport_configuration,
     TransportRegistry? transport_registry,
     HostCommunicationFactory? communication_factory,
@@ -172,6 +180,8 @@ final class RudraHost {
       target_id: filesystem_application.target_id,
       validate_start: validate_start,
       filesystem_handlers: filesystem_handlers,
+      scans: scans,
+      pruning: pruning,
     );
 
     final handlers = RequestHandlerRegistry();
@@ -207,6 +217,8 @@ final class RudraHost {
       publication: publication,
       filesystem_handlers: filesystem_handlers,
       communication: communication,
+      scans: scans,
+      pruning: pruning,
     );
   }
 
@@ -218,14 +230,19 @@ final class RudraHost {
   /// [filesystem_handlers] owns session-scoped filesystem inspections.
   ///
   /// Configuration has been validated before construction.
+  /// [scans] owns optional scan resources. [pruning] owns pruning admission.
   RudraHost._({
     required WorkflowApplication application,
     required StatePublication publication,
     required FilesystemListHandlers filesystem_handlers,
     required this.communication,
+    required ScanApplication? scans,
+    required PruneGatekeeper? pruning,
   }) : _application = application,
        _publication = publication,
-       _filesystem_handlers = filesystem_handlers;
+       _filesystem_handlers = filesystem_handlers,
+       _scans = scans,
+       _pruning = pruning;
 
   /// Authoritative application retained throughout host execution.
   final WorkflowApplication _application;
@@ -238,6 +255,12 @@ final class RudraHost {
   /// Retains active and draining inspections until resource disposal
   /// has been confirmed.
   final FilesystemListHandlers _filesystem_handlers;
+
+  /// Optional authoritative scan execution owner.
+  final ScanApplication? _scans;
+
+  /// Optional pruning gatekeeper for startup reconciliation.
+  final PruneGatekeeper? _pruning;
 
   /// Whether publication resource disposal has been confirmed.
   ///
@@ -260,7 +283,8 @@ final class RudraHost {
   bool get resources_released =>
       communication.resources_released &&
       _publication_released &&
-      _filesystem_handlers.resources_released;
+      _filesystem_handlers.resources_released &&
+      (_scans?.resources_released ?? true);
 
   /// Whether this host has entered its execution lifecycle.
   bool _has_run = false;
@@ -306,6 +330,7 @@ final class RudraHost {
       await communication.run(
         shutdown: termination,
         on_startup: () async {
+          await _pruning?.reconcile_interrupted();
           await on_startup?.call(_application);
 
           await _publication.start();
@@ -328,7 +353,11 @@ final class RudraHost {
       // Filesystem inspection and publication resources must both
       // be drained before exclusive host ownership can be released.
       try {
-        await _filesystem_handlers.close();
+        try {
+          await _filesystem_handlers.close();
+        } finally {
+          await _scans?.close();
+        }
       } finally {
         await _publication.close();
 

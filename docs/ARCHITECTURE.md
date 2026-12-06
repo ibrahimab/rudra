@@ -831,8 +831,8 @@ Explorer owns transient navigation state and input decoding under
 
 Explorer uses the public SDK for filesystem observations.
 
-Explorer input decoding is not yet a general-purpose CLI terminal
-input abstraction.
+The scan feature reuses Explorer's terminal host and input decoder for
+result navigation, review and terminal restoration.
 
 The CLI does not implement native filesystem inspection or shared
 cleanup authorization rules.
@@ -1590,6 +1590,27 @@ Cancelling a session and cancelling an in-progress execution are separate concer
 
 The execution-cancellation model will be formalized before destructive functionality is implemented.
 
+### 11.6 Direct regular-file pruning
+
+The connected SDK exposes reusable pruning independently of scanning, analysis,
+and workflow cleanup. A pruning review binds the configured target, exact
+historical observations and complete selection to the current authenticated
+session. Confirmation consumes that review identity once. The gatekeeper
+validates the entire set and verifies each file again before its durable
+attempt. An adapter must enforce identity and name binding at the native
+operation boundary, including the absence of symbolic-link traversal.
+
+The production macOS adapter supplies no-follow metadata inspection and
+rejects removal at preflight. Darwin's public removal interface does not
+accept expected file identity. See
+[ADR 0006](decisions/0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning).
+
+A separate owner-scoped SQLite journal records the authorization, preflight,
+attempts and terminal outcomes. After interruption the host reconciles the
+latest durable revision against observed filesystem state without replaying
+removal. Recorded success describes removal of a reviewed directory entry.
+Logical size, allocation, and space reclaimed have separate semantics.
+
 ## 12. Persistence and Audit Architecture
 
 SQLite stores the authoritative workflow journal, submission state and unfinished-workflow projections in one machine-wide database. Hosts own independent connections and owner-scoped application contexts. The domain model remains independent of SQL.
@@ -1773,15 +1794,17 @@ stream.
 Production scanning and its composed analysis execute through the
 authoritative host.
 
-Connected frontends will consume scan operations and finalized reports
-through the SDK and receive transient execution telemetry and inspection
-diagnostics in composite state. The SDK telemetry feature contributes
+Connected frontends consume scan operations and finalized reports through the
+SDK. Epic 8D uses short session-scoped status requests for current telemetry,
+bounded diagnostics and the terminal report. Host-wide reactive scan state
+and reconnectable reports remain in the roadmap. The SDK telemetry feature contributes
 immutable `TelemetryState` through its feature-owned key, accessor, source
 and codec. Its domain retains one current or terminal execution until
 explicit retirement. Execution telemetry consumes observations independently
 of analyzers. Measurement occurs for every consumed observation; ordinary
 snapshots are paced at 250 ms, and start and terminal transitions bypass
-that cadence. CLI rendering is independently paced at 80 ms. With an unknown
+that cadence. The playground renders independently at 80 ms. The product
+command renders on status reads paced at 125 ms. With an unknown
 total workload, presentation reports actual measurements and indeterminate
 activity, not an estimated completion percentage.
 
@@ -1797,16 +1820,16 @@ The requested base is never a derived aggregate. No filesystem I/O is needed.
 The development playground composes both slices through the
 existing state coordinator. Ordinary snapshots can arrive independently;
 the terminal presentation awaits finalized correlated diagnostics when
-that domain is present. Connected host registration remains a later
-integration. Latest-value coalescing bounds pending publications, not the
-size of a diagnostic snapshot. Production-scale retention, persistence
-and transport budgeting remain separate design work.
+that domain is present. The product scan caps the retained diagnostic
+sample at 32 distinct locations and reports execution-wide totals from
+telemetry and coverage. Full diagnostic retention, when needed, remains a
+separate capacity decision.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.
 
-Scan metadata and finalized analytical artifacts are persisted
-independently of workflow history.
+Epic 8D retains scan metadata and finalized artifacts for the admitting
+session. Future durable scan storage remains independent of workflow history.
 
 Individual filesystem observations, transient telemetry and execution-local
 diagnostics stay outside the workflow event journal.
@@ -1934,7 +1957,7 @@ CLI features reside under `apps/cli/lib/src/features/`.
 
 Reusable CLI infrastructure resides under `apps/cli/lib/src/core/`.
 
-The welcome, filesystem, workflow and Explorer features use connected public
+The welcome, filesystem, scan, workflow and Explorer features use connected public
 SDK services. Explorer navigation is transient and read-only. Explicit Explorer
 Start and Stop actions submit durable workflow intentions through the host.
 
@@ -1952,11 +1975,9 @@ results do not substitute for those platform-specific acceptance checks.
 
 The following remain future development work:
 
-- Persistent cleanup planning and execution audit beyond workflow lifecycle events.
-- Persistent dry-run cleanup candidate selection.
-- Cleanup-plan orchestration.
-- Pre-execution revalidation and authorization.
-- Destructive cleanup execution.
+- Durable scan reports and reconnectable scan lifecycle state.
+- Persistent dry-run workflow cleanup planning, quarantine and restoration.
+- Identity-bound permanent removal on macOS and other native targets.
 - Windows and Linux target adapters.
 - Flutter desktop and mobile frontends.
 

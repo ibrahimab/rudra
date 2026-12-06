@@ -1987,6 +1987,394 @@ class UnfinishedWorkflowsCompanion extends UpdateCompanion<UnfinishedWorkflow> {
   }
 }
 
+class $PruneEventsTable extends PruneEvents
+    with TableInfo<$PruneEventsTable, PruneEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PruneEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scope_idMeta = const VerificationMeta(
+    'scope_id',
+  );
+  @override
+  late final GeneratedColumn<String> scope_id = GeneratedColumn<String>(
+    'scope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _execution_idMeta = const VerificationMeta(
+    'execution_id',
+  );
+  @override
+  late final GeneratedColumn<String> execution_id = GeneratedColumn<String>(
+    'execution_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedMeta = const VerificationMeta(
+    'finished',
+  );
+  @override
+  late final GeneratedColumn<bool> finished = GeneratedColumn<bool>(
+    'finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("finished" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scope_id,
+    execution_id,
+    revision,
+    finished,
+    payload,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prune_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PruneEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scope_id')) {
+      context.handle(
+        _scope_idMeta,
+        scope_id.isAcceptableOrUnknown(data['scope_id']!, _scope_idMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scope_idMeta);
+    }
+    if (data.containsKey('execution_id')) {
+      context.handle(
+        _execution_idMeta,
+        execution_id.isAcceptableOrUnknown(
+          data['execution_id']!,
+          _execution_idMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_execution_idMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    if (data.containsKey('finished')) {
+      context.handle(
+        _finishedMeta,
+        finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishedMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scope_id, execution_id, revision};
+  @override
+  PruneEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PruneEvent(
+      scope_id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope_id'],
+      )!,
+      execution_id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}execution_id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      finished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}finished'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $PruneEventsTable createAlias(String alias) {
+    return $PruneEventsTable(attachedDatabase, alias);
+  }
+
+  @override
+  bool get isStrict => true;
+}
+
+class PruneEvent extends DataClass implements Insertable<PruneEvent> {
+  /// Trusted persistence scope, resolved by host composition.
+  final String scope_id;
+
+  /// Stable host-generated review and execution identity.
+  final String execution_id;
+
+  /// Monotonically increasing zero-based revision within this execution.
+  final int revision;
+
+  /// Whether this revision ends execution or recovery.
+  final bool finished;
+
+  /// Version-one JSON record containing the review and known file outcomes.
+  final String payload;
+  const PruneEvent({
+    required this.scope_id,
+    required this.execution_id,
+    required this.revision,
+    required this.finished,
+    required this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scope_id'] = Variable<String>(scope_id);
+    map['execution_id'] = Variable<String>(execution_id);
+    map['revision'] = Variable<int>(revision);
+    map['finished'] = Variable<bool>(finished);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  PruneEventsCompanion toCompanion(bool nullToAbsent) {
+    return PruneEventsCompanion(
+      scope_id: Value(scope_id),
+      execution_id: Value(execution_id),
+      revision: Value(revision),
+      finished: Value(finished),
+      payload: Value(payload),
+    );
+  }
+
+  factory PruneEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PruneEvent(
+      scope_id: serializer.fromJson<String>(json['scope_id']),
+      execution_id: serializer.fromJson<String>(json['execution_id']),
+      revision: serializer.fromJson<int>(json['revision']),
+      finished: serializer.fromJson<bool>(json['finished']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scope_id': serializer.toJson<String>(scope_id),
+      'execution_id': serializer.toJson<String>(execution_id),
+      'revision': serializer.toJson<int>(revision),
+      'finished': serializer.toJson<bool>(finished),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  PruneEvent copyWith({
+    String? scope_id,
+    String? execution_id,
+    int? revision,
+    bool? finished,
+    String? payload,
+  }) => PruneEvent(
+    scope_id: scope_id ?? this.scope_id,
+    execution_id: execution_id ?? this.execution_id,
+    revision: revision ?? this.revision,
+    finished: finished ?? this.finished,
+    payload: payload ?? this.payload,
+  );
+  PruneEvent copyWithCompanion(PruneEventsCompanion data) {
+    return PruneEvent(
+      scope_id: data.scope_id.present ? data.scope_id.value : this.scope_id,
+      execution_id: data.execution_id.present
+          ? data.execution_id.value
+          : this.execution_id,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      finished: data.finished.present ? data.finished.value : this.finished,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PruneEvent(')
+          ..write('scope_id: $scope_id, ')
+          ..write('execution_id: $execution_id, ')
+          ..write('revision: $revision, ')
+          ..write('finished: $finished, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(scope_id, execution_id, revision, finished, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PruneEvent &&
+          other.scope_id == this.scope_id &&
+          other.execution_id == this.execution_id &&
+          other.revision == this.revision &&
+          other.finished == this.finished &&
+          other.payload == this.payload);
+}
+
+class PruneEventsCompanion extends UpdateCompanion<PruneEvent> {
+  final Value<String> scope_id;
+  final Value<String> execution_id;
+  final Value<int> revision;
+  final Value<bool> finished;
+  final Value<String> payload;
+  final Value<int> rowid;
+  const PruneEventsCompanion({
+    this.scope_id = const Value.absent(),
+    this.execution_id = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.finished = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PruneEventsCompanion.insert({
+    required String scope_id,
+    required String execution_id,
+    required int revision,
+    required bool finished,
+    required String payload,
+    this.rowid = const Value.absent(),
+  }) : scope_id = Value(scope_id),
+       execution_id = Value(execution_id),
+       revision = Value(revision),
+       finished = Value(finished),
+       payload = Value(payload);
+  static Insertable<PruneEvent> custom({
+    Expression<String>? scope_id,
+    Expression<String>? execution_id,
+    Expression<int>? revision,
+    Expression<bool>? finished,
+    Expression<String>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scope_id != null) 'scope_id': scope_id,
+      if (execution_id != null) 'execution_id': execution_id,
+      if (revision != null) 'revision': revision,
+      if (finished != null) 'finished': finished,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PruneEventsCompanion copyWith({
+    Value<String>? scope_id,
+    Value<String>? execution_id,
+    Value<int>? revision,
+    Value<bool>? finished,
+    Value<String>? payload,
+    Value<int>? rowid,
+  }) {
+    return PruneEventsCompanion(
+      scope_id: scope_id ?? this.scope_id,
+      execution_id: execution_id ?? this.execution_id,
+      revision: revision ?? this.revision,
+      finished: finished ?? this.finished,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scope_id.present) {
+      map['scope_id'] = Variable<String>(scope_id.value);
+    }
+    if (execution_id.present) {
+      map['execution_id'] = Variable<String>(execution_id.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (finished.present) {
+      map['finished'] = Variable<bool>(finished.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PruneEventsCompanion(')
+          ..write('scope_id: $scope_id, ')
+          ..write('execution_id: $execution_id, ')
+          ..write('revision: $revision, ')
+          ..write('finished: $finished, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$RudraDatabase extends GeneratedDatabase {
   _$RudraDatabase(QueryExecutor e) : super(e);
   $RudraDatabaseManager get managers => $RudraDatabaseManager(this);
@@ -1995,6 +2383,7 @@ abstract class _$RudraDatabase extends GeneratedDatabase {
   late final $WorkflowEventsTable workflowEvents = $WorkflowEventsTable(this);
   late final $UnfinishedWorkflowsTable unfinishedWorkflows =
       $UnfinishedWorkflowsTable(this);
+  late final $PruneEventsTable pruneEvents = $PruneEventsTable(this);
   late final Index workflowEventsOwnerIdx = Index(
     'workflow_events_owner_idx',
     'CREATE INDEX workflow_events_owner_idx ON workflow_events (os_user_id, workflow_id)',
@@ -2007,6 +2396,7 @@ abstract class _$RudraDatabase extends GeneratedDatabase {
     workflowSubmissions,
     workflowEvents,
     unfinishedWorkflows,
+    pruneEvents,
     workflowEventsOwnerIdx,
   ];
 }
@@ -2974,6 +3364,217 @@ typedef $$UnfinishedWorkflowsTableProcessedTableManager =
       UnfinishedWorkflow,
       PrefetchHooks Function()
     >;
+typedef $$PruneEventsTableCreateCompanionBuilder =
+    PruneEventsCompanion Function({
+      required String scope_id,
+      required String execution_id,
+      required int revision,
+      required bool finished,
+      required String payload,
+      Value<int> rowid,
+    });
+typedef $$PruneEventsTableUpdateCompanionBuilder =
+    PruneEventsCompanion Function({
+      Value<String> scope_id,
+      Value<String> execution_id,
+      Value<int> revision,
+      Value<bool> finished,
+      Value<String> payload,
+      Value<int> rowid,
+    });
+
+class $$PruneEventsTableFilterComposer
+    extends Composer<_$RudraDatabase, $PruneEventsTable> {
+  $$PruneEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scope_id => $composableBuilder(
+    column: $table.scope_id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get execution_id => $composableBuilder(
+    column: $table.execution_id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PruneEventsTableOrderingComposer
+    extends Composer<_$RudraDatabase, $PruneEventsTable> {
+  $$PruneEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scope_id => $composableBuilder(
+    column: $table.scope_id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get execution_id => $composableBuilder(
+    column: $table.execution_id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PruneEventsTableAnnotationComposer
+    extends Composer<_$RudraDatabase, $PruneEventsTable> {
+  $$PruneEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scope_id =>
+      $composableBuilder(column: $table.scope_id, builder: (column) => column);
+
+  GeneratedColumn<String> get execution_id => $composableBuilder(
+    column: $table.execution_id,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$PruneEventsTableTableManager
+    extends
+        RootTableManager<
+          _$RudraDatabase,
+          $PruneEventsTable,
+          PruneEvent,
+          $$PruneEventsTableFilterComposer,
+          $$PruneEventsTableOrderingComposer,
+          $$PruneEventsTableAnnotationComposer,
+          $$PruneEventsTableCreateCompanionBuilder,
+          $$PruneEventsTableUpdateCompanionBuilder,
+          (
+            PruneEvent,
+            BaseReferences<_$RudraDatabase, $PruneEventsTable, PruneEvent>,
+          ),
+          PruneEvent,
+          PrefetchHooks Function()
+        > {
+  $$PruneEventsTableTableManager(_$RudraDatabase db, $PruneEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PruneEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PruneEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PruneEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scope_id = const Value.absent(),
+                Value<String> execution_id = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PruneEventsCompanion(
+                scope_id: scope_id,
+                execution_id: execution_id,
+                revision: revision,
+                finished: finished,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scope_id,
+                required String execution_id,
+                required int revision,
+                required bool finished,
+                required String payload,
+                Value<int> rowid = const Value.absent(),
+              }) => PruneEventsCompanion.insert(
+                scope_id: scope_id,
+                execution_id: execution_id,
+                revision: revision,
+                finished: finished,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PruneEventsTable, PruneEvent>(table),
+                  BaseReferences<
+                    _$RudraDatabase,
+                    $PruneEventsTable,
+                    PruneEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PruneEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$RudraDatabase,
+      $PruneEventsTable,
+      PruneEvent,
+      $$PruneEventsTableFilterComposer,
+      $$PruneEventsTableOrderingComposer,
+      $$PruneEventsTableAnnotationComposer,
+      $$PruneEventsTableCreateCompanionBuilder,
+      $$PruneEventsTableUpdateCompanionBuilder,
+      (
+        PruneEvent,
+        BaseReferences<_$RudraDatabase, $PruneEventsTable, PruneEvent>,
+      ),
+      PruneEvent,
+      PrefetchHooks Function()
+    >;
 
 class $RudraDatabaseManager {
   final _$RudraDatabase _db;
@@ -2984,4 +3585,6 @@ class $RudraDatabaseManager {
       $$WorkflowEventsTableTableManager(_db, _db.workflowEvents);
   $$UnfinishedWorkflowsTableTableManager get unfinishedWorkflows =>
       $$UnfinishedWorkflowsTableTableManager(_db, _db.unfinishedWorkflows);
+  $$PruneEventsTableTableManager get pruneEvents =>
+      $$PruneEventsTableTableManager(_db, _db.pruneEvents);
 }

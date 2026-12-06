@@ -269,6 +269,34 @@ final class MacOsTargetInspector implements TargetInspector {
     return MacOsInspectionMapper.entry(path, snapshot);
   }
 
+  /// Inspects [path] without following a symbolic link at any component.
+  ///
+  /// A symbolic link at the final component is returned as an observation.
+  /// An intermediate symbolic link completes with [TargetInspectionException].
+  /// The operation uses strict absolute POSIX path syntax and is read-only.
+  ///
+  /// Example:
+  /// ```dart
+  /// final inspector = MacOsTargetInspector();
+  /// final entry = await inspector.inspect_without_following_links(
+  ///   TargetPath('/private/tmp'),
+  /// ); // returns: FilesystemEntry
+  /// assert(entry.kind == FilesystemEntryKind.directory);
+  /// ```
+  Future<FilesystemEntry> inspect_without_following_links(
+    TargetPath path,
+  ) async => MacOsInspectionMapper.perform(
+    path,
+    TargetInspectionOperation.inspect,
+    () {
+      const PosixTargetPathSemantics().components(path);
+      return MacOsInspectionMapper.entry(
+        path,
+        _native.inspect_without_following_links(path.value),
+      );
+    },
+  );
+
   /// Lazily enumerates immediate children of a macOS directory.
   ///
   /// The returned stream is single-subscription. No directory

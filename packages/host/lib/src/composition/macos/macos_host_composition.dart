@@ -10,6 +10,7 @@ import '../../lifecycle/managed_host_messaging.dart';
 import '../../ownership/macos/macos_coordinated_host_ownership_provider.dart';
 import '../../storage/macos/macos_host_storage.dart';
 import '../host_composition.dart';
+import '../../prune/macos/macos_prune_mutation.dart';
 
 /// Stable filesystem target identity retained in macOS observations and history.
 const _target_id = 'local-macos';
@@ -47,13 +48,16 @@ Future<void> run_macos_host({
       'Rudra Host must run as a non-root operating-system user.',
     );
   }
+  final inspector = MacOsTargetInspector();
   final composition = HostComposition(
     identity_provider: const MacOsHostIdentity(),
     ownership_provider: const MacOsCoordinatedHostOwnershipProvider(),
     resolve_database: const MacOsHostStorage().resolve,
     require_existing_wal: true,
     target_id: _target_id,
-    inspector: MacOsTargetInspector(),
+    inspector: inspector,
+    traversal: MacOsTargetTraversal(),
+    prune_mutation: MacOsPruneMutation(inspector: inspector),
     transport_configuration: transport_configuration,
   );
 

@@ -394,7 +394,9 @@ must not silently omit intended scan coverage.
 
 Scanning terminology is visit, descend, ignore and inspect.
 Tree shaking removes redundant declarations, not filesystem
-entries. Pruning as a cleanup decision belongs to a future epic.
+entries. Epic 8D lets users explicitly select individual observations for
+the independent pruning capability defined in
+[ADR 0006](0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning).
 
 ### 6.2 Root establishment
 
@@ -781,5 +783,14 @@ implementation is governed by:
 
 [Epic 8 — Filesystem Scanning and Analysis](../epics/rudra-epic-8-filesystem-scanning-and-analysis.md).
 
-Explorer integration, cleanup planning and destructive execution
+Explorer integration, workflow cleanup planning and additional execution tracks
 remain outside Epic 8.
+
+### Epic 8D delivery boundary
+
+The connected product scan admits a session-owned execution, provides latest
+telemetry and bounded diagnostic snapshots, and retains its final report until
+session retirement or replacement. Durable scan and artifact persistence,
+reconnection and independent reactive observation remain in the Epic 8
+roadmap. Scan observations remain outside workflow history. Direct pruning
+uses its own durable authorization and outcome journal.

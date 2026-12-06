@@ -35,6 +35,8 @@ final class CliHostFixture implements Transport {
     required this.inspector,
     this.target_id = 'fixture-target',
     this.database_file,
+    this.traversal,
+    this.prune_mutation,
   }) {
     addTearDown(_dispose);
   }
@@ -47,6 +49,12 @@ final class CliHostFixture implements Transport {
 
   /// Target identity that the fixture host reports to connected clients.
   final String target_id;
+
+  /// Optional host-owned traversal behind the same authenticated transport.
+  final TargetTraversal? traversal;
+
+  /// Optional host-owned mutation adapter for explicitly disposable data.
+  final PruneMutation? prune_mutation;
 
   /// Optional isolated database file supplied by the test.
   final File? database_file;
@@ -117,12 +125,28 @@ final class CliHostFixture implements Transport {
       identity_provider: const _FixtureIdentityProvider(),
       os_user_id: owner,
     );
+    final scan_target = traversal;
+    final mutation = prune_mutation;
     final host = RudraHost(
       application: application,
       filesystem_application: FilesystemApplication(
         target_id: target_id,
         inspector: inspector,
       ),
+      scans: scan_target == null
+          ? null
+          : ScanApplication(
+              target_id: target_id,
+              filesystem: FilesystemCapabilities(target: scan_target),
+            ),
+      pruning: mutation == null
+          ? null
+          : PruneGatekeeper(
+              target_id: target_id,
+              path_semantics: const PosixTargetPathSemantics(),
+              mutation: mutation,
+              journal: persistence.prune_journal,
+            ),
       validate_start: (root) {
         if (!root.value.startsWith('/')) {
           throw ArgumentError('Invalid fixture workflow root.');

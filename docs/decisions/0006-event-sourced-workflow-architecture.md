@@ -628,7 +628,8 @@ Relevant authorization events and their initial outbox obligations must be trans
 
 ### 11.2 Quarantine-first strategy
 
-Rudra SHALL prefer recoverable quarantine staging before irreversible filesystem removal.
+Workflow cleanup uses recoverable quarantine staging before irreversible
+removal. Section 11.6 defines the direct regular-file pruning track.
 
 Quarantine is a controlled storage area whose contents and metadata can be correlated with the originating workflow.
 
@@ -676,11 +677,48 @@ Exact status types will be defined during implementation.
 
 Permanent removal requires a distinct, explicit final commit decision.
 
-The final commit applies only to the authorized and validated quarantine contents.
+For the quarantine workflow, the final commit applies only to the authorized
+and validated quarantine contents.
 
 A successful database operation must not be treated as proof of successful physical deletion.
 
 Irreversible outcomes must be recorded only when supported by adequate evidence.
+
+### 11.6 Direct regular-file pruning
+
+Epic 8D adds a separate immediate permanent-removal track for individually
+selected regular files. The user reviews the complete immutable set and
+explicitly confirms permanent removal. That confirmation is the final commit
+decision for direct pruning. The existing quarantine, restoration and purge
+workflow retains its own authorization requirements.
+
+The pruning execution gatekeeper is hosted by the authoritative application.
+It binds the review to the authenticated session and target, consumes the
+confirmation once, checks the entire set before the first attempt and
+revalidates each file at the operation boundary. A separate native adapter
+must enforce removal conditional on the approved path and filesystem object.
+The gatekeeper blocks all attempts if any candidate fails preflight. Paths
+containing symbolic links are rejected for pruning.
+
+The host's SQLite pruning journal records an initial authorization revision
+with the reviewed set, preflight evidence, a durable attempt revision before
+each native operation, and terminal per-file results. These events are
+owner-scoped under ADR 0008 and independent of workflow event history. Ordinary
+event delivery never schedules a removal. Pending evidence from an interrupted
+execution is reconciled with current observations and classified as uncertain
+when the effect cannot be established. Absence alone does not establish that
+Rudra removed a file. Further attempts require fresh explicit authorization.
+
+Darwin's public `unlink` and `unlinkat` operations select an entry by path
+or directory-relative name. Neither accepts expected file identity. A pinned
+directory descriptor guards directory access but the final name can still be
+replaced between a metadata check and unlink. `AT_UNIQUE`,
+`AT_NODELETEBUSY`, and no-follow resolution flags constrain other properties
+and leave the identity race unresolved. Exclusive rename protects destination
+collisions and still selects its source by name. Consequently the macOS
+adapter reports the missing safeguard and cannot issue permanent removal
+under this track. [Apple’s Darwin unlink manual](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/unlink.2)
+[Apple’s rename manual source](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/rename.2)
 
 ## 12. Cancellation and Restoration
 

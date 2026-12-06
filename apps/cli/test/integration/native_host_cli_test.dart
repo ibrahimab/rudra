@@ -74,6 +74,16 @@ void main() {
       expect(await lock.exists(), isTrue);
       expect(await File(database).exists(), isFalse);
 
+      final scan = await cli(['scan', '$path/fixture.txt']);
+      expect(
+        scan.exitCode,
+        RudraExitCode.success.value,
+        reason: '${scan.stderr}',
+      );
+      expect(scan.stdout, contains('LARGEST FILES AT SCAN TIME'));
+      expect(scan.stdout, contains('$path/fixture.txt'));
+      expect(await File(database).exists(), isFalse);
+
       final first_frontend_database = '$path/explorer-a.sqlite';
       final second_frontend_database = '$path/explorer-b.sqlite';
       final first_explorer = await _ProcessExplorer.start(

@@ -82,6 +82,31 @@ final class TerminalText {
     return result.toString();
   }
 
+  /// Quotes [value] as an unambiguous ASCII representation for review.
+  ///
+  /// Escapes quotes, backslashes, controls and non-ASCII code points so two
+  /// paths differing only in invisible characters remain distinguishable.
+  ///
+  /// Example:
+  /// ```dart
+  /// assert(TerminalText.quote_path('/tmp/a\nb') == r'"/tmp/a\u{A}b"');
+  /// ```
+  static String quote_path(String value) {
+    final result = StringBuffer('"');
+    for (final point in value.runes) {
+      // Printable ASCII is retained verbatim except for reserved syntax.
+      if (point == 0x22 || point == 0x5C) {
+        result.writeCharCode(0x5C);
+        result.writeCharCode(point);
+      } else if (point < 0x20 || point > 0x7E) {
+        result.write('\\u{${point.toRadixString(16).toUpperCase()}}');
+      } else {
+        result.writeCharCode(point);
+      }
+    }
+    return (result..write('"')).toString();
+  }
+
   /// Estimates the number of terminal columns occupied by text.
   ///
   /// The supplied text is sanitized before measurement.

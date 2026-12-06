@@ -133,10 +133,6 @@ final class LargestFilesCommand extends Command<int> {
 
     final effective_scope = filesystem.tree_shaking.shake(scope);
 
-    final orchestrator = AnalyzerOrchestrator([
-      LargestFilesAnalyzer(limit: limit),
-    ]);
-
     final telemetry = TelemetrySource();
 
     final contribution = StateSliceSource(
@@ -209,25 +205,18 @@ final class LargestFilesCommand extends Command<int> {
           });
         }
 
-        traversal = await filesystem.traversal.traverse(
-          scope: effective_scope,
+        final result = await analyze_filesystem_scope(
+          filesystem,
+          effective_scope,
+          limit: limit,
           cancellation: cancellation,
-          on_observation: compose_observation_consumers([
-            execution.consume,
-            diagnostics.consume,
-            orchestrator.analyze,
-          ]),
+          consumers: [execution.consume, diagnostics.consume],
         );
-
-        if (traversal.status == TraversalStatus.completed) {
-          // Traversal has already confirmed resource release.
-          // Successful examination additionally requires finalized analysis.
-          report = orchestrator.finalize();
-
-          outcome = ExecutionTelemetryStatus.completed;
-        } else {
-          outcome = ExecutionTelemetryStatus.cancelled;
-        }
+        traversal = result.traversal;
+        report = result.report;
+        outcome = report == null
+            ? ExecutionTelemetryStatus.cancelled
+            : ExecutionTelemetryStatus.completed;
       } catch (error, stack_trace) {
         retain_failure(error, stack_trace);
       } finally {

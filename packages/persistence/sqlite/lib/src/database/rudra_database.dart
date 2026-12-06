@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
+import '../features/prune/prune_events.dart';
 import '../features/workflow/submissions/workflow_submissions.dart';
 import '../features/workflow/history/workflow_events.dart';
 import '../features/workflow/lifecycle/unfinished_workflows.dart';
@@ -29,7 +30,12 @@ part 'rudra_database.g.dart';
 /// }
 /// ```
 @DriftDatabase(
-  tables: [WorkflowSubmissions, WorkflowEvents, UnfinishedWorkflows],
+  tables: [
+    WorkflowSubmissions,
+    WorkflowEvents,
+    UnfinishedWorkflows,
+    PruneEvents,
+  ],
 )
 final class RudraDatabase extends _$RudraDatabase {
   /// Creates a database using an injected Drift query executor.
@@ -152,7 +158,7 @@ final class RudraDatabase extends _$RudraDatabase {
 
   /// Version of Rudra's persisted SQLite schema.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// Upgrades existing databases without discarding
   /// previously accepted workflow submissions.
@@ -222,6 +228,9 @@ final class RudraDatabase extends _$RudraDatabase {
           CREATE INDEX workflow_events_owner_idx
           ON workflow_events (os_user_id, workflow_id)
         ''');
+      },
+      from5To6: (migrator, schema) async {
+        await migrator.createTable(schema.pruneEvents);
       },
     ),
   );

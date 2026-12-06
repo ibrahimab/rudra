@@ -384,6 +384,35 @@ final class DarwinLStat {
   /// Darwin AT_SYMLINK_NOFOLLOW from sys/fcntl.h.
   static const _at_symbolic_link_no_follow = 0x0020;
 
+  /// Darwin AT_FDCWD. The absolute path does not use a working directory.
+  static const _at_current_directory = -2;
+
+  /// Darwin AT_SYMLINK_NOFOLLOW_ANY from sys/fcntl.h.
+  static const _at_symbolic_link_no_follow_any = 0x0800;
+
+  /// Reads [path] without following any symbolic link.
+  ///
+  /// The final link is observed as an entry. Intermediate links fail.
+  /// Throws [ArgumentError] for invalid paths and [FileSystemException]
+  /// when verification cannot be established. This is read-only.
+  ///
+  /// Example:
+  /// ```dart
+  /// final facts = DarwinLStat().inspect_without_following_links('/private/tmp');
+  /// print(facts.type); // prints: the inspected entry kind
+  /// ```
+  DarwinStatSnapshot inspect_without_following_links(String path) =>
+      _inspect_path(
+        path,
+        'fstatat',
+        (native_path, stat) => _fstatat(
+          _at_current_directory,
+          native_path,
+          stat,
+          _at_symbolic_link_no_follow | _at_symbolic_link_no_follow_any,
+        ),
+      );
+
   /// Inspects one filesystem entry without following its final link.
   ///
   /// [path] must be an absolute macOS path without a NUL character.

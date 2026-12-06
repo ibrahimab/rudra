@@ -125,6 +125,8 @@ final class HostComposition {
   /// [target_id] identifies the configured filesystem target.
   /// [inspector] supplies read-only inspection for the configured
   /// filesystem target.
+  /// [traversal] optionally enables authoritative scanning.
+  /// [prune_mutation] optionally supplies separate native pruning capability.
   /// [require_existing_wal] verifies that storage has already been configured
   /// for durable multi-user execution. Isolated fixtures may initialize WAL.
   /// [transport_configuration] optionally selects listening endpoints.
@@ -141,6 +143,8 @@ final class HostComposition {
     required this.resolve_database,
     required this.target_id,
     required this.inspector,
+    this.traversal,
+    this.prune_mutation,
     this.transport_configuration,
     this.transport_registry,
     this.communication_factory,
@@ -163,6 +167,12 @@ final class HostComposition {
   ///
   /// Its concrete implementation is selected by native host composition.
   final TargetInspector inspector;
+
+  /// Native read-only traversal for the configured target, when available.
+  final TargetTraversal? traversal;
+
+  /// Native pruning adapter for the configured target, when available.
+  final PruneMutation? prune_mutation;
 
   /// Host policy for listener activation, defaulting to native local connectivity.
   final TransportConfiguration? transport_configuration;
@@ -265,10 +275,26 @@ final class HostComposition {
           inspector: inspector,
         );
 
+        final scan_target = traversal;
+        final mutation = prune_mutation;
         host = RudraHost(
           application: application,
           filesystem_application: filesystem_application,
           validate_start: _validate_start,
+          scans: scan_target == null
+              ? null
+              : ScanApplication(
+                  target_id: target_id,
+                  filesystem: FilesystemCapabilities(target: scan_target),
+                ),
+          pruning: mutation == null
+              ? null
+              : PruneGatekeeper(
+                  target_id: target_id,
+                  path_semantics: const PosixTargetPathSemantics(),
+                  mutation: mutation,
+                  journal: persistence.prune_journal,
+                ),
           transport_configuration: transport_configuration,
           transport_registry: transport_registry,
           communication_factory: communication_factory,

@@ -44,7 +44,9 @@ final class TelemetryPresenter {
   /// [animation_phase] supplies the nonnegative animation step index.
   /// It controls the activity indicator independently of measured progress.
   /// [diagnostics] supplies independently sampled facts for this execution.
-  /// The live issue count uses that snapshot when available.
+  /// The live issue count uses that snapshot when available, unless
+  /// [diagnostics_are_sampled] indicates that it retains a bounded subset.
+  /// Sampled presentations label the diagnostic locations accordingly.
   /// Throws [ArgumentError] for a negative phase or mismatched identities.
   /// Throws [StateError] if diagnostics lack target path semantics.
   ///
@@ -56,6 +58,7 @@ final class TelemetryPresenter {
     ExecutionTelemetrySnapshot snapshot, {
     required int animation_phase,
     InspectionDiagnosticsSnapshot? diagnostics,
+    bool diagnostics_are_sampled = false,
   }) {
     final active = snapshot.is_active;
 
@@ -66,7 +69,8 @@ final class TelemetryPresenter {
 
     // Use one diagnostic sample for both live counts and explanations.
     // Terminal measurements retain their original telemetry semantics.
-    final inspection_issues = active && diagnostics != null
+    final inspection_issues =
+        active && diagnostics != null && !diagnostics_are_sampled
         ? diagnostics.count
         : snapshot.inspection_issues;
 
@@ -80,6 +84,12 @@ final class TelemetryPresenter {
 
     final elapsed_seconds =
         snapshot.elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+
+    final show_sample_notice =
+        active &&
+        diagnostics_are_sampled &&
+        diagnostics != null &&
+        diagnostics.count < snapshot.inspection_issues;
 
     return TelemetryViewModel(
       status: snapshot.status.name.toUpperCase(),
@@ -123,7 +133,19 @@ final class TelemetryPresenter {
       // Diagnostic explanations belong to live presentation.
       // The existing traversal report provides permanent coverage diagnostics.
       inspection_diagnostics: active
-          ? _present_diagnostics(diagnostics)
+          ? [
+              ..._present_diagnostics(
+                diagnostics,
+                row_budget:
+                    TelemetryViewModel.inspection_diagnostic_rows -
+                    (show_sample_notice ? 1 : 0),
+              ),
+              if (show_sample_notice)
+                const TerminalLine(
+                  'Sampled inspection locations',
+                  role: TerminalRole.muted,
+                ),
+            ]
           : const [],
 
       // A permanent analytical report must not include arbitrary unranked
@@ -134,8 +156,9 @@ final class TelemetryPresenter {
 
   /// Returns diagnostic lines, distinguishing unavailable state from zero issues.
   List<TerminalLine> _present_diagnostics(
-    InspectionDiagnosticsSnapshot? diagnostics,
-  ) {
+    InspectionDiagnosticsSnapshot? diagnostics, {
+    required int row_budget,
+  }) {
     if (diagnostics == null) {
       return const [
         TerminalLine('INSPECTION ISSUE BREAKDOWN', role: TerminalRole.heading),
@@ -156,7 +179,7 @@ final class TelemetryPresenter {
     return const InspectionDiagnosticsPresenter().present(
       diagnostics,
       path_semantics: semantics,
-      row_budget: TelemetryViewModel.inspection_diagnostic_rows,
+      row_budget: row_budget,
     );
   }
 }

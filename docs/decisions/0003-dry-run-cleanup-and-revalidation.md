@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-03  
 **Status:** Accepted  
-**Implementation:** Pending
+**Implementation:** Direct regular-file pruning authorization and verification implemented in 8D. Native removal and the workflow wizard remain pending.
 
 ## 1. Context
 
@@ -470,10 +470,13 @@ Destructive integration tests MUST use explicitly owned, disposable filesystem f
 
 ## 12. Implementation Status
 
-The dry-run wizard, cleanup plan, validation coordinator, persistent session state, and destructive execution framework are not yet implemented.
+The workflow dry-run wizard, cleanup plan and persistent selection state
+remain pending. Epic 8D applies this ADR's review, authorization, revalidation,
+global preflight and journaling safeguards to standalone regular-file pruning.
+The native macOS removal safeguard is unresolved and production execution
+blocks before the first attempt. See
+[ADR 0006, direct regular-file pruning](0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning).
 
 This ADR establishes the safety requirements that those future components MUST satisfy.
 
 The existing `TargetInspector` contracts remain unchanged and read-only.
-
-Implementation will proceed incrementally, with documented APIs, tests, and full repository verification.

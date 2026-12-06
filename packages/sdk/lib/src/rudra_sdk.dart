@@ -5,6 +5,8 @@ import 'package:rudra_communication/rudra_communication.dart'
 
 import 'client/client_connection.dart';
 
+import 'scan/scan_service.dart';
+import 'prune/prune_service.dart';
 import 'filesystem/filesystem_service.dart';
 import 'messaging/standard_messaging_modules.dart';
 
@@ -86,6 +88,8 @@ final class RudraSdk {
     );
 
     filesystem = FilesystemService(connection: _connection);
+    scans = ScanService(connection: _connection);
+    pruning = PruneService(connection: _connection);
     workflows = WorkflowService(connection: _connection);
   }
 
@@ -98,6 +102,12 @@ final class RudraSdk {
   ///
   /// Its identity remains stable across communication replacement.
   late final WorkflowService workflows;
+
+  /// Provides session-owned host scans and historical analytical results.
+  late final ScanService scans;
+
+  /// Provides review, explicit confirmation and durable cleanup outcomes.
+  late final PruneService pruning;
 
   /// Shared authenticated application connection owned by this SDK.
   late final ClientConnection _connection;

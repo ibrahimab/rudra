@@ -55,12 +55,19 @@ final class InspectionDiagnosticsSource {
   /// must be positive.
   /// [periodic_timer] optionally supplies a timer factory for testing.
   ///
-  /// Throws [ArgumentError] for a nonpositive interval.
+  /// [maximum_locations] optionally limits retained distinct diagnostic
+  /// identities. The snapshot describes only retained records when bounded.
+  ///
+  /// Throws [ArgumentError] for a nonpositive interval or negative bound.
   InspectionDiagnosticsSource({
     required this.base,
     this.snapshot_interval = default_snapshot_interval,
+    int? maximum_locations,
     Timer Function(Duration, void Function(Timer))? periodic_timer,
-  }) : _periodic_timer = periodic_timer ?? Timer.periodic {
+  }) : _periodic_timer = periodic_timer ?? Timer.periodic,
+       _accumulator = InspectionDiagnosticsAccumulator(
+         maximum_locations: maximum_locations,
+       ) {
     if (snapshot_interval <= Duration.zero) {
       throw ArgumentError.value(
         snapshot_interval,
@@ -82,8 +89,7 @@ final class InspectionDiagnosticsSource {
   final Timer Function(Duration, void Function(Timer)) _periodic_timer;
 
   /// Owned execution-local diagnostic accumulation.
-  final InspectionDiagnosticsAccumulator _accumulator =
-      InspectionDiagnosticsAccumulator();
+  final InspectionDiagnosticsAccumulator _accumulator;
 
   /// Authoritative latest-value publication capability.
   final LatestStateObservation<InspectionDiagnosticsState> _observation =

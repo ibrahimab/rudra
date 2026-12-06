@@ -12,6 +12,8 @@ import '../features/dev_tools/cli/dev_tools_cli_module.dart';
 import '../features/explorer/application/explorer_action_registry.dart';
 import '../features/explorer/cli/explorer_cli_composition.dart';
 import '../features/explorer/terminal/explorer_terminal_host.dart';
+import '../features/explorer/terminal/dart_explorer_terminal_host.dart';
+import '../features/scan/cli/scan_cli_module.dart';
 import '../features/filesystem/cli/filesystem_cli_module.dart';
 import '../features/host/cli/host_cli_module.dart';
 import '../features/playground/cli/playground_cli_module.dart';
@@ -29,7 +31,8 @@ import 'product_sdk_composition.dart';
 /// and endpoint. [output] receives user-facing presentation, including generated
 /// help, and defaults to [stdout]. [error_output] receives diagnostics and
 /// defaults to [stderr]. [explorer_terminal_host_factory] optionally supplies
-/// Explorer's terminal, which owns interactive output.
+/// Explorer's terminal, which owns interactive output. [scan_terminal_host_factory]
+/// supplies the same terminal contract for interactive scan results in tests.
 /// [confirm_host_action] and [start_host] support isolated CLI composition.
 ///
 /// The CLI owns its connected SDK lifecycle. Connection establishment
@@ -48,6 +51,7 @@ RudraCli compose_cli({
   StringSink? error_output,
   ProductSdkComposition? sdk_composition,
   ExplorerTerminalHost Function()? explorer_terminal_host_factory,
+  ExplorerTerminalHost Function()? scan_terminal_host_factory,
   Future<bool> Function(String)? confirm_host_action,
   Future<int> Function()? start_host,
 }) {
@@ -149,6 +153,18 @@ RudraCli compose_cli({
             confirm_removal: confirm,
             output: presentation,
             error_output: diagnostics,
+          ),
+        )
+        ..register_module(
+          ScanCliModule(
+            connect: composition.connect,
+            output: presentation,
+            error_output: diagnostics,
+            create_terminal:
+                scan_terminal_host_factory ??
+                () => presentation is Stdout && presentation.hasTerminal
+                    ? DartExplorerTerminalHost()
+                    : null,
           ),
         )
         ..register_module(

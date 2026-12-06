@@ -31,7 +31,19 @@ import 'inspection_diagnostic.dart';
 /// ```
 final class InspectionDiagnosticsAccumulator {
   /// Creates an empty diagnostic accumulator.
-  InspectionDiagnosticsAccumulator();
+  ///
+  /// [maximum_locations] limits retained distinct locations when supplied.
+  /// The total still counts every failure. Throws [ArgumentError] for a
+  /// negative bound.
+  InspectionDiagnosticsAccumulator({int? maximum_locations})
+    : _maximum_locations = maximum_locations {
+    if (maximum_locations != null && maximum_locations < 0) {
+      throw ArgumentError.value(maximum_locations, 'maximum_locations');
+    }
+  }
+
+  /// Optional bound on distinct retained diagnostic identities.
+  final int? _maximum_locations;
 
   /// Retained aggregates indexed by category, operation and exact path.
   final Map<
@@ -40,7 +52,7 @@ final class InspectionDiagnosticsAccumulator {
   >
   _records = {};
 
-  /// Total number of retained failure occurrences.
+  /// Total number of consumed failure occurrences.
   int _count = 0;
 
   /// Exact number of consumed unsuccessful inspection observations.
@@ -71,6 +83,13 @@ final class InspectionDiagnosticsAccumulator {
     final key = (issue.code, issue.operation, issue.path.value);
 
     final previous = _records[key];
+
+    final maximum = _maximum_locations;
+    // Keep repeating evidence for retained locations after reaching the cap.
+    if (previous == null && maximum != null && _records.length >= maximum) {
+      _count = next_count;
+      return true;
+    }
 
     // Replace immutable records rather than mutating values retained
     // by previously published snapshots.

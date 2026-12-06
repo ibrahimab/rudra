@@ -30,6 +30,7 @@ Future<void> main(List<String> arguments) async {
             resolve_database: () => database,
             target_id: 'fixture-filesystem',
             inspector: MacOsTargetInspector(),
+            traversal: MacOsTargetTraversal(),
             transport_configuration: TransportConfiguration.enabled([
               MacOsUnixTransport.endpoint(socket_path: arguments[2]),
             ]),

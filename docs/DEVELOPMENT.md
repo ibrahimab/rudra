@@ -289,6 +289,33 @@ observation lifetime. Test concrete type round trips, payload rejection,
 independent updates and connected delivery. Workflow-owned API selectors
 such as `state.workflows` can remain available through extensions.
 
+### 3.6.3 Interactive scan and direct pruning
+
+With the macOS host running, scan a readable absolute directory or regular
+file through the product command.
+
+    ./rudra scan "$HOME"
+
+Up and Down move through the historical ranking. Space toggles individual
+marks and P opens the complete pruning review. Use Up and Down to see all
+review pages, Y to confirm, N to go back, or Q to quit. Redirected output
+contains the scan report in plain text. Logical size and allocation describe
+the file when scanned. The pruning transcript records the separate execution.
+
+On the current macOS adapter, an otherwise valid confirmation records
+a blocked result and exits with status 2. A denied or incomplete scan can also
+produce a useful report, with traversal coverage and analytical completeness
+reported independently. If communication fails during confirmation, use the
+execution identity with `RudraSdk.pruning.read(id)` after reconnecting to
+reconcile the outcome. Treat the confirmed identity as consumed.
+
+Launch acceptance against explicitly created disposable fixtures. The macOS
+native test verifies symlink handling and the fail-closed removal decision.
+Connected fixture tests exercise successful removal using an injected adapter
+restricted to the files owned by that test. Production removal requires
+the native safeguard documented in
+[ADR 0006](decisions/0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning).
+
 ### 3.7 Production builds
 
 The production build command is:

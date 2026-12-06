@@ -2,7 +2,7 @@
 
 **Status:** In progress
 **Created:** 3 December 2026
-**Updated:** 5 December 2026
+**Updated:** 6 December 2026
 **Repository:** https://github.com/ibrahimab/rudra
 **Planning baseline:** `0acdf0a93482695f0a589ed523a71771b8a50ceb`
 **Predecessor:** [Epic 7 — Centralized Host and Frontend Synchronization](rudra-epic-7-centralized-host-and-frontend-synchronization.md)
@@ -17,7 +17,7 @@ The initial product operation identifies up to ten largest regular
 files in a user-specified filesystem scope. The standalone command
 accepts an absolute directory or regular-file path.
 
-The provisional CLI interface is:
+The product command accepts an absolute target path.
 
     ./rudra scan /absolute/path
 
@@ -26,8 +26,9 @@ using portable SDK application behavior and the configured
 native target inspection capability. Analysis is an independent
 capability composed by scanning.
 
-The resulting report is persisted and presented through the
-connected frontend.
+The connected frontend presents the in-memory report and supports explicit
+selection of ranked files for an independent pruning review. Confirmed pruning
+and its execution outcomes are durable. Scan reports remain transient in 8D.
 
 ## 2. Established Foundations
 
@@ -149,7 +150,10 @@ reports through the SDK.
 - Interrupted-scan reconciliation.
 - Reactive progress observation.
 - Connected SDK operations.
-- Standalone CLI presentation.
+- Standalone CLI presentation and interactive selection of ranked files.
+- Reusable permanent pruning of explicitly selected regular files, subject
+  to identity-bound native removal and the execution gatekeeper.
+- Durable pruning authorization, attempts, outcomes and reconciliation.
 - Native correctness and responsiveness verification.
 
 ### 4.2 Excluded
@@ -169,8 +173,8 @@ reports through the SDK.
 - Development environment classification.
 - Cleanup recommendations.
 - Physical reclaimable-storage accounting.
-- Cleanup planning and authorization.
-- Quarantine and destructive execution.
+- Workflow-associated cleanup plans and directory pruning.
+- Quarantine, restoration, and mutation implementations outside macOS.
 
 Explorer integration belongs to Epic 9.
 
@@ -183,12 +187,8 @@ boundaries rather than an exhaustive file inventory.
       filesystem/
         application/
         filesystem_capabilities.dart
-      scanning/
-        application/
-        lifecycle/
-        observation/
-        persistence/
-        messaging/
+      scan/
+      prune/
 
     packages/scope/
     packages/tree_shaking/
@@ -210,16 +210,16 @@ boundaries rather than an exhaustive file inventory.
 
     packages/persistence/sqlite/lib/src/
       features/
-        scanning/
-        analysis/
+        prune/
+        # Scan and analysis persistence are deferred.
 
     packages/host/lib/src/
       composition/
+      prune/macos/
 
     apps/cli/lib/src/features/
-      scanning/
+      scan/
         cli/
-        application/
         presentation/
 
 Concrete directories and types SHALL be introduced only
@@ -495,43 +495,52 @@ telemetry state and key. Consumers select the telemetry slice from
 Scan identity, admission, persistence, host messaging, production scan
 commands and execution optimization remain outside this slice.
 
-### 8D — Scan lifecycle and application orchestration
+### 8D — Interactive scanning and pruning
 
-**Status:** Pending
+**Status:** Product scan, interactive review and pruning gatekeeper
+implemented. Permanent removal on the production macOS adapter is blocked by
+the available native guarantees.
 
-Compose recursive traversal and analytical consumers into
-an independent scan application capability.
+The product `scan` module calls the connected SDK. The authenticated host
+accepts one active scan and binds its ID, telemetry and terminal report to the
+admitting session. Short status requests obtain current immutable snapshots
+and preserve transport deadlines. Cancellation and disconnect drain traversal
+resources. The host retains the completed report until session retirement or
+replacement. CLI and playground use the same SDK traversal and analysis
+composition.
 
-Implement:
+The product scan retains up to 32 diagnostic locations for adaptive grouping.
+Telemetry and final traversal coverage preserve complete issue totals.
+The report states traversal coverage and analytical completeness separately
+and retains both logical and allocated sizes from the scan.
 
-- Scan identity and immutable request binding.
-- Trusted owner scoping.
-- Lifecycle transition rules.
-- Idempotent admission semantics.
-- Single-active-scan admission.
-- Cooperative cancellation.
-- Execution resource ownership.
-- Bounded issue aggregation.
-- Transient progress snapshots.
-- Final report construction.
-- Portable persistence contracts.
+Interactive results accept Up and Down, Space to toggle marks, P to review,
+and Q to quit. Review presents every complete escaped path with paging where
+needed. Y confirms the reviewed set, and N returns to selection. Non-interactive
+scan output prints the historical report. After confirmation, the terminal
+transcript reports durable per-file outcomes separately from the scan.
 
-Use synthetic inspection and persistence substitutes for
-portable application tests.
+Pruning is a reusable SDK capability with its own authoritative gatekeeper,
+native mutation contract and owner-scoped SQLite journal. Selection is restricted
+to explicitly observed regular files. Approval binds the exact review identity
+and session. The gatekeeper verifies every candidate before the first
+operation, revalidates at each operation boundary, records attempts before
+mutation and stops after failure or uncertainty. Recovery observes uncertain
+paths and persists outcomes without asserting removal from absence or
+automatically repeating an attempt.
 
-Verification:
+The macOS adapter verifies with no symbolic-link traversal. Darwin
+`unlinkat` accepts a parent directory descriptor and a name, with flags
+for resolution, busy objects and link counts. It cannot require the exact
+reviewed file identity at removal. Until that guarantee is available, the
+adapter records a preflight block and the regular file remains in place.
+See [ADR 0006](../decisions/0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning)
+and [Apple’s Darwin unlink manual](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/unlink.2).
 
-- Successful completion.
-- Partial report completion.
-- Fatal execution failure.
-- Competing admission.
-- Duplicate admission.
-- Conflicting admission identity.
-- Cancellation before execution.
-- Cancellation during traversal.
-- Cancellation racing successful completion.
-- Execution resource disposal.
-- No workflow lifecycle or version changes.
+Portable policy and restart tests cover the execution boundary. Successful
+removal and sparse-file outcomes are verified with explicitly owned disposable
+fixtures using an injected fixture adapter. The production acceptance
+scenario with a manually selected personal file remains blocked.
 
 ### 8E — Durable scan and artifact persistence
 
@@ -571,20 +580,18 @@ Verification:
 - No per-observation journal or database growth.
 - No implicit storage initialization from status reads.
 
-### 8F — Host execution and connected SDK integration
+### 8F — Reconnectable host scan lifecycle and reactive observation
 
 **Status:** Pending
 
-Expose scanning through the authoritative host and
-connected SDK.
+Extend the session-scoped scan delivered in 8D through the same authoritative
+host and connected SDK.
 
 Implement:
 
-- Feature-owned messaging registration.
-- Typed scan requests and outcomes.
-- Scan admission and status retrieval.
-- Reactive progress observation.
-- Cancellation requests.
+- Owner-scoped status across sessions and durable idempotent admission.
+- Reactive progress observation using composite SDK state.
+- Cancellation from independent connected frontends.
 - Active scan discovery.
 - Finalized report retrieval.
 - Reconnection behavior.
@@ -614,49 +621,16 @@ Verification:
 - Native execution responsiveness.
 - Complete resource disposal before ownership release.
 
-### 8G — Standalone CLI scan command
+### 8G — Connected scan lifecycle presentation
 
 **Status:** Pending
 
-Expose the first standalone product operation:
-
-    ./rudra scan /absolute/path
-
-Introduce a feature-owned CLI module and presentation
-components.
-
-Implement:
-
-- Absolute directory or regular-file argument handling.
-- Connected scan admission.
-- Scan identifier presentation.
-- Reactive progress presentation.
-- Explicit cancellation interaction.
-- Complete and partial report presentation.
-- Typed exit-code translation.
-- Safe filesystem-path rendering.
-
-The CLI SHALL NOT implement traversal, analytical ranking
-or authoritative lifecycle behavior.
-
-Progress SHALL NOT display an unsupported completion
-percentage.
-
-Non-interactive output SHALL remain usable without terminal
-animation or control sequences.
-
-Verification:
-
-- Missing and invalid arguments.
-- Unavailable host.
-- Successful complete report.
-- Successful partial report.
-- Admission conflict.
-- Explicit cancellation.
-- Frontend disconnection.
-- Terminal control characters in filenames.
-- Non-interactive output.
-- Resource and terminal restoration.
+Extend the product scan command to present deferred lifecycle features as
+they become available. Present the scan identifier, restored reports,
+independent cancellation outcomes and connection recovery. Verify duplicate
+and conflicting admission, late observers, frontend disconnection and
+reconnection. 8D supplies standalone CLI admission, interactive results,
+cooperative cancellation, plain output and terminal restoration.
 
 ### 8H — Native acceptance and performance verification
 
@@ -724,9 +698,9 @@ become a scan progress mechanism.
 
 ### 7.3 Read-only safety
 
-Scanning and analysis SHALL NOT modify inspected content.
-
-Analytical findings do not constitute cleanup authorization.
+Scanning and analysis are read-only. The independent pruning gatekeeper
+requires exact explicit authorization and verified operation-boundary
+safeguards before removal.
 
 ### 7.4 Bounded operation
 
@@ -801,9 +775,8 @@ procedure.
     functionality and affected consumers. Reserve full workspace
     verification for epic closure or foundational changes that
     warrant it.
-11. Review, commit and push.
-12. Inspect the resulting repository state before beginning
-    the next slice.
+11. Review the single patch against the verified repository baseline.
+12. Inspect the resulting repository state before beginning the next slice.
 
 Use PascalCase types and snake_case variables and methods.
 
@@ -819,11 +792,10 @@ implementation slices:
 
 - 8C: Measurement and snapshot cadence, execution-local terminal outcome
   retention and terminal presentation lifecycle.
-- 8D: Exact lifecycle transitions and cancellation
-  arbitration.
+- 8D: A production macOS mechanism for removal conditional on reviewed identity.
 - 8E: Storage schema and versioned artifact representation.
 - 8F: Connected telemetry publication cadence and execution isolation.
-- 8G: Cancellation and conflict exit codes.
+- 8G: Presentation of reconnectable execution state and durable reports.
 - 8H: Measured performance and resource thresholds.
 
 These are implementation checkpoints, not permission to
@@ -867,7 +839,11 @@ Epic 8 is complete when:
 - Progress is observable through the connected SDK.
 - Cancellation and interruption have truthful outcomes.
 - Finalized reports survive host termination and restart.
-- Workflow history remains unaffected by standalone scans.
+- Workflow history remains unaffected by standalone scans and direct pruning.
+- Interactive file selection requires complete review and explicit confirmation.
+- Permanent removal is enabled only with identity-bound native guarantees.
+- Durable pruning distinguishes removed, failed, blocked, unattempted and
+  uncertain operations.
 - Existing repository verification passes.
 - Native acceptance results are recorded accurately.
 

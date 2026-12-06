@@ -31,6 +31,9 @@ final class RankedFile {
   ///
   /// [identity] optionally identifies the observed filesystem object.
   ///
+  /// [observed_metadata] optionally retains the original filesystem facts.
+  /// Callers supplying it must use the same observation for every field.
+  ///
   /// Throws [ArgumentError] for negative size values.
   ///
   /// Construction performs no filesystem operations.
@@ -39,6 +42,7 @@ final class RankedFile {
     required this.logical_size_bytes,
     this.allocated_size_bytes,
     this.identity,
+    this.observed_metadata,
   }) {
     if (logical_size_bytes < 0) {
       throw ArgumentError.value(
@@ -65,6 +69,10 @@ final class RankedFile {
 
   /// Observed allocated size in bytes, when available.
   final int? allocated_size_bytes;
+
+  /// Original metadata from the ranked observation, when available.
+  /// This is historical evidence for consumers that need to revalidate the file.
+  final FilesystemMetadata? observed_metadata;
 
   /// Observed filesystem object identity, when available.
   final FilesystemIdentity? identity;

@@ -35,6 +35,9 @@ enum RudraExitCode {
   /// No cleanup authorization or execution is implied.
   inspection_incomplete(1),
 
+  /// Explicitly confirmed pruning had blocked, failed or unattempted files.
+  prune_incomplete(2),
+
   /// The command was invoked with invalid arguments or options.
   invalid_usage(64),
 
