@@ -176,7 +176,10 @@ registered through `SMAppService` may start at registration and at login.
 The agent has no automatic restart or demand activation. Service Management
 provides registration and authorization observations. Runtime availability
 comes from native execution ownership and authenticated application state.
-A detached launch is available regardless of native login authorization.
+Explicit managed startup uses Launch Services to open the installed bundle
+in the intended user's graphical session, independently of native login
+authorization. Both paths use the same managed host entrypoint, and macOS
+attributes filesystem access to the installed app.
 Apple documents immediate LaunchAgent bootstrapping on registration and
 termination of a running agent on unregistration.
 [Registration](https://developer.apple.com/documentation/servicemanagement/smappservice/register%28%29),

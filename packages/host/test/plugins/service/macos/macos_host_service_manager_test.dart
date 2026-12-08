@@ -65,7 +65,7 @@ void main() {
   });
 
   test(
-    'registration that starts the agent avoids detached execution',
+    'registration that starts the agent avoids a second managed launch',
     () async {
       fixture.accept_login = true;
       fixture.start_on_register = true;
@@ -122,6 +122,26 @@ void main() {
       expect(fixture.reports.first, contains('could not be configured'));
     },
   );
+
+  test('an accepted launch still requires authenticated readiness', () async {
+    fixture.ready_on_launch = false;
+
+    await expectLater(
+      fixture.start(),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains('did not reach authenticated readiness'),
+        ),
+      ),
+    );
+    expect(
+      fixture.calls,
+      containsAllInOrder(['login prompt', 'launch', 'ready']),
+    );
+    expect(fixture.reports, isEmpty);
+  });
 
   test(
     'concurrent requests are excluded and repeated startup reuses the host',
@@ -287,6 +307,7 @@ final class _HostFixture {
   bool accept_provision = true;
   bool accept_login = false;
   bool start_on_register = false;
+  bool ready_on_launch = true;
   bool registration_fails = false;
   bool status_fails = false;
   bool ownership_retained = false;
@@ -372,7 +393,7 @@ final class _HostFixture {
     launch: () async {
       calls.add('launch');
       owned = true;
-      ready = true;
+      ready = ready_on_launch;
     },
     shutdown: () async {
       calls.add('shutdown');

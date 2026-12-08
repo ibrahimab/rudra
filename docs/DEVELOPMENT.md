@@ -417,7 +417,10 @@ installation from the explicitly selected intended operating-system user.
 Use `./rudra host start` as the intended user for managed startup. When
 resources are missing, the development launcher builds the app after the
 host's provisioning prompt is accepted and invokes the installer with
-administrator authorization. Login registration is a separate choice.
+administrator authorization. In the user's graphical macOS session,
+explicit startup opens the installed app through Launch Services so the
+app owns the host's privacy attribution. Login registration is a separate
+choice.
 Use `./rudra host stop` to stop the managed host and
 `./rudra host start --foreground` for independently controlled execution.
 Explicit installation accepts the complete `Rudra.app` path as `--bundle`.
@@ -715,6 +718,16 @@ unregistration and preserves installed resources. If it asks you to stop
 the host, run `host stop` and retry. Stop preserves configuration and
 leaves the host inactive until another explicit start or configured login.
 
+When replacing a registered app or its login executable, unregister the old
+agent before replacement and register the new bundle in the intended user's
+graphical session. If `launchctl print gui/$(id -u)/nl.ingeniousdev.rudra.host.login`
+shows a code-signing exit after replacement, check the unified log for
+`Launch Constraint Violation`. macOS can retain a launch constraint tied to
+the previous executable's code hash. With the installed bundle verified, stop
+the host and use `host login disable` followed by `host login enable` to
+refresh Rudra's registration. Confirm that the agent actually owns the
+listener and answers an authenticated request.
+
 The SDK owns the portable `HostServiceManager` contract. The macOS host
 composition owns native identity, bundle resolution, administrator
 provisioning and private entrypoint dispatch. The Objective-C dependency
@@ -832,11 +845,15 @@ filesystem permissions and other platform policies can still limit coverage.
 Login startup and redirected scans skip the interactive offer.
 
 To verify a release on a disposable macOS account, check the installed,
-signed bundle with both the managed and login-agent execution paths.
-Run a scan with access declined, enable the installed app in Settings,
-restart the host, and rerun the same scope. Revoke the grant and repeat.
-Use the observed scan coverage to verify attribution. Repeat with an
-updated build signed under the same identity to check upgrade behavior.
+signed bundle with both startup paths. With login unregistered, use
+`host start` from a frontend whose Full Disk Access is off. Enable access
+for the installed Rudra app, restart the host and verify a listing such as
+`./rudra ls "$HOME/Library/Mail"`. Correlate that request with
+`kTCCServiceSystemPolicyAllFiles` in the macOS debug log and confirm that
+the subject is `nl.ingeniousdev.rudra`. Repeat with an agent-started host
+after login. Compare the same scan scope with access declined, granted,
+and revoked, and repeat with an updated build signed under the same
+identity to verify upgrade behavior.
 [Apple’s filesystem permissions guide](https://developer.apple.com/forums/thread/678819)
 
 #### Machine-wide installation coordination

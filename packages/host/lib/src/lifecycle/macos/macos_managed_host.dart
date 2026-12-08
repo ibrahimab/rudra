@@ -56,15 +56,38 @@ final class MacOsManagedHost {
     return false;
   }
 
-  /// Starts the installed executable as a detached managed host.
-  Future<void> launch() async {
-    await Process.start(
-      MacOsResourceLayout.executable_path,
-      ['_host-run'],
-      mode: ProcessStartMode.detached,
-      includeParentEnvironment: false,
-      workingDirectory: '/',
-    );
+  /// Asks Launch Services to start the installed app as a managed host.
+  ///
+  /// The app launch establishes Rudra as the responsible application for
+  /// macOS privacy decisions, independently of the initiating frontend.
+  /// The caller still awaits authenticated readiness. [run] substitutes the
+  /// native launch request in tests.
+  Future<void> launch({DarwinProcessRunner? run}) async {
+    final execute =
+        run ??
+        (executable, arguments) {
+          return Process.run(
+            executable,
+            arguments,
+            includeParentEnvironment: false,
+            workingDirectory: '/',
+          );
+        };
+    final result = await execute('/usr/bin/open', [
+      '-n', // A CLI invocation of the same bundle may already be registered.
+      '-g',
+      '-j',
+      '-a',
+      MacOsResourceLayout.bundle_directory,
+      '--args',
+      '_host-run',
+    ]);
+    if (result.exitCode != 0) {
+      final message =
+          'Launch Services could not start Rudra (exit ${result.exitCode}).';
+      final detail = result.stderr.toString().trim();
+      throw StateError(detail.isEmpty ? message : '$message $detail');
+    }
   }
 
   /// Requests shutdown on an authenticated session and confirms process exit.

@@ -476,7 +476,11 @@ Optional filesystem access setup belongs to the interactive frontend and
 the local platform adapter. On macOS, the CLI records that onboarding was
 offered to the current user, and the platform adapter opens System Settings
 only in response to an explicit action. macOS owns the grant for the installed
-signed application. Background startup ignores the onboarding preference.
+signed application. Explicit managed startup uses Launch Services to open
+that app in the user's graphical session, so privacy attribution follows
+the installed app independently of the frontend. The optional bundled
+login agent starts the same managed host under the app's identity.
+Background startup ignores the onboarding preference.
 Connected inspection uses the host's effective access and reports typed
 denials and incomplete coverage through existing SDK results. A filesystem
 access grant leaves pruning authorization and native removal safeguards

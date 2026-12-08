@@ -51,7 +51,7 @@ abstract final class MacOsResourceLayout {
 </plist>
 ''';
 
-  /// Login runs the same managed host as a detached explicit start.
+  /// Login runs the same managed host as an explicit Launch Services start.
   static const login_agent_plist =
       '''
 <?xml version="1.0" encoding="UTF-8"?>
