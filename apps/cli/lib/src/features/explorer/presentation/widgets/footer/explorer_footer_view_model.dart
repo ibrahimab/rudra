@@ -35,9 +35,11 @@ final class ExplorerFooterViewModel {
   /// scroll position, and inspection diagnostics.
   ///
   /// [actions] supplies the current keyboard-instruction state.
+  /// [access_denied_hint] optionally adds local setup instructions.
   const ExplorerFooterViewModel({
     required this.directory,
     required this.actions,
+    this.access_denied_hint,
   });
 
   /// Directory viewport represented by the footer.
@@ -45,6 +47,9 @@ final class ExplorerFooterViewModel {
 
   /// Presentation state for the footer's Actions widget.
   final ExplorerActionsViewModel actions;
+
+  /// Optional action for a typed access denial in the current listing.
+  final String? access_denied_hint;
 
   /// Human-readable selection position.
   ///

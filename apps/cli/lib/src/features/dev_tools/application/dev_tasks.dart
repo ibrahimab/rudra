@@ -160,6 +160,8 @@ final class DevTasks {
   /// time, after registration has completed.
   /// [output] receives progress and summaries and defaults to [stdout].
   /// [error_output] receives diagnostics and defaults to [stderr].
+  /// [macos_signing_identity] optionally selects an available code-signing
+  /// identity for the macOS bundle. Null or blank uses ad hoc signing.
   /// Dart subprocesses inherit the terminal when both destinations are the
   /// standard streams. With custom destinations, their text is forwarded to the
   /// corresponding sinks and their input is closed.
@@ -168,8 +170,13 @@ final class DevTasks {
     required this.command_contributions,
     StringSink? output,
     StringSink? error_output,
-  }) : _output = output ?? stdout,
+    String? macos_signing_identity,
+  }) : _macos_signing_identity = macos_signing_identity?.trim(),
+       _output = output ?? stdout,
        _error_output = error_output ?? stderr;
+
+  /// Release signing identity selected by the build invocation.
+  final String? _macos_signing_identity;
 
   final StringSink _output;
   final StringSink _error_output;
@@ -513,7 +520,14 @@ final class DevTasks {
       ).create(recursive: true);
       await agent.writeAsString(MacOsResourceLayout.login_agent_plist);
       const codesign = '/usr/bin/codesign';
-      final args = ['--force', '--deep', '--sign', '-', bundle.path];
+      final identity = _macos_signing_identity;
+      final args = [
+        '--force',
+        '--deep',
+        '--sign',
+        identity == null || identity.isEmpty ? '-' : identity,
+        bundle.path,
+      ];
       final signing = await (run ?? Process.run)(codesign, args);
       if (signing.exitCode != 0) {
         _error_output.write(signing.stderr);

@@ -53,17 +53,20 @@ final class HostInstallationCommand extends Command<int> {
   ///
   /// [kind] selects the requested application operation.
   /// [compose_installation] supplies installation composition.
+  /// [on_installed] optionally presents guidance after a successful install.
   /// [output] receives resource inspection and execution reports.
   /// [error_output] receives failure diagnostics.
   HostInstallationCommand({
     required HostInstallationCommandKind kind,
     required HostInstallationFactory compose_installation,
     Future<bool> Function(String)? confirm,
+    void Function()? on_installed,
     required StringSink output,
     required StringSink error_output,
   }) : _kind = kind,
        _compose_installation = compose_installation,
        _confirm = confirm,
+       _on_installed = on_installed,
        _output = output,
        _error_output = error_output {
     argParser.addMultiOption(
@@ -109,6 +112,9 @@ final class HostInstallationCommand extends Command<int> {
   final HostInstallationFactory _compose_installation;
 
   final Future<bool> Function(String)? _confirm;
+
+  /// Guidance associated with a successful explicit installation.
+  final void Function()? _on_installed;
 
   /// Destination for resource inspection and execution reports.
   final StringSink _output;
@@ -253,7 +259,10 @@ final class HostInstallationCommand extends Command<int> {
               : RudraExitCode.configuration_error.value;
 
         case HostInstallationCommandKind.install:
-          return _present_result(await installation.install());
+          final result = await installation.install();
+          final status = _present_result(result);
+          if (result.is_successful) _on_installed?.call();
+          return status;
 
         case HostInstallationCommandKind.uninstall:
           return _present_result(

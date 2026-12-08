@@ -472,6 +472,16 @@ coordination.
 
 [ADR 0008](decisions/0008-machine-wide-persistence-and-transport-independent-connectivity.md) records the architecture. [Host provisioning and usage](DEVELOPMENT.md#running-the-macos-host) describes the native paths and operating requirements.
 
+Optional filesystem access setup belongs to the interactive frontend and
+the local platform adapter. On macOS, the CLI records that onboarding was
+offered to the current user, and the platform adapter opens System Settings
+only in response to an explicit action. macOS owns the grant for the installed
+signed application. Background startup ignores the onboarding preference.
+Connected inspection uses the host's effective access and reports typed
+denials and incomplete coverage through existing SDK results. A filesystem
+access grant leaves pruning authorization and native removal safeguards
+under the execution gatekeeper.
+
 #### Composite SDK application state
 
 `RudraState` is the authoritative immutable application snapshot consumed

@@ -17,6 +17,7 @@ import 'explorer_cli_module.dart';
 /// after argument validation. [action_registry] supplies the product's chosen
 /// contributions. [error_output] receives diagnostics. [create_terminal_host]
 /// optionally supplies an isolated terminal for the runner.
+/// [access_denied_hint] provides an optional local setup action after denial.
 ///
 /// Returns the feature module. Connection and initialization errors propagate
 /// when the command executes. SDK disposal belongs to the caller.
@@ -44,6 +45,7 @@ ExplorerCliModule compose_explorer_cli({
   required StringSink error_output,
   ExplorerTerminalHost Function()? create_terminal_host,
   Future<int> Function()? on_local_host_absent,
+  String? access_denied_hint,
 }) => ExplorerCliModule(
   working_directory: sdk_composition.working_directory,
   on_local_host_absent: sdk_composition.connection_params.transport == null
@@ -54,6 +56,7 @@ ExplorerCliModule compose_explorer_cli({
       sdk: await sdk_composition.connect(),
       starting_directory: directory,
       action_registry: action_registry,
+      access_denied_hint: access_denied_hint,
     );
     final terminal = (create_terminal_host ?? DartExplorerTerminalHost.new)();
     return ExplorerRunner(

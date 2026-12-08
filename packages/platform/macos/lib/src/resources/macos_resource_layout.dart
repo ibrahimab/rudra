@@ -60,6 +60,8 @@ abstract final class MacOsResourceLayout {
 <dict>
   <key>Label</key><string>$login_agent_label</string>
   <key>BundleProgram</key><string>$executable_relative_path</string>
+  <key>AssociatedBundleIdentifiers</key>
+  <array><string>$bundle_id</string></array>
   <key>ProgramArguments</key>
   <array><string>rudra</string><string>_host-run</string></array>
   <key>RunAtLoad</key><true/>

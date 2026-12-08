@@ -23,6 +23,50 @@ void main() {
     error_output: errors,
   );
 
+  test('macOS packages the login agent attribution and uses the selected signing identity', () async {
+    final temporary = await Directory.systemTemp.createTemp(
+      'rudra-signing-test-',
+    );
+    addTearDown(() => temporary.delete(recursive: true));
+    final directory = Directory('${temporary.path}/output');
+    const identity = 'Developer ID Application: Example Release';
+    final tasks = DevTasks(
+      Directory.current,
+      command_contributions: () => const [],
+      output: output,
+      error_output: errors,
+      macos_signing_identity: identity,
+    );
+    final signing = <String>[];
+    final result = await tasks.build(
+      output_directory: directory,
+      run: (executable, args) async {
+        if (args.first == 'build') {
+          await Directory('${directory.path}/bundle/bin')
+              .create(recursive: true);
+          await Directory('${directory.path}/bundle/lib').create();
+        } else if (executable == '/usr/bin/codesign') {
+          signing.addAll(args);
+        } else if (args.singleOrNull == '--help') {
+          return ProcessResult(0, 0, '  about   Show product info.\n', '');
+        }
+        return ProcessResult(0, 0, '', '');
+      },
+    );
+    expect(result, 0, reason: '$errors');
+    final app = tasks.production_bundle(directory);
+    expect(signing, ['--force', '--deep', '--sign', identity, app.path]);
+    final plist = File(
+      '${app.path}/Contents/Library/LaunchAgents/nl.ingeniousdev.rudra.host.login.plist',
+    );
+    expect(
+      await plist.readAsString(),
+      contains(
+        '<key>AssociatedBundleIdentifiers</key>\n  <array><string>nl.ingeniousdev.rudra</string></array>',
+      ),
+    );
+  }, skip: !Platform.isMacOS);
+
   test(
     'checks every unavailable path and alias using declared availability',
     () async {

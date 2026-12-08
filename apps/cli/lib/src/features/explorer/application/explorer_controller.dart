@@ -59,14 +59,18 @@ final class ExplorerController {
   /// Its target-native spelling is preserved.
   ///
   /// [action_registry] supplies registered feature actions and presentation.
+  /// [access_denied_hint] provides an optional local setup action when the
+  /// directory listing contains a permission-denied issue.
   ///
   /// Construction does not establish observations or inspect directories.
   ExplorerController({
     required RudraSdk sdk,
     required TargetPath starting_directory,
     ExplorerActionRegistry? action_registry,
+    String? access_denied_hint,
   }) : _sdk = sdk,
        _root_directory = starting_directory,
+       _access_denied_hint = access_denied_hint,
        _actions = action_registry ?? ExplorerActionRegistry(const []);
 
   /// Borrowed SDK for authenticated application operations and observations.
@@ -77,6 +81,9 @@ final class ExplorerController {
 
   /// Validated, feature-owned action and presentation contributions.
   final ExplorerActionRegistry _actions;
+
+  /// Platform-specific action exposed alongside a typed SDK access denial.
+  final String? _access_denied_hint;
 
   /// Default bindings for local navigation.
   late final Map<TerminalKey, FutureOr<ExplorerModel> Function()>
@@ -355,6 +362,12 @@ final class ExplorerController {
       contributions: contributions,
       visible_row_limit: visible_row_limit,
       first_visible_index: _first_visible_index,
+      access_denied_hint:
+          current.listing.issues.any(
+            (issue) => issue.code == TargetInspectionErrorCode.permissionDenied,
+          )
+          ? _access_denied_hint
+          : null,
     );
 
     _prepared_frame = (view: view, state: state);

@@ -36,13 +36,17 @@ void main() {
         message: 'Permission denied.',
       );
 
-      final footer = _footer(_explorer(is_complete: false, issues: [issue]));
+      final footer = _footer(
+        _explorer(is_complete: false, issues: [issue]),
+        access_denied_hint: 'Access setup: rudra host access',
+      );
 
       final lines = footer.build(constraints).toList();
 
       expect(lines[1].role, TerminalRole.warning);
       expect(lines[1].text, contains('1 inspection issue(s)'));
       expect(lines[1].text, contains('permissionDenied'));
+      expect(lines[1].text, startsWith('Access setup: rudra host access'));
       expect(lines[1].text, contains('/workspace/private'));
     });
 
@@ -82,7 +86,11 @@ void main() {
 /// [explorer] supplies selection, entries and inspection diagnostics.
 ///
 /// [visible_row_limit] is the number of allocated entry rows.
-ExplorerFooter _footer(ExplorerModel explorer, {int visible_row_limit = 3}) {
+ExplorerFooter _footer(
+  ExplorerModel explorer, {
+  int visible_row_limit = 3,
+  String? access_denied_hint,
+}) {
   final directory = ExplorerDirectoryViewModel(
     explorer: explorer,
     visible_row_limit: visible_row_limit,
@@ -94,7 +102,11 @@ ExplorerFooter _footer(ExplorerModel explorer, {int visible_row_limit = 3}) {
   );
 
   return ExplorerFooter(
-    ExplorerFooterViewModel(directory: directory, actions: actions),
+    ExplorerFooterViewModel(
+      directory: directory,
+      actions: actions,
+      access_denied_hint: access_denied_hint,
+    ),
   );
 }
 

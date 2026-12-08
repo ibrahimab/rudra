@@ -49,12 +49,15 @@ final class ExplorerViewModel {
   /// [first_visible_index] is the preferred directory scroll
   /// position. The directory view model clamps and adjusts it.
   ///
+  /// [access_denied_hint] optionally annotates a denied directory inspection.
+  ///
   /// Throws [RangeError] for a negative [visible_row_limit].
   factory ExplorerViewModel.from_navigation({
     required ExplorerModel explorer,
     Iterable<ExplorerFeaturePresentation> contributions = const [],
     required int visible_row_limit,
     int first_visible_index = 0,
+    String? access_denied_hint,
   }) {
     final directory = ExplorerDirectoryViewModel(
       explorer: explorer,
@@ -77,7 +80,11 @@ final class ExplorerViewModel {
     return ExplorerViewModel._(
       header: ExplorerHeaderViewModel(explorer: explorer, statuses: statuses),
       directory: directory,
-      footer: ExplorerFooterViewModel(directory: directory, actions: actions),
+      footer: ExplorerFooterViewModel(
+        directory: directory,
+        actions: actions,
+        access_denied_hint: access_denied_hint,
+      ),
     );
   }
 

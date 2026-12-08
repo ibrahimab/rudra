@@ -5,6 +5,7 @@ import 'package:rudra_cli/rudra_cli_composition.dart';
 import 'package:rudra_cli/src/core/cli/rudra_exit_code.dart';
 import 'package:rudra_cli/src/features/explorer/terminal/dart_explorer_terminal_host.dart';
 import 'package:rudra_cli/src/features/explorer/terminal/explorer_terminal_device.dart';
+import 'package:rudra_cli/src/features/host/access/host_access_setup.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
 import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 import 'package:test/test.dart';
@@ -84,6 +85,47 @@ void main() {
       expect(await host.current(), isNull);
     });
 
+    test('whole-home setup defers scanning once and the next invocation scans normally', () async {
+      await Directory('${scope.path}/Library').create();
+      final output = StringBuffer();
+      var launches = 0;
+      final access = HostAccessSetup(
+        resolve_home: () async => scope.path,
+        is_interactive: () => true,
+        confirm: (_) async => true,
+        open_settings: () async {
+          launches++;
+          return true;
+        },
+        installed_app: '/Library/Application Support/Rudra.app',
+        output: output,
+      );
+
+      final first = compose_cli(
+        sdk_composition: host.composition(),
+        output: output,
+        access_setup: access,
+      );
+      expect(
+        await first.run(['scan', scope.path]),
+        RudraExitCode.inspection_incomplete.value,
+      );
+      expect(output.toString(), contains('Scan deferred'));
+      expect(output.toString(), isNot(contains('LARGEST FILES AT SCAN TIME')));
+
+      final second = compose_cli(
+        sdk_composition: host.composition(),
+        output: output,
+        access_setup: access,
+      );
+      expect(
+        await second.run(['scan', scope.path]),
+        RudraExitCode.success.value,
+      );
+      expect(output.toString(), contains('LARGEST FILES AT SCAN TIME'));
+      expect(launches, 1);
+    });
+
     test('host owns the admitted report, even across clients with the same OS identity', () async {
       await host.using_client((first) async {
         final accepted = await first.scans.start(TargetPath(scope.path));
@@ -142,6 +184,15 @@ void main() {
           sdk_composition: host.composition(),
           output: sink,
           error_output: errors,
+          access_setup: HostAccessSetup(
+            resolve_home: () async => null,
+            is_interactive: () => false,
+            confirm: (_) async => fail('Redirected scans must not prompt.'),
+            open_settings: () async =>
+                fail('Redirected scans must not open settings.'),
+            installed_app: '/Library/Application Support/Rudra.app',
+            output: sink,
+          ),
         );
         expect(
           await cli.run(['scan', scope.path]),
@@ -157,6 +208,7 @@ void main() {
           matches(RegExp(r'Analytical completeness +COMPLETE')),
         );
         expect(sink.toString(), contains('permissionDenied'));
+        expect(errors.toString(), contains('rudra host access'));
         expect(sink.toString(), contains(large.path));
       } finally {
         expect(

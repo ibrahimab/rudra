@@ -77,8 +77,10 @@ final class ExplorerFooter implements TerminalWidget {
         );
       } else {
         final issue = issues.first;
+        final hint = view_model.access_denied_hint;
 
         yield TerminalLine(
+          '${hint == null ? '' : '$hint  |  '}'
           'WARNING: ${issues.length} inspection issue(s)'
           '  |  ${issue.operation}: ${issue.code}:'
           ' ${issue.path}: ${issue.message}',

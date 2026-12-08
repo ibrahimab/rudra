@@ -30,11 +30,15 @@ final class ScanCommand extends Command<int> {
   ///
   /// [output] receives scan presentation and [error_output] receives
   /// command diagnostics. The invocation owner closes the SDK.
+  /// [before_scan] optionally defers scanning at the user's request to set up
+  /// access. [access_denied_hint] supplies guidance only after a typed denial.
   ScanCommand({
     required Future<RudraSdk> Function() connect,
     required this.output,
     required this.error_output,
     required this.create_terminal,
+    this.before_scan,
+    this.access_denied_hint,
   }) : _connect = connect;
 
   /// Supplies the authenticated SDK after valid command admission.
@@ -48,6 +52,12 @@ final class ScanCommand extends Command<int> {
 
   /// Creates an invocation-owned terminal host for interactive results.
   final ExplorerTerminalHost? Function() create_terminal;
+
+  /// Optional confirmation flow before the host begins traversal.
+  final Future<bool> Function(TargetPath)? before_scan;
+
+  /// Optional command or guidance for local filesystem access setup.
+  final String? access_denied_hint;
 
   /// Registered product command name.
   static const command_name = 'scan';
@@ -87,6 +97,12 @@ final class ScanCommand extends Command<int> {
     final sdk = await _connect();
     final presenter = ScanReportOutput(output);
     try {
+      if (await before_scan?.call(root) == true) {
+        output.writeln(
+          'Scan deferred. Run it again after setting up host access.',
+        );
+        return RudraExitCode.inspection_incomplete.value;
+      }
       final result = await _scan(sdk.scans, root);
       final report = result.report;
       if (result.failure case final issue?) {
@@ -96,11 +112,19 @@ final class ScanCommand extends Command<int> {
             '${issue.code.name} at ${TerminalText.quote_path(issue.path.value)}. ${issue.message}',
           ),
         );
+        if (issue.code == TargetInspectionErrorCode.permissionDenied) {
+          _show_access_hint();
+        }
         return RudraExitCode.inspection_incomplete.value;
       }
       if (report == null) return _scan_exit(result.status);
 
       presenter.report(report);
+      if (report.coverage.issue_counts.containsKey(
+        TargetInspectionErrorCode.permissionDenied,
+      )) {
+        _show_access_hint();
+      }
       PruneExecution? execution;
       final terminal = report.largest_files.files.isEmpty
           ? null
@@ -131,6 +155,11 @@ final class ScanCommand extends Command<int> {
       diagnostics.writeln(diagnostics.safe('Scan operation failed. $error'));
       return RudraExitCode.software_error.value;
     }
+  }
+
+  /// Shows the optional local setup action once after an observed denial.
+  void _show_access_hint() {
+    if (access_denied_hint case final hint?) error_output.writeln(hint);
   }
 
   /// Pulls bounded latest snapshots using short requests until a terminal scan.

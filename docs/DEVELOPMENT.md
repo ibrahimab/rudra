@@ -335,6 +335,16 @@ Use `./rudra` for the development profile. It sets
 root before running. For a source run with production command availability,
 use `dart run apps/cli/bin/rudra.dart --help`.
 
+Release builds can select a stable macOS signing identity from the
+build account's Keychain.
+
+    RUDRA_MACOS_SIGNING_IDENTITY="Developer ID Application: Example (TEAMID)" ./rudra build
+
+Without this setting the build uses ad hoc signing for local development.
+Use the same signing identity and bundle identifier across release upgrades
+so macOS can recognize the application for privacy decisions. The login
+agent declares its association with the Rudra application bundle.
+
 #### Native macOS executable installation
 
 Native executable installation consumes an explicitly supplied,
@@ -797,6 +807,37 @@ resources and active ownership block removal.
 
 Runtime removal never recursively deletes directories and does not
 modify other users' runtime directories or shared persistence.
+
+#### Filesystem access setup
+
+The first interactive start of an installed host or first scan of the user's
+entire home offers Full Disk Access setup. Continuing with existing access
+uses the normal scan and coverage reporting. An interactive scan defers
+traversal if the user chooses setup. The command can be run again after the
+grant and host restart. The offer is recorded once under the user's
+`~/Library` directory. The preference records presentation of the offer
+independently of access decisions recorded by macOS.
+
+After installation, run the following command as the intended host user.
+It opens the Full Disk Access pane, including after a previous offer. With
+redirected input or output, it prints the steps for manual setup.
+
+    ./rudra host access
+
+In **System Settings → Privacy & Security → Full Disk Access**, add or
+enable the installed `/Library/Application Support/Rudra.app`. Restart an
+already running host after changing the setting. The CLI reports a setup
+hint when the local scan or Explorer observes a permission denial. Local
+filesystem permissions and other platform policies can still limit coverage.
+Login startup and redirected scans skip the interactive offer.
+
+To verify a release on a disposable macOS account, check the installed,
+signed bundle with both the managed and login-agent execution paths.
+Run a scan with access declined, enable the installed app in Settings,
+restart the host, and rerun the same scope. Revoke the grant and repeat.
+Use the observed scan coverage to verify attribution. Repeat with an
+updated build signed under the same identity to check upgrade behavior.
+[Apple’s filesystem permissions guide](https://developer.apple.com/forums/thread/678819)
 
 #### Machine-wide installation coordination
 

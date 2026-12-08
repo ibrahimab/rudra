@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:rudra_host/rudra_host.dart';
+import 'package:rudra_platform_macos/rudra_platform_macos.dart';
 
 import '../core/cli/cli_build_profile.dart';
 import '../core/cli/rudra_exit_code.dart';
@@ -16,6 +17,7 @@ import '../features/explorer/terminal/dart_explorer_terminal_host.dart';
 import '../features/scan/cli/scan_cli_module.dart';
 import '../features/filesystem/cli/filesystem_cli_module.dart';
 import '../features/host/cli/host_cli_module.dart';
+import '../features/host/access/host_access_setup.dart';
 import '../features/playground/cli/playground_cli_module.dart';
 import '../features/welcome/composition/welcome_composition.dart';
 import '../features/workflow/cli/workflow_cli_module.dart';
@@ -34,6 +36,7 @@ import 'product_sdk_composition.dart';
 /// Explorer's terminal, which owns interactive output. [scan_terminal_host_factory]
 /// supplies the same terminal contract for interactive scan results in tests.
 /// [confirm_host_action] and [start_host] support isolated CLI composition.
+/// [access_setup] optionally substitutes the native local access setup flow.
 ///
 /// The CLI owns its connected SDK lifecycle. Connection establishment
 /// occurs on demand after argument validation. SDK disposal runs after command
@@ -54,6 +57,7 @@ RudraCli compose_cli({
   ExplorerTerminalHost Function()? scan_terminal_host_factory,
   Future<bool> Function(String)? confirm_host_action,
   Future<int> Function()? start_host,
+  HostAccessSetup? access_setup,
 }) {
   final composition =
       sdk_composition ?? ProductSdkComposition.for_current_host();
@@ -69,6 +73,8 @@ RudraCli compose_cli({
           command_contributions: () => cli.command_contributions,
           output: presentation,
           error_output: diagnostics,
+          macos_signing_identity:
+              Platform.environment['RUDRA_MACOS_SIGNING_IDENTITY'],
         )
       : null;
 
@@ -81,17 +87,40 @@ RudraCli compose_cli({
     };
   }
 
+  bool has_interactive_console() =>
+      stdin.hasTerminal && presentation is Stdout && presentation.hasTerminal;
+
+  final access =
+      access_setup ??
+      (Platform.isMacOS && composition.connection_params.transport == null
+          ? HostAccessSetup(
+              resolve_home: macos_host_access_home,
+              is_interactive: has_interactive_console,
+              confirm: confirm,
+              open_settings: open_macos_host_access_settings,
+              installed_app: MacOsResourceLayout.bundle_directory,
+              output: presentation,
+            )
+          : null);
+
   Future<int> start_managed() async {
-    if (start_host case final delegate?) return delegate();
+    if (start_host case final delegate?) {
+      final status = await delegate();
+      if (status == RudraExitCode.success.value) await access?.offer();
+      return status;
+    }
     try {
       final host = await compose_local_host_service(
         prepare_bundle: cli_build_profile == CliBuildProfile.development
             ? tasks!.prepare_host_bundle
             : null,
       );
-      return await host.start(confirm: confirm, report: presentation.writeln)
-          ? RudraExitCode.success.value
-          : RudraExitCode.host_unavailable.value;
+      if (!await host.start(confirm: confirm, report: presentation.writeln)) {
+        return RudraExitCode.host_unavailable.value;
+      }
+      // Provisioning, when needed, has now installed the real grant target.
+      await access?.offer();
+      return RudraExitCode.success.value;
     } catch (error) {
       return _host_failure(error, diagnostics);
     }
@@ -145,12 +174,26 @@ RudraCli compose_cli({
         ..register_module(AboutCliModule.product(output: presentation))
         ..register_module(
           HostCliModule(
-            run_host: run_local_host,
+            run_host: ({required on_ready}) async {
+              // This wrapper belongs only to the public foreground command.
+              await access?.offer();
+              await run_local_host(on_ready: on_ready);
+            },
             start_managed: start_managed,
             stop_managed: stop_managed,
             set_login_enabled: set_login_enabled,
             compose_installation: compose_local_host_installation,
             confirm_removal: confirm,
+            configure_access: access?.show,
+            on_installed: access == null
+                ? null
+                : () {
+                    if (has_interactive_console()) {
+                      presentation.writeln(
+                        'For broader scans, run rudra host access as the intended host user.',
+                      );
+                    }
+                  },
             output: presentation,
             error_output: diagnostics,
           ),
@@ -160,6 +203,12 @@ RudraCli compose_cli({
             connect: composition.connect,
             output: presentation,
             error_output: diagnostics,
+            before_scan: access == null
+                ? null
+                : (root) => access.offer(scan_root: root),
+            access_denied_hint: access == null
+                ? null
+                : HostAccessSetup.access_hint,
             create_terminal:
                 scan_terminal_host_factory ??
                 () => presentation is Stdout && presentation.hasTerminal
@@ -189,6 +238,9 @@ RudraCli compose_cli({
             ]),
             error_output: diagnostics,
             create_terminal_host: explorer_terminal_host_factory,
+            access_denied_hint: access == null
+                ? null
+                : HostAccessSetup.access_hint,
             on_local_host_absent: () async {
               if (!await confirm(
                 'The local Rudra host is unavailable. Start it now?',

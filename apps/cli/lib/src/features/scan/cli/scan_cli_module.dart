@@ -20,11 +20,16 @@ import 'scan_command.dart';
 /// ```
 final class ScanCliModule implements RudraCliModule {
   /// Borrows connection and terminal factories and the configured output sinks.
+  ///
+  /// [before_scan] may defer a validated scan for user-directed access setup.
+  /// [access_denied_hint] optionally supplies guidance after a typed denial.
   const ScanCliModule({
     required this.connect,
     required this.output,
     required this.error_output,
     required this.create_terminal,
+    this.before_scan,
+    this.access_denied_hint,
   });
 
   /// Supplies the connected SDK on demand.
@@ -38,6 +43,12 @@ final class ScanCliModule implements RudraCliModule {
 
   /// Creates a terminal host for one invocation.
   final ExplorerTerminalHost? Function() create_terminal;
+
+  /// Optional setup callback. True means the user chose to defer scanning.
+  final Future<bool> Function(TargetPath)? before_scan;
+
+  /// Local guidance after a permission-denied inspection.
+  final String? access_denied_hint;
 
   /// Stable product feature contribution identifier.
   @override
@@ -53,6 +64,8 @@ final class ScanCliModule implements RudraCliModule {
         output: output,
         error_output: error_output,
         create_terminal: create_terminal,
+        before_scan: before_scan,
+        access_denied_hint: access_denied_hint,
       ),
     ),
   ];

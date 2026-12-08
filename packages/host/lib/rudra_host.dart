@@ -47,3 +47,6 @@ export 'src/ownership/macos/macos_host_ownership_provider.dart';
 
 /// Native service plugin available to trusted platform composition.
 export 'src/plugins/service/macos/macos_host_service_plugin.dart';
+
+/// User-directed setup for the installed macOS host's filesystem access.
+export 'src/access/macos/macos_host_filesystem_access.dart';
