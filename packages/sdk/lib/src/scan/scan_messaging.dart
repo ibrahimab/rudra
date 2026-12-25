@@ -13,7 +13,10 @@ part of 'scan_service.dart';
 /// ```
 final class ScanMessagingModule implements ApplicationRequestHandlerModule {
   /// Creates the scan messaging contribution without acquiring resources.
-  const ScanMessagingModule();
+  const ScanMessagingModule({this.capture_schema});
+
+  /// Additional feature-owned representations for opted-in scan batches.
+  final ScanCaptureSchema? capture_schema;
 
   /// Stable scan contribution identifier.
   @override
@@ -24,7 +27,14 @@ final class ScanMessagingModule implements ApplicationRequestHandlerModule {
   void register_codecs(MessageCodecRegistry registry) {
     registry
       ..register_request<_ScanResponse, _ScanRequest>(const _ScanRequestCodec())
-      ..register_response<_ScanResponse>(const _ScanResponseCodec());
+      ..register_response<_ScanResponse>(const _ScanResponseCodec())
+      ..register_request<_ScanResponse, _CaptureStart>(
+        const _CaptureStartCodec(),
+      )
+      ..register_request<_CaptureBatch, _CaptureRead>(const _CaptureReadCodec())
+      ..register_response<_CaptureBatch>(
+        _CaptureBatchCodec(capture_schema ?? ScanCaptureSchema.standard),
+      );
   }
 
   /// Binds authoritative handlers to the host's optional scan application.
@@ -33,40 +43,63 @@ final class ScanMessagingModule implements ApplicationRequestHandlerModule {
     RequestHandlerRegistry registry,
     ApplicationRequestContext context,
   ) {
-    final observed = Expando<bool>('scan session closure');
-    registry.register<_ScanResponse, _ScanRequest>((request, session) async {
+    final captures = Expando<_SessionCaptures>('session-owned scan captures');
+    const unavailable = _ScanResponse(
+      ScanSnapshot(status: ScanStatus.unavailable),
+    );
+
+    Future<_ScanResponse> admit(
+      String base,
+      MessageSession session, {
+      _CaptureStart? capture,
+    }) async {
       context.require_authorized_peer(session);
       final scans = context.scans;
-      if (scans == null) {
-        return const _ScanResponse(
-          ScanSnapshot(status: ScanStatus.unavailable),
-        );
+      if (scans == null) return unavailable;
+      var owner = captures[session];
+      if (owner == null) {
+        final created = owner = _SessionCaptures();
+        captures[session] = created;
+        session.done.whenComplete(() {
+          created.close();
+          return scans.disconnect(session);
+        }).ignore();
       }
-      switch (request.action) {
-        case _ScanAction.start:
-          if (observed[session] == null) {
-            observed[session] = true;
-            session.done.whenComplete(() {
-              observed[session] = false;
-              return scans.disconnect(session);
-            }).ignore();
-          }
-          if (observed[session] == false) {
-            return const _ScanResponse(
-              ScanSnapshot(status: ScanStatus.unavailable),
+      if (owner.is_closed) return unavailable;
+      final path = TargetPath(base);
+      final response = capture == null
+          ? await scans.start(path, session)
+          : await owner.start(
+              scans,
+              path,
+              session,
+              capture.capture_id,
+              capture.types,
+              capture_schema ?? ScanCaptureSchema.standard,
             );
-          }
-          final response = await scans.start(
-            TargetPath(request.argument),
-            session,
-          );
-          if (observed[session] == false) await scans.disconnect(session);
-          return _ScanResponse(response);
-        case _ScanAction.read:
-          return _ScanResponse(scans.read(request.argument, session));
-        case _ScanAction.cancel:
-          return _ScanResponse(scans.cancel(request.argument, session));
-      }
+      if (owner.is_closed) await scans.disconnect(session);
+      return _ScanResponse(response);
+    }
+
+    registry.register<_CaptureBatch, _CaptureRead>((request, session) async {
+      context.require_authorized_peer(session);
+      return captures[session]?.read(request) ??
+          const _CaptureBatch(_BatchStatus.unavailable);
+    });
+    registry.register<_ScanResponse, _CaptureStart>(
+      (request, session) => admit(request.base, session, capture: request),
+    );
+    registry.register<_ScanResponse, _ScanRequest>((request, session) async {
+      if (request.action == _ScanAction.start)
+        return admit(request.argument, session);
+      context.require_authorized_peer(session);
+      final scans = context.scans;
+      if (scans == null) return unavailable;
+      return _ScanResponse(
+        request.action == _ScanAction.cancel
+            ? scans.cancel(request.argument, session)
+            : scans.read(request.argument, session),
+      );
     });
   }
 }
@@ -115,9 +148,7 @@ final class _ScanRequestCodec implements MessageCodec<_ScanRequest> {
   @override
   _ScanRequest decode(Object? payload) {
     if (payload case [String action, String argument]
-        when argument.isNotEmpty &&
-            argument.length <= 4096 &&
-            !argument.contains('\u0000')) {
+        when _valid_scan_argument(argument)) {
       try {
         return _ScanRequest(_ScanAction.values.byName(action), argument);
       } on ArgumentError {
@@ -127,6 +158,13 @@ final class _ScanRequestCodec implements MessageCodec<_ScanRequest> {
     throw const FormatException('Invalid scan request.');
   }
 }
+
+// Allow room for native path spellings while bounding admission frames.
+const _maximum_scan_argument_length = 4096;
+bool _valid_scan_argument(String argument) =>
+    argument.isNotEmpty &&
+    argument.length <= _maximum_scan_argument_length &&
+    !argument.contains('\u0000');
 
 /// Serializes snapshots with existing telemetry, diagnostics and entry codecs.
 final class _ScanResponseCodec implements MessageCodec<_ScanResponse> {

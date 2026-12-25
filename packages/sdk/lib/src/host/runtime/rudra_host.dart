@@ -1,27 +1,24 @@
 import 'dart:async';
 
+import 'package:rudra_communication/rudra_communication.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:rudra_communication/rudra_communication.dart';
-
+import '../../scan/capture/scan_capture_schema.dart';
 import '../../scan/scan_application.dart';
 import '../../prune/prune_gatekeeper.dart';
-
 import '../../state/coordination/coordinate_state.dart';
 import '../../state/coordination/state_slice_source.dart';
 import '../../state/messaging/serialization/rudra_state_codec.dart';
 import '../../state/publication/state_publication.dart';
 import '../../state/rudra_state.dart';
 import '../../state/slices/state_slice.dart';
-
 import '../../messaging/application_message_codecs.dart';
 import '../../messaging/application_request_context.dart';
 import '../../messaging/application_request_handler_module.dart';
 import '../../messaging/standard_messaging_modules.dart';
-
 import '../../workflow/application/workflow_application.dart';
 import '../../workflow/messaging/serialization/workflows_state_codec.dart';
-
 import '../../filesystem/application/filesystem_application.dart';
 import '../../filesystem/messaging/list/filesystem_list_handlers.dart';
 
@@ -102,6 +99,7 @@ final class RudraHost {
   /// inspection against the configured target environment.
   ///
   /// [scans] optionally supplies the host-owned scan execution slot.
+  /// [scan_capture_codecs] extends the standard bounded batch representations.
   /// [pruning] optionally supplies the owner-scoped execution gatekeeper.
   ///
   /// Throws [ArgumentError] if listener configuration or a transport registry
@@ -116,6 +114,8 @@ final class RudraHost {
     required FilesystemApplication filesystem_application,
     required WorkflowStartValidator validate_start,
     ScanApplication? scans,
+    Iterable<ScanCaptureRecordCodec<TelemetryRecord>> scan_capture_codecs =
+        const [],
     PruneGatekeeper? pruning,
     TransportConfiguration? transport_configuration,
     TransportRegistry? transport_registry,
@@ -144,7 +144,10 @@ final class RudraHost {
       codecs: sources.map((source) => source.codec),
     );
     final modules = [
-      ...standard_messaging_modules(state_codec: state_codec),
+      ...standard_messaging_modules(
+        state_codec: state_codec,
+        scan_capture_schema: ScanCaptureSchema(scan_capture_codecs),
+      ),
       ...additional_messaging,
     ];
     final codecs = create_application_message_codecs(modules: modules);

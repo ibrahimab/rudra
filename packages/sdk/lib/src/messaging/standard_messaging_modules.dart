@@ -1,3 +1,4 @@
+import '../scan/capture/scan_capture_schema.dart';
 import 'application_messaging_module.dart';
 
 import '../scan/scan_service.dart';
@@ -16,6 +17,7 @@ import '../workflow/workflow_runtime.dart';
 
 /// Returns the messaging modules enabled in standard Rudra.
 ///
+/// [scan_capture_schema] configures versioned terminal scan batches.
 /// [state_codec] optionally supplies an explicit state composition shared by
 /// reads and deliveries. The default comes from [standard_state_codec] with
 /// the supplied [workflow_runtime] or the standard workflow runtime.
@@ -39,12 +41,13 @@ import '../workflow/workflow_runtime.dart';
 List<ApplicationMessagingModule> standard_messaging_modules({
   WorkflowRuntime? workflow_runtime,
   RudraStateCodec? state_codec,
+  ScanCaptureSchema? scan_capture_schema,
 }) {
   final codec =
       state_codec ?? standard_state_codec(workflow_runtime: workflow_runtime);
   return [
     const FilesystemMessagingModule(),
-    const ScanMessagingModule(),
+    ScanMessagingModule(capture_schema: scan_capture_schema),
     const PruneMessagingModule(),
     const WorkflowMessagingModule(),
     StateMessagingModule(state_codec: codec),

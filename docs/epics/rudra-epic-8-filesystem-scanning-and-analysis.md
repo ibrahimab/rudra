@@ -30,6 +30,10 @@ The connected frontend presents the in-memory report and supports explicit
 selection of ranked files for an independent pruning review. Confirmed pruning
 and its execution outcomes are durable. Scan reports remain transient in 8D.
 
+The subsequent [typed telemetry epic](rudra-epic-9-scoped-telemetry.md)
+taps the existing observation and sample publication boundaries. It adds
+session-scoped terminal capture alongside the connected scan's latest state.
+
 ## 2. Established Foundations
 
 Epic 8 builds upon the existing architecture rather than

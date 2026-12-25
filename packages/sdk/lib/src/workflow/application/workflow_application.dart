@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../event_manager.dart';
 import '../event_submission_receipt.dart';
@@ -20,7 +21,6 @@ import '../states/workflows_state.dart';
 import '../workflow_runtime.dart';
 import '../observation/workflow_commit_channel.dart';
 import '../observation/workflow_state_observer.dart';
-
 import 'workflow_application_persistence.dart';
 
 /// Owner-scoped SDK application operations over confirmed workflow state.
@@ -52,6 +52,7 @@ import 'workflow_application_persistence.dart';
 final class WorkflowApplication {
   /// Binds SDK application services to trusted host dependencies.
   ///
+  /// [outcomes] receives newly committed domain outcomes from the processor.
   /// [runtime] supplies the same workflow configuration as persistence.
   /// [persistence] shares the history, submission and commit boundaries.
   /// [identity_provider] proposes owner-bound identities for new workflows.
@@ -60,6 +61,7 @@ final class WorkflowApplication {
   /// Throws [ArgumentError] when [os_user_id] is blank. Construction does
   /// not read persistence, submit a command or perform filesystem operations.
   factory WorkflowApplication({
+    EventPublisher<Object>? outcomes,
     required WorkflowRuntime runtime,
     required WorkflowApplicationPersistence persistence,
     required WorkflowIdentityProvider identity_provider,
@@ -76,6 +78,7 @@ final class WorkflowApplication {
         os_user_id: trusted_os_user_id,
       ),
       processor: WorkflowProcessor(
+        committed_events: outcomes,
         runtime: runtime,
         inbox: persistence.workflow_inbox_for(os_user_id: trusted_os_user_id),
         identity_provider: identity_provider,

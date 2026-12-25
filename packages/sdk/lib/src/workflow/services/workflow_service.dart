@@ -1,11 +1,10 @@
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../../client/client_connection.dart';
-
 import '../application/outcomes/workflow_operation_outcome.dart';
 import '../event_submission_receipt.dart';
 import '../processing/workflow_submission_resolution.dart';
-
 import '../messaging/start/workflow_start_request.dart';
 import '../messaging/stop/workflow_stop_request.dart';
 import '../messaging/submission/workflow_submission_request.dart';
@@ -40,12 +39,17 @@ import '../messaging/submission/workflow_submission_request.dart';
 /// }
 /// ```
 final class WorkflowService {
-  /// Creates a service using the authenticated [connection].
+  /// Borrows [connection] and an optional [recorder] for operation resolutions.
   ///
   /// The owning SDK establishes and disposes the connection.
   /// Construction performs no application operations.
-  WorkflowService({required ClientConnection connection})
-    : _connection = connection;
+  WorkflowService({
+    required ClientConnection connection,
+    TelemetryRecorder? recorder,
+  }) : _connection = connection,
+       _recorder = recorder;
+
+  final TelemetryRecorder? _recorder;
 
   /// Borrowed authenticated application request capability.
   ///
@@ -96,7 +100,7 @@ final class WorkflowService {
       WorkflowStartRequest(root: root, idempotency_key: idempotency_key),
     );
 
-    return response.outcome;
+    return _observed(response.outcome);
   }
 
   /// Requests termination of the specified [workflow_id].
@@ -139,7 +143,13 @@ final class WorkflowService {
       ),
     );
 
-    return response.outcome;
+    return _observed(response.outcome);
+  }
+
+  WorkflowOperationOutcome _observed(WorkflowOperationOutcome outcome) {
+    if (outcome is WorkflowOperationResolved)
+      _recorder?.record(outcome.resolution);
+    return outcome;
   }
 
   /// Retrieves the durable resolution associated with [receipt].

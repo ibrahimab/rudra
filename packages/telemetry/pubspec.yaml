@@ -1,0 +1,9 @@
+name: rudra_telemetry
+description: Typed observation, execution-scoped capture and immutable telemetry reports.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  uuid: ^4.6.0

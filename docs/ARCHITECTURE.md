@@ -180,6 +180,7 @@ The established package organization is:
         tree_shaking/
         traversal/
         analysis/
+        telemetry/
         communication/
         host/
           lib/src/
@@ -637,6 +638,24 @@ execution path or replace the authenticated host connection.
 Scanning is a composite SDK application feature consuming scope
 composition, tree shaking, traversal and analysis. Analysis is not
 a target-bound wrapper within `FilesystemCapabilities`.
+
+### 4.12 rudra_telemetry
+
+The SDK exports typed recording, event hooks, independent live subscriptions
+and scoped immutable reports. Producers record their existing domain values.
+Feature mappers can derive several records from one input. An operation owner
+can capture all mapped types within its retention budget. Independent consumers
+can subsequently query the same report for different record types.
+The default capture store retains bounded data in memory. An independently
+composed storage adapter can admit and flush records through the same port.
+
+Capture and producer execution identities support operations before or
+outside a workflow. Newly appended workflow outcomes carry their own journal
+identity. A connected capture follows the admitting session's scan through
+terminal execution. The host transfers a bounded batch on collection. Epic 8C
+sampling and the CLI's coalescible progress state keep their existing roles.
+See [ADR 0010](decisions/0010-scoped-typed-telemetry.md) and the
+[Epic 9 SDK examples](epics/rudra-epic-9-scoped-telemetry.md).
 
 ## 5. CLI Architecture
 

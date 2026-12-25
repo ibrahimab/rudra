@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:rudra_communication/rudra_communication.dart'
     show ConnectionParams;
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 
+import 'scan/capture/scan_capture_schema.dart';
 import 'client/client_connection.dart';
-
+import 'telemetry/composition/rudra_instrumentation.dart';
 import 'scan/scan_service.dart';
 import 'prune/prune_service.dart';
 import 'filesystem/filesystem_service.dart';
 import 'messaging/standard_messaging_modules.dart';
-
 import 'state/messaging/read/state_read_request.dart';
 import 'state/messaging/serialization/state_slice_codec.dart';
 import 'state/observation/remote_state_observer.dart';
 import 'state/observation/state_synchronization_status.dart';
 import 'state/rudra_state.dart';
 import 'state/slices/state_slice.dart';
-
 import 'workflow/services/workflow_service.dart';
 import 'workflow/workflow_runtime.dart';
 
@@ -63,6 +63,9 @@ final class RudraSdk {
   /// [additional_state_codecs] declares required feature codecs in addition to
   /// workflows. The connected host must compose the same wire contracts.
   ///
+  /// [configure_telemetry] contributes local typed mappers before composition.
+  /// [scan_capture_codecs] declares matching versioned host record representations.
+  ///
   /// [communication_factory] optionally substitutes default
   /// communication construction.
   ///
@@ -71,11 +74,17 @@ final class RudraSdk {
   /// Construction does not acquire external resources.
   RudraSdk({
     WorkflowRuntime? workflow_runtime,
+    void Function(TelemetryRegistration)? configure_telemetry,
+    Iterable<ScanCaptureRecordCodec<TelemetryRecord>> scan_capture_codecs =
+        const [],
     Iterable<StateSliceCodec<StateSlice>> additional_state_codecs = const [],
     ClientCommunicationFactory? communication_factory,
   }) {
+    final capture_schema = ScanCaptureSchema(scan_capture_codecs);
+    telemetry = create_rudra_telemetry(configure: configure_telemetry);
     _connection = ClientConnection(
       messaging_modules: standard_messaging_modules(
+        scan_capture_schema: capture_schema,
         state_codec: standard_state_codec(
           workflow_runtime: workflow_runtime,
           additional_state_codecs: additional_state_codecs,
@@ -87,11 +96,21 @@ final class RudraSdk {
       on_session_unavailable: _state_observer.detach_session,
     );
 
-    filesystem = FilesystemService(connection: _connection);
-    scans = ScanService(connection: _connection);
-    pruning = PruneService(connection: _connection);
-    workflows = WorkflowService(connection: _connection);
+    filesystem = FilesystemService(
+      connection: _connection,
+      recorder: telemetry,
+    );
+    scans = ScanService(
+      connection: _connection,
+      telemetry: telemetry,
+      capture_schema: capture_schema,
+    );
+    pruning = PruneService(connection: _connection, recorder: telemetry);
+    workflows = WorkflowService(connection: _connection, recorder: telemetry);
   }
+
+  /// SDK-owned typed recording, observation and execution-scoped reporting.
+  late final Telemetry telemetry;
 
   /// Provides host-backed read-only filesystem operations.
   ///
@@ -277,5 +296,7 @@ final class RudraSdk {
     await _connection.close();
 
     _state_observer.close();
+    await scans.drain_captures();
+    await telemetry.dispose();
   }
 }

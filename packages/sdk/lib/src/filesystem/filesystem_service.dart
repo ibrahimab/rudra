@@ -1,11 +1,10 @@
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:uuid/uuid.dart';
 
 import '../client/client_connection.dart';
-
 import 'directory_listing.dart';
 import 'inspection_issue.dart';
-
 import 'messaging/list/filesystem_list_messages.dart';
 
 /// Provides host-backed read-only filesystem inspection.
@@ -35,12 +34,18 @@ import 'messaging/list/filesystem_list_messages.dart';
 /// }
 /// ```
 final class FilesystemService {
-  /// Creates a service using the authenticated [connection].
+  /// Borrows [connection] and optional [recorder] for validated pages and the
+  /// assembled listing returned to the caller.
   ///
   /// The owning SDK establishes and disposes the connection.
   /// Construction performs no application operations.
-  FilesystemService({required ClientConnection connection})
-    : _connection = connection;
+  FilesystemService({
+    required ClientConnection connection,
+    TelemetryRecorder? recorder,
+  }) : _connection = connection,
+       _recorder = recorder;
+
+  final TelemetryRecorder? _recorder;
 
   /// Borrowed authenticated application request capability.
   final ClientConnection _connection;
@@ -106,21 +111,21 @@ final class FilesystemService {
         entries.addAll(batch.entries);
         issues.addAll(batch.issues);
 
+        final is_complete = batch.status == FilesystemListBatchStatus.complete;
+        if (is_complete && issues.isNotEmpty) {
+          throw StateError('Filesystem inspection completion mismatch.');
+        }
+        _recorder?.record(batch);
         if (batch.status.is_terminal) {
-          final is_complete =
-              batch.status == FilesystemListBatchStatus.complete;
-
-          if (is_complete && issues.isNotEmpty) {
-            throw StateError('Filesystem inspection completion mismatch.');
-          }
-
-          return DirectoryListing(
+          final listing = DirectoryListing(
             target_id: accepted.target_id,
             directory: directory,
             entries: entries,
             issues: issues,
             is_complete: is_complete,
           );
+          _recorder?.record(listing);
+          return listing;
         }
 
         sequence++;

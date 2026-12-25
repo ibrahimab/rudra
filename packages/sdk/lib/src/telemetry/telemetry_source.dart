@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import '../state/observation/latest_state_observation.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 
+import '../state/observation/latest_state_observation.dart';
 import 'execution/execution_telemetry.dart';
 import 'sampling/execution_telemetry_snapshot.dart';
 import 'telemetry_state.dart';
@@ -50,6 +51,7 @@ import 'telemetry_state.dart';
 final class TelemetrySource {
   /// Creates an established, initially empty telemetry domain.
   ///
+  /// [events] receives each immutable sample at its publication boundary.
   /// [snapshot_interval] controls ordinary active snapshot publication.
   /// [monotonic_now] optionally supplies deterministic monotonic timing.
   /// [periodic_timer] optionally supplies deterministic timer construction.
@@ -58,6 +60,7 @@ final class TelemetrySource {
   /// Construction starts no timers or external operations.
   TelemetrySource({
     this.snapshot_interval = default_snapshot_interval,
+    this.events,
     Duration Function()? monotonic_now,
     Timer Function(Duration, void Function(Timer))? periodic_timer,
   }) : _monotonic_now = monotonic_now,
@@ -70,6 +73,9 @@ final class TelemetrySource {
       );
     }
   }
+
+  /// Optional borrowed publication tap for original immutable samples.
+  final EventPublisher<ExecutionTelemetrySnapshot>? events;
 
   /// Default publication interval, producing four active snapshots per second.
   static const default_snapshot_interval = Duration(milliseconds: 250);
@@ -204,6 +210,7 @@ final class TelemetrySource {
   /// Publishes [snapshot] as the established telemetry domain value.
   void _publish(ExecutionTelemetrySnapshot snapshot) {
     _observation.publish(TelemetryState(execution: snapshot));
+    events?.publish(snapshot);
   }
 
   /// Invalidates authoritative observation using [error] and [stack_trace].

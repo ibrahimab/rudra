@@ -131,6 +131,7 @@ final class HostComposition {
   /// for durable multi-user execution. Isolated fixtures may initialize WAL.
   /// [transport_configuration] optionally selects listening endpoints.
   /// [transport_registry] optionally supplies alternative implementations.
+  /// [create_instrumentation] supplies feature mappings and host-side hooks.
   /// [communication_factory] optionally substitutes the host-owned
   /// communication implementation using its assembled messaging
   /// configuration.
@@ -145,11 +146,19 @@ final class HostComposition {
     required this.inspector,
     this.traversal,
     this.prune_mutation,
+    this.create_instrumentation,
+    this.scan_capture_codecs = const [],
     this.transport_configuration,
     this.transport_registry,
     this.communication_factory,
     this.require_existing_wal = false,
   });
+
+  /// Additional versioned scan representations shared with compatible clients.
+  final Iterable<ScanCaptureRecordCodec<TelemetryRecord>> scan_capture_codecs;
+
+  /// Optional factory transferring an instrumentation lifetime to this host.
+  final RudraInstrumentation Function()? create_instrumentation;
 
   /// Platform implementation responsible for trusted identity resolution.
   final HostIdentityProvider identity_provider;
@@ -239,6 +248,7 @@ final class HostComposition {
     var persistence_closed = true;
 
     RudraHost? host;
+    RudraInstrumentation? instrumentation;
 
     try {
       final database = await resolve_database();
@@ -250,6 +260,8 @@ final class HostComposition {
       }
 
       final runtime = WorkflowRuntime.standard();
+      instrumentation =
+          create_instrumentation?.call() ?? RudraInstrumentation();
 
       final persistence = RudraSqlitePersistence(
         database_file: database,
@@ -262,6 +274,7 @@ final class HostComposition {
 
       try {
         final application = WorkflowApplication(
+          outcomes: instrumentation.events,
           runtime: runtime,
           persistence: persistence,
           identity_provider: HostWorkflowIdentityProvider(
@@ -278,12 +291,14 @@ final class HostComposition {
         final scan_target = traversal;
         final mutation = prune_mutation;
         host = RudraHost(
+          scan_capture_codecs: scan_capture_codecs,
           application: application,
           filesystem_application: filesystem_application,
           validate_start: _validate_start,
           scans: scan_target == null
               ? null
               : ScanApplication(
+                  instrumentation: instrumentation,
                   target_id: target_id,
                   filesystem: FilesystemCapabilities(target: scan_target),
                 ),
@@ -336,6 +351,7 @@ final class HostComposition {
         persistence_closed = true;
       }
     } finally {
+      await instrumentation?.dispose();
       final host_released = host?.resources_released ?? true;
 
       // Fail closed when either resource owner cannot confirm disposal.

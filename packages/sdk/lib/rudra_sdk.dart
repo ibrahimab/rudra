@@ -66,6 +66,18 @@ export 'package:rudra_target_contracts/rudra_target_observation.dart';
 /// Composition of independent filesystem observation consumers.
 export 'src/filesystem/application/compose_observation_consumers.dart';
 
+/// Typed telemetry, capture and feature-owned records.
+export 'package:rudra_telemetry/rudra_telemetry.dart';
+
+export 'src/telemetry/composition/rudra_instrumentation.dart';
+export 'src/telemetry/execution_sample_record.dart';
+export 'src/filesystem/filesystem_telemetry.dart';
+export 'src/scan/scan_telemetry.dart';
+export 'src/scan/capture/scan_capture_schema.dart'
+    show ScanCaptureRecordCodec, ScanCaptureSchema;
+export 'src/prune/prune_telemetry.dart';
+export 'src/workflow/observation/workflow_telemetry.dart';
+
 /// Execution-local measurement and authoritative telemetry state.
 export 'src/telemetry/telemetry.dart';
 

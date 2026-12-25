@@ -1,6 +1,7 @@
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
+import '../../directory_inspection_page.dart';
 import '../../inspection_issue.dart';
 
 /// Requests admission of a directory inspection.
@@ -137,7 +138,8 @@ enum FilesystemListBatchStatus {
 ///   issues: [],
 /// );
 /// ```
-final class FilesystemListBatchResponse implements Response {
+final class FilesystemListBatchResponse
+    implements Response, DirectoryInspectionPage {
   /// Creates an immutable observation batch.
   ///
   /// [inspection_id] identifies the admitted inspection.
@@ -185,18 +187,25 @@ final class FilesystemListBatchResponse implements Response {
   static const int maximum_observations = 128;
 
   /// Identity of the associated inspection.
+  @override
   final String inspection_id;
 
   /// Ordered position within the associated inspection.
+  @override
   final int sequence;
 
   /// Inspection progress or terminal completion status.
   final FilesystemListBatchStatus status;
 
+  @override
+  bool get is_terminal => status.is_terminal;
+
   /// Successfully inspected entries in their observation order.
+  @override
   final List<FilesystemEntry> entries;
 
   /// Typed inspection failures in their observation order.
+  @override
   final List<InspectionIssue> issues;
 
   /// Combined number of entries and issues in this batch.

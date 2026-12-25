@@ -1,4 +1,5 @@
 import 'package:rudra_communication/rudra_communication.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../client/client_connection.dart';
 import '../messaging/application_request_context.dart';
@@ -22,9 +23,14 @@ part 'prune_messaging.dart';
 /// await sdk.pruning.cancel(review.id);
 /// ```
 final class PruneService {
-  /// Borrows the SDK's authenticated [connection] across operations.
-  const PruneService({required ClientConnection connection})
-    : _connection = connection;
+  /// Borrows the SDK's authenticated [connection] and optional [recorder] for confirmed results.
+  const PruneService({
+    required ClientConnection connection,
+    TelemetryRecorder? recorder,
+  }) : _connection = connection,
+       _recorder = recorder;
+
+  final TelemetryRecorder? _recorder;
 
   /// Authenticated connection owned by the SDK facade.
   final ClientConnection _connection;
@@ -46,8 +52,11 @@ final class PruneService {
   /// Returns durable outcomes. Expected host rejections throw
   /// [PruneRequestException]. A communication or persistence failure can leave
   /// the outcome uncertain. Read [id] to reconcile. Never repeat confirmation.
-  Future<PruneExecution> confirm(String id) async =>
-      (await _send(_PruneAction.confirm, id)).execution!;
+  Future<PruneExecution> confirm(String id) async {
+    final execution = (await _send(_PruneAction.confirm, id)).execution!;
+    _recorder?.record(execution);
+    return execution;
+  }
 
   /// Reads or reconciles a recorded execution [id] for the authenticated owner.
   ///

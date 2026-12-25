@@ -1,14 +1,12 @@
+import 'package:rudra_telemetry/rudra_telemetry.dart';
+
 import '../behaviors/workflow_behavior.dart';
 import '../behaviors/workflow_command_validation_exception.dart';
-
 import '../events/workflow_stop_event.dart';
-
 import '../states/workflow_snapshot.dart';
-
 import '../workflow_identity.dart';
 import '../workflow_runtime.dart';
 import '../workflow_state_machine.dart';
-
 import 'workflow_commit_exception.dart';
 import 'workflow_committer.dart';
 import 'workflow_identity_provider.dart';
@@ -70,12 +68,14 @@ final class WorkflowProcessor {
   /// [identity_provider] supplies proposed trusted identities
   /// when establishing workflows.
   ///
+  /// [committed_events] receives newly appended events and the committed result.
   /// [committer] independently revalidates and persists proposals.
   /// [rejector] persists recognized business rejections.
   /// [quarantiner] durably resolves unreadable submissions.
   ///
   /// Construction performs no I/O or command processing.
   WorkflowProcessor({
+    this.committed_events,
     required WorkflowRuntime runtime,
     required WorkflowInbox inbox,
     required WorkflowIdentityProvider identity_provider,
@@ -89,6 +89,9 @@ final class WorkflowProcessor {
        _quarantiner = quarantiner,
        _handlers = runtime.command_behaviors,
        _machine = WorkflowStateMachine(runtime: runtime);
+
+  /// Borrowed post-commit publication port. Replay never reaches this port.
+  final EventPublisher<Object>? committed_events;
 
   /// Durable source of pending accepted commands.
   final WorkflowInbox _inbox;
@@ -291,6 +294,11 @@ final class WorkflowProcessor {
     }
 
     // Authoritative success is reported only after commitment.
-    return WorkflowProcessingCommitted(plan: plan);
+    for (final event in plan.events_to_append) {
+      committed_events?.publish(event);
+    }
+    final committed = WorkflowProcessingCommitted(plan: plan);
+    committed_events?.publish(committed);
+    return committed;
   }
 }

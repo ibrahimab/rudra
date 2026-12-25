@@ -4,12 +4,14 @@ import 'package:rudra_analysis/rudra_analysis.dart';
 import 'package:rudra_scope/rudra_scope.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_target_contracts/rudra_target_observation.dart';
+import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
 import 'package:uuid/uuid.dart';
 
 import '../diagnostics/inspection_diagnostics_source.dart';
 import '../filesystem/filesystem_capabilities.dart';
 import '../telemetry/telemetry.dart';
+import '../telemetry/composition/rudra_instrumentation.dart';
 import 'scan_analysis.dart';
 import 'scan_models.dart';
 
@@ -33,7 +35,17 @@ import 'scan_models.dart';
 /// ```
 final class ScanApplication {
   /// Borrows [filesystem] and binds completed reports to [target_id].
-  ScanApplication({required this.target_id, required this.filesystem});
+  /// Borrows [instrumentation] when supplied, otherwise owns a local runtime.
+  ScanApplication({
+    required this.target_id,
+    required this.filesystem,
+    RudraInstrumentation? instrumentation,
+  }) : instrumentation = instrumentation ?? RudraInstrumentation(),
+       _owns_instrumentation = instrumentation == null;
+
+  /// Composition shared with session-scoped capture and host observers.
+  final RudraInstrumentation instrumentation;
+  final bool _owns_instrumentation;
 
   /// Configured target identity.
   final String target_id;
@@ -84,9 +96,18 @@ final class ScanApplication {
       return start(base, owner);
     }
 
-    final execution = _ScanExecution(owner, effective_scope);
+    final execution = _ScanExecution(
+      owner,
+      effective_scope,
+      instrumentation.events,
+    );
     _active = execution;
-    execution.done = _run(execution);
+    execution.done = instrumentation.telemetry.follow(
+      () => instrumentation.telemetry.with_execution(
+        execution.id,
+        () => _run(execution),
+      ),
+    );
     execution.done.ignore();
     return execution.snapshot();
   }
@@ -122,7 +143,11 @@ final class ScanApplication {
   Future<void> close() async {
     _closed = true;
     final active = _active;
-    if (active != null) await _retire(active);
+    try {
+      if (active != null) await _retire(active);
+    } finally {
+      if (_owns_instrumentation) await instrumentation.dispose();
+    }
     if (_disposal_failure case final failure?) throw failure;
   }
 
@@ -131,14 +156,20 @@ final class ScanApplication {
     ExecutionTelemetry? execution;
     var outcome = ExecutionTelemetryStatus.failed;
     try {
+      _publish_transition(scan);
       execution = scan.telemetry.begin();
       scan.diagnostics.begin(execution_id: execution.execution_id);
       final result = await analyze_filesystem_scope(
         filesystem,
         scan.scope,
         cancellation: scan.cancellation,
-        consumers: [execution.consume, scan.diagnostics.consume],
+        consumers: [
+          execution.consume,
+          scan.diagnostics.consume,
+          instrumentation.events.publish,
+        ],
       );
+      instrumentation.events.publish(result.traversal);
       final analysis = result.report;
       if (analysis == null) {
         outcome = ExecutionTelemetryStatus.cancelled;
@@ -162,6 +193,7 @@ final class ScanApplication {
       final observation = FilesystemObservation.failure(issue);
       execution?.consume(observation);
       scan.diagnostics.consume(observation);
+      instrumentation.events.publish(observation);
     } on TraversalDisposalException catch (error) {
       // Unconfirmed native release must retain the host ownership boundary.
       _disposal_failure = error;
@@ -181,6 +213,24 @@ final class ScanApplication {
         ExecutionTelemetryStatus.cancelled => ScanStatus.cancelled,
         _ => ScanStatus.failed,
       };
+      if (scan.report case final report?)
+        instrumentation.events.publish(report);
+      _publish_transition(scan);
+      if (scan.status == ScanStatus.cancelled) {
+        instrumentation.telemetry.note_failure(TelemetryFailure.cancelled);
+      } else if (scan.status == ScanStatus.failed) {
+        instrumentation.telemetry.note_failure(TelemetryFailure.operation);
+      }
+    }
+  }
+
+  /// Taps the real lifecycle snapshot, including terminal coverage and report.
+  /// Loss of a source snapshot cannot change an established domain decision.
+  void _publish_transition(_ScanExecution scan) {
+    try {
+      instrumentation.events.publish(scan.snapshot());
+    } catch (error, stack) {
+      instrumentation.telemetry.diagnose_hook(error, stack);
     }
   }
 
@@ -203,8 +253,11 @@ final class ScanApplication {
 /// Mutable execution ownership around independently immutable snapshots.
 final class _ScanExecution {
   /// Retains a new owner and resolved scope.
-  _ScanExecution(this.owner, this.scope)
-    : diagnostics = InspectionDiagnosticsSource(
+  _ScanExecution(this.owner, this.scope, EventHooks<Object> events)
+    : telemetry = TelemetrySource(
+        events: events.publisher<ExecutionTelemetrySnapshot>(),
+      ),
+      diagnostics = InspectionDiagnosticsSource(
         base: scope.base,
         maximum_locations: 32,
       );
@@ -222,7 +275,7 @@ final class _ScanExecution {
   final cancellation = TraversalCancellation();
 
   /// Execution measurement source.
-  final telemetry = TelemetrySource();
+  final TelemetrySource telemetry;
 
   /// Execution diagnostic source, retaining at most 32 distinct locations.
   final InspectionDiagnosticsSource diagnostics;

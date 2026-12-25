@@ -5,6 +5,8 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
+  rudra_telemetry:
+    path: ../telemetry
   rudra_target_contracts:
     path: ../targets/contracts
   rudra_communication:
