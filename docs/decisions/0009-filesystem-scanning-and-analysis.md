@@ -3,9 +3,8 @@
 **Status:** Accepted
 **Date:** 3 December 2026
 **Related:** ADR 0002, ADR 0003, ADR 0004, ADR 0006, ADR 0007, ADR 0008
-**Implementation:** In progress — Epic 8A and 8B completed and locally
-verified. Composite SDK state coordination is in place. Epic 8C
-execution telemetry and presentation remains planned.
+**Implementation** Epic 8D delivered connected product scanning. [ADR 0010](0010-typed-publication-and-observation.md)
+updates publication, execution measurement and analytical collection.
 
 ## 1. Context
 
@@ -51,7 +50,9 @@ target inspection capability.
 Connected frontends consume scan operations, progress snapshots and
 analysis reports through the SDK.
 
-Production frontends SHALL NOT perform independent scanning or analysis.
+The host owns production scanning and every analytical result promised by a
+scan. Clients may interpret already delivered reports without repeating
+traversal or changing authoritative results.
 Development-only playground experiments may directly compose foundational
 capabilities without creating an alternative production execution path.
 
@@ -138,7 +139,7 @@ Analysis is an independently reusable foundational capability
 implemented by `rudra_analysis`.
 
 The analysis package depends on portable filesystem observation
-contracts. It does not depend on scope composition, tree shaking,
+contracts and telemetry collection contracts. It does not depend on scope composition, tree shaking,
 traversal, scanning, persistence, the SDK or frontend applications.
 
 An analyzer owns its configuration, analytical behavior,
@@ -235,7 +236,7 @@ versions.
 A workflow may subsequently reference analytical operations and
 artifacts through explicitly authorized workflow behavior.
 
-Workflow association is deferred until Epic 9.
+Workflow association remains deferred.
 
 The single-unfinished-workflow invariant remains unchanged.
 
@@ -613,21 +614,18 @@ The initial implementation SHALL document this limitation.
 Stronger per-user persistence confidentiality requires a
 separate architectural decision.
 
-## 9. Execution Telemetry and Presentation
+## 9. Execution Progress and Presentation
 
-The connected SDK SHALL expose reactive execution telemetry through
-`RudraSdk.observe_state()`. An owner-scoped telemetry capability will
-contribute immutable state to the authoritative `RudraState` alongside
-workflow state. Connected integration will contribute a typed telemetry
-key, an authoritative source and its codec at host composition. The SDK
-will register the matching codec and consumers will select the typed slice.
-Composite state read and delivery retain their authenticated session and
-revision contracts.
+The connected SDK exposes current progress through authenticated,
+session-owned scan status reads. The development playground already
+coordinates progress and diagnostic slices through `RudraState`. Host-wide
+reactive scan observation remains a separate integration. Existing
+`RudraSdk.observe_state()` retains its authoritative revision contract.
 
-The execution-local telemetry capability owns measurement and immutable
+The execution-local progress capability owns measurement and immutable
 snapshot production. The examination owner establishes terminal outcomes
-after relevant finalization and resource disposal. Telemetry consumes each
-existing `FilesystemObservation` independently of analysis. It counts
+after relevant finalization and resource disposal. Progress subscribes to
+`FilesystemEntry` and `InspectionIssue` independently of analysis. It counts
 successful entry observations, inspection issues and regular-file logical
 sizes, not unique objects, fully enumerated directories or physical
 storage. The owning domain supplies established empty state and retains a
@@ -637,14 +635,14 @@ without consulting workflow persistence. Frontends control their
 rendering cadence independently.
 
 Measurement accumulation, monotonic snapshot sampling and publication
-scheduling have separate implementation responsibilities. The telemetry source
+scheduling have separate implementation responsibilities. The progress source
 owns and retains execution capabilities and delegates authoritative latest-value
-observation to reusable SDK infrastructure. Publication failure invalidates
+observation to the events package. Publication failure invalidates
 observation without fabricating a terminal execution outcome. The borrowed
 execution capability has no knowledge of the source's private implementation.
 
 Inspection diagnostics SHALL have independent execution-local accumulation,
-validation, serialization and authoritative state. Telemetry counts failed
+validation, serialization and authoritative state. Progress counts failed
 observations but does not retain detailed diagnostic records. Diagnostics
 retain exact counts per distinct error category, failed operation and native
 path spelling. Repeated occurrences increment existing aggregates, preserving
@@ -657,7 +655,7 @@ path components. Ties prefer represented distinct records, then exact
 locations and occurrence counts; candidate ordering is deterministic. This
 heuristic does not guarantee a globally optimal summary. The requested base
 SHALL NOT be a derived aggregate. Direct and descendant occurrence counts
-remain separate; omitted records remain retained in the diagnostic snapshot.
+remain separate. Records hidden by presentation remain in the retained sample.
 A displayed ancestor with descendant failures is not proof of an access
 denial at that ancestor.
 
@@ -667,31 +665,28 @@ mandatory construction cannot bypass the registry. Strict wire decoding
 continues to reject malformed snapshots. Validation diagnostics do not imply
 that a failure is user-correctable.
 
-State publication SHALL be bounded and coalescible. For the local diagnostic
-experiment, pending latest-value delivery is bounded while diagnostic content
-may grow with distinct failed path/operation/category identities. Production
-host integration SHALL establish diagnostic storage and transport budgets
-before exposing unrestricted diagnostic payloads over the connected protocol.
+State publication SHALL be bounded and coalescible. The playground
+retains 256 diagnostic identities by default and product scans retain 32.
+Occurrences outside the sample remain counted. See ADR 0010 for optional
+capture and independent transport budgets.
 
 When total work is unknown, presentation SHALL report activity and
 observed measurements. A preliminary traversal solely to manufacture a
 completion percentage is outside this design.
 
-Epic 8C will implement the portable execution-local capability and
-demonstrate it in the largest-files development playground. The playground
-can coordinate a local typed projection from the sources it owns.
-Production composition of telemetry and its codec is a later integration.
+Epic 8C introduced the portable execution-local capability. Epic 9 moves its
+implementation into the progress package and retains SDK state codecs.
 
 Slow or disconnected observers SHALL NOT introduce unbounded
 memory consumption or prevent scan execution from progressing.
 
 A newly attached observer SHALL be able to obtain current scan
-state without having received previous telemetry snapshots.
+state without having received previous progress snapshots.
 
 Terminal outcomes SHALL remain discoverable independently
-of intermediate telemetry delivery. Source lifecycle and execution
+of intermediate progress delivery. Source lifecycle and execution
 lifecycle are independent. Completion, cancellation and execution failure
-are values in a healthy telemetry source until its owner retires them.
+are values in a healthy progress source until its owner retires them.
 
 Scan observation SHALL NOT require replaying workflow events.
 
@@ -789,7 +784,7 @@ remain outside Epic 8.
 ### Epic 8D delivery boundary
 
 The connected product scan admits a session-owned execution, provides latest
-telemetry and bounded diagnostic snapshots, and retains its final report until
+progress and bounded diagnostic snapshots, and retains its final report until
 session retirement or replacement. Durable scan and artifact persistence,
 reconnection and independent reactive observation remain in the Epic 8
 roadmap. Scan observations remain outside workflow history. Direct pruning

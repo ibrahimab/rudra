@@ -208,16 +208,16 @@ Logical and allocated sizes are historical observations, not reclaimable
 storage. Cancelled traversal does not finalize an analysis report.
 The experiment does not persist observations or change workflow state.
 
-The largest-files playground composes the SDK `TelemetrySource` and
-`InspectionDiagnosticsSource` next to traversal and analysis using
-`compose_observation_consumers`. Telemetry counts its own consumed
-observations. Diagnostics aggregate unsuccessful inspections by error code,
-operation and exact affected path, before analytical consumption. The local
+The largest-files playground composes `ProgressSource` and
+`InspectionDiagnosticsSource` against an execution-local `EventRegistry`.
+Progress measures entries and issues. Diagnostics receive only issues and
+aggregate by error code, operation and exact affected path. Required
+analysis runs through an awaited, ordered collection. The local
 `coordinate_state` composition retains both independent slices using
 `StateSliceSource`, `RudraState` and feature-owned codecs. No connected SDK,
 workflow database or synthetic workflow state is needed.
 
-The execution measures every observation and produces immutable telemetry
+The execution measures every observation and produces immutable progress
 snapshots at 250 ms intervals, with immediate initial and terminal snapshots.
 Diagnostics publish changed measurements at 250 ms intervals and immediately
 at initialization and finalization. The slices share an execution correlation
@@ -239,15 +239,15 @@ The breakdown uses diagnostic counts, with operation headings separate from
 path rows. Groups represent failed observations at or below a lexical
 ancestor, not proof of a denied ancestor or an operating-system permission
 policy. Omitted group counts describe observations rather than distinct
-filesystem objects. Exact records remain available independently of the
-presentation budget.
+filesystem objects. The presentation budget is independent of the retention budget.
+The source tracks omitted occurrences when the location cap is reached.
 
 On macOS, Ctrl-C during a terminal invocation requests cooperative traversal
 cancellation. Terminal cancellation is established after resource release.
-The playground finalizes diagnostics before publishing terminal telemetry and
+The playground finalizes diagnostics before publishing terminal progress and
 retains both slices through final presentation. It cancels observation before
-closing either source. Connected host registration and production-scale
-storage and transport budgets for diagnostics remain deferred.
+closing either source. The product scan retains 32 distinct diagnostic identities.
+The playground uses the source default of 256.
 
 Verify the analysis package and its consumers using:
 
@@ -315,6 +315,32 @@ Connected fixture tests exercise successful removal using an injected adapter
 restricted to the files owned by that test. Production removal requires
 the native safeguard documented in
 [ADR 0006](decisions/0006-event-sourced-workflow-architecture.md#116-direct-regular-file-pruning).
+
+### 3.6.4 Observation development
+
+Resolve `events.publisher<T>()` once per producer. Publish the exact contract
+that subscribers register for. Keep required validation, ordered analysis
+and durable writes on their awaited paths. Add optional projections in
+feature modules and register them at composition. Do not select a percentage
+without a reliable total. Use the existing CLI rendering cadence independently
+of sampling and avoid logging paths by default.
+
+See the [SDK examples](epics/rudra-epic-9-publication-and-observation.md) and
+[benchmark protocol](observation-production-benchmarks.md). Both programs use
+synthetic inputs with no traversal. Run them sequentially outside the test
+suite to reduce measurement noise.
+
+    dart run observation_benchmark.dart direct production
+    dart run observation_capabilities_benchmark.dart
+    ./rudra verify rudra_events
+    ./rudra verify rudra_telemetry
+    ./rudra verify rudra_diagnostics
+    ./rudra verify rudra_progress
+    ./rudra verify rudra_analysis
+
+At closure run `./rudra check`, `./rudra build` and `git diff --check`.
+The root has no test directory. Workspace discovery includes all capability
+packages automatically.
 
 ### 3.7 Production builds
 

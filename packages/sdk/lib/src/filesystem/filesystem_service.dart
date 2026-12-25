@@ -1,8 +1,9 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:uuid/uuid.dart';
 
 import '../client/client_connection.dart';
+import 'directory_inspection_page.dart';
 import 'directory_listing.dart';
 import 'inspection_issue.dart';
 import 'messaging/list/filesystem_list_messages.dart';
@@ -34,18 +35,24 @@ import 'messaging/list/filesystem_list_messages.dart';
 /// }
 /// ```
 final class FilesystemService {
-  /// Borrows [connection] and optional [recorder] for validated pages and the
+  /// Borrows [connection] and optional [events] for validated pages and the
   /// assembled listing returned to the caller.
   ///
   /// The owning SDK establishes and disposes the connection.
   /// Construction performs no application operations.
   FilesystemService({
     required ClientConnection connection,
-    TelemetryRecorder? recorder,
+    EventPublishers? events,
   }) : _connection = connection,
-       _recorder = recorder;
+       _pages = events?.publisher<DirectoryInspectionPage>(),
+       _listings = events?.publisher<DirectoryListing>(),
+       _entries = events?.publisher<FilesystemEntry>(),
+       _issues = events?.publisher<InspectionIssue>();
 
-  final TelemetryRecorder? _recorder;
+  final EventPublisher<DirectoryInspectionPage>? _pages;
+  final EventPublisher<DirectoryListing>? _listings;
+  final EventPublisher<FilesystemEntry>? _entries;
+  final EventPublisher<InspectionIssue>? _issues;
 
   /// Borrowed authenticated application request capability.
   final ClientConnection _connection;
@@ -115,7 +122,19 @@ final class FilesystemService {
         if (is_complete && issues.isNotEmpty) {
           throw StateError('Filesystem inspection completion mismatch.');
         }
-        _recorder?.record(batch);
+        _pages?.publish(batch);
+        final successes = _entries;
+        if (successes != null && successes.has_subscribers) {
+          for (final entry in batch.entries) {
+            successes.publish(entry);
+          }
+        }
+        final failures = _issues;
+        if (failures != null && failures.has_subscribers) {
+          for (final issue in batch.issues) {
+            failures.publish(issue);
+          }
+        }
         if (batch.status.is_terminal) {
           final listing = DirectoryListing(
             target_id: accepted.target_id,
@@ -124,7 +143,7 @@ final class FilesystemService {
             issues: issues,
             is_complete: is_complete,
           );
-          _recorder?.record(listing);
+          _listings?.publish(listing);
           return listing;
         }
 

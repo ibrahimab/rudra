@@ -1,11 +1,8 @@
+import 'package:rudra_diagnostics/rudra_diagnostics.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 import '../filesystem/messaging/serialization/inspection_issue_codec.dart';
 import '../state/messaging/serialization/state_slice_codec.dart';
-
-import 'inspection_diagnostic.dart';
-import 'inspection_diagnostics_snapshot.dart';
-import 'inspection_diagnostics_state.dart';
 
 /// Serializes authoritative inspection diagnostic state.
 ///
@@ -59,6 +56,7 @@ final class InspectionDiagnosticsStateCodec {
               'execution_id': execution.execution_id,
               'base': execution.base.value,
               'is_final': execution.is_final,
+              if (execution.omitted > 0) 'omitted': execution.omitted,
               'records': execution.records.map(_encode_record).toList(),
             },
     };
@@ -82,7 +80,9 @@ final class InspectionDiagnosticsStateCodec {
     }
 
     if (execution is! Map<String, Object?> ||
-        execution.length != _execution_fields.length ||
+        execution.length !=
+            _execution_fields.length +
+                (execution.containsKey('omitted') ? 1 : 0) ||
         !_execution_fields.every(execution.containsKey)) {
       throw const FormatException('Invalid diagnostic execution payload.');
     }
@@ -91,10 +91,12 @@ final class InspectionDiagnosticsStateCodec {
     final base = execution['base'];
     final is_final = execution['is_final'];
     final records = execution['records'];
+    final omitted = execution.containsKey('omitted') ? execution['omitted'] : 0;
 
     if (execution_id is! int ||
         base is! String ||
         is_final is! bool ||
+        omitted is! int ||
         records is! List<Object?>) {
       throw const FormatException('Invalid diagnostic execution fields.');
     }
@@ -106,6 +108,7 @@ final class InspectionDiagnosticsStateCodec {
           base: TargetPath(base),
           is_final: is_final,
           records: records.map(_decode_record),
+          omitted: omitted,
         ),
       );
     } on ArgumentError {

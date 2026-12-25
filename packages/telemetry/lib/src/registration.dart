@@ -1,69 +1,67 @@
-/// An immutable record of an observation. Implementations must snapshot any
-/// mutable input and retain only deeply immutable values of bounded size.
+part of 'telemetry.dart';
+
+/// Immutable observation. Snapshot mutable input and bound each record's size.
 abstract interface class TelemetryRecord {}
 
-/// Reified record type for declaring interest without reflection.
+/// Reifies a record type for selective live observation and transport binding.
 final class TelemetryRecordType<T extends TelemetryRecord> {
   /// Describes records assignable to [T], including subtypes.
   const TelemetryRecordType();
 
-  /// Whether this type includes [record].
-  bool accepts(TelemetryRecord record) => record is T;
-
   /// Whether this type includes every value of [other].
   bool includes(TelemetryRecordType other) => other is TelemetryRecordType<T>;
+
+  /// Exact declared output.
+  Type get type => T;
+
+  _Output<T> _resolve(EventRegistry records) => _Output<T>(records);
 }
 
-/// Borrowed producer capability. No retention is implied by recording.
-abstract interface class TelemetryRecorder {
-  /// Maps [model] using the registrations applicable to its actual value.
-  void record<T extends Object>(T model);
-}
-
-/// A feature-owned, typed mapping. The generic binding lives on this object,
-/// so widening a mapper or model reference cannot change input resolution.
+/// A feature-owned, synchronous mapping of exact input [T] to records of [R].
+///
+/// ```dart
+/// registration.add(TelemetryMapper<int, Count>('example.count',
+///   (value) => [Count(value)]));
+/// ```
 final class TelemetryMapper<T extends Object, R extends TelemetryRecord> {
-  /// Registers a stable, feature-qualified [id] and synchronous [map].
-  /// Each iteration must finish and yield immutable records in source order.
-  /// Set [exact_output] when every result has the exact runtime type [R].
-  /// This lets dispatch skip the mapper for unrelated typed subscriptions.
-  TelemetryMapper(this.id, this.map, {this.exact_output = false});
+  /// Binds unique [id] to [map]. Yield zero or more immutable records in order.
+  TelemetryMapper(this.id, this.map);
 
-  /// Whether output is restricted to the exact declared type.
-  final bool exact_output;
-  final _output = TelemetryRecordType<R>();
-
-  /// Unique composition identity, independent of input and output types.
+  /// Stable, feature-qualified identity.
   final String id;
 
-  /// Translates one input into zero or more independent records.
+  /// Maps one model synchronously. Iteration errors signal collection loss.
   final Iterable<R> Function(T) map;
 
-  void _dispatch(
-    Object value,
-    void Function(TelemetryRecord) deliver,
-    bool Function(TelemetryRecordType?) interested,
-  ) {
-    final output = exact_output ? _output : null;
-    if (value is T && interested(output)) {
-      for (final record in map(value)) {
-        if (exact_output && record.runtimeType != R) {
-          throw StateError('Mapper $id declared an exact output of $R.');
+  // Keep the reified bindings on the mapper even if the caller widened it.
+  TelemetryRecordType<R> get _type => TelemetryRecordType<R>();
+  Type get _input => T;
+
+  _Input<T> _create_input() => _Input<T>();
+
+  _Mapping<T> _bind(Telemetry owner, _Output output) {
+    final destination = output as _Output<R>;
+    return _Mapping<T>(destination, (value) {
+      try {
+        for (final record in map(value)) {
+          if (!destination.active) break;
+          destination.send(record);
         }
-        deliver(record);
-        if (!interested(output)) break;
+      } catch (error, stack) {
+        owner._loss(TelemetryFailure.mapping, destination.type);
+        owner._diagnose(StateError('Mapper $id failed: $error'), stack);
       }
-    }
+    });
   }
 }
 
-/// Explicit mapper composition. Each runtime takes an immutable snapshot.
-///
-/// A mapper for a base class matches its subclasses, including when a caller
-/// records through Object. Unregistered inputs are ignored. Multiple mappers
-/// for the same type run in insertion order. Each mapper failure is isolated.
+/// Explicit mapper composition. Each runtime freezes its own registration order.
 final class TelemetryRegistration {
   final _mappers = <String, TelemetryMapper<Object, TelemetryRecord>>{};
+
+  /// Copies the current bindings so later additions remain local to the builder.
+  TelemetryRegistration snapshot() =>
+      TelemetryRegistration().._mappers.addAll(_mappers);
 
   /// Adds [mapper]. A blank or duplicate identity fails during composition.
   void add<T extends Object, R extends TelemetryRecord>(
@@ -75,24 +73,69 @@ final class TelemetryRegistration {
     }
     _mappers[mapper.id] = mapper;
   }
+}
 
-  /// Freezes the current dispatch order and type bindings for one runtime.
-  /// [on_failure] receives a failed mapper identity and the underlying error.
-  void Function(Object, void Function(TelemetryRecord)) bind(
-    void Function(String, Object, StackTrace) on_failure,
-    bool Function(TelemetryRecordType?) interested,
-  ) {
-    final ordered = List<TelemetryMapper<Object, TelemetryRecord>>.unmodifiable(
-      _mappers.values,
-    );
-    return (model, deliver) {
-      for (final mapper in ordered) {
-        try {
-          mapper._dispatch(model, deliver, interested);
-        } catch (error, stack) {
-          on_failure(mapper.id, error, stack);
-        }
-      }
-    };
+final class _Mapping<T> {
+  _Mapping(this.output, this.apply);
+  final _Output output;
+  final void Function(T) apply;
+}
+
+/// Resolve the ordered set of relevant projections only when demand changes.
+final class _Input<T extends Object> {
+  final _all = <_Mapping<T>>[];
+  List<_Mapping<T>> _active = const [];
+  EventSubscription? _subscription;
+
+  void add(_Mapping mapping) => _all.add(mapping as _Mapping<T>);
+
+  void refresh(EventRegistry source) {
+    _active = [
+      for (final mapper in _all)
+        if (mapper.output.active) mapper,
+    ];
+    if (_active.isEmpty) {
+      detach();
+    } else {
+      _subscription ??= source.subscribe<T>(_consume);
+    }
+  }
+
+  void _consume(T value) {
+    for (final mapper in _active) {
+      if (mapper.output.active) mapper.apply(value);
+    }
+  }
+
+  void detach() {
+    _subscription?.cancel();
+    _subscription = null;
+  }
+}
+
+/// Live delivery needs no capture envelope. Concurrent reports share an entry.
+final class _Output<R extends TelemetryRecord> {
+  _Output(this._registry)
+    : _live = _registry.publisher<R>(),
+      _captures = _registry.publisher<TelemetryEntry<R>>();
+
+  final EventRegistry _registry;
+  final EventPublisher<R> _live;
+  final EventPublisher<TelemetryEntry<R>> _captures;
+  final type = TelemetryRecordType<R>();
+
+  bool get active => _live.has_subscribers || _captures.has_subscribers;
+
+  EventSubscription listen(void Function(TelemetryRecord) receive) =>
+      _registry.subscribe<R>(receive);
+
+  EventSubscription capture(void Function(TelemetryEntry) receive) =>
+      _registry.subscribe<TelemetryEntry<R>>(receive);
+
+  void send(R record, {String? execution_id}) {
+    if (_captures.has_subscribers) {
+      _captures.publish(TelemetryEntry<R>(record, execution_id: execution_id));
+    }
+    _live.publish(record);
   }
 }

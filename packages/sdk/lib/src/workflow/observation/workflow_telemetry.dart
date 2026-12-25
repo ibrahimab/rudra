@@ -53,7 +53,6 @@ void register_workflow_telemetry(TelemetryRegistration registration) {
             );
           }
         },
-        exact_output: true,
       ),
     )
     ..add(
@@ -63,7 +62,6 @@ void register_workflow_telemetry(TelemetryRegistration registration) {
       >(
         'rudra.workflow.resolution',
         (resolution) => [TelemetryWorkflowResolution(resolution)],
-        exact_output: true,
       ),
     );
 }

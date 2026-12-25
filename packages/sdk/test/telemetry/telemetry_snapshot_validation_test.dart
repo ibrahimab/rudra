@@ -160,7 +160,7 @@ Matcher _throws_issues(List<String> codes) {
 ///
 /// Defaults represent valid established empty measurements. Individual
 /// tests replace selected values to exercise specific invariants.
-ExecutionTelemetrySnapshot _snapshot({
+ExecutionProgressSnapshot _snapshot({
   int execution_id = 1,
   int regular_files = 0,
   int directories = 0,
@@ -173,9 +173,9 @@ ExecutionTelemetrySnapshot _snapshot({
   int sample_observations = 0,
   TargetPath? latest_path,
 }) {
-  return ExecutionTelemetrySnapshot(
+  return ExecutionProgressSnapshot(
     execution_id: execution_id,
-    status: ExecutionTelemetryStatus.active,
+    status: ExecutionProgressStatus.active,
     regular_files: regular_files,
     directories: directories,
     other_entries: other_entries,

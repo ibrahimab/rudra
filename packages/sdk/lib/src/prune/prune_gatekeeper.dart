@@ -1,3 +1,4 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:uuid/uuid.dart';
 
@@ -24,14 +25,21 @@ import 'prune_ports.dart';
 final class PruneGatekeeper {
   /// Borrows trusted path semantics, [mutation] and owner-scoped [journal].
   ///
+  /// [events] receives reviews and successfully journaled revisions.
   /// [target_id] must match the configured target for every selection.
   PruneGatekeeper({
     required this.target_id,
     required this.path_semantics,
     required PruneMutation mutation,
     required PruneJournal journal,
-  }) : _mutation = mutation,
+    EventPublishers? events,
+  }) : _reviewed = events?.publisher<PruneReview>(),
+       _revisions = events?.publisher<PruneExecution>(),
+       _mutation = mutation,
        _journal = journal;
+
+  final EventPublisher<PruneReview>? _reviewed;
+  final EventPublisher<PruneExecution>? _revisions;
 
   /// Single authoritative target binding.
   final String target_id;
@@ -65,6 +73,7 @@ final class PruneGatekeeper {
           checks: [for (final file in selection.files) await _revalidate(file)],
         );
         _reviews[owner] = review;
+        _reviewed?.publish(review);
         return review;
       });
 
@@ -112,6 +121,7 @@ final class PruneGatekeeper {
         files: outcomes,
       );
       await _journal.append(result);
+      _revisions?.publish(result);
       return result;
     }
 
@@ -220,6 +230,7 @@ final class PruneGatekeeper {
       files: outcomes,
     );
     await _journal.append(reconciled);
+    _revisions?.publish(reconciled);
     return reconciled;
   }
 

@@ -18,7 +18,7 @@ import 'telemetry_inspection_issues_widget.dart';
 /// The presentation pipeline is:
 ///
 /// ```text
-/// ExecutionTelemetrySnapshot
+/// ExecutionProgressSnapshot
 ///           |
 ///           v
 /// TelemetryPresenter
@@ -35,7 +35,7 @@ import 'telemetry_inspection_issues_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
 ///   source.begin();
 ///   final snapshot = source.current.execution!;
@@ -79,7 +79,7 @@ final class TelemetryWidget implements TerminalWidget {
           ),
           if (view_model.is_active)
             IndeterminateActivityWidget(phase: view_model.animation_phase),
-          TelemetryMeasurementsWidget(view_model.measurements),
+          ProgressMeasurementsWidget(view_model.measurements),
           if (view_model.is_active)
             TerminalLabel(
               'Latest observed path: '

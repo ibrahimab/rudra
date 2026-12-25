@@ -1,17 +1,18 @@
 import 'dart:async';
 
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../event_manager.dart';
+import '../event_submission_exception.dart';
 import '../event_submission_receipt.dart';
-import '../events/workflow_event.dart';
 import '../events/workflow_ended_event.dart';
+import '../events/workflow_event.dart';
 import '../events/workflow_start_event.dart';
 import '../events/workflow_started_event.dart';
 import '../events/workflow_stop_event.dart';
-import '../event_submission_exception.dart';
-import 'outcomes/workflow_operation_outcome.dart';
+import '../observation/workflow_commit_channel.dart';
+import '../observation/workflow_state_observer.dart';
 import '../processing/workflow_identity_provider.dart';
 import '../processing/workflow_processing_result.dart';
 import '../processing/workflow_processor.dart';
@@ -19,8 +20,7 @@ import '../processing/workflow_submission_resolution.dart';
 import '../reading/workflow_state_reader.dart';
 import '../states/workflows_state.dart';
 import '../workflow_runtime.dart';
-import '../observation/workflow_commit_channel.dart';
-import '../observation/workflow_state_observer.dart';
+import 'outcomes/workflow_operation_outcome.dart';
 import 'workflow_application_persistence.dart';
 
 /// Owner-scoped SDK application operations over confirmed workflow state.
@@ -61,7 +61,7 @@ final class WorkflowApplication {
   /// Throws [ArgumentError] when [os_user_id] is blank. Construction does
   /// not read persistence, submit a command or perform filesystem operations.
   factory WorkflowApplication({
-    EventPublisher<Object>? outcomes,
+    EventPublishers? outcomes,
     required WorkflowRuntime runtime,
     required WorkflowApplicationPersistence persistence,
     required WorkflowIdentityProvider identity_provider,

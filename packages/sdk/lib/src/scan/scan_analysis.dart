@@ -1,13 +1,14 @@
 import 'package:rudra_analysis/rudra_analysis.dart';
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_scope/rudra_scope.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
 
-import '../filesystem/application/compose_observation_consumers.dart';
 import '../filesystem/filesystem_capabilities.dart';
 
 /// Traverses [scope] using [filesystem] and ranks the observed regular files.
 ///
-/// Optional [consumers] receive the same observations before analysis.
+/// [events] supplies optional synchronous publication. Any additional
+/// [consumers] are required, ordered processors awaited before analysis.
 /// The caller owns their lifetimes and may signal [cancellation]. [limit]
 /// is a positive candidate bound. Returns traversal coverage independently
 /// of the report, which is absent after cancellation. Traversal, consumer
@@ -28,19 +29,18 @@ analyze_filesystem_scope(
   FilesystemCapabilities filesystem,
   EffectiveScope scope, {
   TraversalCancellation? cancellation,
+  EventPublishers? events,
   Iterable<TraversalObservationConsumer> consumers = const [],
   int limit = LargestFilesAnalyzer.default_limit,
 }) async {
   final orchestrator = AnalyzerOrchestrator([
     LargestFilesAnalyzer(limit: limit),
-  ]);
+  ], before: consumers);
   final traversal = await filesystem.traversal.traverse(
     scope: scope,
+    events: events,
     cancellation: cancellation,
-    on_observation: compose_observation_consumers([
-      ...consumers,
-      orchestrator.analyze,
-    ]),
+    on_observation: orchestrator.collect,
   );
 
   // Only publish analysis after traversal and its native resources settle.

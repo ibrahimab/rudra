@@ -6,7 +6,7 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final widget = TelemetryMeasurementsWidget([
+/// final widget = ProgressMeasurementsWidget([
 ///   const TerminalLine('Regular files: 120'),
 ///   const TerminalLine('Directories observed: 15'),
 ///   const TerminalLine('Inspection issues: 2', role: TerminalRole.warning),
@@ -28,11 +28,11 @@ import '../../../../core/rendering/widgets/terminal_widget.dart';
 /// Directories observed: 15
 /// Inspection issues: 2
 /// ```
-final class TelemetryMeasurementsWidget implements TerminalWidget {
+final class ProgressMeasurementsWidget implements TerminalWidget {
   /// Creates a measurement widget from [measurements].
   ///
   /// The supplied collection is copied and retained immutably.
-  TelemetryMeasurementsWidget(Iterable<TerminalLine> measurements)
+  ProgressMeasurementsWidget(Iterable<TerminalLine> measurements)
     : measurements = List<TerminalLine>.unmodifiable(measurements);
 
   /// Measurement lines in presentation order.

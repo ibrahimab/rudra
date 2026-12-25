@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'report.dart';
 
 /// Creates a new, exclusively owned store per capture. [id] and [started_at]
@@ -10,19 +8,19 @@ typedef TelemetryStorageFactory = TelemetryCaptureStorage Function(
   int capacity,
 );
 
-/// Retention port for one capture. A future adapter may enqueue bounded
-/// writes and flush them during [finish]. The producer never awaits storage.
+/// Retention port for one capture. Seal the view synchronously. Persist a
+/// sealed report separately so disk latency never delays a producer.
 abstract interface class TelemetryCaptureStorage {
   /// Admits immutable [entry] synchronously, in order. Return false on
   /// saturation. Never block or maintain an unbounded write queue.
   bool try_append(TelemetryEntry entry);
 
-  /// Stops admission, drains admitted writes, releases resources and returns
+  /// Stops admission, releases resources and returns
   /// the bounded retained entries. [ended_at] and monotonic [elapsed] mark
   /// the end of collection. [failures] includes cancellation and prior loss.
   /// The reporter calls this once, even on cancellation. Adapters must
-  /// release resources on error. A failed flush marks the report incomplete.
-  FutureOr<List<TelemetryEntry>> finish({
+  /// release resources on error. A failed seal marks the report incomplete.
+  List<TelemetryEntry> finish({
     required DateTime ended_at,
     required Duration elapsed,
     required Set<TelemetryFailure> failures,

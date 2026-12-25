@@ -12,15 +12,15 @@ import 'support/telemetry_fixture.dart';
 void main() {
   group('Telemetry state contribution', () {
     test('distinguishes an absent slice from established empty telemetry', () {
-      final empty = const TelemetryState(execution: null);
+      final empty = const ProgressState(execution: null);
 
       final state = RudraState(
-        required_slices: [TelemetryState.key],
-        slices: [StateSliceBinding(key: TelemetryState.key, value: empty)],
+        required_slices: [ProgressState.key],
+        slices: [StateSliceBinding(key: ProgressState.key, value: empty)],
       );
 
-      expect(state.telemetry, same(empty));
-      expect(state.telemetry.execution, isNull);
+      expect(state.progress, same(empty));
+      expect(state.progress.execution, isNull);
 
       final unrelated = RudraState(
         required_slices: [SampleCount.key],
@@ -29,22 +29,22 @@ void main() {
         ],
       );
 
-      expect(unrelated.slice(TelemetryState.key), isNull);
+      expect(unrelated.slice(ProgressState.key), isNull);
 
-      expect(() => unrelated.telemetry, throwsStateError);
+      expect(() => unrelated.progress, throwsStateError);
     });
 
     test('round trips established empty state through the composite codec', () {
       final codec = RudraStateCodec(
-        codecs: [const TelemetryStateCodec().slice_codec],
+        codecs: [const ProgressStateCodec().slice_codec],
       );
 
       final state = RudraState(
-        required_slices: [TelemetryState.key],
+        required_slices: [ProgressState.key],
         slices: [
           StateSliceBinding(
-            key: TelemetryState.key,
-            value: const TelemetryState(execution: null),
+            key: ProgressState.key,
+            value: const ProgressState(execution: null),
           ),
         ],
       );
@@ -53,7 +53,7 @@ void main() {
         jsonDecode(jsonEncode(codec.encode(state))),
       );
 
-      expect(restored.telemetry.execution, isNull);
+      expect(restored.progress.execution, isNull);
     });
 
     test(
@@ -70,20 +70,20 @@ void main() {
 
         fixture.advance(const Duration(seconds: 2), publish: false);
 
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
 
         final state = RudraState(
-          required_slices: [TelemetryState.key],
+          required_slices: [ProgressState.key],
           slices: [
             StateSliceBinding(
-              key: TelemetryState.key,
+              key: ProgressState.key,
               value: fixture.source.current,
             ),
           ],
         );
 
         final codec = RudraStateCodec(
-          codecs: [const TelemetryStateCodec().slice_codec],
+          codecs: [const ProgressStateCodec().slice_codec],
         );
 
         final encoded = codec.encode(state);
@@ -92,14 +92,14 @@ void main() {
 
         expect(codec.encode(restored), encoded);
 
-        final snapshot = restored.telemetry.execution!;
+        final snapshot = restored.progress.execution!;
 
         expect(snapshot.logical_bytes, 4096);
         expect(snapshot.inspection_issues, 1);
         expect(snapshot.total_observations, 2);
         expect(snapshot.average_observations_per_second, 1);
         expect(snapshot.latest_path!.value, '/workspace/private');
-        expect(snapshot.status, ExecutionTelemetryStatus.completed);
+        expect(snapshot.status, ExecutionProgressStatus.completed);
       },
     );
 
@@ -112,9 +112,9 @@ void main() {
 
       execution.consume(observed('/file', size: 10));
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
-      const codec = TelemetryStateCodec();
+      const codec = ProgressStateCodec();
 
       final encoded = codec.encode(fixture.source.current);
 
@@ -173,7 +173,7 @@ void main() {
       final counts = StreamController<SampleCount>()..add(initial_count);
 
       final telemetry_source = StateSliceSource(
-        codec: const TelemetryStateCodec().slice_codec,
+        codec: const ProgressStateCodec().slice_codec,
         observe: fixture.source.observe,
       );
 
@@ -189,7 +189,7 @@ void main() {
           final count = count_source.retain(inputs);
 
           return () => RudraState(
-            required_slices: [TelemetryState.key, SampleCount.key],
+            required_slices: [ProgressState.key, SampleCount.key],
             slices: [telemetry(), count()],
           );
         }),
@@ -205,7 +205,7 @@ void main() {
 
       final initial = publication.latest!.state;
 
-      expect(initial.telemetry.execution, isNull);
+      expect(initial.progress.execution, isNull);
       expect(initial.require_slice(SampleCount.key), same(initial_count));
 
       final execution = fixture.source.begin();
@@ -218,7 +218,7 @@ void main() {
 
       final updated = publication.latest!.state;
 
-      expect(updated.telemetry.execution!.logical_bytes, 10);
+      expect(updated.progress.execution!.logical_bytes, 10);
       expect(updated.require_slice(SampleCount.key), same(initial_count));
 
       const next_count = SampleCount(1);
@@ -229,18 +229,18 @@ void main() {
 
       final changed = publication.latest!.state;
 
-      expect(changed.telemetry, same(updated.telemetry));
+      expect(changed.progress, same(updated.progress));
       expect(changed.require_slice(SampleCount.key), same(next_count));
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       await settle_observation();
 
       final terminal = publication.latest!.state;
 
       expect(
-        terminal.telemetry.execution!.status,
-        ExecutionTelemetryStatus.completed,
+        terminal.progress.execution!.status,
+        ExecutionProgressStatus.completed,
       );
 
       expect(terminal.require_slice(SampleCount.key), same(next_count));
@@ -252,7 +252,7 @@ void main() {
         final fixture = TelemetryFixture();
 
         final contribution = StateSliceSource(
-          codec: const TelemetryStateCodec().slice_codec,
+          codec: const ProgressStateCodec().slice_codec,
           observe: fixture.source.observe,
         );
 
@@ -262,7 +262,7 @@ void main() {
             final retain = contribution.retain(inputs);
 
             return () => RudraState(
-              required_slices: [TelemetryState.key],
+              required_slices: [ProgressState.key],
               slices: [retain()],
             );
           }),
@@ -283,8 +283,7 @@ void main() {
               await gate.future;
             }
 
-            if (snapshot.state.telemetry.execution?.status.is_terminal ==
-                true) {
+            if (snapshot.state.progress.execution?.status.is_terminal == true) {
               terminal_seen.complete();
             }
           },
@@ -312,15 +311,15 @@ void main() {
           await settle_observation();
         }
 
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
 
         await settle_observation();
 
         expect(deliveries.length, 1);
 
         expect(
-          publication.latest!.state.telemetry.execution!.status,
-          ExecutionTelemetryStatus.completed,
+          publication.latest!.state.progress.execution!.status,
+          ExecutionProgressStatus.completed,
         );
 
         gate.complete();
@@ -329,7 +328,7 @@ void main() {
 
         expect(deliveries.length, 2);
 
-        expect(deliveries.last.telemetry.execution!.total_observations, 20);
+        expect(deliveries.last.progress.execution!.total_observations, 20);
       },
     );
   });

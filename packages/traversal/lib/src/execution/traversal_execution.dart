@@ -1,3 +1,4 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_scope/rudra_scope.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_target_contracts/rudra_target_observation.dart';
@@ -50,6 +51,7 @@ final class TraversalExecution {
   /// [scope] identifies the effective traversal selection.
   /// [policy] supplies mandatory safeguards and resource limits.
   /// [cancellation] supplies the cooperative cancellation signal.
+  /// [events] lends pre-resolved optional publication alongside required processing.
   /// [on_observation] consumes incremental filesystem observations.
   ///
   /// Construction does not acquire native resources.
@@ -59,7 +61,11 @@ final class TraversalExecution {
     required this.policy,
     required this.cancellation,
     required this.on_observation,
-  }) : _coverage = TraversalCoverageAccumulator(policy.diagnostic_limit),
+    EventPublishers? events,
+  }) : _entries = events?.publisher<FilesystemEntry>(),
+       _issues = events?.publisher<InspectionIssue>(),
+       _results = events?.publisher<TraversalResult>(),
+       _coverage = TraversalCoverageAccumulator(policy.diagnostic_limit),
        _checkpoint = TraversalCheckpoint(
          cancellation: cancellation,
          yield_interval: policy.yield_interval,
@@ -79,6 +85,10 @@ final class TraversalExecution {
 
   /// Incremental observation consumer.
   final TraversalObservationConsumer on_observation;
+
+  final EventPublisher<FilesystemEntry>? _entries;
+  final EventPublisher<InspectionIssue>? _issues;
+  final EventPublisher<TraversalResult>? _results;
 
   /// Operation-local coverage accumulation.
   final TraversalCoverageAccumulator _coverage;
@@ -147,7 +157,9 @@ final class TraversalExecution {
       Error.throwWithStackTrace(execution_error, execution_stack!);
     }
 
-    return _create_result();
+    final result = _create_result();
+    _results?.publish(result);
+    return result;
   }
 
   /// Establishes and validates the requested native root.
@@ -440,6 +452,7 @@ final class TraversalExecution {
 
     await _checkpoint.check();
 
+    _entries?.publish(entry);
     await on_observation(FilesystemObservation.success(entry));
 
     _coverage.observe();
@@ -582,6 +595,7 @@ final class TraversalExecution {
 
     _coverage.issue(issue);
 
+    _issues?.publish(issue);
     await on_observation(FilesystemObservation.failure(issue));
   }
 

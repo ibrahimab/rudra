@@ -7,6 +7,8 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  rudra_telemetry:
+    path: ../telemetry
   collection: ^1.19.1
   rudra_target_contracts:
     path: ../targets/contracts

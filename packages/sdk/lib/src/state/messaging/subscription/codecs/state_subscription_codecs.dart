@@ -2,7 +2,6 @@ import 'package:rudra_communication/rudra_communication.dart';
 
 import '../../../publication/state_publication_snapshot.dart';
 import '../../serialization/rudra_state_codec.dart';
-
 import '../state_subscription_messages.dart';
 
 /// Serializes state subscription establishment requests.
@@ -99,7 +98,7 @@ final class StateSubscribeResponseCodec
 /// Example:
 /// ```dart
 /// final state_codec = RudraStateCodec(
-///   codecs: [const TelemetryStateCodec().slice_codec],
+///   codecs: [const ProgressStateCodec().slice_codec],
 /// );
 /// final codec = StateDeliveryRequestCodec(state_codec: state_codec);
 /// final request = StateDeliveryRequest(

@@ -41,3 +41,6 @@ export 'src/analyzers/largest_files/largest_files_artifact.dart';
 
 /// Immutable ranked file representation.
 export 'src/analyzers/largest_files/ranked_file.dart';
+
+/// Typed retained evidence and retrospective analysis.
+export 'src/filesystem_dataset.dart';

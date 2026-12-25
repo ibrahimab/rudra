@@ -10,7 +10,7 @@ import '../../../core/rendering/widgets/terminal_widget.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
 ///   source.begin();
 ///   final snapshot = source.current.execution!;

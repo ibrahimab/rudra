@@ -16,3 +16,7 @@ workspace:
   - packages/traversal
   - packages/analysis
   - packages/telemetry
+  - packages/events
+  - packages/validation
+  - packages/diagnostics
+  - packages/progress

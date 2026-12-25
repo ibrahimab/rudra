@@ -1,10 +1,7 @@
 part of 'telemetry.dart';
 
-/// Tracks related local runs and their explicitly admitted continuations.
-///
-/// Nested reporters capture exclusively in their innermost scope. Independent
-/// overlapping runs never share a mutable current-reporter slot. Concurrent
-/// runs on the same reporter intentionally contribute to one ordered report.
+/// A passive local receipt window. Windows overlap independently. Neither
+/// closing nor cancelling a window waits for or changes application work.
 final class TelemetryReporter {
   TelemetryReporter._(
     this._owner,
@@ -15,26 +12,10 @@ final class TelemetryReporter {
     _storage =
         storage?.call(id, _started_at, capacity) ??
         MemoryTelemetryStorage(capacity);
-    _subscription = _owner._records.on<TelemetryRecord>((record) {
-      if (!identical(_owner._current, this)) return;
-      if (!_wants_more) return;
-      final types = _types;
-      if (types != null && !types.any((type) => type.accepts(record))) return;
-      try {
-        if (!_storage.try_append(
-          TelemetryEntry(record, execution_id: _owner._execution_id),
-        )) {
-          _wants_more = false;
-          _failures.add(TelemetryFailure.capacity);
-        } else {
-          _stored_count++;
-        }
-      } catch (error, stack) {
-        _wants_more = false;
-        _failures.add(TelemetryFailure.storage);
-        _owner._diagnose(error, stack);
-      }
-    });
+    for (final output in _owner._outputs.values) {
+      if (_includes(output.type))
+        _subscriptions[output.type.type] = output.capture(_append);
+    }
   }
 
   /// Unique local identity. Transport must separately authorize access.
@@ -47,103 +28,72 @@ final class TelemetryReporter {
   final _clock = Stopwatch()..start();
   late final TelemetryCaptureStorage _storage;
   final _failures = <TelemetryFailure>{};
-  final _sealed = Completer<TelemetryReport>();
-  late final EventHook _subscription;
-  int _admitted = 0;
-  int _stored_count = 0;
-  bool _finishing = false;
-
-  bool _sealing = false;
-  bool _wants_more = true;
+  final _subscriptions = <Type, EventSubscription>{};
   final List<TelemetryRecordType>? _types;
+  int _stored = 0;
+  TelemetryReport? _report;
+  bool _sealing = false;
 
-  bool _includes(TelemetryRecordType type) {
-    final types = _types;
-    return types == null || types.any((accepted) => accepted.includes(type));
-  }
+  bool _includes(TelemetryRecordType type) =>
+      _types?.any((accepted) => accepted.includes(type)) ?? true;
 
-  /// Runs [operation] in this reporter's zone and returns its result.
-  /// An exception marks the report and propagates with its original stack.
-  /// Calling this after finalization starts throws [StateError].
-  Future<T> run<T>(FutureOr<T> Function() operation) {
-    if (_finishing) throw StateError('Capture is finalizing.');
-    return _run(operation);
-  }
-
-  Future<T> _run<T>(FutureOr<T> Function() operation) async {
-    _admitted++;
-    final extent = _CaptureExtent(this, _owner._extent);
-    try {
-      return await runZoned(
-        () => Future.sync(operation),
-        zoneValues: {_owner._zone_key: extent},
-      );
-    } catch (_) {
-      if (!_sealing) _failures.add(TelemetryFailure.operation);
-      rethrow;
-    } finally {
-      // Detached timers must lose correlation when their admitted work ends.
-      extent.reporter = null;
-      extent.parent = null;
-      _admitted--;
-      if (_finishing && _admitted == 0) _seal();
-    }
-  }
-
-  /// Stops new root runs and drains already admitted work. Repeated calls
-  /// return the same future and report. Await outside this reporter's run.
-  Future<TelemetryReport> report() {
-    if (_owner._extent?.includes(this) ?? false) {
-      throw StateError('A capture cannot await its own completion.');
-    }
-    _finishing = true;
-    if (_admitted == 0) _seal();
-    return _sealed.future;
-  }
-
-  /// Revokes all admissions immediately and returns an immutable partial
-  /// report. It does not cancel the underlying domain operation. Repeated
-  /// cancellation or reporting returns the previously sealed result.
-  Future<TelemetryReport> cancel() {
-    if (!_sealing) {
-      _failures.add(TelemetryFailure.cancelled);
-      _finishing = true;
-      _seal();
-    }
-    return _sealed.future;
-  }
-
-  void _seal() {
+  /// Permanently removes future demand outside [types]. Existing records
+  /// remain part of the window. Used by transports when listeners detach.
+  void restrict_to(Set<Type> types) {
     if (_sealing) return;
-    _sealing = true;
-    _subscription.cancel();
-    _clock.stop();
-    _sealed.complete(_finish_storage());
+    for (final type in _subscriptions.keys.toList()) {
+      if (!types.contains(type)) _subscriptions.remove(type)!.cancel();
+    }
+    _owner._refresh();
   }
 
-  Future<TelemetryReport> _finish_storage() async {
+  void _append(TelemetryEntry entry) {
+    try {
+      if (_stored < capacity && _storage.try_append(entry)) {
+        _stored++;
+        return;
+      }
+      _failures.add(TelemetryFailure.capacity);
+    } catch (error, stack) {
+      _failures.add(TelemetryFailure.storage);
+      _owner._diagnose(error, stack);
+    }
+    // Stop input demand on the first omitted record, even on a long scan.
+    _detach();
+  }
+
+  void _detach() {
+    for (final subscription in _subscriptions.values) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+    _owner._refresh();
+  }
+
+  /// Closes admission immediately and returns the same immutable report on
+  /// every call. An operation still in progress is not a collection failure.
+  TelemetryReport report() {
+    if (_report case final existing?) return existing;
+    if (_sealing) throw StateError('Recursive storage finalization.');
+    _sealing = true;
+    _clock.stop();
     final ended_at = DateTime.now().toUtc();
+    _owner._reporters.remove(this);
+    _detach();
     List<TelemetryEntry> entries = const [];
     try {
-      entries = await _storage.finish(
+      final retained = _storage.finish(
         ended_at: ended_at,
         elapsed: _clock.elapsed,
         failures: Set.unmodifiable(_failures),
       );
-      if (entries.length != _stored_count) {
-        _failures.add(TelemetryFailure.storage);
-      }
-      if (entries.length > capacity) {
-        _failures.add(TelemetryFailure.capacity);
-        entries = entries.sublist(0, capacity);
-      }
+      if (retained.length != _stored) _failures.add(TelemetryFailure.storage);
+      entries = retained.take(_stored).toList(growable: false);
     } catch (error, stack) {
       _failures.add(TelemetryFailure.storage);
       _owner._diagnose(error, stack);
-    } finally {
-      _owner._reporters.remove(this);
     }
-    return TelemetryReport(
+    return _report = TelemetryReport(
       id: id,
       started_at: _started_at,
       ended_at: ended_at,
@@ -152,25 +102,10 @@ final class TelemetryReporter {
       failures: _failures,
     );
   }
-}
 
-final class _CaptureExtent {
-  _CaptureExtent(this.reporter, this.parent);
-  _CaptureExtent? parent;
-
-  // A nested run must not wait for an enclosing run that is awaiting it.
-  bool includes(TelemetryReporter candidate) {
-    for (
-      _CaptureExtent? extent = this;
-      extent != null;
-      extent = extent.parent
-    ) {
-      if (identical(extent.active_reporter, candidate)) return true;
-    }
-    return false;
+  /// Seals a partial report without cancelling domain execution.
+  TelemetryReport cancel() {
+    if (!_sealing) _failures.add(TelemetryFailure.cancelled);
+    return report();
   }
-
-  TelemetryReporter? reporter;
-  TelemetryReporter? get active_reporter =>
-      (reporter?._sealing ?? true) ? null : reporter;
 }

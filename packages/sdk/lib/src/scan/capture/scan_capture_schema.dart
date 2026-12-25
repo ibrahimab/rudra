@@ -1,13 +1,13 @@
+import 'package:rudra_analysis/rudra_analysis.dart';
+import 'package:rudra_progress/rudra_progress.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
 
-import '../../filesystem/filesystem_telemetry.dart';
 import '../../filesystem/messaging/serialization/filesystem_entry_codec.dart';
 import '../../filesystem/messaging/serialization/inspection_issue_codec.dart';
+import '../../progress/progress_state_codec.dart';
 import '../../telemetry/execution_sample_record.dart';
-import '../../telemetry/telemetry_state.dart';
-import '../../telemetry/telemetry_state_codec.dart';
 import '../scan_models.dart';
 import '../scan_telemetry.dart';
 
@@ -64,27 +64,15 @@ final class ScanCaptureSchema {
   /// Shared standard schema for compositions without additional codecs.
   static final standard = ScanCaptureSchema(const []);
 
-  /// Snapshots the wire IDs selected by current [telemetry] demand. Null
-  /// requests the full host set. When the client cannot name a requested
-  /// type, the host must be able to report a missing representation.
-  List<String>? select(Telemetry telemetry) {
-    final selection = telemetry.capture_types;
-    if (telemetry.capture_id != null &&
-        (selection == null ||
-            selection.any(
-              (type) =>
-                  type.includes(const TelemetryRecordType<TelemetryRecord>()) ||
-                  !_readers.values.any(
-                    (codec) => type.includes(codec.interest),
-                  ),
-            ))) {
-      return null;
-    }
-    return [
-      for (final codec in _readers.values)
-        if (telemetry.wants_type(codec.interest)) codec.id,
-    ];
-  }
+  /// Registered exact wire types, including remote-only extensions.
+  Iterable<TelemetryRecordType> get interests =>
+      _readers.values.map((codec) => codec.interest);
+
+  /// Snapshots the authorized wire IDs in demand at admission.
+  List<String> select(Telemetry telemetry) => [
+    for (final codec in _readers.values)
+      if (telemetry.wants_type(codec.interest)) codec.id,
+  ];
 
   /// Returns a typed selection for [id], or null for an unsupported schema.
   TelemetryRecordType? interest(String id) => _readers[id]?.interest;
@@ -121,11 +109,11 @@ final class ScanCaptureSchema {
     ),
     ScanCaptureRecordCodec<TelemetryExecutionSample>(
       'rudra.sample.v1',
-      (r) => const TelemetryStateCodec().encode(
-        TelemetryState(execution: r.snapshot),
+      (r) => const ProgressStateCodec().encode(
+        ProgressState(execution: r.snapshot),
       ),
       (p) => TelemetryExecutionSample(
-        const TelemetryStateCodec().decode(p).execution!,
+        const ProgressStateCodec().decode(p).execution!,
       ),
     ),
     ScanCaptureRecordCodec<TelemetryScanLifecycle>(

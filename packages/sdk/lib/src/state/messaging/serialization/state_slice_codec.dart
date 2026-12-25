@@ -1,4 +1,4 @@
-import '../../slices/state_slice.dart';
+import 'package:rudra_events/rudra_state.dart';
 
 /// Registers feature-owned serialization for application state of type [T].
 ///
@@ -9,11 +9,11 @@ import '../../slices/state_slice.dart';
 /// Example:
 /// ```dart
 /// final telemetry_codec = StateSliceCodec(
-///   key: TelemetryState.key,
-///   encode: const TelemetryStateCodec().encode,
-///   decode: const TelemetryStateCodec().decode,
+///   key: ProgressState.key,
+///   encode: const ProgressStateCodec().encode,
+///   decode: const ProgressStateCodec().decode,
 /// );
-/// assert(telemetry_codec.key == TelemetryState.key);
+/// assert(telemetry_codec.key == ProgressState.key);
 /// ```
 final class StateSliceCodec<T extends StateSlice> {
   /// Registers [encode] and [decode] for [key].

@@ -7,7 +7,6 @@ import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 
 import '../../../core/cli/rudra_exit_code.dart';
 import '../../../core/rendering/bare/helpers/terminal_output.dart';
-
 import '../../telemetry/presentation/telemetry_presentation.dart';
 
 /// Demonstrates observation-driven largest-files analysis.
@@ -133,10 +132,11 @@ final class LargestFilesCommand extends Command<int> {
 
     final effective_scope = filesystem.tree_shaking.shake(scope);
 
-    final telemetry = TelemetrySource();
+    final events = EventRegistry();
+    final telemetry = ProgressSource();
 
     final contribution = StateSliceSource(
-      codec: const TelemetryStateCodec().slice_codec,
+      codec: const ProgressStateCodec().slice_codec,
       observe: telemetry.observe,
     );
 
@@ -182,19 +182,22 @@ final class LargestFilesCommand extends Command<int> {
         final retain_diagnostics = diagnostics_contribution.retain(inputs);
 
         return () => RudraState(
-          required_slices: [TelemetryState.key, InspectionDiagnosticsState.key],
+          required_slices: [ProgressState.key, InspectionDiagnosticsState.key],
           slices: [retain_telemetry(), retain_diagnostics()],
         );
       });
 
       await presentation.start(states);
 
-      final execution = telemetry.begin();
-      var outcome = ExecutionTelemetryStatus.failed;
+      final execution = telemetry.begin(observations: events);
+      var outcome = ExecutionProgressStatus.failed;
       var diagnostics_finalized = false;
 
       try {
-        diagnostics.begin(execution_id: execution.execution_id);
+        diagnostics.begin(
+          execution_id: execution.execution_id,
+          observations: events,
+        );
         final destination = _sink;
 
         if (destination is Stdout && destination.hasTerminal) {
@@ -210,13 +213,13 @@ final class LargestFilesCommand extends Command<int> {
           effective_scope,
           limit: limit,
           cancellation: cancellation,
-          consumers: [execution.consume, diagnostics.consume],
+          events: events,
         );
         traversal = result.traversal;
         report = result.report;
         outcome = report == null
-            ? ExecutionTelemetryStatus.cancelled
-            : ExecutionTelemetryStatus.completed;
+            ? ExecutionProgressStatus.cancelled
+            : ExecutionProgressStatus.completed;
       } catch (error, stack_trace) {
         retain_failure(error, stack_trace);
       } finally {
@@ -229,7 +232,7 @@ final class LargestFilesCommand extends Command<int> {
           }
         } catch (error, stack_trace) {
           retain_failure(error, stack_trace);
-          outcome = ExecutionTelemetryStatus.failed;
+          outcome = ExecutionProgressStatus.failed;
         }
 
         try {
@@ -260,6 +263,7 @@ final class LargestFilesCommand extends Command<int> {
     } catch (error, stack_trace) {
       retain_failure(error, stack_trace);
     } finally {
+      events.dispose();
       // Observation and rendering must be drained before releasing their
       // authoritative source.
       try {

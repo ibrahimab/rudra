@@ -1,13 +1,13 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
-import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../../client/client_connection.dart';
 import '../application/outcomes/workflow_operation_outcome.dart';
 import '../event_submission_receipt.dart';
-import '../processing/workflow_submission_resolution.dart';
 import '../messaging/start/workflow_start_request.dart';
 import '../messaging/stop/workflow_stop_request.dart';
 import '../messaging/submission/workflow_submission_request.dart';
+import '../processing/workflow_submission_resolution.dart';
 
 /// Provides host-backed workflow operations for a configured SDK.
 ///
@@ -39,17 +39,17 @@ import '../messaging/submission/workflow_submission_request.dart';
 /// }
 /// ```
 final class WorkflowService {
-  /// Borrows [connection] and an optional [recorder] for operation resolutions.
+  /// Borrows [connection] and an optional [events] for operation resolutions.
   ///
   /// The owning SDK establishes and disposes the connection.
   /// Construction performs no application operations.
   WorkflowService({
     required ClientConnection connection,
-    TelemetryRecorder? recorder,
+    EventPublishers? events,
   }) : _connection = connection,
-       _recorder = recorder;
+       _resolutions = events?.publisher<WorkflowSubmissionResolution>();
 
-  final TelemetryRecorder? _recorder;
+  final EventPublisher<WorkflowSubmissionResolution>? _resolutions;
 
   /// Borrowed authenticated application request capability.
   ///
@@ -148,7 +148,7 @@ final class WorkflowService {
 
   WorkflowOperationOutcome _observed(WorkflowOperationOutcome outcome) {
     if (outcome is WorkflowOperationResolved)
-      _recorder?.record(outcome.resolution);
+      _resolutions?.publish(outcome.resolution);
     return outcome;
   }
 

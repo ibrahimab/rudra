@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:uuid/uuid.dart';
-
 import 'package:rudra_communication/rudra_communication.dart';
 import 'package:rudra_persistence_sqlite/rudra_persistence_sqlite.dart';
 import 'package:rudra_sdk/rudra_sdk.dart';
+import 'package:uuid/uuid.dart';
 
 import 'host_workflow_identity_provider.dart';
 
@@ -284,6 +283,7 @@ final class HostComposition {
         );
 
         final filesystem_application = FilesystemApplication(
+          events: instrumentation.events,
           target_id: target_id,
           inspector: inspector,
         );
@@ -305,6 +305,7 @@ final class HostComposition {
           pruning: mutation == null
               ? null
               : PruneGatekeeper(
+                  events: instrumentation.events,
                   target_id: target_id,
                   path_semantics: const PosixTargetPathSemantics(),
                   mutation: mutation,

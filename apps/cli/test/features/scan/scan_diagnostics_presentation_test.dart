@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 /// Covers product scan telemetry when diagnostics hit their retention bound.
 void main() {
   test('sample notice fits the diagnostic viewport and telemetry preserves full totals', () async {
-    final telemetry = TelemetrySource();
+    final telemetry = ProgressSource();
     final diagnostics = InspectionDiagnosticsSource(
       base: TargetPath('/scan'),
       maximum_locations: 10,
@@ -27,14 +27,14 @@ void main() {
         diagnostics.consume(observation);
       }
       diagnostics.finish();
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       final terminal = telemetry.current.execution!;
       // Use an active frame with the same measurements to exercise the
       // optional sample notice, which is hidden in the terminal summary.
-      final active = ExecutionTelemetrySnapshot(
+      final active = ExecutionProgressSnapshot(
         execution_id: terminal.execution_id,
-        status: ExecutionTelemetryStatus.active,
+        status: ExecutionProgressStatus.active,
         regular_files: terminal.regular_files,
         directories: terminal.directories,
         other_entries: terminal.other_entries,

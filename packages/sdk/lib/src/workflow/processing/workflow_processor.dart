@@ -1,7 +1,8 @@
-import 'package:rudra_telemetry/rudra_telemetry.dart';
+import 'package:rudra_events/rudra_events.dart';
 
 import '../behaviors/workflow_behavior.dart';
 import '../behaviors/workflow_command_validation_exception.dart';
+import '../events/workflow_event.dart';
 import '../events/workflow_stop_event.dart';
 import '../states/workflow_snapshot.dart';
 import '../workflow_identity.dart';
@@ -75,14 +76,16 @@ final class WorkflowProcessor {
   ///
   /// Construction performs no I/O or command processing.
   WorkflowProcessor({
-    this.committed_events,
+    EventPublishers? committed_events,
     required WorkflowRuntime runtime,
     required WorkflowInbox inbox,
     required WorkflowIdentityProvider identity_provider,
     required WorkflowCommitter committer,
     required WorkflowSubmissionRejector rejector,
     required WorkflowSubmissionQuarantiner quarantiner,
-  }) : _inbox = inbox,
+  }) : _outcomes = committed_events?.publisher<WorkflowOutcomeEvent>(),
+       _commits = committed_events?.publisher<WorkflowProcessingCommitted>(),
+       _inbox = inbox,
        _identity_provider = identity_provider,
        _committer = committer,
        _rejector = rejector,
@@ -91,7 +94,8 @@ final class WorkflowProcessor {
        _machine = WorkflowStateMachine(runtime: runtime);
 
   /// Borrowed post-commit publication port. Replay never reaches this port.
-  final EventPublisher<Object>? committed_events;
+  final EventPublisher<WorkflowOutcomeEvent>? _outcomes;
+  final EventPublisher<WorkflowProcessingCommitted>? _commits;
 
   /// Durable source of pending accepted commands.
   final WorkflowInbox _inbox;
@@ -295,10 +299,10 @@ final class WorkflowProcessor {
 
     // Authoritative success is reported only after commitment.
     for (final event in plan.events_to_append) {
-      committed_events?.publish(event);
+      _outcomes?.publish(event);
     }
     final committed = WorkflowProcessingCommitted(plan: plan);
-    committed_events?.publish(committed);
+    _commits?.publish(committed);
     return committed;
   }
 }

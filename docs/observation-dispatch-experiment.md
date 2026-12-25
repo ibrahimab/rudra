@@ -1,7 +1,7 @@
 # Observation dispatch performance experiment
 
 **Date:** 2026-12-25  
-**Status:** Experiment completed; production architecture pending  
+**Status:** Historical experiment completed. See [production measurements](observation-production-benchmarks.md)
 **Repository context:** `feat/telemetry`
 
 ## Purpose
@@ -88,4 +88,7 @@ These are experimental conclusions, not an accepted production ADR. Exact generi
 
 The benchmark uses synthetic models and simplified dispatchers, not the complete production SDK. It excludes filesystem I/O, realistic allocation patterns, asynchronous processing, transport, serialization, retention, production lifecycle checks and failure isolation. It does not measure CPU utilisation, allocations, GC or peak memory. Subscription mutation during publication and independent cancellation of duplicate registrations are not covered. No end-to-end speedup has been established.
 
-Retain the benchmark source alongside the experiment in the repository. Review traversal, execution measurement, diagnostics, analysis and state observation for duplicated work and compatible publication abstractions. Define required versus optional delivery semantics, ordering, cancellation, ownership and failure guarantees before implementing production channels. Benchmark the resulting implementation and actual SDK consumers before claiming production performance improvements.
+The original strategies remain in `observation_benchmark.dart`. The later
+[decision](decisions/0010-typed-publication-and-observation.md) and
+[production measurements](observation-production-benchmarks.md) cover the
+implemented guarantees separately. The prototype tables above remain unchanged.

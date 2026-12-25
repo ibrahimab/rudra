@@ -1,7 +1,7 @@
 part of '../scan_service.dart';
 
-/// Owned exclusively by one authenticated session. Captures survive ordinary
-/// scan replacement long enough to collect a bounded number of terminal batches.
+/// Exclusive to one authenticated session. A private event registry prevents
+/// overlapping workflow commits or another session's scan entering a batch.
 final class _SessionCaptures {
   static const record_limit = 256;
   static const _slot_limit = 4;
@@ -22,35 +22,33 @@ final class _SessionCaptures {
         ?.map(schema.interest)
         .whereType<TelemetryRecordType>()
         .toList();
-    final reporter = scans.instrumentation.telemetry.reporter(
-      types: types,
-      capacity: record_limit,
+    final slot = _CaptureSlot(
+      capture_id,
+      scans,
+      types ?? schema.interests,
+      schema,
     );
+    if (types?.length != selected?.length) {
+      slot.collector.observation_failure(TelemetryFailure.representation);
+    }
     try {
-      final admission = await reporter.run(() {
-        if (types?.length != selected?.length) {
-          scans.instrumentation.telemetry.note_failure(
-            TelemetryFailure.representation,
-          );
-        }
-        return scans.start(base, session);
-      });
+      final admission = await scans.start(
+        base,
+        session,
+        session_events: slot.events,
+      );
       final scan_id = admission.id;
       if (_closed || scan_id == null) {
-        await reporter.cancel();
+        slot.close();
         return admission;
       }
-      // A pinned session can have only one executing scan. Keep a small
-      // history of undelivered terminal batches for rapid sequential scans.
       if (_slots.length == _slot_limit) {
-        _slots.remove(_slots.keys.first)!.reporter.cancel();
+        _slots.remove(_slots.keys.first)!.close();
       }
-      final slot = _CaptureSlot(capture_id, reporter);
       _slots[scan_id] = slot;
-      reporter.report().then((report) => slot.result = report);
       return admission;
     } catch (_) {
-      await reporter.cancel();
+      slot.close();
       rethrow;
     }
   }
@@ -62,31 +60,88 @@ final class _SessionCaptures {
     }
     if (request.release) {
       _slots.remove(request.scan_id);
-      slot.reporter.cancel();
+      slot.close();
       return const _CaptureBatch(_BatchStatus.unavailable);
+    }
+    if (request.restrict case final ids?) {
+      slot.narrow(ids);
     }
     final report = slot.result;
     if (report == null) return const _CaptureBatch(_BatchStatus.pending);
     _slots.remove(request.scan_id);
+    final records = <TelemetryRecord>[];
+    final failures = {...report.failures};
+    for (final entry in report.entries) {
+      // Only exact, still authorized wire types may leave this scope.
+      if (!slot.allowed.contains(entry.record_type)) continue;
+      if (entry.record.runtimeType != entry.record_type) {
+        failures.add(TelemetryFailure.representation);
+        continue;
+      }
+      records.add(entry.record);
+    }
     return _CaptureBatch(
       _BatchStatus.ready,
-      records: report.records<TelemetryRecord>().toList(),
-      failures: report.failures,
+      records: records,
+      failures: failures,
     );
   }
 
   void close() {
     _closed = true;
     for (final slot in _slots.values) {
-      slot.reporter.cancel();
+      slot.close();
     }
     _slots.clear();
   }
 }
 
 final class _CaptureSlot {
-  _CaptureSlot(this.capture_id, this.reporter);
+  _CaptureSlot(
+    this.capture_id,
+    ScanApplication scans,
+    Iterable<TelemetryRecordType> types,
+    this.schema,
+  ) {
+    allowed = types.map((type) => type.type).toSet();
+    collector = scans.instrumentation.scan_collector(events);
+    reporter = collector.reporter(
+      types: types,
+      capacity: _SessionCaptures.record_limit,
+    );
+    if (types.any((type) => !collector.wants_type(type))) {
+      collector.observation_failure(TelemetryFailure.representation);
+    }
+    // Register last so the terminal transition is eligible for collection.
+    events.subscribe<ScanSnapshot>((snapshot) {
+      if (snapshot.status != ScanStatus.running) {
+        result = reporter.report();
+        close();
+      }
+    });
+  }
+
   final String capture_id;
-  final TelemetryReporter reporter;
+  final events = EventRegistry();
+  late final Telemetry collector;
+  late final TelemetryReporter reporter;
   TelemetryReport? result;
+  final ScanCaptureSchema schema;
+  late final Set<Type> allowed;
+
+  // A read may revoke demand but can never widen the original selection.
+  void narrow(List<String> ids) {
+    allowed.retainAll(
+      ids
+          .map(schema.interest)
+          .whereType<TelemetryRecordType>()
+          .map((type) => type.type),
+    );
+    reporter.restrict_to(allowed);
+  }
+
+  void close() {
+    collector.dispose().ignore();
+    events.dispose();
+  }
 }

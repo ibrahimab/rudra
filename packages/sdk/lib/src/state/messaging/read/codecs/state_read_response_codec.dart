@@ -1,7 +1,6 @@
 import 'package:rudra_communication/rudra_communication.dart';
 
 import '../../serialization/rudra_state_codec.dart';
-
 import '../state_read_response.dart';
 
 /// Serializes responses containing composite Rudra application state.
@@ -11,18 +10,18 @@ import '../state_read_response.dart';
 ///
 /// Example:
 /// ```dart
-/// const telemetry = TelemetryState(execution: null);
+/// const telemetry = ProgressState(execution: null);
 /// final state = RudraState(
-///   required_slices: [TelemetryState.key],
-///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   required_slices: [ProgressState.key],
+///   slices: [StateSliceBinding(key: ProgressState.key, value: telemetry)],
 /// );
 /// final state_codec = RudraStateCodec(
-///   codecs: [const TelemetryStateCodec().slice_codec],
+///   codecs: [const ProgressStateCodec().slice_codec],
 /// );
 /// final codec = StateReadResponseCodec(state_codec: state_codec);
 /// final response = StateReadResponse(state: state);
 /// assert(
-///   codec.decode(codec.encode(response)).state.telemetry.execution == null,
+///   codec.decode(codec.encode(response)).state.progress.execution == null,
 /// );
 /// ```
 final class StateReadResponseCodec implements MessageCodec<StateReadResponse> {

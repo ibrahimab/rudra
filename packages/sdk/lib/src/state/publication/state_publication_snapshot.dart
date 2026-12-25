@@ -7,10 +7,10 @@ import '../rudra_state.dart';
 ///
 /// Example:
 /// ```dart
-/// const telemetry = TelemetryState(execution: null);
+/// const telemetry = ProgressState(execution: null);
 /// final state = RudraState(
-///   required_slices: [TelemetryState.key],
-///   slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+///   required_slices: [ProgressState.key],
+///   slices: [StateSliceBinding(key: ProgressState.key, value: telemetry)],
 /// );
 ///
 /// final snapshot = StatePublicationSnapshot(

@@ -38,7 +38,6 @@ void register_scan_telemetry(TelemetryRegistration registration) {
       TelemetryMapper<ScanSnapshot, TelemetryScanLifecycle>(
         'rudra.scan.lifecycle',
         (model) => [TelemetryScanLifecycle(model.id, model.status)],
-        exact_output: true,
       ),
     )
     ..add(
@@ -51,7 +50,6 @@ void register_scan_telemetry(TelemetryRegistration registration) {
             model.coverage.is_complete,
           ),
         ],
-        exact_output: true,
       ),
     );
 }

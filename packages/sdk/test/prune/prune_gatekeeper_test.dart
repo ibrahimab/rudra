@@ -3,6 +3,26 @@ import 'package:test/test.dart';
 
 /// Exercises reusable pruning policy without performing filesystem mutation.
 void main() {
+  test('prune observers see only journaled revisions and cannot authorize mutation', () async {
+    final fixture = _Fixture();
+    final events = EventRegistry();
+    addTearDown(events.dispose);
+    final revisions = <PruneExecution>[];
+    final reviews = <PruneReview>[];
+    events.subscribe<PruneReview>(reviews.add);
+    events.subscribe<PruneExecution>(revisions.add);
+    final gate = fixture.new_gatekeeper(events: events);
+    final review = await gate.review(fixture.selection, fixture.owner);
+    expect(reviews.single, same(review));
+    fixture.journal.fail_on_revision = 1;
+    await expectLater(
+      gate.confirm(review.id, fixture.owner, is_connected: () => true),
+      throwsStateError,
+    );
+    expect(revisions.single, same(fixture.journal.records[review.id]!.single));
+    expect(fixture.adapter.attempts, isEmpty);
+  });
+
   test('review is session-bound, revocable and single-use', () async {
     final fixture = _Fixture();
     final review = await fixture.review();
@@ -226,7 +246,8 @@ final class _Fixture {
   late final PruneGatekeeper gate;
 
   /// Creates a new authority reading the same durable journal substitute.
-  PruneGatekeeper new_gatekeeper() => PruneGatekeeper(
+  PruneGatekeeper new_gatekeeper({EventPublishers? events}) => PruneGatekeeper(
+    events: events,
     target_id: 'fixture',
     path_semantics: const PosixTargetPathSemantics(),
     mutation: adapter,

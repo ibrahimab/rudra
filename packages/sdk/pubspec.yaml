@@ -5,6 +5,14 @@ resolution: workspace
 environment:
   sdk: ^3.14.0
 dependencies:
+  rudra_events:
+    path: ../events
+  rudra_validation:
+    path: ../validation
+  rudra_diagnostics:
+    path: ../diagnostics
+  rudra_progress:
+    path: ../progress
   rudra_telemetry:
     path: ../telemetry
   rudra_target_contracts:

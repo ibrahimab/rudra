@@ -166,7 +166,7 @@ bool _valid_scan_argument(String argument) =>
     argument.length <= _maximum_scan_argument_length &&
     !argument.contains('\u0000');
 
-/// Serializes snapshots with existing telemetry, diagnostics and entry codecs.
+/// Serializes snapshots with existing progress, diagnostics and entry codecs.
 final class _ScanResponseCodec implements MessageCodec<_ScanResponse> {
   /// Creates the stateless response codec.
   const _ScanResponseCodec();
@@ -182,7 +182,7 @@ final class _ScanResponseCodec implements MessageCodec<_ScanResponse> {
     return [
       view.status.name,
       view.id,
-      const TelemetryStateCodec().encode(view.telemetry),
+      const ProgressStateCodec().encode(view.progress),
       const InspectionDiagnosticsStateCodec().encode(view.diagnostics),
       if (view.report case final report?) _encode_report(report) else null,
       if (view.failure case final issue?)
@@ -198,7 +198,7 @@ final class _ScanResponseCodec implements MessageCodec<_ScanResponse> {
     if (payload case [
       String status,
       final String? id,
-      final telemetry,
+      final progress,
       final diagnostics,
       final report,
       final failure,
@@ -208,7 +208,7 @@ final class _ScanResponseCodec implements MessageCodec<_ScanResponse> {
           ScanSnapshot(
             status: ScanStatus.values.byName(status),
             id: id,
-            telemetry: const TelemetryStateCodec().decode(telemetry),
+            progress: const ProgressStateCodec().decode(progress),
             diagnostics: const InspectionDiagnosticsStateCodec().decode(
               diagnostics,
             ),

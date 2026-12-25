@@ -37,7 +37,7 @@ void main() {
 
       final report = orchestrator.finalize();
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       final artifact = report.artifacts_of<LargestFilesArtifact>().single;
 
@@ -48,7 +48,7 @@ void main() {
 
       expect(snapshot.regular_files, 1);
       expect(snapshot.logical_bytes, 4096);
-      expect(snapshot.status, ExecutionTelemetryStatus.completed);
+      expect(snapshot.status, ExecutionProgressStatus.completed);
     });
 
     test('cancellation becomes terminal only after resource release', () async {
@@ -79,11 +79,11 @@ void main() {
       expect(target.root.disposed, isTrue);
       expect(execution.is_active, isTrue);
 
-      execution.finish(ExecutionTelemetryStatus.cancelled);
+      execution.finish(ExecutionProgressStatus.cancelled);
 
       expect(
         fixture.source.current.execution!.status,
-        ExecutionTelemetryStatus.cancelled,
+        ExecutionProgressStatus.cancelled,
       );
     });
 
@@ -113,11 +113,11 @@ void main() {
 
       expect(target.root.disposed, isTrue);
 
-      execution.finish(ExecutionTelemetryStatus.failed);
+      execution.finish(ExecutionProgressStatus.failed);
 
       final snapshot = fixture.source.current.execution!;
 
-      expect(snapshot.status, ExecutionTelemetryStatus.failed);
+      expect(snapshot.status, ExecutionProgressStatus.failed);
       expect(snapshot.observed_entries, 1);
       expect(snapshot.logical_bytes, 4096);
     });
@@ -146,11 +146,11 @@ void main() {
       expect(target.root.disposal_attempted, isTrue);
       expect(target.root.disposed, isFalse);
 
-      execution.finish(ExecutionTelemetryStatus.failed);
+      execution.finish(ExecutionProgressStatus.failed);
 
       expect(
         fixture.source.current.execution!.status,
-        ExecutionTelemetryStatus.failed,
+        ExecutionProgressStatus.failed,
       );
     });
 
@@ -183,11 +183,11 @@ void main() {
 
         expect(orchestrator.finalize, throwsA(same(failure)));
 
-        execution.finish(ExecutionTelemetryStatus.failed);
+        execution.finish(ExecutionProgressStatus.failed);
 
         expect(
           fixture.source.current.execution!.status,
-          ExecutionTelemetryStatus.failed,
+          ExecutionProgressStatus.failed,
         );
       },
     );

@@ -66,6 +66,9 @@ export 'package:rudra_target_contracts/rudra_target_observation.dart';
 /// Composition of independent filesystem observation consumers.
 export 'src/filesystem/application/compose_observation_consumers.dart';
 
+/// Exact, synchronous publication independent of collection.
+export 'package:rudra_events/rudra_events.dart';
+
 /// Typed telemetry, capture and feature-owned records.
 export 'package:rudra_telemetry/rudra_telemetry.dart';
 
@@ -78,21 +81,22 @@ export 'src/scan/capture/scan_capture_schema.dart'
 export 'src/prune/prune_telemetry.dart';
 export 'src/workflow/observation/workflow_telemetry.dart';
 
-/// Execution-local measurement and authoritative telemetry state.
-export 'src/telemetry/telemetry.dart';
+/// Execution-local measurement and authoritative progress state.
+export 'src/progress/progress.dart';
 
 /// Execution-local inspection diagnostics and hierarchical grouping.
 export 'src/diagnostics/diagnostics.dart';
 
 /// Structured validation and independently composed validation rules.
-export 'src/validation/validation.dart';
+export 'package:rudra_validation/rudra_validation.dart';
 
 /// Workflow engine and domain API.
 export 'src/workflow/workflow.dart';
 
 /// Immutable composite SDK application state.
 export 'src/state/rudra_state.dart';
-export 'src/state/slices/state_slice.dart';
+
+export 'package:rudra_events/rudra_state.dart';
 
 /// Portable composition of independently owned authoritative state inputs.
 export 'src/state/coordination/coordinate_state.dart';

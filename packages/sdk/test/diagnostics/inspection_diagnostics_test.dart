@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:rudra_sdk/rudra_sdk.dart';
-import 'package:rudra_sdk/src/diagnostics/inspection_diagnostics_accumulator.dart';
 import 'package:test/test.dart';
 
 import '../telemetry/support/telemetry_fixture.dart';
@@ -264,7 +263,7 @@ void main() {
           base: TargetPath('/home'),
           periodic_timer: (_, callback) => timer = ManualTimer(callback),
         );
-        final telemetry_codec = const TelemetryStateCodec().slice_codec;
+        final telemetry_codec = const ProgressStateCodec().slice_codec;
         final diagnostic_codec =
             const InspectionDiagnosticsStateCodec().slice_codec;
         final telemetry_source = StateSliceSource(
@@ -280,7 +279,7 @@ void main() {
           final retain_diagnostics = diagnostic_source.retain(inputs);
           return () => RudraState(
             required_slices: [
-              TelemetryState.key,
+              ProgressState.key,
               InspectionDiagnosticsState.key,
             ],
             slices: [retain_telemetry(), retain_diagnostics()],
@@ -304,20 +303,20 @@ void main() {
         telemetry.advance(const Duration(seconds: 1));
         await settle_observation();
         expect(received.last.inspection_diagnostics, same(initial_diagnostics));
-        final retained_telemetry = received.last.telemetry;
+        final retained_telemetry = received.last.progress;
         final failure = _failure('/home/private');
         execution.consume(failure);
         diagnostics.consume(failure);
         timer.fire();
         await settle_observation();
-        expect(received.last.telemetry, same(retained_telemetry));
+        expect(received.last.progress, same(retained_telemetry));
         expect(received.last.inspection_diagnostics.execution!.count, 1);
         diagnostics.finish();
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
         await settle_observation();
         final state = received.last;
         expect(
-          state.telemetry.execution!.inspection_issues,
+          state.progress.execution!.inspection_issues,
           state.inspection_diagnostics.execution!.count,
         );
         expect(state.inspection_diagnostics.execution!.is_final, isTrue);

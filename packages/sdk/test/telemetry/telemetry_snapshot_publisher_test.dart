@@ -1,28 +1,25 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
-import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
-import 'package:rudra_sdk/src/telemetry/publication/telemetry_snapshot_publisher.dart';
-import 'package:rudra_sdk/src/telemetry/sampling/telemetry_snapshot_sampler.dart';
 import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
 
 /// Checks immediate and periodic publication using controlled timer callbacks.
 void main() {
-  group('TelemetrySnapshotPublisher', () {
+  group('ProgressSnapshotPublisher', () {
     test('publishes initial, periodic and terminal snapshots', () {
-      final sampler = TelemetrySnapshotSampler(
+      final sampler = ProgressSnapshotSampler(
         execution_id: 1,
-        accumulator: TelemetryAccumulator(),
+        accumulator: ProgressAccumulator(),
         monotonic_now: () => Duration.zero,
       );
 
       sampler.start();
 
-      final snapshots = <ExecutionTelemetrySnapshot>[];
+      final snapshots = <ExecutionProgressSnapshot>[];
 
       late ManualTimer timer;
 
-      final publisher = TelemetrySnapshotPublisher(
+      final publisher = ProgressSnapshotPublisher(
         interval: const Duration(milliseconds: 250),
         capture: sampler.capture,
         publish: snapshots.add,
@@ -42,16 +39,16 @@ void main() {
 
       publisher.start();
 
-      expect(snapshots.single.status, ExecutionTelemetryStatus.active);
+      expect(snapshots.single.status, ExecutionProgressStatus.active);
 
       timer.fire();
 
       expect(snapshots.length, 2);
 
-      publisher.finish(ExecutionTelemetryStatus.completed);
+      publisher.finish(ExecutionProgressStatus.completed);
 
       expect(snapshots.length, 3);
-      expect(snapshots.last.status, ExecutionTelemetryStatus.completed);
+      expect(snapshots.last.status, ExecutionProgressStatus.completed);
       expect(timer.isActive, isFalse);
 
       timer.fire();
@@ -60,15 +57,15 @@ void main() {
     });
 
     test('sampling failure stops publication without a fabricated outcome', () {
-      final sampler = TelemetrySnapshotSampler(
+      final sampler = ProgressSnapshotSampler(
         execution_id: 1,
-        accumulator: TelemetryAccumulator(),
+        accumulator: ProgressAccumulator(),
         monotonic_now: () => Duration.zero,
       );
 
       sampler.start();
 
-      final snapshots = <ExecutionTelemetrySnapshot>[];
+      final snapshots = <ExecutionProgressSnapshot>[];
 
       final failure = StateError('Injected sampling failure.');
 
@@ -78,7 +75,7 @@ void main() {
 
       late ManualTimer timer;
 
-      final publisher = TelemetrySnapshotPublisher(
+      final publisher = ProgressSnapshotPublisher(
         interval: const Duration(milliseconds: 250),
         capture: (status) {
           if (should_fail) {
@@ -110,7 +107,7 @@ void main() {
       expect(timer.isActive, isFalse);
       expect(snapshots.single.is_active, isTrue);
 
-      publisher.finish(ExecutionTelemetryStatus.failed);
+      publisher.finish(ExecutionProgressStatus.failed);
 
       // The publisher is no longer authoritative and must not invent
       // a replacement terminal snapshot after sampling has failed.
@@ -122,7 +119,7 @@ void main() {
 
       Object? observed_failure;
 
-      final publisher = TelemetrySnapshotPublisher(
+      final publisher = ProgressSnapshotPublisher(
         interval: const Duration(milliseconds: 250),
         capture: (_) => throw failure,
         publish: (_) => fail('Failed capture cannot be published.'),

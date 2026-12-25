@@ -1,5 +1,5 @@
 import 'package:rudra_communication/rudra_communication.dart';
-import 'package:rudra_telemetry/rudra_telemetry.dart';
+import 'package:rudra_events/rudra_events.dart';
 
 import '../client/client_connection.dart';
 import '../messaging/application_request_context.dart';
@@ -23,14 +23,14 @@ part 'prune_messaging.dart';
 /// await sdk.pruning.cancel(review.id);
 /// ```
 final class PruneService {
-  /// Borrows the SDK's authenticated [connection] and optional [recorder] for confirmed results.
-  const PruneService({
-    required ClientConnection connection,
-    TelemetryRecorder? recorder,
-  }) : _connection = connection,
-       _recorder = recorder;
+  /// Borrows the SDK's authenticated [connection] and optional [events] for confirmed results.
+  PruneService({required ClientConnection connection, EventPublishers? events})
+    : _connection = connection,
+      _executions = events?.publisher<PruneExecution>(),
+      _reviews = events?.publisher<PruneReview>();
 
-  final TelemetryRecorder? _recorder;
+  final EventPublisher<PruneExecution>? _executions;
+  final EventPublisher<PruneReview>? _reviews;
 
   /// Authenticated connection owned by the SDK facade.
   final ClientConnection _connection;
@@ -39,8 +39,11 @@ final class PruneService {
   ///
   /// Throws [PruneRequestException] for an expected admission rejection.
   /// Connection and remote execution failures propagate.
-  Future<PruneReview> review(PruneSelection selection) async =>
-      (await _send(_PruneAction.review, selection)).review!;
+  Future<PruneReview> review(PruneSelection selection) async {
+    final review = (await _send(_PruneAction.review, selection)).review!;
+    _reviews?.publish(review);
+    return review;
+  }
 
   /// Revokes unconsumed review [id] in the current authenticated session.
   Future<void> cancel(String id) async {
@@ -54,7 +57,7 @@ final class PruneService {
   /// the outcome uncertain. Read [id] to reconcile. Never repeat confirmation.
   Future<PruneExecution> confirm(String id) async {
     final execution = (await _send(_PruneAction.confirm, id)).execution!;
-    _recorder?.record(execution);
+    _executions?.publish(execution);
     return execution;
   }
 

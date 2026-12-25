@@ -121,7 +121,7 @@ void main() {
       renderer.render(
         presenter.present(
           _snapshot(
-            status: ExecutionTelemetryStatus.active,
+            status: ExecutionProgressStatus.active,
             path: '/workspace/file\x1b[99m\nname',
           ),
           animation_phase: 1,
@@ -145,7 +145,7 @@ void main() {
       for (var phase = 0; phase < 20; phase++) {
         renderer.render(
           presenter.present(
-            _snapshot(status: ExecutionTelemetryStatus.active),
+            _snapshot(status: ExecutionProgressStatus.active),
             animation_phase: phase,
           ),
         );
@@ -155,7 +155,7 @@ void main() {
 
       renderer.render(
         presenter.present(
-          _snapshot(status: ExecutionTelemetryStatus.completed),
+          _snapshot(status: ExecutionProgressStatus.completed),
           animation_phase: 20,
         ),
       );
@@ -180,7 +180,7 @@ void main() {
 
       renderer.render(
         TelemetryPresenter().present(
-          _snapshot(status: ExecutionTelemetryStatus.failed),
+          _snapshot(status: ExecutionProgressStatus.failed),
           animation_phase: 5,
         ),
       );
@@ -197,11 +197,11 @@ void main() {
 ///
 /// [status] supplies the established execution outcome.
 /// [path] optionally replaces the latest observed path.
-ExecutionTelemetrySnapshot _snapshot({
-  required ExecutionTelemetryStatus status,
+ExecutionProgressSnapshot _snapshot({
+  required ExecutionProgressStatus status,
   String path = '/workspace/file',
 }) {
-  return ExecutionTelemetrySnapshot(
+  return ExecutionProgressSnapshot(
     execution_id: 1,
     status: status,
     regular_files: 1,

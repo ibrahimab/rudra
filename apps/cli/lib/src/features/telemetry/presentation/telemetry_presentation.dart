@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:rudra_sdk/rudra_sdk.dart';
 
 import '../../../core/rendering/renderer.dart';
-
 import 'telemetry_presenter.dart';
 import 'telemetry_view_model.dart';
 
@@ -129,7 +128,7 @@ final class TelemetryPresentation {
   StreamSubscription<RudraState>? _subscription;
 
   /// Latest accepted execution snapshot.
-  ExecutionTelemetrySnapshot? _latest;
+  ExecutionProgressSnapshot? _latest;
 
   /// Latest accepted diagnostics for the same execution, if available.
   InspectionDiagnosticsSnapshot? _latest_diagnostics;
@@ -232,7 +231,7 @@ final class TelemetryPresentation {
     }
 
     try {
-      final snapshot = state.telemetry.execution;
+      final snapshot = state.progress.execution;
       final diagnostic_state = state.slice(InspectionDiagnosticsState.key);
       final diagnostics = diagnostic_state?.execution;
 
@@ -269,7 +268,7 @@ final class TelemetryPresentation {
   /// terminal outcome requires finalized, reconciled diagnostics. A failed
   /// execution may have stopped between observation consumers.
   bool _can_accept_terminal(
-    ExecutionTelemetrySnapshot snapshot,
+    ExecutionProgressSnapshot snapshot,
     InspectionDiagnosticsState? diagnostic_state,
   ) {
     if (snapshot.is_active || diagnostic_state == null) {
@@ -281,8 +280,8 @@ final class TelemetryPresentation {
       return false;
     }
 
-    if (snapshot.status != ExecutionTelemetryStatus.failed &&
-        diagnostics.count != snapshot.inspection_issues) {
+    if (snapshot.status != ExecutionProgressStatus.failed &&
+        diagnostics.total_issues != snapshot.inspection_issues) {
       throw StateError('Final telemetry and diagnostic counts differ.');
     }
 
@@ -299,7 +298,7 @@ final class TelemetryPresentation {
   /// Retains [snapshot] and updates the rendering lifecycle.
   ///
   /// Throws [StateError] if the snapshot belongs to another execution.
-  void _accept_snapshot(ExecutionTelemetrySnapshot snapshot) {
+  void _accept_snapshot(ExecutionProgressSnapshot snapshot) {
     _require_same_execution(snapshot);
 
     // Replacing the latest snapshot bounds retained presentation
@@ -322,7 +321,7 @@ final class TelemetryPresentation {
   /// Requires [snapshot] to belong to the retained execution.
   ///
   /// A presentation instance cannot silently switch between executions.
-  void _require_same_execution(ExecutionTelemetrySnapshot snapshot) {
+  void _require_same_execution(ExecutionProgressSnapshot snapshot) {
     final previous = _latest;
 
     if (previous != null && previous.execution_id != snapshot.execution_id) {
@@ -449,12 +448,13 @@ final class TelemetryPresentation {
   ///
   /// Returns after any buffered terminal output has been acknowledged.
   Future<void> _render_snapshot(
-    ExecutionTelemetrySnapshot snapshot,
+    ExecutionProgressSnapshot snapshot,
     InspectionDiagnosticsSnapshot? diagnostics,
   ) async {
     final view_model = _presenter.present(
       snapshot,
       diagnostics: diagnostics,
+      diagnostics_are_sampled: (diagnostics?.omitted ?? 0) > 0,
       animation_phase: _phase,
     );
 
@@ -464,7 +464,7 @@ final class TelemetryPresentation {
   }
 
   /// Completes terminal presentation when [snapshot] has been acknowledged.
-  void _acknowledge_terminal_frame(ExecutionTelemetrySnapshot snapshot) {
+  void _acknowledge_terminal_frame(ExecutionProgressSnapshot snapshot) {
     // The rendered snapshot, not the current _latest value, determines
     // whether terminal output was actually delivered.
     if (snapshot.is_active) {

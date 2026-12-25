@@ -1,4 +1,4 @@
-import 'registration.dart';
+import 'telemetry.dart';
 
 /// Finite failure categories retained once each, even under sustained loss.
 enum TelemetryFailure {
@@ -11,12 +11,6 @@ enum TelemetryFailure {
   /// A mapper threw before finishing its input.
   mapping,
 
-  /// A hook threw or attempted direct recursive publication.
-  hook,
-
-  /// A scoped operation failed.
-  operation,
-
   /// The operation or capture owner cancelled collection.
   cancelled,
 
@@ -28,12 +22,15 @@ enum TelemetryFailure {
 }
 
 /// Immutable record and optional producer execution identity at delivery.
-final class TelemetryEntry {
+final class TelemetryEntry<R extends TelemetryRecord> {
   /// Associates [record] with the explicitly bound [execution_id].
   const TelemetryEntry(this.record, {this.execution_id});
 
+  /// Declared output channel, retained even after widening the entry.
+  Type get record_type => R;
+
   /// Mapped immutable fact.
-  final TelemetryRecord record;
+  final R record;
 
   /// Execution identity supplied by its owner, such as a host scan ID.
   final String? execution_id;
@@ -58,7 +55,7 @@ final class TelemetryReport {
   /// UTC capture creation time.
   final DateTime started_at;
 
-  /// UTC finalization time after draining admitted work.
+  /// UTC finalization time at the local receipt boundary.
   final DateTime ended_at;
 
   /// Monotonic time from creation to sealing.

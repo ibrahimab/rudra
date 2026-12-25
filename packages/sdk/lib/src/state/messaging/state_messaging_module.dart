@@ -2,13 +2,11 @@ import 'package:rudra_communication/rudra_communication.dart';
 
 import '../../messaging/application_request_context.dart';
 import '../../messaging/application_request_handler_module.dart';
-
-import 'serialization/rudra_state_codec.dart';
-
-import 'read/state_read_request.dart';
-import 'read/state_read_response.dart';
 import 'read/codecs/state_read_request_codec.dart';
 import 'read/codecs/state_read_response_codec.dart';
+import 'read/state_read_request.dart';
+import 'read/state_read_response.dart';
+import 'serialization/rudra_state_codec.dart';
 
 /// Contributes composite application state messaging capabilities.
 ///
@@ -21,7 +19,7 @@ import 'read/codecs/state_read_response_codec.dart';
 /// Example:
 /// ```dart
 /// final state_codec = RudraStateCodec(
-///   codecs: [const TelemetryStateCodec().slice_codec],
+///   codecs: [const ProgressStateCodec().slice_codec],
 /// );
 ///
 /// final codecs = create_application_message_codecs(

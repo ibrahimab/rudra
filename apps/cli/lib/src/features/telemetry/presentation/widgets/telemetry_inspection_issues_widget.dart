@@ -11,7 +11,7 @@ import '../telemetry_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
 ///   source.begin();
 ///   final snapshot = source.current.execution!;

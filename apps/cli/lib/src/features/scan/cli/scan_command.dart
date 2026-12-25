@@ -198,7 +198,7 @@ final class ScanCommand extends Command<int> {
     try {
       var snapshot = await scans.start(root);
       while (true) {
-        if (snapshot.telemetry.execution case final telemetry?) {
+        if (snapshot.progress.execution case final telemetry?) {
           renderer.render(
             presenter.present(
               telemetry,

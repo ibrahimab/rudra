@@ -14,7 +14,7 @@ final class _LiveObservation<T extends TelemetryRecord> {
   final Telemetry _owner;
   final _pending = Queue<T>();
   late final StreamController<T> _stream;
-  EventHook? _hook;
+  final _hooks = <EventSubscription>[];
   bool _scheduled = false;
   bool _ending = false;
   Object? _error;
@@ -27,14 +27,19 @@ final class _LiveObservation<T extends TelemetryRecord> {
       return;
     }
     _owner._listeners.add(this);
-    _hook = _owner._records.on<T>((record) {
-      if (_pending.length >= _owner.observer_capacity) {
-        fail(TelemetryOverflow(_owner.observer_capacity));
-        return;
-      }
-      _pending.add(record);
-      _schedule();
-    });
+    for (final output in _owner._outputs.values) {
+      if (accepts(output.type)) _hooks.add(output.listen(_receive));
+    }
+    _owner._refresh();
+  }
+
+  void _receive(TelemetryRecord record) {
+    if (_pending.length >= _owner.observer_capacity) {
+      fail(TelemetryOverflow(_owner.observer_capacity));
+      return;
+    }
+    _pending.add(record as T);
+    _schedule();
   }
 
   void _schedule() {
@@ -62,8 +67,11 @@ final class _LiveObservation<T extends TelemetryRecord> {
   }
 
   void _detach() {
-    _hook?.cancel();
-    _hook = null;
+    for (final hook in _hooks) {
+      hook.cancel();
+    }
+    _hooks.clear();
+    _owner._refresh();
     _owner._listeners.remove(this);
   }
 

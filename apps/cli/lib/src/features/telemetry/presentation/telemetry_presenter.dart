@@ -3,7 +3,6 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import '../../../core/rendering/helpers/byte_size_formatter.dart';
 import '../../../core/rendering/theme.dart';
 import '../../../core/rendering/widgets/terminal_widget.dart';
-
 import '../../diagnostics/presentation/inspection_diagnostics_presenter.dart';
 import 'telemetry_view_model.dart';
 
@@ -14,7 +13,7 @@ import 'telemetry_view_model.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
 ///   source.begin();
 ///   final snapshot = source.current.execution!;
@@ -55,7 +54,7 @@ final class TelemetryPresenter {
   ///
   /// Returns presentation data without modifying the SDK snapshot.
   TelemetryViewModel present(
-    ExecutionTelemetrySnapshot snapshot, {
+    ExecutionProgressSnapshot snapshot, {
     required int animation_phase,
     InspectionDiagnosticsSnapshot? diagnostics,
     bool diagnostics_are_sampled = false,
@@ -94,10 +93,10 @@ final class TelemetryPresenter {
     return TelemetryViewModel(
       status: snapshot.status.name.toUpperCase(),
       status_role: switch (snapshot.status) {
-        ExecutionTelemetryStatus.active => TerminalRole.path,
-        ExecutionTelemetryStatus.completed => TerminalRole.regular_file,
-        ExecutionTelemetryStatus.cancelled => TerminalRole.warning,
-        ExecutionTelemetryStatus.failed => TerminalRole.error,
+        ExecutionProgressStatus.active => TerminalRole.path,
+        ExecutionProgressStatus.completed => TerminalRole.regular_file,
+        ExecutionProgressStatus.cancelled => TerminalRole.warning,
+        ExecutionProgressStatus.failed => TerminalRole.error,
       },
       is_active: active,
       animation_phase: animation_phase,

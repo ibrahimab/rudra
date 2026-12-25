@@ -1,6 +1,4 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
-import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
-import 'package:rudra_sdk/src/telemetry/sampling/telemetry_snapshot_sampler.dart';
 import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
@@ -8,13 +6,13 @@ import 'support/telemetry_fixture.dart';
 /// Checks cumulative and interval measurements using an injected monotonic
 /// clock.
 void main() {
-  group('TelemetrySnapshotSampler', () {
+  group('ProgressSnapshotSampler', () {
     test('derives interval measurements independently of publication', () {
       var now = const Duration(seconds: 10);
 
-      final accumulator = TelemetryAccumulator();
+      final accumulator = ProgressAccumulator();
 
-      final sampler = TelemetrySnapshotSampler(
+      final sampler = ProgressSnapshotSampler(
         execution_id: 1,
         accumulator: accumulator,
         monotonic_now: () => now,
@@ -27,7 +25,7 @@ void main() {
 
       now += const Duration(milliseconds: 250);
 
-      final first = sampler.capture(ExecutionTelemetryStatus.active);
+      final first = sampler.capture(ExecutionProgressStatus.active);
 
       expect(first.elapsed, const Duration(milliseconds: 250));
       expect(first.sample_observations, 2);
@@ -36,7 +34,7 @@ void main() {
 
       now += const Duration(milliseconds: 750);
 
-      final second = sampler.capture(ExecutionTelemetryStatus.active);
+      final second = sampler.capture(ExecutionProgressStatus.active);
 
       expect(second.elapsed, const Duration(seconds: 1));
       expect(second.sample_elapsed, const Duration(milliseconds: 750));
@@ -46,13 +44,13 @@ void main() {
     });
 
     test('requires initialized monotonic timing', () {
-      final sampler = TelemetrySnapshotSampler(
+      final sampler = ProgressSnapshotSampler(
         execution_id: 1,
-        accumulator: TelemetryAccumulator(),
+        accumulator: ProgressAccumulator(),
       );
 
       expect(
-        () => sampler.capture(ExecutionTelemetryStatus.active),
+        () => sampler.capture(ExecutionProgressStatus.active),
         throwsStateError,
       );
 
@@ -64,9 +62,9 @@ void main() {
     test('rejects clock regression without changing the prior baseline', () {
       var now = Duration.zero;
 
-      final accumulator = TelemetryAccumulator();
+      final accumulator = ProgressAccumulator();
 
-      final sampler = TelemetrySnapshotSampler(
+      final sampler = ProgressSnapshotSampler(
         execution_id: 1,
         accumulator: accumulator,
         monotonic_now: () => now,
@@ -76,12 +74,12 @@ void main() {
 
       now = const Duration(seconds: 2);
 
-      sampler.capture(ExecutionTelemetryStatus.active);
+      sampler.capture(ExecutionProgressStatus.active);
 
       now = const Duration(seconds: 1);
 
       expect(
-        () => sampler.capture(ExecutionTelemetryStatus.active),
+        () => sampler.capture(ExecutionProgressStatus.active),
         throwsStateError,
       );
 
@@ -89,7 +87,7 @@ void main() {
 
       accumulator.consume(observed('/file', size: 1));
 
-      final snapshot = sampler.capture(ExecutionTelemetryStatus.completed);
+      final snapshot = sampler.capture(ExecutionProgressStatus.completed);
 
       expect(snapshot.elapsed, const Duration(seconds: 3));
       expect(snapshot.sample_elapsed, const Duration(seconds: 1));

@@ -13,7 +13,7 @@ void main() {
     test(
       'closure drains admitted rendering before releasing its renderer',
       () async {
-        final source = TelemetrySource();
+        final source = ProgressSource();
 
         final states = StreamController<RudraState>();
 
@@ -78,11 +78,11 @@ void main() {
 
         await expectLater(presentation.wait_for_terminal(), throwsStateError);
 
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
 
         expect(
           source.current.execution!.status,
-          ExecutionTelemetryStatus.completed,
+          ExecutionProgressStatus.completed,
         );
       },
     );
@@ -136,7 +136,7 @@ void main() {
 
         final ready = presentation.start(states.stream);
 
-        states.add(_state(const TelemetryState(execution: null)));
+        states.add(_state(const ProgressState(execution: null)));
 
         await ready;
 
@@ -156,10 +156,10 @@ void main() {
 /// Composes authoritative telemetry-only application state.
 ///
 /// [telemetry] is an independently established immutable domain value.
-RudraState _state(TelemetryState telemetry) {
+RudraState _state(ProgressState telemetry) {
   return RudraState(
-    required_slices: [TelemetryState.key],
-    slices: [StateSliceBinding(key: TelemetryState.key, value: telemetry)],
+    required_slices: [ProgressState.key],
+    slices: [StateSliceBinding(key: ProgressState.key, value: telemetry)],
   );
 }
 

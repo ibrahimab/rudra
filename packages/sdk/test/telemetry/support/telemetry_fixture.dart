@@ -24,7 +24,7 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 final class TelemetryFixture {
   /// Creates an initially empty telemetry fixture.
   TelemetryFixture() {
-    source = TelemetrySource(
+    source = ProgressSource(
       monotonic_now: () => now,
       periodic_timer: (interval, callback) {
         timer = ManualTimer(callback);
@@ -35,7 +35,7 @@ final class TelemetryFixture {
   }
 
   /// Owned authoritative telemetry source.
-  late final TelemetrySource source;
+  late final ProgressSource source;
 
   /// Manually controlled monotonic clock reading.
   Duration now = Duration.zero;

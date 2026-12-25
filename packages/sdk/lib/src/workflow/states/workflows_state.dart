@@ -1,6 +1,6 @@
-import '../../state/rudra_state.dart';
-import '../../state/slices/state_slice.dart';
+import 'package:rudra_events/rudra_state.dart';
 
+import '../../state/rudra_state.dart';
 import 'workflow_snapshot.dart';
 
 /// Immutable owner-scoped view of established workflow state.

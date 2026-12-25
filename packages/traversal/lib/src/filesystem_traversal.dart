@@ -1,3 +1,4 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_scope/rudra_scope.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
@@ -48,6 +49,7 @@ final class FilesystemTraversal {
 
   /// Traverses the supplied effective [scope].
   ///
+  /// [events] lends pre-resolved optional publication alongside required processing.
   /// [on_observation] consumes observations incrementally.
   /// [policy] optionally supplies traversal configuration.
   /// [cancellation] optionally supplies a cooperative signal.
@@ -62,6 +64,7 @@ final class FilesystemTraversal {
   Future<TraversalResult> traverse({
     required EffectiveScope scope,
     required TraversalObservationConsumer on_observation,
+    EventPublishers? events,
     TraversalPolicy? policy,
     TraversalCancellation? cancellation,
   }) {
@@ -75,6 +78,7 @@ final class FilesystemTraversal {
       policy: policy ?? TraversalPolicy(),
       cancellation: cancellation ?? TraversalCancellation(),
       on_observation: on_observation,
+      events: events,
     ).run();
   }
 }

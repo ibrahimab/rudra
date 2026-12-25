@@ -2,9 +2,7 @@ import 'package:rudra_communication/rudra_communication.dart';
 
 import '../../../messaging/application_request_context.dart';
 import '../../../messaging/application_request_handler_module.dart';
-
 import '../serialization/rudra_state_codec.dart';
-
 import 'codecs/state_subscription_codecs.dart';
 import 'state_subscription_handlers.dart';
 import 'state_subscription_messages.dart';
@@ -18,7 +16,7 @@ import 'state_subscription_messages.dart';
 /// Example:
 /// ```dart
 /// final state_codec = RudraStateCodec(
-///   codecs: [const TelemetryStateCodec().slice_codec],
+///   codecs: [const ProgressStateCodec().slice_codec],
 /// );
 ///
 /// final codecs = create_application_message_codecs(

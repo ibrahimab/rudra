@@ -216,7 +216,7 @@ void main() {
         _presenter.present(
           _telemetry(
             inspection_issues: 1,
-            status: ExecutionTelemetryStatus.completed,
+            status: ExecutionProgressStatus.completed,
           ),
           animation_phase: 0,
           diagnostics: _diagnostics([_record('/home/private')], is_final: true),
@@ -255,7 +255,7 @@ void main() {
         });
         final completed = _telemetry(
           inspection_issues: 1,
-          status: ExecutionTelemetryStatus.completed,
+          status: ExecutionProgressStatus.completed,
         );
         states.add(_state(completed, diagnostic));
         await _settle();
@@ -291,7 +291,7 @@ void main() {
         _state(
           _telemetry(
             inspection_issues: 2,
-            status: ExecutionTelemetryStatus.completed,
+            status: ExecutionProgressStatus.completed,
           ),
           _diagnostics([_record('/home/private')], is_final: true),
         ),
@@ -342,10 +342,10 @@ InspectionDiagnosticsSnapshot _diagnostics(
 );
 
 /// Creates independently sampled execution telemetry.
-ExecutionTelemetrySnapshot _telemetry({
+ExecutionProgressSnapshot _telemetry({
   int inspection_issues = 0,
-  ExecutionTelemetryStatus status = ExecutionTelemetryStatus.active,
-}) => ExecutionTelemetrySnapshot(
+  ExecutionProgressStatus status = ExecutionProgressStatus.active,
+}) => ExecutionProgressSnapshot(
   execution_id: 1,
   status: status,
   regular_files: 1,
@@ -362,14 +362,14 @@ ExecutionTelemetrySnapshot _telemetry({
 
 /// Composes the fixture's two independently owned state slices.
 RudraState _state(
-  ExecutionTelemetrySnapshot? telemetry,
+  ExecutionProgressSnapshot? telemetry,
   InspectionDiagnosticsSnapshot? diagnostics,
 ) => RudraState(
-  required_slices: [TelemetryState.key, InspectionDiagnosticsState.key],
+  required_slices: [ProgressState.key, InspectionDiagnosticsState.key],
   slices: [
     StateSliceBinding(
-      key: TelemetryState.key,
-      value: TelemetryState(execution: telemetry),
+      key: ProgressState.key,
+      value: ProgressState(execution: telemetry),
     ),
     StateSliceBinding(
       key: InspectionDiagnosticsState.key,

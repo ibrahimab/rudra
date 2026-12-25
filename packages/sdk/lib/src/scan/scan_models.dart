@@ -1,10 +1,9 @@
 import 'package:rudra_analysis/rudra_analysis.dart';
+import 'package:rudra_diagnostics/rudra_diagnostics.dart';
+import 'package:rudra_progress/rudra_progress.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_target_contracts/rudra_target_observation.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
-
-import '../diagnostics/inspection_diagnostics_state.dart';
-import '../telemetry/telemetry_state.dart';
 
 /// Admission or execution status of a connected scan.
 enum ScanStatus {
@@ -71,8 +70,8 @@ final class ScanReport {
 
 /// Immutable view of admission, current activity or terminal scan results.
 ///
-/// Connected scans retain a bounded sample of diagnostic locations. Telemetry
-/// and final coverage preserve full issue totals.
+/// Connected scans retain a bounded sample of diagnostic locations. Diagnostic
+/// totals include omitted issues. Traversal coverage is tracked separately.
 ///
 /// Example:
 /// ```dart
@@ -85,7 +84,7 @@ final class ScanSnapshot {
   const ScanSnapshot({
     required this.status,
     this.id,
-    this.telemetry = const TelemetryState(execution: null),
+    this.progress = const ProgressState(execution: null),
     this.diagnostics = const InspectionDiagnosticsState(execution: null),
     this.report,
     this.failure,
@@ -98,7 +97,7 @@ final class ScanSnapshot {
   final String? id;
 
   /// Latest execution measurements for the admitted scan.
-  final TelemetryState telemetry;
+  final ProgressState progress;
 
   /// Latest diagnostic sample for the admitted scan.
   final InspectionDiagnosticsState diagnostics;

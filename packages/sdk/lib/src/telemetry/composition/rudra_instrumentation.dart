@@ -1,3 +1,5 @@
+import 'package:rudra_diagnostics/rudra_diagnostics.dart';
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_telemetry/rudra_telemetry.dart';
 
 import '../../filesystem/filesystem_telemetry.dart';
@@ -6,42 +8,56 @@ import '../../scan/scan_telemetry.dart';
 import '../../workflow/observation/workflow_telemetry.dart';
 import '../execution_sample_record.dart';
 
-/// Composes feature-owned projections and observation taps for one owner.
+/// Owns the typed channels and optional observation capabilities of one SDK
+/// or trusted host. Construction installs no telemetry demand.
 ///
-/// Host composition may register additional synchronous hooks on [events] or
-/// attach live observers to [telemetry] before admitting application work.
+/// ```dart
+/// final instrumentation = RudraInstrumentation();
+/// final reporter = instrumentation.telemetry.reporter();
+/// final report = reporter.report();
+/// await instrumentation.dispose();
+/// ```
 final class RudraInstrumentation {
-  /// Extends the standard mappers with [configure] before freezing dispatch.
-  RudraInstrumentation({void Function(TelemetryRegistration)? configure}) {
-    telemetry = create_rudra_telemetry(configure: configure);
-    events = EventHooks<Object>(on_failure: telemetry.diagnose_hook)
-      ..on<Object>(telemetry.record);
+  /// [configure] adds projections before freezing. [debug] optionally attaches
+  /// debug sinks. [remote_types] includes wire outputs without local mappers.
+  RudraInstrumentation({
+    void Function(TelemetryRegistration)? configure,
+    void Function(DebugObservation)? debug,
+    Iterable<TelemetryRecordType> remote_types = const [],
+  }) {
+    final registration = TelemetryRegistration();
+    register_filesystem_telemetry(registration);
+    register_execution_telemetry(registration);
+    register_scan_telemetry(registration);
+    register_workflow_telemetry(registration);
+    register_prune_telemetry(registration);
+    configure?.call(registration);
+    _registration = registration.snapshot();
+    telemetry = Telemetry(
+      events: events,
+      registration: _registration,
+      remote_types: remote_types,
+    );
+    debug?.call(_debug);
   }
 
-  /// Shared record dispatcher and capture owner.
+  /// Shared record collection and local passive windows.
   late final Telemetry telemetry;
+  late final TelemetryRegistration _registration;
 
-  /// Hook registrations for the original domain values.
-  late final EventHooks<Object> events;
+  /// Original domain facts. Producers borrow only pre-resolved publishers.
+  final events = EventRegistry();
+  late final _debug = DebugObservation(events);
 
-  /// Releases hooks, listeners and open reports. Repeated disposal is safe.
-  Future<void> dispose() {
+  /// Creates an isolated collector on [source] for a single authorized scan.
+  /// Its owner disposes it at terminal publication or session release.
+  Telemetry scan_collector(EventRegistry source) =>
+      Telemetry(events: source, registration: _registration);
+
+  /// Releases listeners and open reports. Repeated disposal is safe.
+  Future<void> dispose() async {
+    _debug.dispose();
+    await telemetry.dispose();
     events.dispose();
-    return telemetry.dispose();
   }
-}
-
-/// Returns an owned runtime with the standard feature mappings and the
-/// optional contributions of [configure]. Construction acquires no I/O.
-Telemetry create_rudra_telemetry({
-  void Function(TelemetryRegistration)? configure,
-}) {
-  final registration = TelemetryRegistration();
-  register_filesystem_telemetry(registration);
-  register_execution_telemetry(registration);
-  register_scan_telemetry(registration);
-  register_workflow_telemetry(registration);
-  register_prune_telemetry(registration);
-  configure?.call(registration);
-  return Telemetry(registration: registration);
 }

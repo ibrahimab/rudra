@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:rudra_analysis/rudra_analysis.dart';
+import 'package:rudra_diagnostics/rudra_diagnostics.dart';
+import 'package:rudra_events/rudra_events.dart';
+import 'package:rudra_progress/rudra_progress.dart';
 import 'package:rudra_scope/rudra_scope.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_target_contracts/rudra_target_observation.dart';
-import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
 import 'package:uuid/uuid.dart';
 
-import '../diagnostics/inspection_diagnostics_source.dart';
 import '../filesystem/filesystem_capabilities.dart';
-import '../telemetry/telemetry.dart';
 import '../telemetry/composition/rudra_instrumentation.dart';
 import 'scan_analysis.dart';
 import 'scan_models.dart';
@@ -35,13 +35,18 @@ import 'scan_models.dart';
 /// ```
 final class ScanApplication {
   /// Borrows [filesystem] and binds completed reports to [target_id].
+  /// [measure_progress] enables initial, periodic and terminal snapshots.
   /// Borrows [instrumentation] when supplied, otherwise owns a local runtime.
   ScanApplication({
     required this.target_id,
     required this.filesystem,
     RudraInstrumentation? instrumentation,
+    this.measure_progress = true,
   }) : instrumentation = instrumentation ?? RudraInstrumentation(),
        _owns_instrumentation = instrumentation == null;
+
+  /// Controls optional sampling. Coverage, ranking and diagnostics are independent.
+  final bool measure_progress;
 
   /// Composition shared with session-scoped capture and host observers.
   final RudraInstrumentation instrumentation;
@@ -69,7 +74,13 @@ final class ScanApplication {
   ///
   /// Returns a typed rejection or an admitted identity. Only the same
   /// owner can replace a completed execution before disconnecting.
-  Future<ScanSnapshot> start(TargetPath base, Object owner) async {
+  ///
+  /// [session_events] optionally borrows a private scope for this admission.
+  Future<ScanSnapshot> start(
+    TargetPath base,
+    Object owner, {
+    EventPublishers? session_events,
+  }) async {
     if (_closed || _disposal_failure != null) {
       return const ScanSnapshot(status: ScanStatus.unavailable);
     }
@@ -93,22 +104,22 @@ final class ScanApplication {
       await _retire(previous);
       // Recheck admission after retiring the old scan. Another session may
       // have reserved the slot while native resources were being released.
-      return start(base, owner);
+      return start(base, owner, session_events: session_events);
     }
 
     final execution = _ScanExecution(
       owner,
       effective_scope,
-      instrumentation.events,
+      session_events == null
+          ? instrumentation.events
+          : JoinedPublishers(instrumentation.events, session_events),
+      measure_progress,
     );
     _active = execution;
-    execution.done = instrumentation.telemetry.follow(
-      () => instrumentation.telemetry.with_execution(
-        execution.id,
-        () => _run(execution),
-      ),
-    );
-    execution.done.ignore();
+    // A synchronous observer may request retirement during the initial
+    // transition. Establish the drain handle before publishing anything.
+    execution.done.future.ignore();
+    execution.done.complete(_run(execution));
     return execution.snapshot();
   }
 
@@ -151,28 +162,25 @@ final class ScanApplication {
     if (_disposal_failure case final failure?) throw failure;
   }
 
-  /// Executes independent measurement, diagnostics and ranking consumers.
+  /// Only required processing and native outcomes determine scan success.
   Future<void> _run(_ScanExecution scan) async {
-    ExecutionTelemetry? execution;
-    var outcome = ExecutionTelemetryStatus.failed;
+    final transitions = scan.events.publisher<ScanSnapshot>();
+    final reports = scan.events.publisher<ScanReport>();
+    final issues = scan.events.publisher<InspectionIssue>();
+    final lifecycle = scan.observations.publisher<ScanStatus>();
+    var outcome = ScanStatus.failed;
     try {
-      _publish_transition(scan);
-      execution = scan.telemetry.begin();
-      scan.diagnostics.begin(execution_id: execution.execution_id);
+      if (transitions.has_subscribers) transitions.publish(scan.snapshot());
+      lifecycle.publish(ScanStatus.running);
       final result = await analyze_filesystem_scope(
         filesystem,
         scan.scope,
         cancellation: scan.cancellation,
-        consumers: [
-          execution.consume,
-          scan.diagnostics.consume,
-          instrumentation.events.publish,
-        ],
+        events: scan.events,
       );
-      instrumentation.events.publish(result.traversal);
       final analysis = result.report;
       if (analysis == null) {
-        outcome = ExecutionTelemetryStatus.cancelled;
+        outcome = ScanStatus.cancelled;
       } else {
         scan.report = ScanReport(
           target_id: target_id,
@@ -181,56 +189,23 @@ final class ScanApplication {
           coverage: result.traversal.coverage,
           largest_files: analysis.artifacts_of<LargestFilesArtifact>().single,
         );
-        outcome = ExecutionTelemetryStatus.completed;
+        outcome = ScanStatus.completed;
       }
     } on TargetInspectionException catch (error) {
-      final issue = scan.failure = InspectionIssue(
-        code: error.code,
-        operation: error.operation,
-        path: error.path,
-        message: error.message,
-      );
-      final observation = FilesystemObservation.failure(issue);
-      execution?.consume(observation);
-      scan.diagnostics.consume(observation);
-      instrumentation.events.publish(observation);
+      final issue = scan.failure = InspectionIssue.from_target_exception(error);
+      issues.publish(issue);
     } on TraversalDisposalException catch (error) {
       // Unconfirmed native release must retain the host ownership boundary.
       _disposal_failure = error;
     } catch (_) {
-      // Correlated telemetry retains the measurements from failed execution.
-      outcome = ExecutionTelemetryStatus.failed;
+      // Required processing failed. Never expose a partial successful ranking.
+      outcome = ScanStatus.failed;
     } finally {
-      try {
-        if (scan.diagnostics.is_active) scan.diagnostics.finish();
-        if (execution?.is_active ?? false) execution!.finish(outcome);
-      } catch (_) {
-        scan.report = null;
-        outcome = ExecutionTelemetryStatus.failed;
-      }
-      scan.status = switch (outcome) {
-        ExecutionTelemetryStatus.completed => ScanStatus.completed,
-        ExecutionTelemetryStatus.cancelled => ScanStatus.cancelled,
-        _ => ScanStatus.failed,
-      };
-      if (scan.report case final report?)
-        instrumentation.events.publish(report);
-      _publish_transition(scan);
-      if (scan.status == ScanStatus.cancelled) {
-        instrumentation.telemetry.note_failure(TelemetryFailure.cancelled);
-      } else if (scan.status == ScanStatus.failed) {
-        instrumentation.telemetry.note_failure(TelemetryFailure.operation);
-      }
-    }
-  }
-
-  /// Taps the real lifecycle snapshot, including terminal coverage and report.
-  /// Loss of a source snapshot cannot change an established domain decision.
-  void _publish_transition(_ScanExecution scan) {
-    try {
-      instrumentation.events.publish(scan.snapshot());
-    } catch (error, stack) {
-      instrumentation.telemetry.diagnose_hook(error, stack);
+      lifecycle.publish(outcome);
+      scan.status = outcome;
+      if (scan.report case final report?) reports.publish(report);
+      if (transitions.has_subscribers) transitions.publish(scan.snapshot());
+      scan.observations.dispose();
     }
   }
 
@@ -242,9 +217,9 @@ final class ScanApplication {
   Future<void> _dispose(_ScanExecution scan) async {
     scan.cancellation.request();
     try {
-      await scan.done;
+      await scan.done.future;
     } finally {
-      await Future.wait([scan.telemetry.close(), scan.diagnostics.close()]);
+      await Future.wait([scan.progress.close(), scan.diagnostics.close()]);
       if (identical(_active, scan)) _active = null;
     }
   }
@@ -253,14 +228,47 @@ final class ScanApplication {
 /// Mutable execution ownership around independently immutable snapshots.
 final class _ScanExecution {
   /// Retains a new owner and resolved scope.
-  _ScanExecution(this.owner, this.scope, EventHooks<Object> events)
-    : telemetry = TelemetrySource(
-        events: events.publisher<ExecutionTelemetrySnapshot>(),
+  _ScanExecution(
+    this.owner,
+    this.scope,
+    EventPublishers host,
+    bool measure_progress,
+  ) : progress = ProgressSource(
+        events: host.publisher<ExecutionProgressSnapshot>(),
       ),
       diagnostics = InspectionDiagnosticsSource(
         base: scope.base,
-        maximum_locations: 32,
-      );
+        maximum_locations: _location_limit,
+      ) {
+    events = JoinedPublishers(observations, host);
+    // Keep diagnostics independent even when progress is disabled. A source
+    // belongs to exactly one execution, so its first local identity is one.
+    observations.subscribe<ScanStatus>((status) {
+      if (status == ScanStatus.running) {
+        diagnostics.begin(execution_id: 1, observations: observations);
+      } else if (diagnostics.is_active) {
+        diagnostics.finish();
+      }
+    });
+    if (measure_progress) {
+      ExecutionProgress? active;
+      observations.subscribe<ScanStatus>((status) {
+        if (status == ScanStatus.running) {
+          active = progress.begin(observations: observations);
+        } else {
+          active?.finish(switch (status) {
+            ScanStatus.completed => ExecutionProgressStatus.completed,
+            ScanStatus.cancelled => ExecutionProgressStatus.cancelled,
+            _ => ExecutionProgressStatus.failed,
+          });
+        }
+      });
+    }
+  }
+
+  static const _location_limit = 32;
+  final observations = EventRegistry();
+  late final EventPublishers events;
 
   /// Authenticated session identity used for ownership checks.
   final Object owner;
@@ -275,7 +283,7 @@ final class _ScanExecution {
   final cancellation = TraversalCancellation();
 
   /// Execution measurement source.
-  final TelemetrySource telemetry;
+  final ProgressSource progress;
 
   /// Execution diagnostic source, retaining at most 32 distinct locations.
   final InspectionDiagnosticsSource diagnostics;
@@ -290,7 +298,7 @@ final class _ScanExecution {
   InspectionIssue? failure;
 
   /// Completion of the admitted execution.
-  late final Future<void> done;
+  final done = Completer<void>();
 
   /// In-progress disposal, if initiated.
   Future<void>? retirement;
@@ -299,8 +307,12 @@ final class _ScanExecution {
   ScanSnapshot snapshot() => ScanSnapshot(
     status: status,
     id: id,
-    telemetry: telemetry.current,
-    diagnostics: diagnostics.current,
+    progress: progress.is_available
+        ? progress.current
+        : const ProgressState(execution: null),
+    diagnostics: diagnostics.is_available
+        ? diagnostics.current
+        : const InspectionDiagnosticsState(execution: null),
     report: report,
     failure: failure,
   );

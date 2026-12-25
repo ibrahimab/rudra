@@ -38,26 +38,39 @@ final class _CaptureStartCodec implements MessageCodec<_CaptureStart> {
     if (payload case [String base, String capture, final selection]
         when _valid_scan_argument(base) && _valid_correlation(capture)) {
       if (selection == null) return _CaptureStart(base, capture, null);
-      if (selection is List<Object?> &&
-          selection.length <= ScanCaptureSchema.maximum_types &&
-          selection.every(
-            (id) =>
-                id is String &&
-                id.isNotEmpty &&
-                id.length <= ScanCaptureSchema.maximum_id_length,
-          )) {
-        return _CaptureStart(base, capture, List<String>.from(selection));
+      if (_valid_selection(selection)) {
+        return _CaptureStart(
+          base,
+          capture,
+          List<String>.from(selection as List),
+        );
       }
     }
     throw const FormatException('Invalid scan capture admission.');
   }
 }
 
+bool _valid_selection(Object? selection) =>
+    selection is List<Object?> &&
+    selection.length <= ScanCaptureSchema.maximum_types &&
+    selection.every(
+      (id) =>
+          id is String &&
+          id.isNotEmpty &&
+          id.length <= ScanCaptureSchema.maximum_id_length,
+    );
+
 final class _CaptureRead implements Request<_CaptureBatch> {
-  const _CaptureRead(this.capture_id, this.scan_id, {this.release = false});
+  const _CaptureRead(
+    this.capture_id,
+    this.scan_id, {
+    this.release = false,
+    this.restrict,
+  });
   final String capture_id;
   final String scan_id;
   final bool release;
+  final List<String>? restrict;
 }
 
 final class _CaptureReadCodec implements MessageCodec<_CaptureRead> {
@@ -69,12 +82,20 @@ final class _CaptureReadCodec implements MessageCodec<_CaptureRead> {
     message.capture_id,
     message.scan_id,
     message.release,
+    if (message.restrict != null) message.restrict,
   ];
   @override
   _CaptureRead decode(Object? payload) {
     if (payload case [String capture, String scan, bool release]
         when _valid_correlation(capture) && _valid_correlation(scan)) {
       return _CaptureRead(capture, scan, release: release);
+    }
+    if (payload
+        case [String capture, String scan, false, List<Object?> restrict]
+        when _valid_correlation(capture) &&
+            _valid_correlation(scan) &&
+            _valid_selection(restrict)) {
+      return _CaptureRead(capture, scan, restrict: List<String>.from(restrict));
     }
     throw const FormatException('Invalid scan capture reference.');
   }

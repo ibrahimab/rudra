@@ -3,20 +3,21 @@ import 'dart:convert';
 
 import 'package:rudra_analysis/rudra_analysis.dart';
 import 'package:rudra_communication/rudra_communication.dart';
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_telemetry/rudra_telemetry.dart';
 import 'package:rudra_traversal/rudra_traversal.dart';
 import 'package:uuid/uuid.dart';
 
-import 'capture/scan_capture_schema.dart';
-import 'scan_application.dart';
 import '../client/client_connection.dart';
 import '../diagnostics/inspection_diagnostics_state_codec.dart';
 import '../filesystem/messaging/serialization/filesystem_entry_codec.dart';
 import '../filesystem/messaging/serialization/inspection_issue_codec.dart';
 import '../messaging/application_request_context.dart';
 import '../messaging/application_request_handler_module.dart';
-import '../telemetry/telemetry_state_codec.dart';
+import '../progress/progress_state_codec.dart';
+import 'capture/scan_capture_schema.dart';
+import 'scan_application.dart';
 import 'scan_models.dart';
 
 part 'scan_messaging.dart';
@@ -40,17 +41,20 @@ part 'capture/connected_scan_capture.dart';
 /// ```
 final class ScanService {
   /// Borrows the SDK's authenticated [connection].
+  /// [events] receives rejected admissions observed on this connection.
   /// [telemetry] enables opt-in session-bound recording. [capture_schema]
   /// selects the wire record types supported by both peers.
   ScanService({
     required ClientConnection connection,
     Telemetry? telemetry,
+    EventPublishers? events,
     ScanCaptureSchema? capture_schema,
   }) : _connection = connection,
        _admission = _ConnectedScanAdmission(
          connection,
          telemetry,
-         capture_schema,
+         capture_schema ?? ScanCaptureSchema.standard,
+         events?.publisher<ScanSnapshot>(),
        );
 
   final _ConnectedScanAdmission _admission;

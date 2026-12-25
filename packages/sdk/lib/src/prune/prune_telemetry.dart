@@ -17,7 +17,6 @@ void register_prune_telemetry(TelemetryRegistration registration) {
     TelemetryMapper<PruneExecution, TelemetryPruneResult>(
       'rudra.prune.result',
       (execution) => [TelemetryPruneResult(execution)],
-      exact_output: true,
     ),
   );
 }

@@ -1,3 +1,4 @@
+import 'package:rudra_analysis/rudra_analysis.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 import 'package:rudra_target_contracts/rudra_target_observation.dart';
 import 'package:rudra_telemetry/rudra_telemetry.dart';
@@ -37,24 +38,6 @@ final class TelemetryDirectoryPage implements TelemetryRecord {
   final bool is_terminal;
 }
 
-/// One successful, deeply immutable filesystem observation.
-final class TelemetryFilesystemEntry implements TelemetryRecord {
-  /// Retains the immutable [entry], including its original target path.
-  const TelemetryFilesystemEntry(this.entry);
-
-  /// Historical entry and observed metadata.
-  final FilesystemEntry entry;
-}
-
-/// One failed inspection, in observation order before diagnostic aggregation.
-final class TelemetryInspectionIssue implements TelemetryRecord {
-  /// Retains an immutable [issue].
-  const TelemetryInspectionIssue(this.issue);
-
-  /// Original path, operation, category and message.
-  final InspectionIssue issue;
-}
-
 /// Adds independent success and failure projections to [registration].
 void register_filesystem_telemetry(TelemetryRegistration registration) {
   registration
@@ -62,27 +45,18 @@ void register_filesystem_telemetry(TelemetryRegistration registration) {
       TelemetryMapper<DirectoryInspectionPage, TelemetryDirectoryPage>(
         'rudra.filesystem.page',
         (page) => [TelemetryDirectoryPage.from_page(page)],
-        exact_output: true,
       ),
     )
     ..add(
-      TelemetryMapper<FilesystemObservation, TelemetryFilesystemEntry>(
+      TelemetryMapper<FilesystemEntry, TelemetryFilesystemEntry>(
         'rudra.filesystem.entry',
-        (model) sync* {
-          if (model.entry case final entry?)
-            yield TelemetryFilesystemEntry(entry);
-        },
-        exact_output: true,
+        (entry) => [TelemetryFilesystemEntry(entry)],
       ),
     )
     ..add(
-      TelemetryMapper<FilesystemObservation, TelemetryInspectionIssue>(
+      TelemetryMapper<InspectionIssue, TelemetryInspectionIssue>(
         'rudra.filesystem.issue',
-        (model) sync* {
-          if (model.issue case final issue?)
-            yield TelemetryInspectionIssue(issue);
-        },
-        exact_output: true,
+        (issue) => [TelemetryInspectionIssue(issue)],
       ),
     );
 }

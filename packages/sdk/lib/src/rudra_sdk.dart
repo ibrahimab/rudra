@@ -2,21 +2,22 @@ import 'dart:async';
 
 import 'package:rudra_communication/rudra_communication.dart'
     show ConnectionParams;
+import 'package:rudra_events/rudra_events.dart';
+import 'package:rudra_events/rudra_state.dart';
 import 'package:rudra_telemetry/rudra_telemetry.dart';
 
-import 'scan/capture/scan_capture_schema.dart';
 import 'client/client_connection.dart';
-import 'telemetry/composition/rudra_instrumentation.dart';
-import 'scan/scan_service.dart';
-import 'prune/prune_service.dart';
 import 'filesystem/filesystem_service.dart';
 import 'messaging/standard_messaging_modules.dart';
+import 'prune/prune_service.dart';
+import 'scan/capture/scan_capture_schema.dart';
+import 'scan/scan_service.dart';
 import 'state/messaging/read/state_read_request.dart';
 import 'state/messaging/serialization/state_slice_codec.dart';
 import 'state/observation/remote_state_observer.dart';
 import 'state/observation/state_synchronization_status.dart';
 import 'state/rudra_state.dart';
-import 'state/slices/state_slice.dart';
+import 'telemetry/composition/rudra_instrumentation.dart';
 import 'workflow/services/workflow_service.dart';
 import 'workflow/workflow_runtime.dart';
 
@@ -81,7 +82,10 @@ final class RudraSdk {
     ClientCommunicationFactory? communication_factory,
   }) {
     final capture_schema = ScanCaptureSchema(scan_capture_codecs);
-    telemetry = create_rudra_telemetry(configure: configure_telemetry);
+    _instrumentation = RudraInstrumentation(
+      configure: configure_telemetry,
+      remote_types: capture_schema.interests,
+    );
     _connection = ClientConnection(
       messaging_modules: standard_messaging_modules(
         scan_capture_schema: capture_schema,
@@ -98,19 +102,32 @@ final class RudraSdk {
 
     filesystem = FilesystemService(
       connection: _connection,
-      recorder: telemetry,
+      events: _instrumentation.events,
     );
     scans = ScanService(
       connection: _connection,
       telemetry: telemetry,
       capture_schema: capture_schema,
+      events: _instrumentation.events,
     );
-    pruning = PruneService(connection: _connection, recorder: telemetry);
-    workflows = WorkflowService(connection: _connection, recorder: telemetry);
+    pruning = PruneService(
+      connection: _connection,
+      events: _instrumentation.events,
+    );
+    workflows = WorkflowService(
+      connection: _connection,
+      events: _instrumentation.events,
+    );
   }
 
-  /// SDK-owned typed recording, observation and execution-scoped reporting.
-  late final Telemetry telemetry;
+  late final RudraInstrumentation _instrumentation;
+
+  /// Attaches synchronous observers to locally published SDK facts.
+  /// This capability grants no remote subscription or publication authority.
+  EventSubscriptions get events => _instrumentation.events;
+
+  /// Local live observation and passive reporting over SDK receipts.
+  Telemetry get telemetry => _instrumentation.telemetry;
 
   /// Provides host-backed read-only filesystem operations.
   ///
@@ -297,6 +314,6 @@ final class RudraSdk {
 
     _state_observer.close();
     await scans.drain_captures();
-    await telemetry.dispose();
+    await _instrumentation.dispose();
   }
 }

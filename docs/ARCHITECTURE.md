@@ -1,8 +1,8 @@
 
 # Rudra — Software Architecture
 
-Version: 1.7
-Last updated: 2026-12-05
+Version: 1.8
+Last updated: 2026-12-25
 **Status:** Architectural baseline
 
 ## 1. Purpose
@@ -180,7 +180,11 @@ The established package organization is:
         tree_shaking/
         traversal/
         analysis/
+        events/
+        validation/
         telemetry/
+        diagnostics/
+        progress/
         communication/
         host/
           lib/src/
@@ -614,9 +618,12 @@ terminal finalization without implementing individual algorithms.
 Analytical completeness measures the sufficiency of successfully
 observed information for an analytical question, not traversal coverage.
 
-The package depends on portable filesystem observation contracts,
-not scope, tree shaking, traversal, scanning, SDK, host, persistence
-or frontend implementation. The SDK directly exports its public API.
+The package depends on portable filesystem contracts and the required
+collection and report APIs of `rudra_telemetry`. The SDK exports its public API.
+Live analysis receives existing immutable observations through an ordered,
+failure-propagating collection. Retrospective analysis uses `FilesystemDataset`
+with a fresh composition per pass. The dataset rejects reported collection loss.
+Scope, traversal and persistence remain independently owned.
 
 ### 4.11 Filesystem capability composition
 
@@ -639,23 +646,39 @@ Scanning is a composite SDK application feature consuming scope
 composition, tree shaking, traversal and analysis. Analysis is not
 a target-bound wrapper within `FilesystemCapabilities`.
 
-### 4.12 rudra_telemetry
+### 4.12 Publication and observation
 
-The SDK exports typed recording, event hooks, independent live subscriptions
-and scoped immutable reports. Producers record their existing domain values.
-Feature mappers can derive several records from one input. An operation owner
-can capture all mapped types within its retention budget. Independent consumers
-can subsequently query the same report for different record types.
-The default capture store retains bounded data in memory. An independently
-composed storage adapter can admit and flush records through the same port.
+`rudra_events` supplies stable exact-type channels. Producers borrow
+publishers, resolving them before a loop. A publication visits matching
+registrations in order, lends immutable values and isolates subscriber
+failures. A different library in the same package supplies coalescing
+latest-value state and typed slice identities. The SDK still coordinates
+authoritative state and synchronization. A transient subscription cannot
+substitute for durable processing, journal restoration or state replay.
 
-Capture and producer execution identities support operations before or
-outside a workflow. Newly appended workflow outcomes carry their own journal
-identity. A connected capture follows the admitting session's scan through
-terminal execution. The host transfers a bounded batch on collection. Epic 8C
-sampling and the CLI's coalescible progress state keep their existing roles.
-See [ADR 0010](decisions/0010-scoped-typed-telemetry.md) and the
-[Epic 9 SDK examples](epics/rudra-epic-9-scoped-telemetry.md).
+The SDK and host compose operation-local and owner-local observation scopes.
+An opted-in remote scan also has a private session scope. The common
+`rudra_validation` package keeps structured model validation available
+independently of SDK composition.
+
+| Owner | Inputs | Outputs |
+| --- | --- | --- |
+| `rudra_progress` | Execution lifecycle, entries, issues | Measured counters, elapsed time, latest path and sampled snapshots |
+| `rudra_diagnostics` | Issues and separately configured debug subscriptions | Bounded location aggregates, omitted counts, diagnostic snapshots |
+| `rudra_telemetry` | Declared typed inputs with current demand | Live records, passive bounded reports, optional explicit archives |
+| `rudra_analysis` | Required ordered collection or retained records | Finalized analytical artifacts |
+
+A passive reporter covers local receipt from creation through synchronous
+sealing. It never waits for application completion. The connected SDK selects
+wire types at scan admission. Authorized sessions receive a bounded terminal
+batch only for requested scan evidence. The client can narrow or release
+demand. A status read and a telemetry delivery are independent. Standard
+progress display needs no raw entry transfer. Coverage and requested ranking
+remain correct even if every optional observation is dropped.
+
+See [ADR 0010](decisions/0010-typed-publication-and-observation.md),
+[Epic 9 SDK examples](epics/rudra-epic-9-publication-and-observation.md)
+and [benchmark evidence](observation-production-benchmarks.md).
 
 ## 5. CLI Architecture
 
@@ -1828,12 +1851,12 @@ Production scanning and its composed analysis execute through the
 authoritative host.
 
 Connected frontends consume scan operations and finalized reports through the
-SDK. Epic 8D uses short session-scoped status requests for current telemetry,
+SDK. Epic 8D uses short session-scoped status requests for current progress,
 bounded diagnostics and the terminal report. Host-wide reactive scan state
-and reconnectable reports remain in the roadmap. The SDK telemetry feature contributes
-immutable `TelemetryState` through its feature-owned key, accessor, source
+and reconnectable reports remain in the roadmap. The progress feature contributes
+immutable `ProgressState` through its feature-owned key, accessor, source
 and codec. Its domain retains one current or terminal execution until
-explicit retirement. Execution telemetry consumes observations independently
+explicit retirement. Progress measures observations independently
 of analyzers. Measurement occurs for every consumed observation; ordinary
 snapshots are paced at 250 ms, and start and terminal transitions bypass
 that cadence. The playground renders independently at 80 ms. The product
@@ -1841,22 +1864,22 @@ command renders on status reads paced at 125 ms. With an unknown
 total workload, presentation reports actual measurements and indeterminate
 activity, not an estimated completion percentage.
 
-The independent SDK diagnostics feature contributes immutable
+The independent diagnostics package contributes immutable
 `InspectionDiagnosticsState` using its own source, key and codec. It retains
-one aggregate per distinct error category, operation and exact affected path.
+one aggregate per distinct error category, operation and exact affected path
+within the configured budget. Excess locations contribute to an omitted count.
 A pure grouping capability builds a prefix forest using target path semantics,
 then greedily refines disjoint groups within a supplied presentation budget.
 Exact paths remain when they fit; otherwise discounted location utility favors
 specific concentrations of failures. Direct and descendant counts remain
-separate, and omitted records remain available in the authoritative snapshot.
+separate, and retained records hidden by presentation remain available in the snapshot.
 The requested base is never a derived aggregate. No filesystem I/O is needed.
 The development playground composes both slices through the
 existing state coordinator. Ordinary snapshots can arrive independently;
 the terminal presentation awaits finalized correlated diagnostics when
 that domain is present. The product scan caps the retained diagnostic
 sample at 32 distinct locations and reports execution-wide totals from
-telemetry and coverage. Full diagnostic retention, when needed, remains a
-separate capacity decision.
+progress and coverage. Full local retention requires explicit configuration.
 
 Standalone scan identity and lifecycle remain independent of
 workflow identity and lifecycle.
@@ -1945,7 +1968,7 @@ An architectural rule must not be silently changed through a local implementatio
 
 ## 16. Current Implementation Status
 
-**Status date:** 2026-12-05
+**Status date:** 2026-12-25
 
 ### 16.1 Implemented foundations
 
@@ -1966,7 +1989,7 @@ The repository contains:
   login startup.
 - Extensible composite SDK state and independent state contributions.
 - Scope-guided filesystem traversal and incremental largest-file analysis.
-- Execution-local telemetry and independent CLI activity presentation in
+- Execution-local progress and independent CLI activity presentation in
   the development playground.
 - Structured validation, bounded latest-value observation and reusable
   terminal geometry and ANSI control encoding.
@@ -1996,13 +2019,10 @@ Start and Stop actions submit durable workflow intentions through the host.
 
 ### 16.3 Verification
 
-The 2026-12-05 documentation alignment report records passing formatting,
-static analysis, diff checks and all 12 package suites (2,168 tests passed,
-two unsupported-platform tests skipped on macOS).
-
-The standalone production bundle build and privileged installation acceptance
-flows were not run as part of that documentation pass. Automated test
-results do not substitute for those platform-specific acceptance checks.
+The [Epic 9 verification record](epics/rudra-epic-9-publication-and-observation.md)
+tracks the current package suites and build checks. Automated checks and
+synthetic benchmarks cannot establish privileged installation acceptance
+or production filesystem performance.
 
 ### 16.4 Not yet implemented
 

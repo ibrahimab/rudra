@@ -1,3 +1,5 @@
+import 'package:rudra_events/rudra_events.dart';
+
 typedef Consumer<T> = void Function(T observation);
 
 const observation_count = 4311309;
@@ -158,7 +160,7 @@ final class ChannelDispatcher {
 }
 
 /// Identifies the dispatch implementation being measured.
-enum DispatchStrategy { direct, filtered, typed, channel }
+enum DispatchStrategy { direct, filtered, typed, channel, production }
 
 /// Defines the subscriber composition for a benchmark.
 final class BenchmarkScenario {
@@ -212,6 +214,17 @@ double benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
       }
 
       publish = dispatcher.publish<FilesystemEntry>;
+
+    case DispatchStrategy.production:
+      final events = EventRegistry();
+      final channel = events.publisher<FilesystemEntry>();
+      for (final item in matching) {
+        events.subscribe<FilesystemEntry>(item.consume_entry);
+      }
+      for (final item in unrelated) {
+        events.subscribe<InspectionIssue>(item.consume_issue);
+      }
+      publish = channel.publish;
 
     case DispatchStrategy.channel:
       final dispatcher = ChannelDispatcher();
@@ -274,7 +287,8 @@ void run_benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
     DispatchStrategy.direct => scenario.matching,
     DispatchStrategy.filtered => scenario.matching + scenario.unrelated,
     DispatchStrategy.typed => scenario.matching,
-    DispatchStrategy.channel => scenario.matching,
+    DispatchStrategy.channel ||
+    DispatchStrategy.production => scenario.matching,
   };
 
   print('  ${strategy.name.toUpperCase()}');
@@ -349,7 +363,28 @@ void verify_channel_lifecycle() {
   print('');
 }
 
-void main() {
+void verify_production_lifecycle() {
+  final registry = EventRegistry();
+  final channel = registry.publisher<int>();
+  var calls = 0;
+  channel.publish(0);
+  for (var index = 0; index < 2; index++) {
+    final registration = registry.subscribe<int>((_) {
+      calls++;
+    });
+    channel.publish(index);
+    registration.cancel();
+    channel.publish(index);
+  }
+  if (calls != 2 || !identical(channel, registry.publisher<int>())) {
+    throw StateError('Production lifecycle failed.');
+  }
+  registry.dispose();
+  print('PRODUCTION LIFECYCLE: PASSED');
+}
+
+void main(List<String> arguments) {
+  verify_production_lifecycle();
   verify_channel_lifecycle();
 
   const scenarios = [
@@ -377,7 +412,9 @@ void main() {
     print('');
 
     for (final strategy in DispatchStrategy.values) {
-      run_benchmark(strategy, scenario);
+      if (arguments.isEmpty || arguments.contains(strategy.name)) {
+        run_benchmark(strategy, scenario);
+      }
     }
   }
 }

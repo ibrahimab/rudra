@@ -55,7 +55,7 @@ void main() {
       expect(snapshot.elapsed, const Duration(seconds: 1));
       expect(snapshot.observations_per_second, 6);
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
     });
 
     test('does not publish an immutable snapshot for every observation', () {
@@ -88,7 +88,7 @@ void main() {
       // Historical immutable values must not change after new observations.
       expect(initial.execution!.observed_entries, 0);
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
     });
 
     test('reports interval throughput independently of average throughput', () {
@@ -118,7 +118,7 @@ void main() {
       expect(second.average_observations_per_second, 2);
       expect(second.elapsed, const Duration(seconds: 1));
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
     });
 
     test('zero-duration throughput remains unavailable', () {
@@ -130,7 +130,7 @@ void main() {
 
       execution.consume(observed('/file', size: 10));
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       final snapshot = fixture.source.current.execution!;
 
@@ -155,7 +155,7 @@ void main() {
 
       fixture.advance(const Duration(milliseconds: 100), publish: false);
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       final terminal = fixture.source.current;
 
@@ -174,16 +174,16 @@ void main() {
 
   group('Authoritative telemetry lifecycle', () {
     for (final status in [
-      ExecutionTelemetryStatus.completed,
-      ExecutionTelemetryStatus.cancelled,
-      ExecutionTelemetryStatus.failed,
+      ExecutionProgressStatus.completed,
+      ExecutionProgressStatus.cancelled,
+      ExecutionProgressStatus.failed,
     ]) {
       test(
         'retains ${status.name} without ending domain observation',
         () async {
           final fixture = TelemetryFixture();
 
-          final states = <TelemetryState>[];
+          final states = <ProgressState>[];
           var ended = false;
 
           final subscription = fixture.source.observe().listen(
@@ -243,7 +243,7 @@ void main() {
 
           expect(next.execution_id, greaterThan(execution.execution_id));
 
-          next.finish(ExecutionTelemetryStatus.completed);
+          next.finish(ExecutionProgressStatus.completed);
         },
       );
     }
@@ -258,19 +258,19 @@ void main() {
       expect(fixture.source.retire, throwsStateError);
 
       expect(
-        () => execution.finish(ExecutionTelemetryStatus.active),
+        () => execution.finish(ExecutionProgressStatus.active),
         throwsArgumentError,
       );
 
       expect(execution.is_active, isTrue);
 
-      execution.finish(ExecutionTelemetryStatus.cancelled);
+      execution.finish(ExecutionProgressStatus.cancelled);
     });
 
     test('paused observers retain only the latest pending snapshot', () async {
       final fixture = TelemetryFixture();
 
-      final states = <TelemetryState>[];
+      final states = <ProgressState>[];
 
       final subscription = fixture.source.observe().listen(states.add);
 
@@ -293,7 +293,7 @@ void main() {
         fixture.advance(const Duration(milliseconds: 250));
       }
 
-      execution.finish(ExecutionTelemetryStatus.completed);
+      execution.finish(ExecutionProgressStatus.completed);
 
       await settle_observation();
 
@@ -305,7 +305,7 @@ void main() {
 
       expect(states.length, 2);
       expect(states.last.execution!.total_observations, 100);
-      expect(states.last.execution!.status, ExecutionTelemetryStatus.completed);
+      expect(states.last.execution!.status, ExecutionProgressStatus.completed);
     });
 
     test(
@@ -342,7 +342,7 @@ void main() {
         expect(() => fixture.source.current, throwsStateError);
 
         // The execution owner can still establish its actual outcome.
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
 
         expect(execution.is_active, isFalse);
       },
@@ -372,7 +372,7 @@ void main() {
 
     test('rejects an invalid publication interval', () {
       expect(
-        () => TelemetrySource(snapshot_interval: Duration.zero),
+        () => ProgressSource(snapshot_interval: Duration.zero),
         throwsArgumentError,
       );
     });

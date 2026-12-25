@@ -15,13 +15,13 @@ import 'widgets/telemetry_widget.dart';
 /// without repeated activity frames or animation escape sequences.
 ///
 /// For a terminal summary, use a completed execution snapshot from
-/// `state.telemetry.execution`.
+/// `state.progress.execution`.
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
-///   source.begin().finish(ExecutionTelemetryStatus.completed);
+///   source.begin().finish(ExecutionProgressStatus.completed);
 ///   final snapshot = source.current.execution!;
 ///   final view_model = const TelemetryPresenter().present(
 ///     snapshot,

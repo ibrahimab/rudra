@@ -41,7 +41,7 @@ void main() {
 
       expect(renderer.frames, isEmpty);
 
-      states.add(_state(status: ExecutionTelemetryStatus.active));
+      states.add(_state(status: ExecutionProgressStatus.active));
 
       await _settle();
 
@@ -65,7 +65,7 @@ void main() {
         first.measurements.map((line) => line.text),
       );
 
-      states.add(_state(status: ExecutionTelemetryStatus.completed));
+      states.add(_state(status: ExecutionProgressStatus.completed));
 
       await presentation.wait_for_terminal();
 
@@ -116,7 +116,7 @@ void main() {
 
       await ready;
 
-      states.add(_state(status: ExecutionTelemetryStatus.active));
+      states.add(_state(status: ExecutionProgressStatus.active));
 
       await _settle();
 
@@ -126,7 +126,7 @@ void main() {
         timer.fire();
       }
 
-      states.add(_state(status: ExecutionTelemetryStatus.completed));
+      states.add(_state(status: ExecutionProgressStatus.completed));
 
       await _settle();
 
@@ -144,14 +144,14 @@ void main() {
     test(
       'rendering failure does not alter authoritative execution state',
       () async {
-        final source = TelemetrySource();
+        final source = ProgressSource();
 
         final failure = StateError('Injected rendering failure.');
 
         final renderer = _RecordingRenderer(failure: failure);
 
         final contribution = StateSliceSource(
-          codec: const TelemetryStateCodec().slice_codec,
+          codec: const ProgressStateCodec().slice_codec,
           observe: source.observe,
         );
 
@@ -167,7 +167,7 @@ void main() {
             final retain = contribution.retain(inputs);
 
             return () => RudraState(
-              required_slices: [TelemetryState.key],
+              required_slices: [ProgressState.key],
               slices: [retain()],
             );
           }),
@@ -182,11 +182,11 @@ void main() {
 
         expect(source.current.is_active, isTrue);
 
-        execution.finish(ExecutionTelemetryStatus.completed);
+        execution.finish(ExecutionProgressStatus.completed);
 
         expect(
           source.current.execution!.status,
-          ExecutionTelemetryStatus.completed,
+          ExecutionProgressStatus.completed,
         );
       },
     );
@@ -255,16 +255,16 @@ void main() {
 /// Creates an immutable telemetry-only composite application state.
 ///
 /// A null [status] represents an established empty domain.
-RudraState _state({ExecutionTelemetryStatus? status}) {
+RudraState _state({ExecutionProgressStatus? status}) {
   return RudraState(
-    required_slices: [TelemetryState.key],
+    required_slices: [ProgressState.key],
     slices: [
       StateSliceBinding(
-        key: TelemetryState.key,
-        value: TelemetryState(
+        key: ProgressState.key,
+        value: ProgressState(
           execution: status == null
               ? null
-              : ExecutionTelemetrySnapshot(
+              : ExecutionProgressSnapshot(
                   execution_id: 1,
                   status: status,
                   regular_files: 1,

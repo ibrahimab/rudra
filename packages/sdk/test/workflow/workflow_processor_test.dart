@@ -12,6 +12,44 @@ void main() {
     runtime = WorkflowRuntime.from_registry(registry);
   });
 
+  test(
+    'only fresh durable appends publish, even when an observer throws',
+    () async {
+      final runtime_events = RudraInstrumentation();
+      addTearDown(runtime_events.dispose);
+      final observations = <WorkflowOutcomeEvent>[];
+      runtime_events.events.subscribe<WorkflowOutcomeEvent>(
+        (_) => throw Exception('observer'),
+      );
+      runtime_events.events.subscribe<WorkflowOutcomeEvent>(observations.add);
+      final capture = runtime_events.telemetry.reporter();
+      WorkflowProcessor processor(WorkflowCommitter committer) =>
+          WorkflowProcessor(
+            committed_events: runtime_events.events,
+            runtime: runtime,
+            inbox: _FakeWorkflowInbox(_pending()),
+            identity_provider: _FakeWorkflowIdentityProvider(),
+            committer: committer,
+            rejector: _FakeWorkflowRejector(),
+            quarantiner: _FakeWorkflowQuarantiner(),
+          );
+      await processor(
+        _RejectingWorkflowCommitter(WorkflowCommitErrorCode.ownership_conflict),
+      ).process_next();
+      expect(observations, isEmpty);
+      final committer = _FakeWorkflowCommitter();
+      await processor(committer).process_next();
+      expect(
+        observations.single,
+        same(committer.committed!.events_to_append.single),
+      );
+      expect(
+        capture.report().records<TelemetryWorkflowOutcome>().single.version,
+        1,
+      );
+    },
+  );
+
   test('commits a validated workflow start', () async {
     final inbox = _FakeWorkflowInbox(_pending());
     final committer = _FakeWorkflowCommitter();

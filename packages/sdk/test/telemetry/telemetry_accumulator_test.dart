@@ -1,5 +1,4 @@
 import 'package:rudra_sdk/rudra_sdk.dart';
-import 'package:rudra_sdk/src/telemetry/measurement/telemetry_accumulator.dart';
 import 'package:test/test.dart';
 
 import 'support/telemetry_fixture.dart';
@@ -7,9 +6,9 @@ import 'support/telemetry_fixture.dart';
 /// Checks entry classification, unknown sizes and observations with inspection
 /// issues.
 void main() {
-  group('TelemetryAccumulator', () {
+  group('ProgressAccumulator', () {
     test('classifies observations without timing or publication', () {
-      final accumulator = TelemetryAccumulator();
+      final accumulator = ProgressAccumulator();
 
       accumulator.consume(observed('/known', size: 1024));
       accumulator.consume(observed('/empty', size: 0));
@@ -38,7 +37,7 @@ void main() {
     });
 
     test('captured measurements remain immutable', () {
-      final accumulator = TelemetryAccumulator();
+      final accumulator = ProgressAccumulator();
 
       accumulator.consume(observed('/first', size: 10));
 
@@ -60,7 +59,7 @@ void main() {
     test('logical byte overflow rejects the observation atomically', () {
       const maximum_int = 0x7fffffffffffffff;
 
-      final accumulator = TelemetryAccumulator();
+      final accumulator = ProgressAccumulator();
 
       accumulator.consume(observed('/largest', size: maximum_int));
 

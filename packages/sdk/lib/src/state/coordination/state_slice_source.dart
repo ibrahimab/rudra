@@ -1,5 +1,6 @@
+import 'package:rudra_events/rudra_state.dart';
+
 import '../messaging/serialization/state_slice_codec.dart';
-import '../slices/state_slice.dart';
 import 'coordinate_state.dart';
 
 /// Associates a feature's typed authoritative source and codec at the host.
@@ -9,13 +10,13 @@ import 'coordinate_state.dart';
 ///
 /// Example:
 /// ```dart
-/// final source = TelemetrySource();
+/// final source = ProgressSource();
 /// try {
 ///   final contribution = StateSliceSource(
-///     codec: const TelemetryStateCodec().slice_codec,
+///     codec: const ProgressStateCodec().slice_codec,
 ///     observe: source.observe,
 ///   );
-///   assert(contribution.codec.key == TelemetryState.key);
+///   assert(contribution.codec.key == ProgressState.key);
 /// } finally {
 ///   await source.close();
 /// }

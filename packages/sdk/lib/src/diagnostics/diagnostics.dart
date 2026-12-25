@@ -1,9 +1,7 @@
-/// Independent inspection diagnostics and authoritative domain state.
+/// SDK bindings for diagnostics.
 library;
 
-export 'inspection_diagnostic.dart';
-export 'inspection_diagnostics_grouping.dart';
-export 'inspection_diagnostics_snapshot.dart';
-export 'inspection_diagnostics_source.dart';
-export 'inspection_diagnostics_state.dart';
+export 'package:rudra_diagnostics/rudra_diagnostics.dart';
+
+export 'state_access.dart';
 export 'inspection_diagnostics_state_codec.dart';

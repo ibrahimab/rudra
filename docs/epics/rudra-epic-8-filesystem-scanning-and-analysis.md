@@ -30,9 +30,10 @@ The connected frontend presents the in-memory report and supports explicit
 selection of ranked files for an independent pruning review. Confirmed pruning
 and its execution outcomes are durable. Scan reports remain transient in 8D.
 
-The subsequent [typed telemetry epic](rudra-epic-9-scoped-telemetry.md)
-taps the existing observation and sample publication boundaries. It adds
-session-scoped terminal capture alongside the connected scan's latest state.
+[Epic 9](rudra-epic-9-publication-and-observation.md) supersedes the
+observation terminology and composition in this historical record. Earlier
+references to execution telemetry describe today's progress capability.
+Optional capture now uses passive receipt windows and session-owned batches.
 
 ## 2. Established Foundations
 
@@ -124,8 +125,8 @@ coupling these capabilities to a frontend.
 Subsequent analyzers should consume the same observation
 stream where their requirements permit it.
 
-Individual filesystem observations remain within the host's
-execution boundary.
+Raw observations stay within the host by default. Epic 9 permits bounded,
+explicitly requested transfer to the admitting session.
 
 Frontends receive bounded execution telemetry and finalized analytical
 reports through the SDK.
@@ -180,7 +181,7 @@ reports through the SDK.
 - Workflow-associated cleanup plans and directory pruning.
 - Quarantine, restoration, and mutation implementations outside macOS.
 
-Explorer integration belongs to Epic 9.
+Explorer integration remains separate from observational infrastructure.
 
 ## 5. Proposed Feature Ownership
 

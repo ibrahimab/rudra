@@ -1,7 +1,7 @@
+import 'package:rudra_events/rudra_events.dart';
 import 'package:rudra_target_contracts/rudra_target_contracts.dart';
 
 import '../inspection_issue.dart';
-
 import 'filesystem_observation.dart';
 
 /// Coordinates authoritative read-only filesystem inspection.
@@ -31,6 +31,7 @@ final class FilesystemApplication {
   /// Creates an application for one configured filesystem target.
   ///
   /// [target_id] identifies the configured filesystem environment.
+  /// [events] receives inspection facts in native observation order.
   /// [inspector] supplies its target-native inspection capability.
   ///
   /// Throws [ArgumentError] for a blank target identifier.
@@ -38,7 +39,10 @@ final class FilesystemApplication {
   FilesystemApplication({
     required this.target_id,
     required TargetInspector inspector,
-  }) : _inspector = inspector {
+    EventPublishers? events,
+  }) : _entries = events?.publisher<FilesystemEntry>(),
+       _issues = events?.publisher<InspectionIssue>(),
+       _inspector = inspector {
     if (target_id.trim().isEmpty) {
       throw ArgumentError.value(
         target_id,
@@ -47,6 +51,9 @@ final class FilesystemApplication {
       );
     }
   }
+
+  final EventPublisher<FilesystemEntry>? _entries;
+  final EventPublisher<InspectionIssue>? _issues;
 
   /// Identifier of the configured filesystem environment.
   final String target_id;
@@ -80,9 +87,7 @@ final class FilesystemApplication {
     } on TargetInspectionException catch (error) {
       // Deliver the terminal enumeration failure as a typed
       // observation before completing the stream.
-      yield FilesystemObservation.failure(
-        InspectionIssue.from_target_exception(error),
-      );
+      yield _failure(error);
     }
   }
 
@@ -96,11 +101,16 @@ final class FilesystemApplication {
     try {
       final entry = await _inspector.inspect(path);
 
+      _entries?.publish(entry);
       return FilesystemObservation.success(entry);
     } on TargetInspectionException catch (error) {
-      return FilesystemObservation.failure(
-        InspectionIssue.from_target_exception(error),
-      );
+      return _failure(error);
     }
+  }
+
+  FilesystemObservation _failure(TargetInspectionException error) {
+    final issue = InspectionIssue.from_target_exception(error);
+    _issues?.publish(issue);
+    return FilesystemObservation.failure(issue);
   }
 }
