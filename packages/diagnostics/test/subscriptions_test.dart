@@ -33,7 +33,8 @@ void main() {
       issues.publish(denied('/base/b'));
       debug.dispose();
       issues.publish(denied('/base/a'));
-      source.finish();
+      await source.finish();
+      await events.drain();
       expect(details.single.path.value, '/base/b');
       expect(source.current.execution!.is_final, isTrue);
       expect(source.current.execution!.records.single.count, 2);

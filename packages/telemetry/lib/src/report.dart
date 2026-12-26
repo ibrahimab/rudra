@@ -19,6 +19,9 @@ enum TelemetryFailure {
 
   /// A mapped record lacked a supported transport representation.
   representation,
+
+  /// Event admission failed or a pending delivery was forcibly discarded.
+  delivery,
 }
 
 /// Immutable record and optional producer execution identity at delivery.
@@ -55,10 +58,10 @@ final class TelemetryReport {
   /// UTC capture creation time.
   final DateTime started_at;
 
-  /// UTC finalization time at the local receipt boundary.
+  /// UTC end of admission, excluding the subsequent drain.
   final DateTime ended_at;
 
-  /// Monotonic time from creation to sealing.
+  /// Monotonic time from creation to the admission cut.
   final Duration elapsed;
 
   /// Records in local delivery order.
@@ -80,13 +83,4 @@ final class TelemetryReport {
           )
           .map((entry) => entry.record)
           .whereType<T>();
-}
-
-/// A live subscription exceeded its bounded mailbox.
-final class TelemetryOverflow implements Exception {
-  /// Identifies the maximum number of queued records for this listener.
-  const TelemetryOverflow(this.capacity);
-
-  /// Maximum retained pending records.
-  final int capacity;
 }

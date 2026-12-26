@@ -122,7 +122,7 @@ final class RudraSdk {
 
   late final RudraInstrumentation _instrumentation;
 
-  /// Attaches synchronous observers to locally published SDK facts.
+  /// Attaches independent ordered observers to locally published SDK facts.
   /// This capability grants no remote subscription or publication authority.
   EventSubscriptions get events => _instrumentation.events;
 
@@ -302,7 +302,8 @@ final class RudraSdk {
   /// Permanently closes owned host communication resources.
   ///
   /// Returns after communication and admitted application handlers
-  /// have drained and local observation has terminated.
+  /// have drained and event admission has stopped. Accepted subscriber
+  /// callbacks can finish independently after this method returns.
   ///
   /// Paused frontend listeners do not delay resource disposal.
   /// Repeated successful closure has no additional effect.

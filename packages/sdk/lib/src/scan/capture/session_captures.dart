@@ -46,6 +46,9 @@ final class _SessionCaptures {
         _slots.remove(_slots.keys.first)!.close();
       }
       _slots[scan_id] = slot;
+      // Bind now, while this identity still owns the slot. Neither a status
+      // read nor replacement synchronizes the collector with progress.
+      unawaited(slot.seal_after(scans.observations_done(scan_id, session)));
       return admission;
     } catch (_) {
       slot.close();
@@ -65,6 +68,10 @@ final class _SessionCaptures {
     }
     if (request.restrict case final ids?) {
       slot.narrow(ids);
+    }
+    if (slot.failed) {
+      _slots.remove(request.scan_id);
+      return const _CaptureBatch(_BatchStatus.unavailable);
     }
     final report = slot.result;
     if (report == null) return const _CaptureBatch(_BatchStatus.pending);
@@ -112,13 +119,31 @@ final class _CaptureSlot {
     if (types.any((type) => !collector.wants_type(type))) {
       collector.observation_failure(TelemetryFailure.representation);
     }
-    // Register last so the terminal transition is eligible for collection.
-    events.subscribe<ScanSnapshot>((snapshot) {
-      if (snapshot.status != ScanStatus.running) {
-        result = reporter.report();
-        close();
-      }
-    });
+  }
+
+  bool _closed = false;
+
+  bool failed = false;
+
+  Future<void> seal_after(Future<void> measured) async {
+    try {
+      await measured;
+    } catch (_) {
+      if (!_closed) collector.observation_failure(TelemetryFailure.delivery);
+    }
+    if (_closed) return;
+    // Derived samples can be published after the authoritative outcome.
+    // Close only this scan's scope, then await the collector's own cut.
+    events.retire();
+    try {
+      final sealed = await reporter.report();
+      if (!_closed) result = sealed;
+    } catch (_) {
+      // A broken terminal transfer must resolve as observable transport loss.
+      failed = true;
+    } finally {
+      close();
+    }
   }
 
   final String capture_id;
@@ -141,6 +166,8 @@ final class _CaptureSlot {
   }
 
   void close() {
+    if (_closed) return;
+    _closed = true;
     collector.dispose().ignore();
     events.dispose();
   }

@@ -648,13 +648,21 @@ a target-bound wrapper within `FilesystemCapabilities`.
 
 ### 4.12 Publication and observation
 
-`rudra_events` supplies stable exact-type channels. Producers borrow
-publishers, resolving them before a loop. A publication visits matching
-registrations in order, lends immutable values and isolates subscriber
-failures. A different library in the same package supplies coalescing
-latest-value state and typed slice identities. The SDK still coordinates
-authoritative state and synchronization. A transient subscription cannot
-substitute for durable processing, journal restoration or state replay.
+`rudra_events` resolves stable exact-type channels before a producer loop.
+Publication accepts immutable references into shared segments without calling
+consumers. Independent subscriptions drain in later event-loop turns and
+await their own asynchronous callbacks in order. A shared `EventSequence`
+orders multiple registrations for one consumer. A slow reader can trail the
+entire producer. Temporal independence from callback completion still leaves
+CPU and memory contention on a shared isolate. Consumers can offload sendable
+batches with `subscribe_batches` where parallel work justifies the cost.
+
+Registry retirement stops admission. Accepted work survives until settlement
+or explicit, counted discard. An owner can join a prefix or the final drain.
+Process memory bounds pending delivery. There is no lag-based detachment.
+A different events library supplies coalescing latest-value state and typed
+slice identities. Historical report retention has its own budget. Durable
+workflow evidence remains on the transactional path.
 
 The SDK and host compose operation-local and owner-local observation scopes.
 An opted-in remote scan also has a private session scope. The common
@@ -668,11 +676,13 @@ independently of SDK composition.
 | `rudra_telemetry` | Declared typed inputs with current demand | Live records, passive bounded reports, optional explicit archives |
 | `rudra_analysis` | Required ordered collection or retained records | Finalized analytical artifacts |
 
-A passive reporter covers local receipt from creation through synchronous
-sealing. It never waits for application completion. The connected SDK selects
+A passive reporter fixes local eligibility from creation through its first
+close request. Asynchronous sealing joins that projection prefix. Application
+completion has no dependency on the report. The connected SDK selects
 wire types at scan admission. Authorized sessions receive a bounded terminal
-batch only for requested scan evidence. The client can narrow or release
-demand. A status read and a telemetry delivery are independent. Standard
+batch only for requested scan evidence. A private collector waits for that scan's
+derived samples and sealed report before transfer. The client can narrow
+or release demand. A status read and a telemetry delivery are independent. Standard
 progress display needs no raw entry transfer. Coverage and requested ranking
 remain correct even if every optional observation is dropped.
 
@@ -1857,9 +1867,11 @@ and reconnectable reports remain in the roadmap. The progress feature contribute
 immutable `ProgressState` through its feature-owned key, accessor, source
 and codec. Its domain retains one current or terminal execution until
 explicit retirement. Progress measures observations independently
-of analyzers. Measurement occurs for every consumed observation; ordinary
-snapshots are paced at 250 ms, and start and terminal transitions bypass
-that cadence. The playground renders independently at 80 ms. The product
+of analyzers. Ordinary 250 ms ticks and the execution boundary capture
+monotonic times before queued processing. Terminal measurements follow
+their own accepted entries and issues. An authoritative status or ranking
+can be available while `ScanSnapshot.observations_pending` is true. Scan
+replacement separates source lifetimes and private session audiences. The playground renders independently at 80 ms. The product
 command renders on status reads paced at 125 ms. With an unknown
 total workload, presentation reports actual measurements and indeterminate
 activity, not an estimated completion percentage.

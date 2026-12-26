@@ -7,7 +7,10 @@ and Q to quit. See the [interactive scan guide](../../docs/DEVELOPMENT.md#363-in
 for pruning review, confirmation and current platform safeguards.
 
 The CLI renders sampled progress, throughput and operational issues without
-opening a telemetry reporter. Progress remains indeterminate when the total
+opening a telemetry reporter. The product command uses the authoritative
+ranking when it becomes available and skips stale active samples at that
+boundary. The existing largest-files playground explicitly joins both local
+slices for its terminal summary after stopping the measurement clock. Progress remains indeterminate when the total
 is unknown. Diagnostic locations are bounded. Review coverage and ranking
 completeness independently. Debugging and development commands are separate
 from ordinary product observation. No debug environment variable is required.

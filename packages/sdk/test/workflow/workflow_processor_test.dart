@@ -39,12 +39,16 @@ void main() {
       expect(observations, isEmpty);
       final committer = _FakeWorkflowCommitter();
       await processor(committer).process_next();
+      await runtime_events.events.drain();
       expect(
         observations.single,
         same(committer.committed!.events_to_append.single),
       );
       expect(
-        capture.report().records<TelemetryWorkflowOutcome>().single.version,
+        (await capture.report())
+            .records<TelemetryWorkflowOutcome>()
+            .single
+            .version,
         1,
       );
     },

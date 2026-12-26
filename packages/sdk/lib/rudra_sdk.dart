@@ -66,7 +66,7 @@ export 'package:rudra_target_contracts/rudra_target_observation.dart';
 /// Composition of independent filesystem observation consumers.
 export 'src/filesystem/application/compose_observation_consumers.dart';
 
-/// Exact, synchronous publication independent of collection.
+/// Exact, non-awaiting publication independent of collection.
 export 'package:rudra_events/rudra_events.dart';
 
 /// Typed telemetry, capture and feature-owned records.

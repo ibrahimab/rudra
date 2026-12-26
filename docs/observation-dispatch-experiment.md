@@ -92,3 +92,7 @@ The original strategies remain in `observation_benchmark.dart`. The later
 [decision](decisions/0010-typed-publication-and-observation.md) and
 [production measurements](observation-production-benchmarks.md) cover the
 implemented guarantees separately. The prototype tables above remain unchanged.
+
+The [asynchronous follow-up](observation-production-benchmarks.md#asynchronous-delivery)
+retains these controls and measures admission, independent drains, memory
+and CPU contention separately. The prototype tables remain historical.

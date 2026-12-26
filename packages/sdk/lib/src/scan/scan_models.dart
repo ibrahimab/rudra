@@ -96,6 +96,12 @@ final class ScanSnapshot {
   /// Host-issued identity, available only to the admitting session.
   final String? id;
 
+  /// Whether an existing measurement source still has work to publish.
+  /// A terminal [status] and [report] are authoritative even while true.
+  bool get observations_pending =>
+      progress.execution?.is_active == true ||
+      diagnostics.execution?.is_final == false;
+
   /// Latest execution measurements for the admitted scan.
   final ProgressState progress;
 

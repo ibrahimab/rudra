@@ -69,15 +69,22 @@ final class ProgressSnapshotSampler {
     _started_at = _clock();
   }
 
+  /// Reads the monotonic clock at an admission boundary before queued work.
+  Duration timestamp() => _clock();
+
   /// Captures immutable execution measurements for the supplied [status].
+  /// Supply [at] from [timestamp] when processing a delayed sample.
   ///
   /// Returns a validated snapshot describing the entire execution and
   /// latest measurement interval.
   ///
   /// Throws when timing is unavailable, the monotonic clock regresses,
   /// or captured measurements violate snapshot invariants.
-  ExecutionProgressSnapshot capture(ExecutionProgressStatus status) {
-    final elapsed = _read_elapsed();
+  ExecutionProgressSnapshot capture(
+    ExecutionProgressStatus status, {
+    Duration? at,
+  }) {
+    final elapsed = _read_elapsed(at ?? _clock());
 
     final measurements = _accumulator.capture();
 
@@ -109,14 +116,14 @@ final class ProgressSnapshotSampler {
   /// Returns the current monotonic duration since execution start.
   ///
   /// Rejects uninitialized timing and clock regression.
-  Duration _read_elapsed() {
+  Duration _read_elapsed(Duration at) {
     final started_at = _started_at;
 
     if (started_at == null) {
       throw StateError('Progress sampling has not started.');
     }
 
-    final elapsed = _clock() - started_at;
+    final elapsed = at - started_at;
 
     // A regressing clock would produce negative sample durations and
     // misleading throughput. Treat it as authoritative sampling failure.

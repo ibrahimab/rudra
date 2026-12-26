@@ -8,7 +8,7 @@ final source = ProgressSource();
 try {
   final active = source.begin(observations: events);
   // Publish entries and issues on events during this execution.
-  active.finish(ExecutionProgressStatus.completed);
+  await active.finish(ExecutionProgressStatus.completed);
   print(source.current.execution!.total_observations);
   source.retire();
 } finally {
@@ -16,8 +16,12 @@ try {
 }
 ```
 
-Startup and terminal samples are immediate. Ordinary samples default to
-250 ms. `observe()` coalesces pending state. Supply an optional snapshot
+Entry and issue callbacks share a FIFO. Each periodic tick records a
+monotonic time and places a marker behind the matching input prefix.
+`finish` cuts admission and freezes elapsed time immediately. Its future
+settles after the terminal snapshot, before retirement or source closure.
+Only owners needing final measurements join it. Ordinary samples default
+to 250 ms. `observe()` coalesces pending state. Supply an optional snapshot
 publisher to share the original immutable measurements with other observers.
 Counters, elapsed time, logical sizes, throughput and latest path do not
 establish a total. A frontend needs a reliable total to show a percentage.

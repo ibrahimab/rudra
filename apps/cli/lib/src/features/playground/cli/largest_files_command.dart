@@ -223,22 +223,20 @@ final class LargestFilesCommand extends Command<int> {
       } catch (error, stack_trace) {
         retain_failure(error, stack_trace);
       } finally {
+        // Cut the execution clock before joining either presentation input.
+        // Only this explicit terminal summary depends on both measurements.
+        final terminal = execution.is_active ? execution.finish(outcome) : null;
         try {
-          // Finalize facts before terminal activity so the frontend can
-          // reconcile both independent contributions before acknowledgment.
           if (diagnostics.is_active) {
-            diagnostics.finish();
+            await diagnostics.finish();
             diagnostics_finalized = true;
           }
         } catch (error, stack_trace) {
           retain_failure(error, stack_trace);
-          outcome = ExecutionProgressStatus.failed;
         }
 
         try {
-          if (execution.is_active) {
-            execution.finish(outcome);
-          }
+          await terminal;
         } catch (error, stack_trace) {
           retain_failure(error, stack_trace);
         }

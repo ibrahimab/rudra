@@ -12,8 +12,8 @@ import 'inspection_diagnostics_state.dart';
 /// Owns authoritative diagnostics for one filesystem execution.
 ///
 /// Ordinary publication captures changed diagnostic measurements
-/// at a configured interval. Initial and final snapshots are published
-/// immediately. Slow subscribers retain only the latest pending state.
+/// at a configured interval. The final snapshot follows the accepted issue
+/// prefix. Slow state subscribers retain only the latest pending value.
 ///
 /// An instance owns one execution and must be closed when its owning
 /// composition ends. Finalized diagnostics remain available until then.
@@ -36,7 +36,7 @@ import 'inspection_diagnostics_state.dart';
 ///       ),
 ///     ),
 ///   );
-///   source.finish();
+///   await source.finish();
 ///
 ///   final snapshot = source.current.execution!;
 ///   assert(snapshot.is_final);
@@ -82,7 +82,7 @@ final class InspectionDiagnosticsSource {
 
   /// Interval between ordinary diagnostic publication opportunities.
   ///
-  /// Initial and final snapshots are not delayed by this interval.
+  /// Initial and final snapshots bypass the interval. Finalization drains issues.
   final Duration snapshot_interval;
 
   /// Timer construction capability.
@@ -150,9 +150,14 @@ final class InspectionDiagnosticsSource {
       _publish(is_final: false);
 
       _issues = observations?.subscribe<InspectionIssue>((issue) {
-        _accumulator.consume_issue(issue);
-        _dirty = true;
-      });
+        try {
+          _accumulator.consume_issue(issue);
+          _dirty = true;
+        } catch (error, stack) {
+          _invalidate(error, stack);
+          rethrow;
+        }
+      }, on_loss: (loss) => _invalidate(loss, StackTrace.current));
       _timer = _periodic_timer(snapshot_interval, (_) => _publish_changed());
     } catch (error, stack_trace) {
       _invalidate(error, stack_trace);
@@ -182,7 +187,9 @@ final class InspectionDiagnosticsSource {
   /// the execution's analytical or traversal outcome.
   ///
   /// Throws [StateError] when the execution is not active.
-  void finish() {
+  /// Returns after admitted issues have been aggregated. The application
+  /// need not wait for this observation boundary.
+  Future<void> finish() {
     _require_active();
 
     // Stop ordinary publication before establishing final state so
@@ -191,6 +198,17 @@ final class InspectionDiagnosticsSource {
 
     _stop_timer();
 
+    final issues = _issues;
+    if (issues != null) {
+      return issues.done.then((_) {
+        if (is_available) _finalize();
+      });
+    }
+    _finalize();
+    return Future.value();
+  }
+
+  void _finalize() {
     try {
       _publish(is_final: true);
     } catch (error, stack_trace) {

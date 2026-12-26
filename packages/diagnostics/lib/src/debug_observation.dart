@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rudra_events/rudra_events.dart';
 
 /// Composition-owned optional debugging. Operational issue collection is
@@ -15,13 +17,13 @@ final class DebugObservation {
   final _subscriptions = <EventSubscription>[];
   bool _closed = false;
 
-  /// Attaches a synchronous [sink] only for facts of the declared [T].
-  void listen<T extends Object>(void Function(T) sink) {
+  /// Attaches an independent ordered [sink] only for facts of the declared [T].
+  void listen<T extends Object>(FutureOr<void> Function(T) sink) {
     if (_closed) throw StateError('Debug observation is closed.');
     _subscriptions.add(_events.subscribe<T>(sink));
   }
 
-  /// Stops all debug delivery, preserving operational diagnostics.
+  /// Stops debug admission. Accepted work drains independently.
   void dispose() {
     _closed = true;
     for (final subscription in _subscriptions) {

@@ -13,12 +13,14 @@ void main() {
     events.subscribe<PruneExecution>(revisions.add);
     final gate = fixture.new_gatekeeper(events: events);
     final review = await gate.review(fixture.selection, fixture.owner);
+    await events.drain();
     expect(reviews.single, same(review));
     fixture.journal.fail_on_revision = 1;
     await expectLater(
       gate.confirm(review.id, fixture.owner, is_connected: () => true),
       throwsStateError,
     );
+    await events.drain();
     expect(revisions.single, same(fixture.journal.records[review.id]!.single));
     expect(fixture.adapter.attempts, isEmpty);
   });

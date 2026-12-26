@@ -7,7 +7,7 @@ import '../filesystem/filesystem_capabilities.dart';
 
 /// Traverses [scope] using [filesystem] and ranks the observed regular files.
 ///
-/// [events] supplies optional synchronous publication. Any additional
+/// [events] supplies optional non-awaiting publication. Any additional
 /// [consumers] are required, ordered processors awaited before analysis.
 /// The caller owns their lifetimes and may signal [cancellation]. [limit]
 /// is a positive candidate bound. Returns traversal coverage independently

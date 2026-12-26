@@ -174,13 +174,17 @@ final class BenchmarkScenario {
 ///
 /// Subscriber registration and result validation are excluded
 /// from the measured interval.
-double benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
+Future<({double producer, double total})> benchmark(
+  DispatchStrategy strategy,
+  BenchmarkScenario scenario,
+) async {
   const entry = FilesystemEntry(4096);
 
   final matching = List.generate(scenario.matching, (_) => Accumulator());
 
   final unrelated = List.generate(scenario.unrelated, (_) => Accumulator());
 
+  EventRegistry? registry;
   final Consumer<FilesystemEntry> publish;
 
   switch (strategy) {
@@ -216,7 +220,7 @@ double benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
       publish = dispatcher.publish<FilesystemEntry>;
 
     case DispatchStrategy.production:
-      final events = EventRegistry();
+      final events = registry = EventRegistry();
       final channel = events.publisher<FilesystemEntry>();
       for (final item in matching) {
         events.subscribe<FilesystemEntry>(item.consume_entry);
@@ -250,6 +254,11 @@ double benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
     publish(entry);
   }
 
+  final producer = stopwatch.elapsedMicroseconds;
+  if (registry != null) {
+    registry.retire();
+    await registry.done;
+  }
   stopwatch.stop();
 
   // Every matching subscriber must receive every observation.
@@ -267,42 +276,35 @@ double benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
     }
   }
 
-  return stopwatch.elapsedMicroseconds / 1000;
+  return (
+    producer: producer / 1000,
+    total: stopwatch.elapsedMicroseconds / 1000,
+  );
 }
 
 /// Executes warmup and measured runs for a dispatch strategy.
-void run_benchmark(DispatchStrategy strategy, BenchmarkScenario scenario) {
-  for (var index = 0; index < warmup_count; index++) {
-    benchmark(strategy, scenario);
+Future<void> run_benchmark(
+  DispatchStrategy strategy,
+  BenchmarkScenario scenario,
+) async {
+  final production = <double>[];
+  final drain = <double>[];
+  final total = <double>[];
+  for (var index = 0; index < warmup_count + benchmark_count; index++) {
+    final result = await benchmark(strategy, scenario);
+    if (index >= warmup_count) {
+      production.add(result.producer);
+      drain.add(result.total - result.producer);
+      total.add(result.total);
+    }
   }
-
-  final measurements = List.generate(
-    benchmark_count,
-    (_) => benchmark(strategy, scenario),
-  )..sort();
-
-  final median = measurements[measurements.length ~/ 2];
-
-  final visited_subscribers = switch (strategy) {
-    DispatchStrategy.direct => scenario.matching,
-    DispatchStrategy.filtered => scenario.matching + scenario.unrelated,
-    DispatchStrategy.typed => scenario.matching,
-    DispatchStrategy.channel ||
-    DispatchStrategy.production => scenario.matching,
-  };
-
+  double median(List<double> values) => (values..sort())[values.length ~/ 2];
   print('  ${strategy.name.toUpperCase()}');
-  print(
-    '    Subscriber visits: '
-    '${observation_count * visited_subscribers}',
-  );
-  print(
-    '    Consumer calls: '
-    '${observation_count * scenario.matching}',
-  );
-  print('    Minimum: ${measurements.first.toStringAsFixed(3)} ms');
-  print('    Median:  ${median.toStringAsFixed(3)} ms');
-  print('    Maximum: ${measurements.last.toStringAsFixed(3)} ms');
+  print('    Consumer calls: ${observation_count * scenario.matching}');
+  print('    Producer median: ${median(production).toStringAsFixed(3)} ms');
+  print('    Post-producer median: ${median(drain).toStringAsFixed(3)} ms');
+  print('    Total median: ${median(total).toStringAsFixed(3)} ms');
+  print('    Total range: ${total.first}–${total.last} ms');
   print('');
 }
 
@@ -363,7 +365,7 @@ void verify_channel_lifecycle() {
   print('');
 }
 
-void verify_production_lifecycle() {
+Future<void> verify_production_lifecycle() async {
   final registry = EventRegistry();
   final channel = registry.publisher<int>();
   var calls = 0;
@@ -374,6 +376,7 @@ void verify_production_lifecycle() {
     });
     channel.publish(index);
     registration.cancel();
+    await registration.done;
     channel.publish(index);
   }
   if (calls != 2 || !identical(channel, registry.publisher<int>())) {
@@ -383,8 +386,8 @@ void verify_production_lifecycle() {
   print('PRODUCTION LIFECYCLE: PASSED');
 }
 
-void main(List<String> arguments) {
-  verify_production_lifecycle();
+Future<void> main(List<String> arguments) async {
+  await verify_production_lifecycle();
   verify_channel_lifecycle();
 
   const scenarios = [
@@ -413,7 +416,7 @@ void main(List<String> arguments) {
 
     for (final strategy in DispatchStrategy.values) {
       if (arguments.isEmpty || arguments.contains(strategy.name)) {
-        run_benchmark(strategy, scenario);
+        await run_benchmark(strategy, scenario);
       }
     }
   }

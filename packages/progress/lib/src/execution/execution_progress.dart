@@ -44,7 +44,9 @@ sealed class ExecutionProgress {
   ///
   /// Throws [ArgumentError] for an active status.
   /// Throws [StateError] after terminal outcome or ownership revocation.
-  void finish(ExecutionProgressStatus status);
+  /// Returns when accepted measurements and terminal publication settle.
+  /// The clock stops at this call, independently of time spent draining.
+  Future<void> finish(ExecutionProgressStatus status);
 }
 
 /// Internal owned implementation of the execution progress capability.
@@ -105,10 +107,20 @@ final class OwnedExecutionProgress extends ExecutionProgress {
 
     _publisher = ProgressSnapshotPublisher(
       interval: snapshot_interval,
-      capture: _sampler.capture,
+      capture: (status) => _sampler.capture(status, at: _sample_at),
       publish: publish,
       on_failure: on_failure,
-      periodic_timer: periodic_timer,
+      periodic_timer: (interval, tick) =>
+          (periodic_timer ?? Timer.periodic)(interval, (timer) {
+            if (!is_active || _revoked) return;
+            final sequence = _sequence;
+            if (sequence == null) {
+              tick(timer);
+            } else {
+              // The marker separates measurements on either side of the tick.
+              _schedule(sequence, () => tick(timer)).ignore();
+            }
+          }),
     );
   }
 
@@ -158,17 +170,45 @@ final class OwnedExecutionProgress extends ExecutionProgress {
   }
 
   final void Function(Object, StackTrace) _on_failure;
+  EventSequence? _sequence;
+  Duration? _sample_at;
+  bool _settling = false;
+
+  /// Whether this execution still owns a terminal sample in flight.
+  bool get is_settling => _settling;
+
+  Future<void> _schedule(EventSequence sequence, void Function() sample) {
+    try {
+      final at = _sampler.timestamp();
+      return sequence
+          .schedule(() {
+            _sample_at = at;
+            sample();
+          })
+          .catchError(_on_failure);
+    } catch (error, stack) {
+      _on_failure(error, stack);
+      return Future.value();
+    }
+  }
+
   EventSubscription? _entries;
   EventSubscription? _issues;
 
   /// Binds a running execution to [events] until finish or revocation.
   void attach(EventRegistry events) {
     _require_active();
+    final sequence = _sequence = EventSequence();
+    void lost(EventLoss loss) => _on_failure(loss, StackTrace.current);
     _entries = events.subscribe<FilesystemEntry>(
       _measure(_accumulator.consume_entry),
+      sequence: sequence,
+      on_loss: lost,
     );
     _issues = events.subscribe<InspectionIssue>(
       _measure(_accumulator.consume_issue),
+      sequence: sequence,
+      on_loss: lost,
     );
   }
 
@@ -203,7 +243,7 @@ final class OwnedExecutionProgress extends ExecutionProgress {
   /// failure leaves the recorded outcome intact and invalidates observation
   /// through the owner.
   @override
-  void finish(ExecutionProgressStatus status) {
+  Future<void> finish(ExecutionProgressStatus status) {
     if (!status.is_terminal) {
       throw ArgumentError.value(status, 'status', 'Expected terminal status.');
     }
@@ -215,7 +255,16 @@ final class OwnedExecutionProgress extends ExecutionProgress {
     _detach();
     _status = status;
 
-    _publisher.finish(status);
+    final sequence = _sequence;
+    if (sequence == null) {
+      _publisher.finish(status);
+      return Future.value();
+    }
+    _settling = true;
+    return _schedule(
+      sequence,
+      () => _publisher.finish(status),
+    ).whenComplete(() => _settling = false);
   }
 
   /// Stops snapshot publication without changing execution outcome.

@@ -22,7 +22,7 @@ import 'sampling/execution_progress_snapshot.dart';
 /// final source = ProgressSource(monotonic_now: () => Duration.zero);
 /// try {
 ///   final execution = source.begin(); // returns: ExecutionProgress
-///   execution.finish(ExecutionProgressStatus.completed);
+///   await execution.finish(ExecutionProgressStatus.completed);
 ///
 ///   final state = await source.observe().first; // returns: ProgressState
 ///   print(state.execution!.status.name); // prints: completed
@@ -127,7 +127,8 @@ final class ProgressSource {
   /// its retained failure. If startup capture or timer setup fails, the
   /// failure invalidates observation and propagates to the caller.
   ///
-  /// Supply [observations] for typed entry and issue delivery until finish.
+  /// Supply [observations] for ordered entry and issue delivery. Await
+  /// execution.finish before reading terminal measurements or closing.
   ExecutionProgress begin({EventRegistry? observations}) {
     _observation.require_available();
 
@@ -154,7 +155,7 @@ final class ProgressSource {
   /// Retires a retained terminal execution.
   ///
   /// Publishes an established empty domain without ending observation.
-  /// Throws [StateError] while the retained execution remains active.
+  /// Throws [StateError] while active or still finishing. Await finish first.
   void retire() {
     _observation.require_available();
 
@@ -166,7 +167,7 @@ final class ProgressSource {
 
     // An active execution still owns measurement and publication
     // resources. Retiring it would silently revoke an unfinished operation.
-    if (execution.is_active) {
+    if (execution.is_active || execution.is_settling) {
       throw StateError('Cannot retire an active progress execution.');
     }
 

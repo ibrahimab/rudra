@@ -8,15 +8,18 @@ final source = InspectionDiagnosticsSource(base: base);
 try {
   source.begin(execution_id: 1, observations: events);
   // Execute the inspection using the same events.
-  source.finish();
+  await source.finish();
   print(source.total_issues);
 } finally {
   await source.close();
 }
 ```
 
-The source groups by category, operation and path. It publishes immediately
-at both boundaries and samples changes every 250 ms by default. The default
+The source groups by category, operation and path. It publishes
+initial state and samples changes every 250 ms by default. Calling
+`finish()` retires the issue subscription. Its future joins accepted issues
+before final publication. Await it before reading final counts or closing
+the source. Delivery loss invalidates the slice. The default
 limit is 256 distinct identities. Product scans use 32. Omitted occurrences
 are counted. Explicitly passing a null limit enables unbounded local grouping.
 

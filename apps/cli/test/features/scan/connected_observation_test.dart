@@ -23,7 +23,7 @@ void main() {
         final full = first.telemetry.reporter();
         final scan = await first.scans.start(base);
         final id = scan.id!;
-        final early_report = early.report();
+        final early_report = await early.report();
         expect(early_report.is_complete, isTrue);
         expect(early_report.entries, isEmpty);
         expect((await first.scans.read(id)).status, ScanStatus.running);
@@ -33,18 +33,23 @@ void main() {
           final handle = other.events.subscribe<ScanSnapshot>(rejections.add);
           final denied = await other.scans.start(base);
           expect(denied.status, ScanStatus.busy);
+          await handle.drain();
           expect(rejections.single, same(denied));
           final foreign = other.telemetry.reporter();
           expect((await other.scans.start(base)).status, ScanStatus.busy);
+          await handle.drain();
           expect(rejections, hasLength(2));
           handle.cancel();
           expect((await other.scans.read(id)).status, ScanStatus.unavailable);
           expect((await other.scans.cancel(id)).status, ScanStatus.unavailable);
-          expect(foreign.report().records<TelemetryFilesystemEntry>(), isEmpty);
+          expect(
+            (await foreign.report()).records<TelemetryFilesystemEntry>(),
+            isEmpty,
+          );
         });
         target.ready.complete();
         await first.scans.drain_captures();
-        final report = full.report();
+        final report = await full.report();
         expect(report.is_complete, isTrue);
         expect(
           report.records<TelemetryFilesystemEntry>(execution_id: id),
@@ -88,8 +93,14 @@ void main() {
       await terminal.future;
       await listener.cancel();
       expect(samples.length, greaterThanOrEqualTo(2));
-      expect(later.report().records<TelemetryFilesystemEntry>(), isEmpty);
-      expect(later.report().records<TelemetryExecutionSample>(), samples);
+      expect(
+        (await later.report()).records<TelemetryFilesystemEntry>(),
+        isEmpty,
+      );
+      expect(
+        (await later.report()).records<TelemetryExecutionSample>(),
+        samples,
+      );
       expect(ScanCaptureSchema.standard.select(client.telemetry), isEmpty);
     });
   });
@@ -103,7 +114,7 @@ void main() {
         await client.scans.cancel(scan.id!);
         target.ready.complete();
         await client.scans.drain_captures();
-        final report = window.report();
+        final report = await window.report();
         expect(report.is_complete, isTrue);
         expect(
           report.records<TelemetryScanLifecycle>().last.status,
@@ -125,7 +136,10 @@ void main() {
         target.ready.complete();
         await replacement;
         await client.scans.drain_captures();
-        expect(window.report().failures, contains(TelemetryFailure.transport));
+        expect(
+          (await window.report()).failures,
+          contains(TelemetryFailure.transport),
+        );
         expect(
           (await client.scans.read(scan.id!)).status,
           ScanStatus.unavailable,
@@ -134,6 +148,52 @@ void main() {
           target.fixture.calls.where((call) => call.startsWith('establish:')),
           hasLength(1),
         );
+      });
+    },
+  );
+
+  test(
+    'replacement scans seal only their own inputs and derived samples',
+    () async {
+      target.ready.complete();
+      await host.using_client((client) async {
+        final window = client.telemetry.reporter();
+        final first = await client.scans.start(base);
+        var current = first;
+        while (current.status == ScanStatus.running) {
+          current = await client.scans.read(first.id!);
+        }
+        expect(current.report!.coverage.observed_entries, 2);
+        // Replace the scan without joining the first capture.
+        final second = await client.scans.start(TargetPath('/base/file'));
+        expect(second.id, isNotNull);
+        expect(second.id, isNot(first.id));
+        await client.scans.drain_captures();
+        final report = await window.report();
+        expect(report.failures, isEmpty);
+        for (final (id, count) in [(first.id!, 2), (second.id!, 1)]) {
+          final entries = report.records<TelemetryFilesystemEntry>(
+            execution_id: id,
+          );
+          expect(entries, hasLength(count));
+          final samples = report.records<TelemetryExecutionSample>(
+            execution_id: id,
+          );
+          expect(samples.first.snapshot.total_observations, 0);
+          expect(
+            samples.last.snapshot.status,
+            ExecutionProgressStatus.completed,
+          );
+          expect(samples.last.snapshot.total_observations, count);
+          final lifecycle = report.records<TelemetryScanLifecycle>(
+            execution_id: id,
+          );
+          expect(lifecycle.map((r) => r.status), [
+            ScanStatus.running,
+            ScanStatus.completed,
+          ]);
+          expect(lifecycle.every((r) => r.scan_id == id), isTrue);
+        }
       });
     },
   );
@@ -147,7 +207,7 @@ void main() {
       final window = client.telemetry.reporter();
       final scan = await client.scans.start(base);
       await client.scans.drain_captures();
-      final report = window.report();
+      final report = await window.report();
       expect(report.failures, contains(TelemetryFailure.capacity));
       expect(report.entries, hasLength(256));
       expect(() => FilesystemDataset(report), throwsStateError);
@@ -168,8 +228,9 @@ void main() {
         );
         final listing = await client.filesystem.list(directory: base);
         handle.cancel();
+        await handle.done;
         expect(pages.single.entries.single, same(listing.entries.single));
-        final report = capture.report();
+        final report = await capture.report();
         expect(
           report.records<TelemetryDirectoryPage>().single.is_terminal,
           isTrue,
@@ -186,7 +247,7 @@ void main() {
     await host.using_client((client) async {
       final window = client.telemetry.reporter();
       final scan = await client.scans.start(base);
-      window.report();
+      await window.report();
       await client.scans.drain_captures();
       expect((await client.scans.read(scan.id!)).status, ScanStatus.running);
       target.ready.complete();

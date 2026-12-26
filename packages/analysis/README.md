@@ -6,7 +6,9 @@ resource release. Optional streams and reports cannot guarantee this delivery.
 `LargestFilesAnalyzer(limit: 10)` retains up to ten ranking candidates.
 
 For a separate retrospective analysis, select the producer from an intact
-sealed report and provide fresh analyzers on each pass.
+sealed report and provide fresh analyzers on each pass. Obtain the report
+with `await reporter.report()`. This joins its admission window. A complete
+window may still cover only part of a scan.
 
 ```dart
 final dataset = FilesystemDataset(report, execution_id: scan_id);

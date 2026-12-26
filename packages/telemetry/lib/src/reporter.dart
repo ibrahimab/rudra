@@ -12,10 +12,11 @@ final class TelemetryReporter {
     _storage =
         storage?.call(id, _started_at, capacity) ??
         MemoryTelemetryStorage(capacity);
-    for (final output in _owner._outputs.values) {
-      if (_includes(output.type))
-        _subscriptions[output.type.type] = output.capture(_append);
-    }
+    _types_allowed = {
+      for (final output in _owner._outputs.values)
+        if (_types?.any((type) => type.includes(output.type)) ?? true)
+          output.type.type,
+    };
   }
 
   /// Unique local identity. Transport must separately authorize access.
@@ -28,22 +29,21 @@ final class TelemetryReporter {
   final _clock = Stopwatch()..start();
   late final TelemetryCaptureStorage _storage;
   final _failures = <TelemetryFailure>{};
-  final _subscriptions = <Type, EventSubscription>{};
+  late final Set<Type> _types_allowed;
   final List<TelemetryRecordType>? _types;
   int _stored = 0;
-  TelemetryReport? _report;
+  Future<TelemetryReport>? _report;
+  bool _saturated = false;
   bool _sealing = false;
 
   bool _includes(TelemetryRecordType type) =>
-      _types?.any((accepted) => accepted.includes(type)) ?? true;
+      !_saturated && _types_allowed.contains(type.type);
 
   /// Permanently removes future demand outside [types]. Existing records
   /// remain part of the window. Used by transports when listeners detach.
   void restrict_to(Set<Type> types) {
     if (_sealing) return;
-    for (final type in _subscriptions.keys.toList()) {
-      if (!types.contains(type)) _subscriptions.remove(type)!.cancel();
-    }
+    _types_allowed.retainAll(types);
     _owner._refresh();
   }
 
@@ -59,27 +59,24 @@ final class TelemetryReporter {
       _owner._diagnose(error, stack);
     }
     // Stop input demand on the first omitted record, even on a long scan.
-    _detach();
+    _saturated = true;
+    if (!_sealing) _owner._refresh();
   }
 
-  void _detach() {
-    for (final subscription in _subscriptions.values) {
-      subscription.cancel();
-    }
-    _subscriptions.clear();
-    _owner._refresh();
-  }
-
-  /// Closes admission immediately and returns the same immutable report on
-  /// every call. An operation still in progress is not a collection failure.
-  TelemetryReport report() {
+  /// Stops admission immediately. The same future on every call seals
+  /// previously accepted inputs in order, independently of application work.
+  Future<TelemetryReport> report() {
     if (_report case final existing?) return existing;
-    if (_sealing) throw StateError('Recursive storage finalization.');
     _sealing = true;
     _clock.stop();
     final ended_at = DateTime.now().toUtc();
     _owner._reporters.remove(this);
-    _detach();
+    _owner._refresh();
+    return _report = _seal(ended_at);
+  }
+
+  Future<TelemetryReport> _seal(DateTime ended_at) async {
+    await _owner.drain();
     List<TelemetryEntry> entries = const [];
     try {
       final retained = _storage.finish(
@@ -93,7 +90,7 @@ final class TelemetryReporter {
       _failures.add(TelemetryFailure.storage);
       _owner._diagnose(error, stack);
     }
-    return _report = TelemetryReport(
+    return TelemetryReport(
       id: id,
       started_at: _started_at,
       ended_at: ended_at,
@@ -104,7 +101,7 @@ final class TelemetryReporter {
   }
 
   /// Seals a partial report without cancelling domain execution.
-  TelemetryReport cancel() {
+  Future<TelemetryReport> cancel() {
     if (!_sealing) _failures.add(TelemetryFailure.cancelled);
     return report();
   }

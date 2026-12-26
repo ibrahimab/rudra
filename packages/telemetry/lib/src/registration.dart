@@ -14,7 +14,7 @@ final class TelemetryRecordType<T extends TelemetryRecord> {
   /// Exact declared output.
   Type get type => T;
 
-  _Output<T> _resolve(EventRegistry records) => _Output<T>(records);
+  _Output<T> _resolve() => _Output<T>();
 }
 
 /// A feature-owned, synchronous mapping of exact input [T] to records of [R].
@@ -40,15 +40,14 @@ final class TelemetryMapper<T extends Object, R extends TelemetryRecord> {
   _Input<T> _create_input() => _Input<T>();
 
   _Mapping<T> _bind(Telemetry owner, _Output output) {
-    final destination = output as _Output<R>;
-    return _Mapping<T>(destination, (value) {
+    return _Mapping<T>(output, (value, audience) {
       try {
         for (final record in map(value)) {
-          if (!destination.active) break;
-          destination.send(record);
+          if (!audience.active) break;
+          audience.send<R>(record);
         }
       } catch (error, stack) {
-        owner._loss(TelemetryFailure.mapping, destination.type);
+        audience.fail(TelemetryFailure.mapping);
         owner._diagnose(StateError('Mapper $id failed: $error'), stack);
       }
     });
@@ -78,33 +77,37 @@ final class TelemetryRegistration {
 final class _Mapping<T> {
   _Mapping(this.output, this.apply);
   final _Output output;
-  final void Function(T) apply;
+  final void Function(T, _Audience) apply;
 }
 
-/// Resolve the ordered set of relevant projections only when demand changes.
+/// Freeze recipients at registration change, never at delayed mapping time.
+/// All generations share one FIFO, including while older handles retire.
 final class _Input<T extends Object> {
   final _all = <_Mapping<T>>[];
-  List<_Mapping<T>> _active = const [];
   EventSubscription? _subscription;
 
   void add(_Mapping mapping) => _all.add(mapping as _Mapping<T>);
 
-  void refresh(EventRegistry source) {
-    _active = [
+  void refresh(Telemetry owner) {
+    detach();
+    final selected = [
       for (final mapper in _all)
-        if (mapper.output.active) mapper,
+        if (mapper.output.active) (mapper, mapper.output.audience),
     ];
-    if (_active.isEmpty) {
-      detach();
-    } else {
-      _subscription ??= source.subscribe<T>(_consume);
-    }
-  }
-
-  void _consume(T value) {
-    for (final mapper in _active) {
-      if (mapper.output.active) mapper.apply(value);
-    }
+    if (selected.isEmpty || owner._events.is_retired) return;
+    _subscription = owner._events.subscribe<T>(
+      (value) {
+        for (final (mapper, audience) in selected) {
+          if (audience.active) mapper.apply(value, audience);
+        }
+      },
+      sequence: owner._sequence,
+      on_loss: (_) {
+        for (final (_, audience) in selected) {
+          audience.fail(TelemetryFailure.delivery);
+        }
+      },
+    );
   }
 
   void detach() {
@@ -113,29 +116,63 @@ final class _Input<T extends Object> {
   }
 }
 
-/// Live delivery needs no capture envelope. Concurrent reports share an entry.
+/// Preserves the declared output type even for widened wire records.
 final class _Output<R extends TelemetryRecord> {
-  _Output(this._registry)
-    : _live = _registry.publisher<R>(),
-      _captures = _registry.publisher<TelemetryEntry<R>>();
-
-  final EventRegistry _registry;
-  final EventPublisher<R> _live;
-  final EventPublisher<TelemetryEntry<R>> _captures;
   final type = TelemetryRecordType<R>();
+  _Audience audience = const _Audience([], []);
+  bool get active => audience.active;
 
-  bool get active => _live.has_subscribers || _captures.has_subscribers;
+  void refresh(Telemetry owner) {
+    audience = _Audience(
+      [
+        for (final reporter in owner._reporters)
+          if (reporter._includes(type)) reporter,
+      ],
+      [
+        for (final listener in owner._listeners)
+          if (listener.accepts(type)) listener,
+      ],
+    );
+  }
 
-  EventSubscription listen(void Function(TelemetryRecord) receive) =>
-      _registry.subscribe<R>(receive);
+  void receive(Telemetry owner, R record, String execution_id) {
+    final current = audience;
+    if (!current.active) return;
+    owner._schedule(
+      () => current.send<R>(record, execution_id: execution_id),
+      current,
+    );
+  }
+}
 
-  EventSubscription capture(void Function(TelemetryEntry) receive) =>
-      _registry.subscribe<TelemetryEntry<R>>(receive);
+/// Overlapping reports share a single immutable entry. A closed window
+/// remains eligible for its accepted prefix until the seal marker runs.
+final class _Audience {
+  const _Audience(this.reports, this.listeners);
+  final List<TelemetryReporter> reports;
+  final List<_LiveObservation> listeners;
 
-  void send(R record, {String? execution_id}) {
-    if (_captures.has_subscribers) {
-      _captures.publish(TelemetryEntry<R>(record, execution_id: execution_id));
+  bool get active =>
+      reports.any((r) => !r._saturated) || listeners.any((l) => !l.ended);
+
+  void send<R extends TelemetryRecord>(R record, {String? execution_id}) {
+    if (reports.isNotEmpty) {
+      final entry = TelemetryEntry<R>(record, execution_id: execution_id);
+      for (final reporter in reports) {
+        if (!reporter._saturated) reporter._append(entry);
+      }
     }
-    _live.publish(record);
+    for (final listener in listeners) {
+      if (!listener.ended) listener.add(record);
+    }
+  }
+
+  void fail(TelemetryFailure failure) {
+    for (final reporter in reports) {
+      reporter._failures.add(failure);
+    }
+    for (final listener in listeners) {
+      listener.fail(failure);
+    }
   }
 }

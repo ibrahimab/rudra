@@ -5,7 +5,6 @@ import 'package:rudra_sdk/rudra_sdk.dart';
 import 'observation_benchmark.dart'
     show observation_count, warmup_count, benchmark_count;
 
-const _drain_interval = 64;
 const _size = 4096;
 
 enum _Scenario { inactive, progress, diagnostics, telemetry, analysis }
@@ -14,20 +13,29 @@ enum _Scenario { inactive, progress, diagnostics, telemetry, analysis }
 /// Run with `dart run observation_capabilities_benchmark.dart`.
 Future<void> main() async {
   for (final scenario in _Scenario.values) {
+    final production = <int>[];
+    final drain = <int>[];
     final measured = <int>[];
     for (var index = 0; index < warmup_count + benchmark_count; index++) {
       final time = await _measure(scenario);
-      if (index >= warmup_count) measured.add(time);
+      if (index >= warmup_count) {
+        production.add(time.producer);
+        drain.add(time.total - time.producer);
+        measured.add(time.total);
+      }
     }
+    production.sort();
+    drain.sort();
     measured.sort();
     print(
-      '${scenario.name}: ${measured[benchmark_count ~/ 2] / 1000} ms, '
+      '${scenario.name} producer ${production[benchmark_count ~/ 2] / 1000} ms, '
+      'drain ${drain[benchmark_count ~/ 2] / 1000} ms, total ${measured[benchmark_count ~/ 2] / 1000} ms, '
       'process peak RSS ${ProcessInfo.maxRss} bytes',
     );
   }
 }
 
-Future<int> _measure(_Scenario scenario) async {
+Future<({int producer, int total})> _measure(_Scenario scenario) async {
   final entry = FilesystemEntry(
     path: TargetPath('/fixture/file'),
     kind: FilesystemEntryKind.regularFile,
@@ -45,6 +53,7 @@ Future<int> _measure(_Scenario scenario) async {
   final entries = events.publisher<FilesystemEntry>();
   final issues = events.publisher<InspectionIssue>();
   final clock = Stopwatch();
+  int? production;
   switch (scenario) {
     case _Scenario.inactive:
       if (entries.has_subscribers) throw StateError('Unexpected demand.');
@@ -60,8 +69,9 @@ Future<int> _measure(_Scenario scenario) async {
       for (var i = 0; i < observation_count; i++) {
         entries.publish(entry);
       }
+      production = clock.elapsedMicroseconds;
+      await execution.finish(ExecutionProgressStatus.completed);
       clock.stop();
-      execution.finish(ExecutionProgressStatus.completed);
       if (source.current.execution!.logical_bytes !=
           observation_count * _size) {
         throw StateError('Progress mismatch.');
@@ -75,8 +85,9 @@ Future<int> _measure(_Scenario scenario) async {
       for (var i = 0; i < observation_count; i++) {
         issues.publish(issue);
       }
+      production = clock.elapsedMicroseconds;
+      await source.finish();
       clock.stop();
-      source.finish();
       if (source.current.execution!.records.single.count != observation_count) {
         throw StateError('Diagnostic mismatch.');
       }
@@ -91,10 +102,11 @@ Future<int> _measure(_Scenario scenario) async {
       clock.start();
       for (var i = 0; i < observation_count; i++) {
         entries.publish(entry);
-        // Include mailbox draining without overflowing the 128-record queue.
-        if ((i + 1) % _drain_interval == 0) await Future<void>.value();
       }
-      await Future<void>.value();
+      production = clock.elapsedMicroseconds;
+      final done = subscription.asFuture<void>();
+      await host.telemetry.dispose();
+      await done;
       clock.stop();
       await subscription.cancel();
       if (delivered != observation_count) throw StateError('Live loss.');
@@ -116,5 +128,8 @@ Future<int> _measure(_Scenario scenario) async {
       }
   }
   await host.dispose();
-  return clock.elapsedMicroseconds;
+  return (
+    producer: production ?? clock.elapsedMicroseconds,
+    total: clock.elapsedMicroseconds,
+  );
 }

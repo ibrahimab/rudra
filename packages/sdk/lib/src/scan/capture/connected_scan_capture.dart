@@ -18,7 +18,6 @@ final class _ConnectedScanAdmission {
   Future<void> drain() async => Future.wait(_pending.toList());
 
   static const _poll_interval = Duration(milliseconds: 250);
-  static const _delivery_chunk = 32;
 
   Future<ScanSnapshot> start(TargetPath base) async {
     final telemetry = _telemetry;
@@ -99,17 +98,10 @@ final class _ConnectedScanAdmission {
           );
           return;
         case _BatchStatus.ready:
-          // A window can close between chunks. Mark every window receiving
-          // an incomplete prefix before yielding to a live listener.
-          for (var index = 0; index < batch.records.length; index++) {
-            telemetry.receive(batch.records[index], execution_id: scan_id);
-            // Give fast live observers a chance to drain their mailboxes.
-            if ((index + 1) % _delivery_chunk == 0) {
-              for (final failure in batch.failures) {
-                telemetry.mark_reports(failure, types: interests);
-              }
-              await Future<void>.value();
-            }
+          // Admit the bounded batch and its integrity evidence in one turn.
+          // Mapping, ordered stream delivery and window sealing run later.
+          for (final record in batch.records) {
+            telemetry.receive(record, execution_id: scan_id);
           }
           for (final failure in batch.failures) {
             telemetry.observation_failure(failure, types: interests);

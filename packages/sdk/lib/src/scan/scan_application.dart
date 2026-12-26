@@ -61,6 +61,9 @@ final class ScanApplication {
   /// Current owner and execution, retained until retirement.
   _ScanExecution? _active;
 
+  // Old sources drain independently of the single authoritative scan slot.
+  final _retiring_sources = <Future<void>>{};
+
   /// Whether this host has stopped admitting scans.
   bool _closed = false;
 
@@ -116,8 +119,7 @@ final class ScanApplication {
       measure_progress,
     );
     _active = execution;
-    // A synchronous observer may request retirement during the initial
-    // transition. Establish the drain handle before publishing anything.
+    // The execution future covers required work and native cleanup only.
     execution.done.future.ignore();
     execution.done.complete(_run(execution));
     return execution.snapshot();
@@ -133,6 +135,22 @@ final class ScanApplication {
       return const ScanSnapshot(status: ScanStatus.unavailable);
     }
     return active.snapshot();
+  }
+
+  /// Captures the completion of progress and diagnostics for [owner]'s
+  /// scan [id]. The returned future remains bound to that execution even
+  /// after replacement. It excludes unrelated host and session subscribers.
+  /// Throws [StateError] for an unavailable identity. A failed source
+  /// completes the future with its original error, independently of status.
+  Future<void> observations_done(String id, Object owner) {
+    final active = _active;
+    if (active == null ||
+        active.id != id ||
+        !identical(active.owner, owner) ||
+        active.retirement != null) {
+      throw StateError('Scan observation unavailable.');
+    }
+    return active.measured.future;
   }
 
   /// Requests cooperative cancellation of [owner]'s scan [id].
@@ -156,6 +174,7 @@ final class ScanApplication {
     final active = _active;
     try {
       if (active != null) await _retire(active);
+      await Future.wait(_retiring_sources.toList());
     } finally {
       if (_owns_instrumentation) await instrumentation.dispose();
     }
@@ -167,11 +186,9 @@ final class ScanApplication {
     final transitions = scan.events.publisher<ScanSnapshot>();
     final reports = scan.events.publisher<ScanReport>();
     final issues = scan.events.publisher<InspectionIssue>();
-    final lifecycle = scan.observations.publisher<ScanStatus>();
     var outcome = ScanStatus.failed;
     try {
       if (transitions.has_subscribers) transitions.publish(scan.snapshot());
-      lifecycle.publish(ScanStatus.running);
       final result = await analyze_filesystem_scope(
         filesystem,
         scan.scope,
@@ -201,11 +218,10 @@ final class ScanApplication {
       // Required processing failed. Never expose a partial successful ranking.
       outcome = ScanStatus.failed;
     } finally {
-      lifecycle.publish(outcome);
       scan.status = outcome;
       if (scan.report case final report?) reports.publish(report);
       if (transitions.has_subscribers) transitions.publish(scan.snapshot());
-      scan.observations.dispose();
+      scan.end_measurement();
     }
   }
 
@@ -213,13 +229,16 @@ final class ScanApplication {
   Future<void> _retire(_ScanExecution scan) =>
       scan.retirement ??= _dispose(scan);
 
-  /// Releases the execution and both observation sources, even on failure.
+  /// Free the native slot immediately after execution. Keep old source
+  /// ownership until its accepted work has reached terminal state.
   Future<void> _dispose(_ScanExecution scan) async {
     scan.cancellation.request();
     try {
       await scan.done.future;
     } finally {
-      await Future.wait([scan.progress.close(), scan.diagnostics.close()]);
+      final cleanup = scan.close_sources();
+      _retiring_sources.add(cleanup);
+      cleanup.whenComplete(() => _retiring_sources.remove(cleanup)).ignore();
       if (identical(_active, scan)) _active = null;
     }
   }
@@ -241,28 +260,59 @@ final class _ScanExecution {
         maximum_locations: _location_limit,
       ) {
     events = JoinedPublishers(observations, host);
-    // Keep diagnostics independent even when progress is disabled. A source
-    // belongs to exactly one execution, so its first local identity is one.
-    observations.subscribe<ScanStatus>((status) {
-      if (status == ScanStatus.running) {
-        diagnostics.begin(execution_id: 1, observations: observations);
-      } else if (diagnostics.is_active) {
-        diagnostics.finish();
-      }
-    });
+    // Attach before the first traversal publication. A queued startup
+    // callback would miss a prefix. Both domains belong to this scan alone.
+    try {
+      diagnostics.begin(execution_id: 1, observations: observations);
+    } catch (_) {
+      // The source retains its startup error for the observation join.
+      if (diagnostics.is_available) rethrow;
+    }
     if (measure_progress) {
-      ExecutionProgress? active;
-      observations.subscribe<ScanStatus>((status) {
-        if (status == ScanStatus.running) {
-          active = progress.begin(observations: observations);
-        } else {
-          active?.finish(switch (status) {
-            ScanStatus.completed => ExecutionProgressStatus.completed,
-            ScanStatus.cancelled => ExecutionProgressStatus.cancelled,
-            _ => ExecutionProgressStatus.failed,
-          });
-        }
-      });
+      try {
+        _measurement = progress.begin(observations: observations);
+      } catch (_) {
+        if (progress.is_available) rethrow;
+      }
+    }
+  }
+
+  ExecutionProgress? _measurement;
+  final measured = Completer<void>();
+
+  /// Cut admission and timestamp the outcome now. Each source schedules
+  /// its own terminal state behind the accepted measurements.
+  void end_measurement() {
+    observations.retire();
+    final pending = <Future<void>>[
+      if (_measurement case final active?)
+        active.finish(switch (status) {
+          ScanStatus.completed => ExecutionProgressStatus.completed,
+          ScanStatus.cancelled => ExecutionProgressStatus.cancelled,
+          _ => ExecutionProgressStatus.failed,
+        }),
+      if (diagnostics.is_active) diagnostics.finish(),
+    ];
+    measured.complete(
+      Future.wait(pending).then<void>((_) {
+        // Reading an invalidated source rethrows its original error. Prevent
+        // an observer from mistaking missing measurements for a clean drain.
+        if (!progress.is_available) progress.current;
+        if (!diagnostics.is_available) diagnostics.current;
+      }),
+    );
+    measured.future.ignore();
+  }
+
+  /// Release only this execution's sources, regardless of observation errors.
+  Future<void> close_sources() async {
+    try {
+      await measured.future;
+    } catch (_) {
+      // Only the explicit observation join reports measurement failure.
+      // Native shutdown and the authoritative outcome remain independent.
+    } finally {
+      await Future.wait([progress.close(), diagnostics.close()]);
     }
   }
 

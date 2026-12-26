@@ -218,11 +218,12 @@ analysis runs through an awaited, ordered collection. The local
 workflow database or synthetic workflow state is needed.
 
 The execution measures every observation and produces immutable progress
-snapshots at 250 ms intervals, with immediate initial and terminal snapshots.
-Diagnostics publish changed measurements at 250 ms intervals and immediately
-at initialization and finalization. The slices share an execution correlation
+snapshots at 250 ms sampling boundaries. The clock stops at execution
+completion. The playground joins the final progress and diagnostic
+prefixes explicitly for its summary. Diagnostics sample changes at 250 ms
+and publish the final aggregate once all accepted issues have settled. The slices share an execution correlation
 identifier but ordinary snapshots are not an atomic measurement pair.
-Live throughput is the interval observation rate; the terminal summary
+Live throughput is the interval observation rate. The terminal summary
 uses the execution-wide average. Zero-duration rates are unavailable.
 The CLI feature renders at 80 ms intervals independently of observations.
 Its indeterminate activity indicator describes an active execution, not
@@ -325,13 +326,35 @@ feature modules and register them at composition. Do not select a percentage
 without a reliable total. Use the existing CLI rendering cadence independently
 of sampling and avoid logging paths by default.
 
+Attach before publication. Keep the handle. Call `cancel()` to stop admission
+and await `done` outside the callback when required. For a live prefix, use
+`await handle.drain()`. Never wait inside the same FIFO for its own work.
+Use one `EventSequence` for facts needing cross-type order. Return futures
+for async handlers. Keep CPU work short or use a consumer-owned worker on
+sendable batches. `retire()` is graceful. Reserve `abort()` and `discard()`
+for explicit loss and inspect the counts. Test lag with a completer and
+an independent handle rather than elapsed-time assertions.
+
+Call `await reporter.report()` for an immutable window. Keep it open through
+`await sdk.scans.drain_captures()` when the caller wants a remote transfer.
+A terminal status read can precede both measurements and collection.
+Use the report's integrity and the scan's coverage independently.
+
 See the [SDK examples](epics/rudra-epic-9-publication-and-observation.md) and
-[benchmark protocol](observation-production-benchmarks.md). Both programs use
+[benchmark protocol](observation-production-benchmarks.md). The benchmarks use
 synthetic inputs with no traversal. Run them sequentially outside the test
 suite to reduce measurement noise.
 
+    mkdir -p tmp
     dart run observation_benchmark.dart direct production
+    dart compile exe observation_dispatch_cost_benchmark.dart -o tmp/dispatch_cost_probe
+    tmp/dispatch_cost_probe
     dart run observation_capabilities_benchmark.dart
+    dart compile exe observation_backlog_benchmark.dart -o tmp/backlog
+    tmp/backlog distinct
+    tmp/backlog inlineCpu
+    tmp/backlog workerCpu
+    (cd packages/events && dart test -c exe)
     ./rudra verify rudra_events
     ./rudra verify rudra_telemetry
     ./rudra verify rudra_diagnostics

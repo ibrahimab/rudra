@@ -198,6 +198,12 @@ final class ScanCommand extends Command<int> {
     try {
       var snapshot = await scans.start(root);
       while (true) {
+        // The ranking is authoritative even when the last measurements
+        // still describe active work. Never render that as a final sample.
+        if (snapshot.status != ScanStatus.running &&
+            snapshot.observations_pending) {
+          return snapshot;
+        }
         if (snapshot.progress.execution case final telemetry?) {
           renderer.render(
             presenter.present(

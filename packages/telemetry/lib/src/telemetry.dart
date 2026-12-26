@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:developer' as developer;
 
 import 'package:rudra_events/rudra_events.dart';
@@ -14,7 +13,7 @@ part 'reporter.dart';
 
 /// Borrowed record observation capability. Each listener owns its subscription.
 abstract interface class TelemetryObservation {
-  /// Returns a fresh, bounded stream of future records assignable to [T].
+  /// Returns a fresh, ordered stream of future records assignable to [T].
   Stream<T> observe<T extends TelemetryRecord>();
 }
 
@@ -24,23 +23,19 @@ abstract interface class TelemetryObservation {
 /// final telemetry = Telemetry(events: events, registration: registration);
 /// final reporter = telemetry.reporter();
 /// events.publisher<int>().publish(1);
-/// final report = reporter.report();
+/// final report = await reporter.report();
 /// await telemetry.dispose();
 /// ```
 final class Telemetry implements TelemetryObservation {
   /// Freezes [registration], including optional [remote_types] without local
-  /// mappers. [events] must outlive the collector. [observer_capacity] bounds
-  /// each live mailbox. [on_failure] receives isolated extension failures.
+  /// mappers. [events] must outlive the collector. [on_failure] receives isolated extension failures.
   Telemetry({
     required EventRegistry events,
     required TelemetryRegistration registration,
     Iterable<TelemetryRecordType> remote_types = const [],
-    this.observer_capacity = default_observer_capacity,
-    void Function(Object, StackTrace)? on_failure,
+    FutureOr<void> Function(Object, StackTrace)? on_failure,
   }) : _events = events,
        _on_failure = on_failure ?? _log {
-    if (observer_capacity <= 0) throw ArgumentError.value(observer_capacity);
-    _records = EventRegistry(on_failure: _diagnose);
     for (final mapper in registration._mappers.values) {
       final input = _inputs.putIfAbsent(mapper._input, mapper._create_input);
       input.add(mapper._bind(this, _output(mapper._type)));
@@ -50,18 +45,13 @@ final class Telemetry implements TelemetryObservation {
     }
   }
 
-  /// Maximum pending records per listener by default.
-  static const default_observer_capacity = 128;
-
   /// Maximum records retained in a default report.
   static const default_report_capacity = 1024;
 
-  /// Configured mailbox capacity.
-  final int observer_capacity;
-
   final EventRegistry _events;
-  late final EventRegistry _records;
-  final void Function(Object, StackTrace) _on_failure;
+  final _sequence = EventSequence();
+  Future<void>? _closing;
+  final FutureOr<void> Function(Object, StackTrace) _on_failure;
   final _inputs = <Type, _Input>{};
   final _outputs = <Type, _Output>{};
   final _reporters = <TelemetryReporter>{};
@@ -70,21 +60,25 @@ final class Telemetry implements TelemetryObservation {
   bool _diagnosing = false;
 
   _Output _output(TelemetryRecordType type) =>
-      _outputs.putIfAbsent(type.type, () => type._resolve(_records));
+      _outputs.putIfAbsent(type.type, type._resolve);
 
   void _refresh() {
     if (_closed) return;
+    for (final output in _outputs.values) {
+      output.refresh(this);
+    }
     for (final input in _inputs.values) {
-      input.refresh(_events);
+      input.refresh(this);
     }
   }
 
   /// True when at least one mapped or transported record has a destination.
-  bool get is_observed => _outputs.values.any((output) => output.active);
+  bool get is_observed =>
+      !_closed && _outputs.values.any((output) => output.active);
 
   /// Whether a transport should request the exact declared [type].
   bool wants_type(TelemetryRecordType type) =>
-      _outputs[type.type]?.active ?? false;
+      !_closed && (_outputs[type.type]?.active ?? false);
 
   /// Delivers an authenticated immutable wire [record] at local receipt time.
   /// [execution_id] is descriptive and never grants access.
@@ -95,11 +89,12 @@ final class Telemetry implements TelemetryObservation {
       observation_failure(TelemetryFailure.representation);
       return;
     }
-    output.send(record, execution_id: execution_id);
+    output.receive(this, record, execution_id);
   }
 
-  /// Returns a single-subscription stream with no replay. Overflow detaches
-  /// that listener and ends its stream with [TelemetryOverflow].
+  /// Returns a single-subscription stream with no replay or lag cutoff.
+  /// Use await-for or asyncMap for sequential asynchronous processing.
+  /// A paused subscription retains its prefix until resumed or cancelled.
   @override
   Stream<T> observe<T extends TelemetryRecord>() {
     _require_open();
@@ -122,22 +117,31 @@ final class Telemetry implements TelemetryObservation {
     return reporter;
   }
 
-  /// Signals transport [failure] only to destinations interested in [types].
+  /// Waits for accepted mapping and storage, excluding stream callbacks.
+  Future<void> drain() => _sequence.drain();
+
+  /// Signals transport [failure] to current recipients of [types], after
+  /// already accepted records. Omitting [types] selects all destinations.
   void observation_failure(
     TelemetryFailure failure, {
     Iterable<TelemetryRecordType>? types,
   }) {
+    if (_closed) return;
     if (types == null) {
-      _loss(failure, null);
-    } else {
-      for (final type in types) {
-        _loss(failure, type);
-      }
+      final all = _Audience(_reporters.toList(), _listeners.toList());
+      _schedule(() => all.fail(failure), all);
+      return;
+    }
+    final selected = types.map((t) => t.type).toSet();
+    for (final output in _outputs.values) {
+      if (!selected.contains(output.type.type)) continue;
+      final audience = output.audience;
+      if (audience.active) _schedule(() => audience.fail(failure), audience);
     }
   }
 
-  /// Marks open captures receiving a partial batch of [types] with [failure].
-  /// Live listeners may still consume its prefix before their error signal.
+  /// Marks open windows affected by [failure] for [types] without ending
+  /// live delivery. Use when an incomplete transport prefix is still arriving.
   void mark_reports(
     TelemetryFailure failure, {
     required Iterable<TelemetryRecordType> types,
@@ -147,13 +151,16 @@ final class Telemetry implements TelemetryObservation {
     }
   }
 
-  void _loss(TelemetryFailure failure, TelemetryRecordType? type) {
-    for (final reporter in _reporters) {
-      if (type == null || reporter._includes(type))
-        reporter._failures.add(failure);
+  void _schedule(void Function() action, _Audience audience) {
+    void rejected(Object error, StackTrace stack) {
+      audience.fail(TelemetryFailure.delivery);
+      _diagnose(error, stack);
     }
-    for (final listener in _listeners.toList()) {
-      if (type == null || listener.accepts(type)) listener.fail(failure);
+
+    try {
+      _sequence.schedule(action).catchError(rejected);
+    } catch (error, stack) {
+      rejected(error, stack);
     }
   }
 
@@ -161,7 +168,8 @@ final class Telemetry implements TelemetryObservation {
     if (_diagnosing) return;
     _diagnosing = true;
     try {
-      _on_failure(error, stack);
+      final result = _on_failure(error, stack);
+      if (result is Future<void>) result.ignore();
     } catch (_) {
       // The diagnostic sink cannot influence domain execution.
     } finally {
@@ -178,19 +186,22 @@ final class Telemetry implements TelemetryObservation {
 
   /// Detaches all input subscriptions and cancels open windows. Paused
   /// listeners cannot delay disposal. The borrowed registry remains open.
-  Future<void> dispose() async {
-    if (_closed) return;
+  Future<void> dispose() => _closing ??= _dispose();
+
+  Future<void> _dispose() async {
     _closed = true;
     for (final input in _inputs.values) {
       input.detach();
     }
-    for (final reporter in _reporters.toList()) {
-      reporter.cancel();
-    }
+    await Future.wait([
+      for (final reporter in _reporters.toList()) reporter.cancel(),
+    ]);
+    await drain();
     for (final listener in _listeners.toList()) {
       listener.close();
     }
-    _records.dispose();
+    _outputs.clear();
+    _inputs.clear();
   }
 
   void _require_open() {

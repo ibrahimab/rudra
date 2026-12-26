@@ -39,25 +39,22 @@ void main() {
         }),
       )
       ..add(TelemetryMapper<int, _Count>('c', (n) => [_Count(-n)]));
-    telemetry = Telemetry(
-      events: events,
-      registration: registration,
-      observer_capacity: 3,
-    );
+    telemetry = Telemetry(events: events, registration: registration);
   });
   test(
     'narrowing is monotonic and releases projections without losing the prefix',
-    () {
+    () async {
       final capture = telemetry.reporter();
       publish.publish(1);
       capture.restrict_to({_Label});
       publish.publish(2);
       capture.restrict_to({_Label, _Count});
       publish.publish(3);
+      await telemetry.drain();
       expect(mapped, 1);
       expect(labels, 3);
-      expect(capture.report().records<_Count>(), hasLength(3));
-      expect(capture.report().records<_Label>(), hasLength(3));
+      expect((await capture.report()).records<_Count>(), hasLength(3));
+      expect((await capture.report()).records<_Label>(), hasLength(3));
     },
   );
 
@@ -72,10 +69,14 @@ void main() {
     publish.publish(1);
     expect(mapped, 0);
     final counts = <int>[];
-    final listener = stream.listen((event) => counts.add(event.value));
+    final delivered = Completer<void>();
+    final listener = stream.listen((event) {
+      counts.add(event.value);
+      if (counts.length == 3) delivered.complete();
+    });
     events.publisher<num>().publish(7);
     publish.publish(4);
-    await Future<void>.value();
+    await delivered.future;
     expect(counts, [4, 5, -4]);
     expect(labels, 0);
     await listener.cancel();
@@ -84,7 +85,7 @@ void main() {
 
   test(
     'frozen bindings, independent windows, ordered many and immutable queries',
-    () {
+    () async {
       final extra = TelemetryMapper<int, _Label>('later', (n) => [_Label()]);
       registration.add(extra);
       expect(() => registration.add(extra), throwsStateError);
@@ -92,10 +93,10 @@ void main() {
       publish.publish(0);
       final other = telemetry.reporter();
       publish.publish(1);
-      final report = first.report();
-      expect(first.report(), same(report));
+      final report = await first.report();
+      expect(await first.report(), same(report));
       publish.publish(2);
-      final last = other.report();
+      final last = await other.report();
       expect(mapped, 3);
       expect(report.records<_Label>(), hasLength(2));
       expect(report.records<_Count>().map((r) => r.value), [0, 1, 2, -1]);
@@ -107,45 +108,87 @@ void main() {
     },
   );
 
-  test('first omitted record stops mapping and signals bounded prefix', () {
-    final capture = telemetry.reporter(capacity: 1);
-    publish
-      ..publish(1)
-      ..publish(2);
-    expect(publish.has_subscribers, isFalse);
-    expect(mapped, 1);
-    expect(labels, 0);
-    final report = capture.report();
-    expect(report.entries, hasLength(1));
-    expect(report.failures, {TelemetryFailure.capacity});
-    final empty = telemetry.reporter(capacity: 0);
-    publish.publish(2);
-    expect(empty.report().is_complete, isFalse);
+  test(
+    'first omitted record stops mapping and signals bounded prefix',
+    () async {
+      final capture = telemetry.reporter(capacity: 1);
+      publish
+        ..publish(1)
+        ..publish(2);
+      await telemetry.drain();
+      expect(publish.has_subscribers, isFalse);
+      expect(mapped, 1);
+      expect(labels, 0);
+      final report = await capture.report();
+      expect(report.entries, hasLength(1));
+      expect(report.failures, {TelemetryFailure.capacity});
+      final empty = telemetry.reporter(capacity: 0);
+      publish.publish(2);
+      expect((await empty.report()).is_complete, isFalse);
+    },
+  );
+
+  test('paused live delivery survives lag and collector disposal', () async {
+    final slow = <int>[];
+    final done = Completer<void>();
+    final capture = telemetry.reporter();
+    final subscription = telemetry.observe<_Count>().listen(
+      (n) => slow.add(n.value),
+      onDone: done.complete,
+    )..pause();
+    for (var n = 1; n <= 200; n++) {
+      publish.publish(n);
+    }
+    final report = await capture.report();
+    expect(report.is_complete, isTrue);
+    await telemetry.dispose();
+    expect(slow, isEmpty);
+    subscription.resume();
+    await done.future;
+    expect(slow, [
+      for (var n = 1; n <= 200; n++) ...[n, n + 1, -n],
+    ]);
   });
 
   test(
-    'paused overflow drains prefix then fails only the slow listener',
+    'window cut freezes audience and orders local and remote input',
     () async {
-      final slow = <int>[];
-      final errors = <Object>[];
-      final done = Completer<void>();
-      final capture = telemetry.reporter();
-      final subscription = telemetry.observe<_Count>().listen(
-        (n) => slow.add(n.value),
-        onError: errors.add,
-        onDone: done.complete,
-      );
-      subscription.pause();
-      publish
-        ..publish(2)
-        ..publish(4);
-      subscription.resume();
-      await done.future;
-      expect(slow, [2, 3, -2]);
-      expect(errors.single, isA<TelemetryOverflow>());
-      expect(capture.report().is_complete, isTrue);
+      final first = telemetry.reporter();
+      publish.publish(1);
+      telemetry.receive(const _Count(42), execution_id: 'remote');
+      publish.publish(2);
+      final cut = first.report();
+      expect(first.report(), same(cut));
+      final next = telemetry.reporter();
+      publish.publish(3);
+      expect(mapped, 0);
+      final prefix = await cut;
+      expect(prefix.records<_Count>().map((r) => r.value), [
+        1,
+        2,
+        -1,
+        42,
+        2,
+        3,
+        -2,
+      ]);
+      expect(prefix.records<_Count>(execution_id: 'remote').single.value, 42);
+      expect((await next.report()).records<_Count>().map((r) => r.value), [
+        3,
+        4,
+        -3,
+      ]);
     },
   );
+
+  test('forced input discard marks affected reporting windows', () async {
+    final window = telemetry.reporter();
+    publish.publish(1);
+    expect(events.abort(), 1);
+    final report = await window.report();
+    expect(report.failures, {TelemetryFailure.delivery});
+    expect(report.entries, isEmpty);
+  });
 
   test(
     'mapper loss preserves prefix and later mappers, unrelated window survives',
@@ -167,9 +210,9 @@ void main() {
         types: [const TelemetryRecordType<_Label>()],
       );
       publish.publish(1);
-      expect(all.report().entries, hasLength(2));
-      expect(all.report().failures, {TelemetryFailure.mapping});
-      expect(only.report().is_complete, isTrue);
+      expect((await all.report()).entries, hasLength(2));
+      expect((await all.report()).failures, {TelemetryFailure.mapping});
+      expect((await only.report()).is_complete, isTrue);
       await source.dispose();
     },
   );
@@ -179,11 +222,11 @@ void main() {
     () async {
       final broken = telemetry.reporter(storage: (_, _, _) => _Broken());
       publish.publish(1);
-      expect(broken.report().failures, {TelemetryFailure.storage});
+      expect((await broken.report()).failures, {TelemetryFailure.storage});
       final active = telemetry.reporter();
       await telemetry.dispose();
       await telemetry.dispose();
-      expect(active.report().failures, {TelemetryFailure.cancelled});
+      expect((await active.report()).failures, {TelemetryFailure.cancelled});
       expect(telemetry.reporter, throwsStateError);
       expect(publish.has_subscribers, isFalse);
     },
@@ -197,7 +240,7 @@ void main() {
       final file = File('${path.path}/report.json');
       final capture = telemetry.reporter(capacity: 1);
       publish.publish(5);
-      final report = capture.report();
+      final report = await capture.report();
       TelemetryArchive archive(int budget) => TelemetryArchive(
         maximum_bytes: budget,
         encode: (record) => (record as _Count).value,

@@ -14,7 +14,7 @@ import '../execution_sample_record.dart';
 /// ```dart
 /// final instrumentation = RudraInstrumentation();
 /// final reporter = instrumentation.telemetry.reporter();
-/// final report = reporter.report();
+/// final report = await reporter.report();
 /// await instrumentation.dispose();
 /// ```
 final class RudraInstrumentation {
@@ -54,10 +54,12 @@ final class RudraInstrumentation {
   Telemetry scan_collector(EventRegistry source) =>
       Telemetry(events: source, registration: _registration);
 
-  /// Releases listeners and open reports. Repeated disposal is safe.
+  /// Gracefully stops event admission and closes telemetry windows.
+  /// Independent debug and event consumers can outlive application shutdown.
+  /// Their owners may await individual handles or events.done separately.
   Future<void> dispose() async {
+    events.retire();
     _debug.dispose();
     await telemetry.dispose();
-    events.dispose();
   }
 }

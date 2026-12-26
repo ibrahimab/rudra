@@ -11,9 +11,9 @@ Interpret independently.**
 
 | Capability | Implementation | Existing behavior preserved |
 | --- | --- | --- |
-| [Events](../../packages/events/README.md) | Stable exact-type channels, separate latest-value library | Coalescing state, slice identity and explicit invalidation |
+| [Events](../../packages/events/README.md) | Exact-type channels, shared segments and independent ordered sequences | Coalescing state, slice identity and explicit invalidation |
 | [Traversal](../../packages/traversal/README.md) | Entry, issue and settled-result publication | Scope, resource ownership, cancellation and coverage |
-| [Telemetry](../../packages/telemetry/README.md) | Demand-driven projections, bounded mailboxes, passive reports and explicit VM archives | Mapper identities, typed queries, storage extension and bounded session transfer |
+| [Telemetry](../../packages/telemetry/README.md) | Demand-driven projections, lag-tolerant streams, asynchronous reports and explicit VM archives | Mapper identities, typed queries, storage extension and bounded session transfer |
 | [Diagnostics](../../packages/diagnostics/README.md) | Issue-only subscriptions, omitted counts, separately owned debug sinks | Grouping, immediate boundaries and sampled operational evidence |
 | [Progress](../../packages/progress/README.md) | Independent source, accumulator, sampler and snapshot publisher | Monotonic timing, throughput, logical sizes, paths and validation |
 | [Analysis](../../packages/analysis/README.md) | Ordered required collection and replay of sealed filesystem evidence | Analyzer identity, finalization and bounded largest-files heap |
@@ -50,15 +50,41 @@ try {
   await sdk.filesystem.list(directory: base);
 } finally {
   pages.cancel();
+  await pages.done;
 }
 ```
 
-Delivery is synchronous in registration order. Subscribe to the exact declared
-contract. Each handle is independent. A newly registered callback starts on
-the next publication, including a nested publication. Cancellation skips
-pending calls. Recursive delivery is depth first. Exceptions are diagnosed
-and isolated. Keep callbacks bounded and synchronous. Use state observation
-for replay and required processing for work whose failure must propagate.
+The producer accepts references and continues. Handlers run later. Each
+subscription awaits its own earlier work. A recursive publication follows
+the already accepted prefix. Cancellation stops new admission. Use
+`discard()` only to explicitly revoke pending work. Both sync and async
+failures reach the registry diagnostic sink. A caller wanting a prefix
+while continuing to observe can use `await pages.drain()`.
+
+### Order related facts
+
+```dart
+final order = EventSequence();
+final entries = sdk.events.subscribe<FilesystemEntry>(
+  (entry) => print(entry.path.value), sequence: order,
+);
+final issues = sdk.events.subscribe<InspectionIssue>(
+  (issue) => print(issue.code), sequence: order,
+);
+try {
+  await sdk.filesystem.list(directory: base);
+} finally {
+  entries.cancel();
+  issues.cancel();
+  await order.drain();
+}
+```
+
+This order also works across joined registries. Independent handles make no
+promise about each other's completion. Owner retirement lets both finish.
+An explicit abort reports lost deliveries. Same-isolate consumers share
+CPU time. See the [batch and isolate probe](../../observation_backlog_benchmark.dart)
+for bulk processing on a separate isolate.
 
 ### Capture once and query many times
 
@@ -71,7 +97,7 @@ try {
     print((snapshot.status, snapshot.progress.execution?.total_observations));
   }
 } finally {
-  final report = reporter.report();
+  final report = await reporter.report();
   final entries = report.records<TelemetryFilesystemEntry>();
   final issues = report.records<TelemetryInspectionIssue>();
   final samples = report.records<TelemetryExecutionSample>();
@@ -80,9 +106,10 @@ try {
 }
 ```
 
-Creation opens a local receipt window. The first synchronous `report()`
-closes it and returns an immutable result. Repeated calls return the same
-report. Independent windows can overlap. Cancelling a reporter records loss.
+Creation opens a local receipt window. Calling `report()` cuts admission
+immediately. Its future includes eligible mappings still queued at the cut.
+Repeated calls return the same future and immutable report.
+Independent windows can overlap. Cancelling a reporter records loss.
 Cancelling a scan is a domain outcome. Neither closing nor cancelling a
 reporter cancels, joins or extends the application operation.
 
@@ -91,7 +118,10 @@ Reading status does not flush a remote batch. To explicitly wait for pending
 transfers, call `await sdk.scans.drain_captures()` while the reporter remains
 open. This separate choice can wait for a running scan. It does not wait for
 asynchronous stream handlers. Use `sdk.scans.read(id)` for current status,
-measurements and diagnostic evidence.
+measurements and diagnostic evidence. Derived slices can still be active
+when the authoritative ranking arrives. Check `snapshot.observations_pending`.
+A remote transfer becomes ready only after this execution's samples and
+capture have drained. Local mapping and stream handlers remain independent.
 
 ### Select records for live observation
 
@@ -103,6 +133,7 @@ final samples = sdk.telemetry.observe<TelemetryExecutionSample>().listen(
 try {
   await sdk.scans.start(base);
   await sdk.scans.drain_captures();
+  await sdk.telemetry.drain();
 } finally {
   await samples.cancel();
 }
@@ -110,7 +141,10 @@ try {
 
 Local streams carry future mapped records without retaining a history. A
 connected scan delivers its selected records in a **terminal batch**. This
-stream is unsuitable for an interactive remote progress indicator. Handle
+stream is unsuitable for an interactive remote progress indicator. The
+example cancels any remaining unread stream data. Use `await for` or
+`asyncMap` and an explicit terminal condition for sequential async handling.
+The collector drain covers mapping and storage only. Handle
 stream errors and cancellation explicitly. To process every input as a
 condition of success, supply a required processor at the operation boundary.
 
@@ -160,7 +194,7 @@ leave a partial file. The caller owns access, expiry and cleanup.
 | Resource | Default or protocol limit | On exhaustion |
 | --- | --- | --- |
 | General reporter | 1,024 records | Preserve the prefix, mark capacity loss and detach |
-| Live listener | 128 pending records | Detach, drain the prefix and signal overflow |
+| Pending events and live streams | Available process memory | Preserve backlog, report catchable admission failures, no crash recovery |
 | Remote scan | 256 records, 256 KiB encoded record payload | Mark batch loss, preserve available evidence |
 | Authenticated session | Four capture slots | Evict the oldest, surface failed retrieval |
 | Operational diagnostics | 256 identities locally, 32 in a product scan | Count omitted occurrences separately |
@@ -189,15 +223,18 @@ cross-session query, durable audit store or reconnectable history is implied.
   Additional scan records need matching versioned codecs on both peers.
 * Remove execution-scoped reporter wrappers and zone-based association.
   Open a window directly. Query a sealed report or listen to selected
-  records. Storage admission and sealing are synchronous. Persist separately.
+  records. Await the report future. A storage adapter still seals its
+  bounded view synchronously on the collector side. Persist separately.
 * Use `ProgressSource`, `ExecutionProgress`, `ExecutionProgressSnapshot`,
   `ProgressAccumulator`, `ProgressSnapshotSampler` and `ProgressState`.
   Read `state.progress` or `snapshot.progress`. The old state wire key and
   validation codes remain stable. Deploy matched host and client builds.
-  Strict older decoders may reject omitted-count evidence.
+  Strict older decoders may reject omitted-count evidence or a new
+  `delivery` failure code.
 * Use `RudraInstrumentation(debug: ...)` to install optional debug sinks.
   Operational diagnostics work with debugging disabled. Progress publishes
-  immediate initial and terminal snapshots and ordinary 250 ms samples.
+  initial, time-stamped 250 ms and terminal samples. Await `finish()` to
+  read final measurements. The terminal clock excludes drain time.
   The CLI chooses presentation and shows no invented percentage.
 
 ## Evidence and limits
@@ -205,12 +242,20 @@ cross-session query, durable audit store or reconnectable history is implied.
 The [historical dispatch experiment](../observation-dispatch-experiment.md)
 and [production benchmarks](../observation-production-benchmarks.md) cover
 different implementations. Over 4,311,309 synthetic publications, production
-AOT medians with four matches were 375.561 ms alone and 376.432 ms with 128
-unrelated subscribers. At 32 matches production took 2.41 times direct
-composition. There were zero unrelated callbacks. These measurements do
-not estimate complete scan latency or per-record allocation.
+AOT medians with four matches were 198.384 ms alone and 200.968 ms with 128
+unrelated subscribers. There were zero unrelated callbacks. Switching to
+immutable lists of typed records reduced the 32-match ratio from 2.41 to
+1.11 times direct composition while preserving delivery guarantees.
+These measurements do not estimate complete scan latency or per-record
+allocation.
 
-Package tests cover mutation, reentry, disposal, demand, overflow, archives,
+These figures describe the synchronous reference at `042e0a1`. The
+[asynchronous results](../observation-production-benchmarks.md#asynchronous-delivery)
+separate producer time from drain and total cost. Shared storage trades
+additional retention and scheduling for independence from consumer waits.
+CPU-heavy shared-isolate callbacks can still slow yielding producers.
+
+Package tests cover mutation, reentry, disposal, demand, admission loss, archives,
 sampling, diagnostic bounds, required failure handling and replay. The
 [SDK integration suite](../../packages/sdk/test/integration/observation_architecture_test.dart)
 and [connected tests](../../apps/cli/test/features/scan/connected_observation_test.dart)
@@ -231,6 +276,47 @@ See [development verification](../DEVELOPMENT.md#364-observation-development).
 Verification used matching builds and test fixtures. It excluded installation
 into the user's login session, mixed-version deployment, unrestricted root
 traversal and destructive benchmarks.
+
+### Dispatch optimization verification on 26 December 2026
+
+The event suite passed all 14 tests in JIT and compiled AOT. New tests
+exercise cancellation across nested snapshots with duplicate callbacks,
+self-cancellation before recursive error handling and runtime type safety
+through a widened publisher. A separate differential run compared the
+previous and revised registries with 256 randomized sequences. All 500,399
+callback and diagnostic entries matched in each mode.
+
+Formatting and analysis passed. Two CLI profile tests exceeded the default
+30-second timeout during `./rudra check`. All 17 suites passed when rerun
+with `dart test --timeout 120s` in each package, with 2,280 tests passed
+and two platform skips. The production build passed. The repository test
+timeouts are unchanged.
+
+### Asynchronous delivery revision on 27 December 2026
+
+The [registry tests](../../packages/events/test/registry_test.dart) gate a
+slow handler with a completer, drain a fast peer, retire the owner, then
+release the slow reader and validate all 5,000 values. They exercise typed
+batch views, joined scopes, nested publication, explicit loss and barriers.
+Integration coverage includes overlapping windows, lag beyond the old live
+cutoff, late terminal sampling, session replacement, sampling startup failure
+and mandatory input completion. See the current [decision](../decisions/0010-typed-publication-and-observation.md)
+for intentional changes to the earlier synchronous contracts.
+
+| Verification on macOS arm64 with Dart 3.14.0 | Result |
+| --- | --- |
+| `./rudra check` | Dependencies resolved, formatting unchanged, analysis clean. All 17 package suites passed with 2,292 tests. Two non-macOS communication tests skipped. The workspace root has no test directory. |
+| Compiled `dart test -c exe` | 51 passed across events, telemetry, progress, diagnostics, SDK observation and filesystem analysis integration, and connected CLI observation. |
+| Ordering cross-check | A separate local comparison against a sequential reference matched 299,001 deliveries in each of JIT and AOT across 100 randomized schedules. |
+| Benchmarks | Historical synchronous control, revised JIT and AOT dispatch, capability costs, 15 backlog cases in both modes, AOT storage probe and JIT GC diagnostics completed. |
+| `./rudra build` | Production CLI compiled and passed the bundled command availability check. |
+| Documentation and change checks | 13 Dart examples analyzed with shared inputs, local Markdown file links resolved, `git diff --check` clean. |
+
+The tests use controlled fixtures. No destructive exhaustion test,
+installation in a user's login session, mixed-version deployment or
+unrestricted target traversal was required. Review the API migration,
+memory exposure and worker policy before rollout. Arbitrary same-isolate
+CPU work remains a scheduling constraint.
 
 ### Further decisions
 
