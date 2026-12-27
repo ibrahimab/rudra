@@ -7,6 +7,8 @@ import 'package:rudra_target_inspection/rudra_target_inspection.dart';
 import '../../../core/cli/rudra_exit_code.dart';
 import '../../../core/rendering/bare/helpers/terminal_output.dart';
 
+import '../storage/measured_telemetry_storage.dart';
+
 /// Demonstrates telemetry collection during filesystem traversal.
 ///
 /// Uses the public publication, collection and reporting capabilities
@@ -81,7 +83,17 @@ final class TelemetryCommand extends Command<int> {
     final telemetry = Telemetry(events: events, registration: registration);
 
     try {
-      final reporter = telemetry.reporter();
+      const reporter_capacity = 16;
+      const storage_capacity = 4;
+
+      final storage = MeasuredTelemetryStorage(
+        MemoryTelemetryStorage(storage_capacity),
+      );
+
+      final reporter = telemetry.reporter(
+        capacity: reporter_capacity,
+        storage: (_, _, _) => storage,
+      );
 
       output.heading('Telemetry experiment');
       output.field('Requested base', base.value);
@@ -109,6 +121,13 @@ final class TelemetryCommand extends Command<int> {
       final report = await reporter.report();
 
       _print_report(output, report);
+
+      output.heading('Storage measurements');
+
+      output.field('Reporter capacity', reporter_capacity);
+      output.field('Storage capacity', storage_capacity);
+      output.field('Append attempts', storage.append_attempts);
+      output.field('Accepted records', storage.accepted_records);
 
       return traversal.coverage.is_complete && report.is_complete
           ? RudraExitCode.success.value
@@ -161,7 +180,7 @@ final class TelemetryCommand extends Command<int> {
         _ => record.toString(),
       };
 
-      output.field(record.runtimeType.toString(), description);
+      output.field(record.runtimeType.toString(), description, '', 32);
     }
   }
 }
