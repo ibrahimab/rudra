@@ -12,6 +12,7 @@ import '../../telemetry/presentation/telemetry_presenter.dart';
 
 import 'largest_files_command.dart';
 import 'playground_command.dart';
+import 'telemetry_command.dart';
 
 /// Contributes direct SDK experiments to the development CLI.
 ///
@@ -61,6 +62,10 @@ final class PlaygroundCliModule implements RudraCliModule {
           name: LargestFilesCommand.command_name,
           create: () =>
               LargestFilesCommand(output, create_telemetry: _create_telemetry),
+        ),
+        CommandContribution(
+          name: TelemetryCommand.command_name,
+          create: () => TelemetryCommand(output),
         ),
       ],
     ),
